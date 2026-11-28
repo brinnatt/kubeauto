@@ -84,7 +84,7 @@ flowchart TB
   end
   subgraph nodeA[节点 A]
     HELPER[linux-utils helper Pod]
-    DIR[/var/openebs/local/pvc-...]
+    DIR["/var/openebs/local/pvc-..."]
     POD[业务 Pod /data]
     HELPER -->|mkdir/chown| DIR
     DIR -->|hostPath mount| POD
@@ -148,7 +148,7 @@ flowchart TB
   subgraph each[每个运行 LVM 插件的节点]
     REG[csi-node-driver-registrar]
     ND[lvm-driver node<br/>privileged]
-    DEV[/dev + kubelet mount propagation]
+    DEV["/dev + kubelet mount propagation"]
     REG --> ND --> DEV
     VG[vg_k8s] --> DEV
   end
