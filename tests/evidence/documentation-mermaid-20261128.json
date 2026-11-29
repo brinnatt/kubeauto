@@ -1,0 +1,4446 @@
+{
+  "renderer": "Mermaid 10.9.1 / Chrome 131.0.6778.204",
+  "renderer_sha256": "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936d6",
+  "files": [
+    {
+      "repository": "kubeauto",
+      "path": "AGENTS.md",
+      "sha256": "665f84c464214c1d83c404578fb6013ea98a214a7274a4da5a267ecd3fbab9cf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "README.md",
+      "sha256": "d6794b64c9a7c30807bf2514ec973c1ae2abba2c20ab82d7b2fb27ef92ad3b31"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "sha256": "2a4b12e4a039f77344c839ba0bce12e3be33eb9d3caa47869606be36b2a26466"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/documentation-quality-standard.md",
+      "sha256": "3c3955252f842ea7cdf0861ed9e4f57a1ac02656294b0a0bc61690375564a8aa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/README.md",
+      "sha256": "031c145668ad80e53a4d7797d849acb0c278949047428aacdea8a9e61cce2b7d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "sha256": "16ef622efb8bb9f56052cadf84a62022f23702fe82f94bc701b686a117a51cec"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/development-manual.md",
+      "sha256": "c78032ab05a35647e24bf8e00ba8239132dbb5e5c93aecaae817b4375a0e89f9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/operations-manual.md",
+      "sha256": "96b6d5ae1befa4621d5af591230f200b6dda52138066ced75e2a038fed49de82"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/technical-whitepaper.md",
+      "sha256": "c8b4a5fafeff36e27483de30e951e55e50079e5aa4a7f6d4fa6a6ec46b1796f4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/development-manual.md",
+      "sha256": "4b13de577d79c77e64035cbbf5b84e28cc20f0c1e32fdba4044e31fd5cce39b1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/operations-manual.md",
+      "sha256": "99db1164c6e94534ff407c93e37cfb1a96d89eeb824a2a304075bebc05fd279c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "sha256": "0f930f21ef6d6a288dfca0dff2e70dcc83f9df5c68623aef5372e79f8dafa3a6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/development-manual.md",
+      "sha256": "cd8691372272a873dd7cbd5f1ed45566314e3ec50d7c065547eb1b28c5b3b4e3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/operations-manual.md",
+      "sha256": "e66b0c9a882b0a33e361a40eeb2157c8a77b27b58c00f9330f10e87a2cf350f8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "sha256": "83313b8bb95adea0d78634bf95cb0f59faa9b90d3ff68ac4c4c6f6c852aad8d4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/development-manual.md",
+      "sha256": "cbb18743922140e280dda2086f9b1bc94486d112bc799ef5c9dee3a03ade7fec"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/operations-manual.md",
+      "sha256": "1181f4e8b3aa7b40eb961cb771ffbb2121dc2483ee808033fa1693e93ccbf320"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "sha256": "3db760e20d4bb0f3948a2019efe98587ee58125f74fce4da26270b59a113dad7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/README.md",
+      "sha256": "e7295b5418e3977ecf895d05fec656f1b4ccfc9598f20343c0524ccd6fc13c1c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/development-manual.md",
+      "sha256": "4db371686aa8990ffa78167f3c10fc60118f735e07a23a0ad2398f507dcc152c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/official-sources.md",
+      "sha256": "fc2ad85659a823531eb5123968ceb2d892e6ef059b73dc3b5c05e267ff5b9348"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "sha256": "09e13c6272c99a01f78e63ca1cc2b2ffa44f9f37e2d796bfb79d4f0372854079"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "sha256": "7c306b3112b755b48a65ba9a1641ca0513ed426cdad7fe08e01b4114bdc34ad3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/prometheus/development-manual.md",
+      "sha256": "3bfbb40c0af9eb886bda02dde3f6df6db27ef39119b946ab486d5dec559fca79"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/prometheus/operations-manual.md",
+      "sha256": "e1e02e4002927c5646817e6970938d4dfd933b80ed988efc2bc38dee0a7dce9a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/prometheus/technical-whitepaper.md",
+      "sha256": "1de9c613dcb0cef2f04aeea6f945e2e9b0079f11a1f51fc43795082e44c2f88c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/development-manual.md",
+      "sha256": "d3a1f0291e50c2037f0e2161500eed83c803ed0be9f7284f0c4a5eab1048f8d0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/operations-manual.md",
+      "sha256": "e75750f9f9abdf539d290d12cac5736a0123fbe650d4358a40bee08ed45deef7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "sha256": "8f378efb6f5443be69346c3d5b82487a3af40d83cdd41db712d963a0349a248f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "sha256": "bfa4fb3ad7e46530254d948bb25d3bb55e36db0e07cd5eb6dbf0c3104603f37c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/README.md",
+      "sha256": "faac1f7a5d61fcc283c59f63de53a357af853d4b104ae1fc493293c299541ba9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "sha256": "36c977bbd804cfb2b97a3e452d77d88cf75e0326742103994df5b531da4138f0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "sha256": "eac6e8a901a83b0b17309e97e86074b495d83f6fc1dbd2f900558e917f09109b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "sha256": "6594f6c0daeda33c0da422969884493afe7a99b510c8ebeb37ee262503c932fa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "sha256": "2c503b3944652d62ed85fd29855708cd9f791852aaddcaa35ae09e766e467534"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "sha256": "04cdc015b8949b276b4d0dc8c64650ba2c7e2248fcd87bbf99e787f47541ac6c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "sha256": "e52eda7a13dd3569fa3625537a773471f01b21b6037b26ade4430431c38a52e2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "sha256": "fe9d13946b26422126d13de0acc57b025ad29054428ae4d20d99e0b642423e9a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "sha256": "1efeb290e8dda574cec5e53e7dfd83c8dcc1519918e819846a1646ba546f90fc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/09-monitoring.md",
+      "sha256": "ed26b1e38547d4e7b753e823cc51656c78d16bcc6b9fd5753afba535b4f0608c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/development-manual.md",
+      "sha256": "59c64ca35092333f6a331a631e1abdcaa8a8cab3c4aedb894ec262f674f9b754"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/operations-manual.md",
+      "sha256": "5581eaed03323d55bb272cac14bd1b0e42203156c46ed9812d54060b99283a66"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/technical-whitepaper.md",
+      "sha256": "a94c02d05436229d8e85f82ef900241c8c2f0f3328aa6de4e342aa5b63b8f1f0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/development-manual.md",
+      "sha256": "b1a0a23d4e7d2f9b61a1b214eb486f9a4def99ea726d6dfbd1a8d58817820073"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/operations-manual.md",
+      "sha256": "9f41c1d6fa06ed3dffa82309d2fbd88c5d98e7142eeeeef32b89e86f4b390eaf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "sha256": "7db06a7f5d54178ff1ac65ad0be6c420ec353772bb712e7a4187dea1ef1e6d6f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/technical-whitepaper.md",
+      "sha256": "7be967ca70d980149faab5441d1d7010408dac06fe27e8f971106947fa98d63b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/technology-stack-index.md",
+      "sha256": "4dab52b92ef9224a9dfdccbeffac7c4cb418f68bccd050f734b7e5d666c0fc6d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/00-preface.md",
+      "sha256": "2887d7d548cedb52989e2335c512a6952a5472a3df863d43705b1c3e652e4fc8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/01-product-scope.md",
+      "sha256": "3c8a33a080b018388d4ccd5e549560b5fab24119c6f00c8a4e76e09ea33f72f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/02-k8s-architecture.md",
+      "sha256": "1936440e3add6af6eef0ddecb160d9a5ad42059d9e5a9df958e08003e91285be"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "sha256": "3ed2cedb8f0c4fa3ddfa7b77d76f7aed99d998396f30f1119c1fda066bc45699"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/04-node-dataplane.md",
+      "sha256": "a4d0033507c6081a062e8e9a86087eb9a7ca9a3022a1bf60d56c1ae898d1df63"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/05-etcd.md",
+      "sha256": "f5a775f41925d4e8f9ba78a71879e5f96693fe0acc98f0967b6e32485c4b1d45"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/06-pki-certificates.md",
+      "sha256": "0e33e305534bf2102e48538e04f0fb43a1f25e4ceca7bbfdec41112606d6014a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/07-ha-loadbalancer.md",
+      "sha256": "22242bcf04c900fcd53c525641072384d1fafe1cbd16e0a09277161666b84a2f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/08-cri-runtime.md",
+      "sha256": "48bd63674282009e333a881563662fba410a24d8786cfb598969cfdc9fcb9d0e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/09-cni-networking.md",
+      "sha256": "295e6a8e75ebed1f39e65fb4a3a520c973941187b8e932f830ec2ca71a2c3e4f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/10-dns-service.md",
+      "sha256": "32a9e7a2a6a26489a9992f2b5e8b36fea01d1d323962959e29ccc6689e2e0a19"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "sha256": "7c4984f4f51bc0e0f05194bfb34f97166922596390e5369b9ee903f8f236948e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/12-addons-observability.md",
+      "sha256": "a92bbcc4d9ac74dac7938bf72d862ba0d171e0b1029a89aa8a0475829d32e3f3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/13-artifact-supply-chain.md",
+      "sha256": "57d13e52092f603ddfeca8fa992b4eae505376a9b39ee0afef038a83e40b78a9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/14-controlplane-software.md",
+      "sha256": "3877e9f9373cb14bf38a00274641474dd505d81296eb7a675edf9dd407fd5ac2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/15-security-lifecycle.md",
+      "sha256": "872768646cb78dcf68d5fca856421068857678df5fde5793f7fcf173e3674d13"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "sha256": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "sha256": "b42d3fac42ad519dd434ee06b4d06a1a82313b9880bd2e9213682b4ceb4f24dc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/A-version-matrix.md",
+      "sha256": "7e14c4696653f4d36f73729e1a0d4619b2fd04cda9f07fa8c45157da5a96c13a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "logs/README.md",
+      "sha256": "5745c94142424c5cc312bae6958e4117cd53b883245762bac62a0f57f74383b1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "roles/cluster-addon/templates/nacos/readme.md",
+      "sha256": "a39232f8ef701a7279ce6dc70a71b5c3c2c549c1b473cc623cb65ffe99138702"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "roles/cluster-addon/templates/openebs/readme.md",
+      "sha256": "8e18f7ecce36dd04fda4d9dde6fd405f9e904f97ba5a93ba3024808b35c31dde"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tests/README.md",
+      "sha256": "76e36e97d373a32bcf2f7c156c241fb473c8447da00a5cc2d389dd43fd5d87ba"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/mysqltools/operations-manual.md",
+      "sha256": "bb5ac2752e41a70044c38c72681877dd2c45490e6958235c303113d4cb9f8323"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/operations-manual.md",
+      "sha256": "d47254519b488c929b263fe36f6e34be31b5db5af187e68df72a141b57051571"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/starrocks/starmigration/README.md",
+      "sha256": "e1311c7550a552d4a87e4984022ad6e725d99c059a4396b874ccdb785e4ee73d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/starrocks/starrocks-3.5.7/README.md",
+      "sha256": "dee24386f607331fa066281475fb6981bfef5e10fee7d90478be24c9071393d1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/starrocks/starrocks_mechanism.md",
+      "sha256": "bdb04c6b58351423d4f32a9ccd3f8cc5b039cbf470aacf8652ee2d00446c3367"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/AGENTS.md",
+      "sha256": "965f14f5b89a9d21a751799ca5a3f367cafa8db3beb7f97ac9ee053a70211bf6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/README.md",
+      "sha256": "b525cde237f820bf5cef5f316ee0c58fd98b86a69b6497c3558f9ee7cd6fffda"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/acceptance.md",
+      "sha256": "d1a84c6a098067c48aa939ab1196c7f954ee8d75d277173111648d0f34bd5b6e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/data-contract.md",
+      "sha256": "e66f013fa457b30b3c5be2f0afede0f0ddcb2cf9fd582192607384bffb18e1b6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/official-snapshots/2026-11-20-next-hop/harbor-v2.16.0-api_v2.0_README.md",
+      "sha256": "61c77df1f0a2c9f011d151288dd875478c552df5669c0ab9e82e97ea4304d227"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/official-snapshots/2026-11-20-next-hop/harbor-v2.16.0-docs_README.md",
+      "sha256": "608ea185b0cea54741a630de2d072fbf573f4eb7a295fd521a6066b467843d60"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/policy.md",
+      "sha256": "ea1689be589d7065e6bed8d4d7d3cc8e3f2ac14f8a4923d9738237b472ba3b69"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.34.13/operations-manual.md",
+      "sha256": "41a191427be72dd808b8b49f3b3cfb1eb3759f692532155a078c08951896bbb3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.35.10/operations-manual.md",
+      "sha256": "605da02fe2d6247ab0293da69c0b9b9962ad67aae0e0b0586159000f22645277"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/development-manual.md",
+      "sha256": "1cb9225e9d76c750e0ed22e0be4097de089d9358caa77ba07765aafaee9aa9db"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/evidence/source/arm-publication-closeout/operations-manual.md",
+      "sha256": "1c2c3a7b8e45ae140187a2e8acfaad6019ced71dbae0f71717e35651650710cb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/operations-manual.md",
+      "sha256": "2d7025047cad0476ecd511ce52947aaf4f116319575814fa3aa3ba4dde3fc493"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/technical-whitepaper.md",
+      "sha256": "6bd888e4c5f671cb1a4242ddc960255e86f171bba697a364e36cf033f8740b7c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/workflow.md",
+      "sha256": "1e4ec321b4ef2125da4ca2c1a23c29583b4f6ba5405180147d5c00d48c9e9972"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "AGENTS.md",
+      "sha256": "6733eb9ee3102da5aac9793ddb63f57cbd6038a56b681dc9793c13c8abdb646b"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "README.md",
+      "sha256": "43022f53f4265ff6289fe6f118e2b52473377e33ceace36c926e20a117ecf94c"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "AGENTS.md",
+      "sha256": "9f62dba8684f0c910d2748666bcc42980f9874cefc04275a8faa1539f94bf621"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "README.md",
+      "sha256": "b412552aaff5ae55cf369f439a235e3d63ab5e73cf8015a9b11b20ff1bcbfc59"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "AGENTS.md",
+      "sha256": "847ea20d304038a13d2f3a7851426ab9c7ac76c39aed3d36c1697bd5c41c4973"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "README.md",
+      "sha256": "686fc59ae40c7a75c2eec94e0820a954655983bda845bf66c3913342595e10f8"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "tests/README.md",
+      "sha256": "b7c89d5b65ff95a5eea9fa1bd5edc18745b4c6275cbb649c562ded825771018a"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "AGENTS.md",
+      "sha256": "5d68dd47c1de3ad9e00b4b9f4a39afe801493907c726facf7ecde53fdfe7d528"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "README.md",
+      "sha256": "3033f1549361b13936a3c2d6e8500d450d5808ca5565d6b4c0792dbb87fcd4ce"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "tests/README.md",
+      "sha256": "c3f0420682b3b1e34b3a940eea9dbd0760847b2ef3864ac25bdca82cce8da79e"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "path": "AGENTS.md",
+      "sha256": "eae24c667f6cc1fee3446ab09f64eaa54df4ee5e390c9472a4355d80a58dd846"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "path": "README.md",
+      "sha256": "d10c261fe48d1b7243e8a98cbca1b7aad7d43c7c4f5bcbe48b1966d38bf1c042"
+    }
+  ],
+  "total": 391,
+  "failed": 0,
+  "results": [
+    {
+      "repository": "kubeauto",
+      "path": "README.md",
+      "index": 1,
+      "line": 69,
+      "sha256": "0467fa63d4da13398aef11b046eecb0a3f0a02d2f11e686a853f3c7ac77fb1cc",
+      "ok": true,
+      "viewBox": "-8 -19.75 697.671875 247",
+      "svg_sha256": "6bf9f63e8dc53502160750d1ea9a0a82e9ea9c2a93678e0a4b8a89b1338acae2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 1,
+      "line": 20,
+      "sha256": "858b00c2edbd9a5e1d32fd3c25a5127be85bb0736f0bacc348050ed247363ad6",
+      "ok": true,
+      "viewBox": "-8 -8 929.328125 79",
+      "svg_sha256": "b03445e9f56f49aff76de32127366ee36967bc9eaf7c5da9b3fa9ed3c7cb5378"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 2,
+      "line": 92,
+      "sha256": "c2a047b6ad2e6096fb88a867058a6b9c15a21298ace46f4f74db1c31042ee841",
+      "ok": true,
+      "viewBox": "-7.5 -8 1582.0625 303",
+      "svg_sha256": "8fabe14b088252a3977988f89bdb58b6092376c93f6e317ecb1dce57da54267e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 3,
+      "line": 183,
+      "sha256": "680708c396d0870e6cab1522a5b34dafd754779415a602de18db5ecab1a9537b",
+      "ok": true,
+      "viewBox": "-50 -10 1250 519",
+      "svg_sha256": "9724f18770f980c07f717a4dd0619615c3777eb1506f99f462d5e77d7bddc722"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 4,
+      "line": 239,
+      "sha256": "1e7a9204341bd29521380f38c054c2964ec933ed92100b7acb2594a5c5c9bd47",
+      "ok": true,
+      "viewBox": "-8 -8 283.171875 500",
+      "svg_sha256": "b739ee1b19795ca13e473fdbf7ed564e493469f5031844b5fd5785b4edb8909e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 5,
+      "line": 380,
+      "sha256": "c2c8a4d057198b244e2941c9dbbe6a2457ccbed8b43cc4057dd7c78b7e9db179",
+      "ok": true,
+      "viewBox": "-8 -8 245.625 500",
+      "svg_sha256": "e9d948de4d3003c1a9e9dacfb0a19d85ab990bd9a3cd4323a68f4aa7b055519d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 1,
+      "line": 33,
+      "sha256": "9c4dd54c9a48f51bf223734da5c97a71ad25d525aa742b32fb43223e31672d0a",
+      "ok": true,
+      "viewBox": "-8 -8 481.046875 411",
+      "svg_sha256": "19b5937f1fca6b38de377615c88ad59a67028990d2ac0e4d99809e71c7164e4e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 2,
+      "line": 95,
+      "sha256": "e186180796e0c87cbe2cf1eb740e0c7a2dc698d9905d892634dce95b4730400a",
+      "ok": true,
+      "viewBox": "-8 -8 449.046875 589",
+      "svg_sha256": "829ede46b57c5d0f86d093158bcdd69789df0382b02fc2ec7265ef435c237b96"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 3,
+      "line": 134,
+      "sha256": "8cabe31e409ca6298c2a9f352f426ee12251fd3dd1ffda195ee7697a024551b7",
+      "ok": true,
+      "viewBox": "-8 -8 2809.8125 259.19500732421875",
+      "svg_sha256": "2b2257b92ab8c746f469743e0689601660f15f7286aae9169fadd3caa1605347"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 4,
+      "line": 221,
+      "sha256": "df064cb6302476e7c0f04b30adaf27905cdc52d2fec70c55666a9e497c29e46b",
+      "ok": true,
+      "viewBox": "-8 -8 1646.046875 55",
+      "svg_sha256": "fd9a8ded00a8638a8efc5bf4260073fe593a5decead9a6dcfc8fd1ccfeedd283"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 5,
+      "line": 338,
+      "sha256": "10d902fb6f223a5e30ae08ef812da30efdaf7544d08c0622025cc77b65f0042b",
+      "ok": true,
+      "viewBox": "-8 -8 753.046875 233",
+      "svg_sha256": "e4cf10e5e8322cae3d5df525d808488e112664390aae57d95773a3ecae49ae1e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 6,
+      "line": 380,
+      "sha256": "b3579cc2cb91135eec77b7c0a43fca28c9494975a077ecc82b958dfe8c70ad65",
+      "ok": true,
+      "viewBox": "-8 -8 759.25390625 1541.96875",
+      "svg_sha256": "8a2d7511b03273342944913c4e4e30196e72ada4775b11160be03056bf97dd87"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 7,
+      "line": 484,
+      "sha256": "b616913f0b2344b509a0f96fa9a836ff2cdd3ee4de87bfc0067b71c2126dd315",
+      "ok": true,
+      "viewBox": "-8 -8 1000.921875 144",
+      "svg_sha256": "91c66c19306214f0a1b463453f2dc75fc97db4d447226f82d397a1ac00ff01bb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/delivery-playbook.md",
+      "index": 8,
+      "line": 590,
+      "sha256": "227010c3a3fcac153cc474a6198d69bf5227842aca9d3c9af1068fd0773193e1",
+      "ok": true,
+      "viewBox": "-8 -8 318.828125 965.828125",
+      "svg_sha256": "6be39f33b4735fcc67c420e965d1b9e219e17e5a292bfe7e4ee2a5f0eea991d3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/technical-whitepaper.md",
+      "index": 1,
+      "line": 18,
+      "sha256": "ea82525718f7249dd92aa56459a9b5bb1cbbff4aba373980a92b52b77072795e",
+      "ok": true,
+      "viewBox": "-8 -8 1658.421875 251.0625",
+      "svg_sha256": "b34b201dce17f77789bac7b1cb539d966be6391245eb04f1dc36042a38a475e2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/technical-whitepaper.md",
+      "index": 2,
+      "line": 31,
+      "sha256": "e9f6ebb7fb5e3324837d4f7d96893846522806452210b3da141c45287e3bc586",
+      "ok": true,
+      "viewBox": "-8 -8 1042.90625 233",
+      "svg_sha256": "0746c3f60d465c7e39bf047a6c336c9fd6103d46363acca068095d81f9fd4412"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/efk/technical-whitepaper.md",
+      "index": 3,
+      "line": 75,
+      "sha256": "bcb5e2d809523c0dc51ed578922f6fdbb6bc7aad7ac3a21cae067ed2376e6f11",
+      "ok": true,
+      "viewBox": "-50 -10 1122 577",
+      "svg_sha256": "cd73dcd66514019eaadd29558ecad3c45ec9f53270269088aee0bae0e90fb7c8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/development-manual.md",
+      "index": 1,
+      "line": 32,
+      "sha256": "6a6e17fe3eb0478d64ca9d8ddd0638d6a510720f69c8d0d78a6c13f61fbba4b9",
+      "ok": true,
+      "viewBox": "-8 -8 539.7421875 781.015625",
+      "svg_sha256": "1a1734d1a871a37db9b600c111f66bfa3a96d599e470714cbdce692e3b0b3226"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/development-manual.md",
+      "index": 2,
+      "line": 99,
+      "sha256": "fc43ff210e1a3263ff0f3099ae247ed528dfff3cc43479406873b415d14badaa",
+      "ok": true,
+      "viewBox": "-8 -8 1200.9375 322",
+      "svg_sha256": "6a535cd9db5d6ad256b3cc58310cd10393c40f0dbe1f9c4f83e47dbafd6ee100"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/operations-manual.md",
+      "index": 1,
+      "line": 24,
+      "sha256": "25a85ed3ab339b2aa265f9adb3e53790876d644fc0819bf30837885e419e7a0c",
+      "ok": true,
+      "viewBox": "-8 -8 1281.65625 55",
+      "svg_sha256": "502d3724a7d66aaab1f3e81ce285cf419a63788dc95f30bdfa737addfd028a65"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 1,
+      "line": 25,
+      "sha256": "f6d4d3751bd46cc9914455e97ed9e94f0c7f272908fef37a29b9cbd8f3d4abbb",
+      "ok": true,
+      "viewBox": "-8 -8 535.015625 548",
+      "svg_sha256": "40b428c33faf4f911a0f01e2dbc12e5b2e8eeb477cbc0a3a73562321427300dd"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 2,
+      "line": 44,
+      "sha256": "d79060bed045b1fb57357fbdbc3fcf1a4975d782e82b9ca40ffa268923358d9c",
+      "ok": true,
+      "viewBox": "-8 -8 1214.625 233",
+      "svg_sha256": "3f448ec2554d8b1b304dabc86732cc8e9062fa92c7959e3adc90903a467ba57a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 3,
+      "line": 93,
+      "sha256": "f9124e8a3ca41b7019ca9f9dbee54b3af994f6b261a7beab9e12f023746db36a",
+      "ok": true,
+      "viewBox": "-8 -8 903.640625 144",
+      "svg_sha256": "dc8b2da96eabbedbfdd8e3a8533c5b1f8a6a180598a79b63e96f3f911ed06c2e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 4,
+      "line": 118,
+      "sha256": "6f7e85446b18f10ce48c2e828e9a67c9fbe78cff0c5032c4f6347efbbd1af22b",
+      "ok": true,
+      "viewBox": "-50 -10 753 607",
+      "svg_sha256": "ce4ec5baa3ef16c704f5118f5bdac646a505d832d6e31c826abbcad5e7ff9487"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 5,
+      "line": 148,
+      "sha256": "8cd2589299dd16a6f403c55cd70f78b418d25c98e3033a4fcd6167cace93044b",
+      "ok": true,
+      "viewBox": "-50 -10 1080 831",
+      "svg_sha256": "f2b503787dfb83fadabafe1c6b25a4254e8216b93772323b45037b9b9678f725"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 6,
+      "line": 239,
+      "sha256": "024d01c49c43bf39dc1c6725df44feb2b989aaaf301a23865202da740f587f28",
+      "ok": true,
+      "viewBox": "-8 -8 1175.859375 144",
+      "svg_sha256": "7223d5d130e58d96cb52451e6639fd315cd449e3675fa62f6aa2a2f860404b62"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 7,
+      "line": 303,
+      "sha256": "5f065ee3b0e6028567bf1c07c90a2bce2dd1a1024ec8690f14725c9c8e85f4af",
+      "ok": true,
+      "viewBox": "-8 -8 1283.765625 144",
+      "svg_sha256": "f1aed00f5d8d14b525be4753673d0ed7d5bfeeb10ad3e1a700c6a0b830f48004"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 8,
+      "line": 340,
+      "sha256": "7706228f2b58090b12d5d8a34ed175d46ecda0a991ebb6f2bf5de3b33bcaea10",
+      "ok": true,
+      "viewBox": "-8 -8 669.24609375 1454.125",
+      "svg_sha256": "368d88b5f44b30131172dc55e2cb6e1df40d71e1c0eb4685c1ed9d444cc4f7e5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/elasticsearch/technical-whitepaper.md",
+      "index": 9,
+      "line": 363,
+      "sha256": "22ee0b152feaf0d54bb5c98e82a0b80210256b61631a59128b6eff1d586d5031",
+      "ok": true,
+      "viewBox": "0 0 339.1796875 684",
+      "svg_sha256": "a033f6926d079f5e880ee48fcb1c60819b2070fbc393ea1f77f5dcad11fce99a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/development-manual.md",
+      "index": 1,
+      "line": 58,
+      "sha256": "b938ad1d74b95252bacf83e5f08d1a5bcc08295218b76c38fd1ede4730a6c3c7",
+      "ok": true,
+      "viewBox": "-8 -8 1812.453125 144",
+      "svg_sha256": "66881ae35494ee127f6e89e81b072899dfb64774b0f8ee0031390c95c65dce06"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/operations-manual.md",
+      "index": 1,
+      "line": 35,
+      "sha256": "44d8f4aaf03980f6e05ca4cd53304a2b9c9e72f02384da63ab324df0f1783fec",
+      "ok": true,
+      "viewBox": "-8 -8 1840.96875 55",
+      "svg_sha256": "4e68f5bc261088dfc79c17450ba5555df4c05ebf294ea5b842a435318f10c6dd"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/operations-manual.md",
+      "index": 2,
+      "line": 544,
+      "sha256": "445f7f7d2ecaebb14515a7096e50b974cf8bf54000b11c35c37b2a02ad49ef43",
+      "ok": true,
+      "viewBox": "-8 -8 910.9921875 1484.875",
+      "svg_sha256": "6de61932e3d132a1f37c85c229b38a502a02db18b632797105bbc3afa3e9f459"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/operations-manual.md",
+      "index": 3,
+      "line": 648,
+      "sha256": "0163dc595517e9b6f50a50acddfe03ac877a3e5fb332fa227ddbe78c931a37bc",
+      "ok": true,
+      "viewBox": "-8 -8 1659.125 237.59375",
+      "svg_sha256": "ef3122709682bbb1846fffa768bba1bc8c9043612b5f7f83c7bc9fafe6ad1abf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "index": 1,
+      "line": 76,
+      "sha256": "807f472f6ef772676ef99f8b995d03fade00889e70ac917a7e2f76bfcfb57080",
+      "ok": true,
+      "viewBox": "-8 -8 1918.65625 631.25",
+      "svg_sha256": "e0b2c946220b0b94850b52b2b3431a2280f9c95467d55f668b4b25d5808e30ed"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "index": 2,
+      "line": 137,
+      "sha256": "8f1d120fdb43ffbe277d820b2b912a983b2beb221ad430866d7a367a4b1573d1",
+      "ok": true,
+      "viewBox": "-50 -10 903 457",
+      "svg_sha256": "56aa8e03cb937635c4baccda8480546c61037887c38ab7674e36c40b72931c3f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "index": 3,
+      "line": 178,
+      "sha256": "d2bf4bd1e508009a910a76c83eaf0856f6ed4b0dda6b0b6d6f35f83f7a5e0824",
+      "ok": true,
+      "viewBox": "-8 -8 814.578125 431",
+      "svg_sha256": "05d7a8ca85f920d0bd634debbadf7f848ab1fdc8cb4c2cbed959da7e48ebe46d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "index": 4,
+      "line": 197,
+      "sha256": "af082d58e5c8cf318729978eab3c3d0fa1f804a9e03489d782a138a3efdcdb5f",
+      "ok": true,
+      "viewBox": "-8 -8 1004.65625 55",
+      "svg_sha256": "5689577932edd7fe9f61f11942f9dbcb0ffa1cedded115e94b82f9c826ab27e3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/kafka/technical-whitepaper.md",
+      "index": 5,
+      "line": 258,
+      "sha256": "1386a6a28a931c899e92f521a1d6ce28662905908f9c6b5258ab89fabd6b2b3e",
+      "ok": true,
+      "viewBox": "-8 -8 1499.75 166.015625",
+      "svg_sha256": "5873189639bab37c11a7cfdbb25c10d39beee6473f79a28f02c447f122dd7e92"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/development-manual.md",
+      "index": 1,
+      "line": 67,
+      "sha256": "0c0b89e3c7f8880cbd76124fa2ba20ede9376a71dc452ef48aeaa35212fcf7ca",
+      "ok": true,
+      "viewBox": "-8 -8 506.546875 1072.0625",
+      "svg_sha256": "84190b5ad16764e8cc121ad3c8a90af1259d138704a0490e03fe6e0b68735e24"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/operations-manual.md",
+      "index": 1,
+      "line": 367,
+      "sha256": "ad2cbacf172e127873dc81a56545342a3536997a7c2535fa66c5821533ee12f9",
+      "ok": true,
+      "viewBox": "-8 -8 531.640625 1068.03125",
+      "svg_sha256": "659247c12acd718f953863d5fe170730bdbfb17fdb0dec50032278061fa70a9d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/operations-manual.md",
+      "index": 2,
+      "line": 576,
+      "sha256": "9bc74f5458da03f6b8fc0803ef5fe84ed0ec6e846d05f077d3a6f9c7e3fc9e43",
+      "ok": true,
+      "viewBox": "0 0 391.953125 546",
+      "svg_sha256": "291d676c35e9bcd570b5d09afdec6d150b717840a491360533789bc07382edb3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 1,
+      "line": 32,
+      "sha256": "3143726dd3c892d7a1523d8c0d374a0be433f1f9d7d99b9457dfe7e003155ebe",
+      "ok": true,
+      "viewBox": "-8 -8 556.45703125 767",
+      "svg_sha256": "161628d726060302a43da4fb7be39672cc613140b7df08b39c0d211e837d5914"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 2,
+      "line": 66,
+      "sha256": "221356e8191546e0a760b617ad7b73d804a770cd955ccc0ff8574936756ef902",
+      "ok": true,
+      "viewBox": "-8 -8 593.046875 322",
+      "svg_sha256": "e1795727907ec1273f21cf344d9b3943d9f3f31ddf84ca4caaeb1c11f735fa5e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 3,
+      "line": 88,
+      "sha256": "f67c002b2dbb8f7e828dc339898c507fabd31cb8677726d800c56b52d7741e6b",
+      "ok": true,
+      "viewBox": "-8 -8 391.28515625 956.03125",
+      "svg_sha256": "90221cbb6d544af786061f8a4c614959afc661129087c4c8a0568673469fffb8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 4,
+      "line": 120,
+      "sha256": "3c7ba13b119d64b3ed5f190165de9ab9b470b5fb266d5d075bdea4a49345fbba",
+      "ok": true,
+      "viewBox": "-8 -8 878.0703125 411",
+      "svg_sha256": "3d949696604b940e70f172765e3717b4b2e5967762dcfd144a8b56946a371fa3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 5,
+      "line": 175,
+      "sha256": "5934bf857631d35e645a4351262523fb1c0bc59ef125d94bd5b7baeef12a3a05",
+      "ok": true,
+      "viewBox": "-8 -8 649.4921875 394",
+      "svg_sha256": "5615d170590e85d8892cd3cabe4649e9dee5284af442b64be28796aa79959afe"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 6,
+      "line": 189,
+      "sha256": "ee0dc3d0589206344dd50e8252330708963e5ac156134578f79892a49775d981",
+      "ok": true,
+      "viewBox": "-50 -10 1018 599",
+      "svg_sha256": "86f92d886b954cc854b131b1f1b162c26ff07a7041394158336aa7b2442db632"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 7,
+      "line": 214,
+      "sha256": "3858256760df9e9db66a4aabd59fc9357ed9e58bc24f61bcc64fcc37481fd684",
+      "ok": true,
+      "viewBox": "-50 -10 869 687",
+      "svg_sha256": "f5e392417b1d364b9cb71eea245999a2c1f62ec1d28d629b69f0ca51c037fb6e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 8,
+      "line": 260,
+      "sha256": "e3039369059aec6066964b0a74b9d159aa13b562576516c47eff3d3f85e7d739",
+      "ok": true,
+      "viewBox": "-8 -8 547 500",
+      "svg_sha256": "793d036cf5bc775333ba9b4a6ba72dce073b286a1240d8a04bd2a485fbf6f4b8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/mongodb/technical-whitepaper.md",
+      "index": 9,
+      "line": 298,
+      "sha256": "7cb6c01aab2215cda615905eab384f3c914515c2ceeb82748ea9c1956a60319d",
+      "ok": true,
+      "viewBox": "-8.414000004529953 -8 441.09368896484375 702",
+      "svg_sha256": "7b783cbf34e57c7bc454f27c1505af28157535a4e099cf08dd38e93f27a831c7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/README.md",
+      "index": 1,
+      "line": 22,
+      "sha256": "98ef06f71fc306f75a6a13a9b192c8f3e46a12e3a3fdecbfd1169f8c50192a7e",
+      "ok": true,
+      "viewBox": "-8 -8 771.078125 144",
+      "svg_sha256": "8b16842ca2b7a68d041121b5cd669e53b8e3c177f771b6e914237e164e791f71"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/README.md",
+      "index": 2,
+      "line": 42,
+      "sha256": "db1e29e67a485700f7a4d86567356ae7f97d9eb4eed87d8b02e549ed80c0af24",
+      "ok": true,
+      "viewBox": "-8 -8 1737.59375 55",
+      "svg_sha256": "ed9d9844d49d1886f52d63abfed6dadf21cdfccc06d8c77233f7b75e7611c1f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/README.md",
+      "index": 3,
+      "line": 71,
+      "sha256": "64b38f2e378382d928c09afa1b5c8e7df93317093b605f5e47298a19db9d1138",
+      "ok": true,
+      "viewBox": "-8 -8 929.765625 268",
+      "svg_sha256": "611aaccd5366ca59dc269886998f8d1a417ae1f9649e4ac0be7bcfead53709d5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/README.md",
+      "index": 4,
+      "line": 132,
+      "sha256": "10c305a02df2f3df6443959827d76b1220ef2a92859b4dcf77a1dadb3db6b1d8",
+      "ok": true,
+      "viewBox": "-8 -8 463.3125 524",
+      "svg_sha256": "5ad4da33d8da17744db05497da9ce92fb0e2f981502cc149870c3f93f1971eeb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/development-manual.md",
+      "index": 1,
+      "line": 54,
+      "sha256": "53ee5ec4ebf6936fb39d234c73ed681f2bd3a320ce062bb1902af359b0001bde",
+      "ok": true,
+      "viewBox": "-8 -8 570.3125 589",
+      "svg_sha256": "9b73d356def238f5a9da92866ba6772eb666e62369a98ff063f1d3516efff8ed"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/development-manual.md",
+      "index": 2,
+      "line": 82,
+      "sha256": "7e4f8c1a329f78fb514729765139162d11891d18637d158c9f2fa54d87250895",
+      "ok": true,
+      "viewBox": "-50 -10 1635.5 693",
+      "svg_sha256": "3b253a6d44694f6ef1c7a6d8f7cd3e5108af9625c00ee53a9a4e7ce6e2fd10a9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/development-manual.md",
+      "index": 3,
+      "line": 175,
+      "sha256": "372faf74535f1bad0175f88ece0cdfe998c7ecc0c7da1e4827885cf8da59d7aa",
+      "ok": true,
+      "viewBox": "-8 -8 1608.234375 263.578125",
+      "svg_sha256": "b4215d7b04acd7dd4d2a5e1b58dd839d36edda0c1ccbd9fc56ebfe70bf732dcf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/development-manual.md",
+      "index": 4,
+      "line": 272,
+      "sha256": "5f2b9a85230266593705e49ce44c3616959d50530ffb99500c4f31e3bca92077",
+      "ok": true,
+      "viewBox": "-8 -8 2052.890625 55",
+      "svg_sha256": "422cb6a5048b14d46013cbb9ad42cb7701bca1d3e135afe4d052d134c90d8289"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 1,
+      "line": 173,
+      "sha256": "82038466fc2d6332f9f864ce1b3ca58774f22a3835f388f4ba1519f346af4280",
+      "ok": true,
+      "viewBox": "-8 -8 1219.109375 55",
+      "svg_sha256": "26ea4fe41ddbe3aa60d8993b2e482322d5c7a17bad843f23fa3705ba75797af7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 2,
+      "line": 187,
+      "sha256": "b715581998db7aaa83740e0211afe31bf317762299057f0b95e05a663b94e4cc",
+      "ok": true,
+      "viewBox": "-8 -8 1088.734375 312.5",
+      "svg_sha256": "b9886deaebc170134dcb333c561f0b9aebd9a48f3eae4f76110343f976996f07"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 3,
+      "line": 214,
+      "sha256": "e29c931e3d1fd9fe621e8f0875b693aa8ca055462614db8673caa57a016bb523",
+      "ok": true,
+      "viewBox": "-8 -8 527.9609375 475.6892395019531",
+      "svg_sha256": "709120229f37e8762b8612e27aa7dfcb875a086b7b9cfc48bc567bdd6f24985d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 4,
+      "line": 953,
+      "sha256": "8c65ea55848896ea56a96e1c0a3dbfd7ab7fd74d0039a564e4072576e62ca986",
+      "ok": true,
+      "viewBox": "-8 -8 1352.546875 55",
+      "svg_sha256": "ace6c74872eb3da2254239cc5c687209933a8f6c52665b93c7f0171543cc8e37"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 5,
+      "line": 1268,
+      "sha256": "369e775c1bef02674c9405cdf76017fd127447991eb97fac52a36d125077e22b",
+      "ok": true,
+      "viewBox": "-8 -8 482.5078125 1038.375",
+      "svg_sha256": "dca855f389815ba4cfcd826a7d122f0f24c42ccbe04e1b8caba99209531d49c1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 6,
+      "line": 1586,
+      "sha256": "ef1646270aa3156cb83bea1daaf722658425ea204d1604fe1372e1e1a70380d4",
+      "ok": true,
+      "viewBox": "-8 -8 291.078125 589",
+      "svg_sha256": "5ec416f4b9c559e82d9bbc71b3c59f68582db1bdb285f1f237b397f4803c95e0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 7,
+      "line": 1918,
+      "sha256": "b0181159eee79883b55d5f58aa74249dfa50d0b0dcb4ede7f5cef0d3469d3f7e",
+      "ok": true,
+      "viewBox": "-8 -8 726.234375 921.671875",
+      "svg_sha256": "df21d5d3b4230e224769910a329c1ee971c498bc254306aaf8ba953c1faf06e3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/operations-manual.md",
+      "index": 8,
+      "line": 2456,
+      "sha256": "bc7b06334bf23b60e307fd2a21c58119a91023eeb3952b421f5385707a53d1bb",
+      "ok": true,
+      "viewBox": "-8 -8 793.10546875 1690.109375",
+      "svg_sha256": "cd446c85529c10ef0c3fb6e6e8bca620cd03be914556b9b4c228b8ff399a4fcf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 1,
+      "line": 65,
+      "sha256": "e09e53d662d4776b416bcba26581b54c8c84c3b24009811768bd05e4a70b2f40",
+      "ok": true,
+      "viewBox": "-8 -8 815.03515625 475.6892395019531",
+      "svg_sha256": "d1c3df769d8f796ecc556cb5cd18696f2022b30558a5bc1714b9db1a8a7b5246"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 2,
+      "line": 95,
+      "sha256": "c94a8ada90a3f7506f109c63e345df0c5f62ce0d21e69b2d9ce10b72b4d710d8",
+      "ok": true,
+      "viewBox": "-8 -8 1225.23828125 410.4525146484375",
+      "svg_sha256": "5898a4eede40e70545dd5f0465b308268432380c9f492813e44b6616612d5e7a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 3,
+      "line": 127,
+      "sha256": "753d8b58f6e0e5fdb6a2ebb5f896ca3390a93a9ffc904ec4066b1a6e08cb4ada",
+      "ok": true,
+      "viewBox": "-8 -8 636.4296875 585.59375",
+      "svg_sha256": "a12e64527fd87f4d639f88cb0e2f84da5d1597a9b00ec320b0b42646aba0cf7f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 4,
+      "line": 139,
+      "sha256": "ec69eb68e8d6c7440bfa43ba684bb77529b7ddcf1ef3797f3fb0ab9a7c57bf50",
+      "ok": true,
+      "viewBox": "-8 -8 1002.734375 144",
+      "svg_sha256": "9e5ef9bb59689342feb58d0074fc5a275d3189b18e8d41c0615678fdfeaa161e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 5,
+      "line": 154,
+      "sha256": "eefca0a8fa7a9ad7f8ca02a4f79e9b4749dc38ca99cfcc01df97b5e841ff0e91",
+      "ok": true,
+      "viewBox": "-50 -10 700 579",
+      "svg_sha256": "06b186486a7b043045d2defbc6749ed17735d4641e386966de884f8a96ac57a8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 6,
+      "line": 173,
+      "sha256": "da7e2f76d2ce4260ab4c08b138e1a447611d3860cc8a776267a2c726e21af978",
+      "ok": true,
+      "viewBox": "-8 -8 1149.90625 55",
+      "svg_sha256": "8feb4f9b2bc18e7b04fc4bafbdac19f450087c1ab0365786fbca9970fc059196"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 7,
+      "line": 213,
+      "sha256": "d78b4efea354bc33a5f42d9d5f1a6082efcd188652023714c1e6dca5fb73dfd1",
+      "ok": true,
+      "viewBox": "-8 -8 314.703125 623.609375",
+      "svg_sha256": "647a2c772149e5534a5f62e5ceb4b8347939655fa976c7c52172ea008402d902"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 8,
+      "line": 239,
+      "sha256": "40c3483042722a0d7eeab4ad7f879320c29f5436b953dc6f3e4179764853558f",
+      "ok": true,
+      "viewBox": "-8 -8 1230.40625 90",
+      "svg_sha256": "cd74990b889ea3d62682bc83776511cabc9aaa3cf00c8d7c185f600908f68af5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 9,
+      "line": 283,
+      "sha256": "8174903c932a4f0e6ce1813afdc810e270e698ad79c5ca70c16b4aff8ee459a9",
+      "ok": true,
+      "viewBox": "-129.5 -10 1045.5 607",
+      "svg_sha256": "8cf8b0505b448798f76b04d8d7fd5f17b6b5e68974d0b408d4bf86e898a41c3b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 10,
+      "line": 338,
+      "sha256": "5d8513e9a15745578571c11cf55ccc269644f15af08c532ef94ed7bcfb443198",
+      "ok": true,
+      "viewBox": "-8 -8 1116.15625 265.4453125",
+      "svg_sha256": "b01397c2f25e9c645c03e1cbe24e6333d534607de6972fbe27255b3d7292a10e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 11,
+      "line": 360,
+      "sha256": "563940617570f639aa89efc1986f8803c3c8d79423eaa028f8311d5ef2752f27",
+      "ok": true,
+      "viewBox": "-8 -8 1044.921875 155.921875",
+      "svg_sha256": "017dd36dff1e885135562aa73d23072ef9312f35f2d57d2b35f3e055e87aefe6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 12,
+      "line": 420,
+      "sha256": "04946afe6a44afd5e8aa9a0fa20447fd12ab63e823182099acef377d59650d3b",
+      "ok": true,
+      "viewBox": "-8 -8 489.640625 500",
+      "svg_sha256": "8cb0c84df83ef8207aa3ab161969d185d3dd472118ff00b62bcaf6f85f60cda8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/perconaPXC/technical-whitepaper.md",
+      "index": 13,
+      "line": 476,
+      "sha256": "412acab7b21ff11467bb10c3725afd60b63f1ae431e4a79e97635770ffc40de6",
+      "ok": true,
+      "viewBox": "-8 -8 917.890625 55",
+      "svg_sha256": "5f12c662605630b2afd3fd332292c1de52112db5ff171aa854b3dad11493584b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/development-manual.md",
+      "index": 1,
+      "line": 20,
+      "sha256": "c5fe44a5ca0b1df7784d4dfb7c0c4d72d5215be64a670b5ef425cda79bb2b90e",
+      "ok": true,
+      "viewBox": "-8 -8 789.6875 589",
+      "svg_sha256": "ad56104cd962b494ae36f1cc57eb694931068ad77415dd1974bb4588d4e458c1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/development-manual.md",
+      "index": 2,
+      "line": 92,
+      "sha256": "13af6e021346a739b1d07e4d986639014e29499221758351b2bcbc2d69798a87",
+      "ok": true,
+      "viewBox": "0 0 222.55078125 1136",
+      "svg_sha256": "cef88eb0917fcc812588cbf406da7f03e3199da9877f73f07a21858c3a7049c3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/development-manual.md",
+      "index": 3,
+      "line": 187,
+      "sha256": "28f4e279403b7196cd20be174c6e2781c45f8b427a834bb3958240c5f085de93",
+      "ok": true,
+      "viewBox": "-8 -8 223.015625 678",
+      "svg_sha256": "69a8696a59b6a77c3af38ca448c5862d63ab32684eac1492e2988df62fa24813"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/operations-manual.md",
+      "index": 1,
+      "line": 17,
+      "sha256": "b69bdca971ded879a5dd5dda54f1e34c887343db5f5b87a1040a3c777dedad83",
+      "ok": true,
+      "viewBox": "-8 -8 175.015625 589",
+      "svg_sha256": "4c33a9b56ecdc8688eae243487e1c405e39b398d094cf4aeb2809ea4fcda46b3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/operations-manual.md",
+      "index": 2,
+      "line": 1073,
+      "sha256": "7717bd32055da2e764d80a77a7883af65f711b6e40257e3c8596090f1eeae912",
+      "ok": true,
+      "viewBox": "-8 -8 1330.734375 530.015625",
+      "svg_sha256": "a1f52fde51a3c7cda6831024c73a1c7dadb1d193472973df56c7539b56642b02"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/operations-manual.md",
+      "index": 3,
+      "line": 1694,
+      "sha256": "fd7d82d88d42c7743a92803386e4288624680ea4c5817c173514207a788f2a9e",
+      "ok": true,
+      "viewBox": "-8 -8 705.046875 1115.34375",
+      "svg_sha256": "b0c26e6143abf7d39d6d49aac8a9f1042856078b1fa7a9e68558c77e7b5bde81"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 1,
+      "line": 18,
+      "sha256": "436d3260f1a9ac7703b0fe01d9703aa3509e503dbdbaae1b7c3afe24b1bbd98a",
+      "ok": true,
+      "viewBox": "5 5 800.738037109375 422.33428955078125",
+      "svg_sha256": "9ec794497a1e08f3dac67e10848cff55c260d43b7d556d38499f2dce51c171d9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 2,
+      "line": 61,
+      "sha256": "596e41484e2e7cd33095903e229ba85f9fd0ba42f97855924bbbe2cea9c62a2d",
+      "ok": true,
+      "viewBox": "-8 -8 487.5234375 726",
+      "svg_sha256": "bedc0a28c4402cc7673747c30adf89e97e4a0fe39b10e6bcde0dcbe982851dd1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 3,
+      "line": 86,
+      "sha256": "4fdbef24b3cd16cf863ceff7da2386c8ed08265f3a52e35d979c4282dd6f452c",
+      "ok": true,
+      "viewBox": "-50 -10 672 633",
+      "svg_sha256": "aefa3514ae0669781065a691611f1d549106e76e9efb15b0a27f0cc0b5c95095"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 4,
+      "line": 210,
+      "sha256": "ffc81060a2807a8f31f2da683685b1c889f21e57238707831903076b2d160162",
+      "ok": true,
+      "viewBox": "-8 -8 660.578125 322",
+      "svg_sha256": "f72116e6ce553eb40444c30e0fa30ae640fc02260bb3429ce034908e60d63c53"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 5,
+      "line": 357,
+      "sha256": "a6b0fcb904535f9afa878e5e2679b870a8b5e240fd94d6af5a49ae4e86101541",
+      "ok": true,
+      "viewBox": "-8 -8 312.484375 894.484375",
+      "svg_sha256": "e02ec390519ed9c85665223cf505939e99d216de819f08a8ac6af0d7ea5c776b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 6,
+      "line": 372,
+      "sha256": "ac96a07fb9d47493e637e4448eabcd9a71a0324bb4f5a30c26bad001700dd01e",
+      "ok": true,
+      "viewBox": "-50 -10 938 665",
+      "svg_sha256": "1042b627bea370f1ff00fcc87f82238b69f39b0e059679392ae029d301a55314"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 7,
+      "line": 405,
+      "sha256": "d5cfd152eac1f2771a35589363191197be84957880cce5c03eec5dac58565221",
+      "ok": true,
+      "viewBox": "0 0 582.36328125 684",
+      "svg_sha256": "69ecbbb0eb779ebdd4f41fc12b7eb0872fd0b9790ce510baee5fb8a48065c003"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 8,
+      "line": 437,
+      "sha256": "a9d828e2510fcf83a6879d74d3d5a1d9234d187e690c33c4ceb166d533626234",
+      "ok": true,
+      "viewBox": "-77 -10 948 846",
+      "svg_sha256": "53f0c68c1215975f4c9415cda6f91d4b98ed782a615ae248363c677313c3936f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 9,
+      "line": 470,
+      "sha256": "704a5ecd23b010c67a4e8e95afac62fa1dd8be85646d07e5d928b828a4d0bb24",
+      "ok": true,
+      "viewBox": "-8 -8 239.015625 589",
+      "svg_sha256": "ecbcc613a0d1390a384b840b5c6a309ab94389c8c19acc40760da17697318fde"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 10,
+      "line": 506,
+      "sha256": "deb80d5148ef8f10e95b73dc761230273afc35ad4907d1da251d9a7915d603fd",
+      "ok": true,
+      "viewBox": "0 0 372.15625 708",
+      "svg_sha256": "c282e48ed1588e143a449809a7a45420cbabbcce51ce2e26ad2efa6964fe0701"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 11,
+      "line": 533,
+      "sha256": "3e4012299cf599169098bd3d806653f052dcc62dea11638ec9cf1c9609f295bf",
+      "ok": true,
+      "viewBox": "-8 -8 623.125 1094",
+      "svg_sha256": "f2e3eaef0fd0770e67ea358c9b83240605719d24fb6375a7f1ad457167a19696"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/middleware/redis/technical-whitepaper.md",
+      "index": 12,
+      "line": 573,
+      "sha256": "fa436e8839ce0f9a675e3fbb0c4529fcc2109fa152c2253592dbbce7e5cee97f",
+      "ok": true,
+      "viewBox": "-50 -10 964 797",
+      "svg_sha256": "93fa40c98ce179e6fec17e368264fc0bdba1c97f7c8362f7f36400dcb0c066bf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 1,
+      "line": 96,
+      "sha256": "f86d0351c3a8420c1392626d1eda9ccff8802277de92f51f5e1569db4bac01d2",
+      "ok": true,
+      "viewBox": "-8 -8 271.015625 322",
+      "svg_sha256": "a1174b3e9595d8ac0cf266fd71e798c436048f6596b32eb4342518cb67141a65"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 2,
+      "line": 105,
+      "sha256": "4130800d6e50f7825ca2be8b52bda13f878a2646ca8aa57c2aa66684a1fb7125",
+      "ok": true,
+      "viewBox": "-8 -8 582.90625 411",
+      "svg_sha256": "abb42e13f30e71d9765ac3394ad51c248945132088ac617ef31a62981d7fd188"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 3,
+      "line": 140,
+      "sha256": "1ee3695843b46ab980d40f651d65134e13488b656eb8babe7b807213d53e2024",
+      "ok": true,
+      "viewBox": "0 0 770.0625 450",
+      "svg_sha256": "27588338a47c7e892d5cc89bf086e2a040fa1ee50bb5b2988930810286e74959"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 4,
+      "line": 162,
+      "sha256": "aaf4b3f0607be1b0a294a8ba53f2b9c31e99937defa096ae453a74d8d160daec",
+      "ok": true,
+      "viewBox": "-7.5 -8 330.734375 760",
+      "svg_sha256": "4dccb3053c844552d8e0e0056da2e033f63aacc4615e955e2b4f8c12b098957e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 5,
+      "line": 197,
+      "sha256": "707cdac46bef6117e45cd109124d3c0c507e3c24bb35876c741f4511b62f9288",
+      "ok": true,
+      "viewBox": "-8 -8 1213.15625 540.28125",
+      "svg_sha256": "1deae556f956cc071bdb205d14793ddb6defa7c3afc3c6934575d7c939561282"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 6,
+      "line": 215,
+      "sha256": "6d3eb8a1af17b51a2523dff1c6fa88768bd0c9bd818dd91be9c3afd3423017b0",
+      "ok": true,
+      "viewBox": "-50 -10 1193.5 707",
+      "svg_sha256": "c66f95e5584c29596d4a7846dbcfd80341d812291b4a6abcae2edbb798c7f8b5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 7,
+      "line": 1224,
+      "sha256": "01da94d5b369cf7a56ab28fc7c356c3991f1bea806135f8353e1d3324c62df5c",
+      "ok": true,
+      "viewBox": "-8 -8 1540.625 357",
+      "svg_sha256": "3c648c3c0b9f15ed883b9ac88b01f44ea82cbc88667d5389a291c7a4f7f36fa2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 8,
+      "line": 1502,
+      "sha256": "7b6ea4229b81449010458f46ab6c7b2c752e865fbfbdf96d7e8c8be162cba2f1",
+      "ok": true,
+      "viewBox": "-149.5 -10 1655.5 657",
+      "svg_sha256": "e399b1c0685d01597a53b0751469cf2cb9e8bc328860ed81d961b70e4f20ed2b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/operations-manual.md",
+      "index": 9,
+      "line": 2195,
+      "sha256": "0c74673022bef4e7ca20322202d776719780cfdf99175fb4614e52b0ce8b7221",
+      "ok": true,
+      "viewBox": "-8 -8 1148.94921875 1530.34375",
+      "svg_sha256": "5c0297f3cba0561252771f79ba8064b1ce9ad606d56c7ff649be2ab16b9aebe8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/README.md",
+      "index": 1,
+      "line": 46,
+      "sha256": "fea107159febe893a8a21e5efa0a86214428d4337a42e41ce0978f04e35cab45",
+      "ok": true,
+      "viewBox": "-8 -8 821.453125 233",
+      "svg_sha256": "eadd8403f1287a52fa1483d97820476187957f230acf130ce40a3f4a19abb84f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 1,
+      "line": 9,
+      "sha256": "41759ea63600c0131462812a0222d7e7e8b49b5093f23d77f896533f10f8943f",
+      "ok": true,
+      "viewBox": "-8 -8 1423.51953125 1263.53564453125",
+      "svg_sha256": "fe3a6c5b4b07d769b196dfe49f7cdd72e3d132ca95ef945f2081f839a057f872"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 2,
+      "line": 81,
+      "sha256": "7c6439caee6fa00721600b74291addbf6ee3956722e5ed4a56bb9547b1539c64",
+      "ok": true,
+      "viewBox": "-8 -8 1091.875 343.39862060546875",
+      "svg_sha256": "5c7d03ba78dd17b04e0a39fba4aa66f2e5fa2805cd6029e1e174f4681816342d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 3,
+      "line": 120,
+      "sha256": "48c83009e365315e07938e6e96b8a1af0a863d6f4a14fe7b4041571093902251",
+      "ok": true,
+      "viewBox": "-8 -8 838.75 544.71875",
+      "svg_sha256": "94437d109cebd33b6e27f7435207f177b797c644761ac96e7e6c3c9c20866a88"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 4,
+      "line": 155,
+      "sha256": "75e0fa263bdf03b25fc4ad16dcc8c4c1f686320c529860fbfd7e71bd4bf2d3b9",
+      "ok": true,
+      "viewBox": "-50 -10 1050 577",
+      "svg_sha256": "4a0eef73ce3277950e22d80a045fa2d60097a2118764371305819dd2a6129093"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 5,
+      "line": 175,
+      "sha256": "fb41f71899d0b1cac696b9a6445a36a1a96be87ac7e6fb2a2565a2fd91a0144c",
+      "ok": true,
+      "viewBox": "-50 -10 680 636",
+      "svg_sha256": "cff2aeb99c3a06f563f9ccc73e4aaa79ce1023f1b8db47a82e8144021aaf00d1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 6,
+      "line": 203,
+      "sha256": "827027663d2bdfaf27729d33adb1561ca3e1361d70c5e36562245cf0a3b70f6d",
+      "ok": true,
+      "viewBox": "-8 -8 934.578125 305",
+      "svg_sha256": "21e5767d1c8801d4c23ad9ac78867dc8910dfc6456ba01543cead90b0158e498"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 7,
+      "line": 260,
+      "sha256": "5b2b67c036bb1b38396c01c0d58ca3e7117a59beab5b15fc0b533cf8b99cd19c",
+      "ok": true,
+      "viewBox": "-53.5 -10 781 697",
+      "svg_sha256": "7b11d6dab1e76e56e051e3495b8504ebe30847eb71d60ccaef1ac34d0ebb5483"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 8,
+      "line": 288,
+      "sha256": "a85fb932e9ce55a8a0acc206b22fece5d549dba96300709e96ddd038c033c6ef",
+      "ok": true,
+      "viewBox": "-74.5 -10 712.5 667",
+      "svg_sha256": "de067b1fd588249d0507c0a8d873881383ddbfd988b1be254e2e7f9efa1f9c19"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 9,
+      "line": 373,
+      "sha256": "2cb069d3ee2d08a2483f679d8a6a8b638440996099863f16480b1d3d567bbae4",
+      "ok": true,
+      "viewBox": "-8 -8 411.859375 1616.28125",
+      "svg_sha256": "b250aa63507d388bdbbdf36e79ac676bbdba244684d50dbd08f3768b28e7dd2d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 10,
+      "line": 430,
+      "sha256": "776e5c868371ae6766a8d867b5342b85d7fc6ee187b8300a7f1618b018c5795d",
+      "ok": true,
+      "viewBox": "-50 -10 900 661",
+      "svg_sha256": "7eae305f2300a41341280809763d779b11c97b3165e3602d884d0a5640ccf583"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 11,
+      "line": 462,
+      "sha256": "15839fc56a159159e6f5ad15b1a52667ffd3238d6519a7764d7b10153b51bea8",
+      "ok": true,
+      "viewBox": "-8 -8 1009.1484375 386.828125",
+      "svg_sha256": "2c82a5e539a79c0eabf963d9eb23a215929846ce9c12bdd135a08723d99b542d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 12,
+      "line": 478,
+      "sha256": "c8012b397474d3243a995609f8d2142bc56c6f59f64a809bcd0d4147e8214708",
+      "ok": true,
+      "viewBox": "-8 -8 349.109375 322",
+      "svg_sha256": "58c87798e5ec7f913581e105a2932915bad149b8530244bdf03fd6cf6f1cbcd4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 13,
+      "line": 492,
+      "sha256": "278cf929f36bed3671da060622fb69b2323322be8147d7c00731a4f58811aaf7",
+      "ok": true,
+      "viewBox": "-8 -8 1454.46875 55",
+      "svg_sha256": "2348d870c9d129a15269edf71000b68917958c0740c80be4c0243890ac26c5c8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 14,
+      "line": 516,
+      "sha256": "19fd46cd176ddaf88e3761abecad225364458b0f5ffcfea2b79d48399348604e",
+      "ok": true,
+      "viewBox": "-8 -8 1234.75 144",
+      "svg_sha256": "5e084d523d8ea57903edb45bf517f6ca5b2a2645c0a0c1066a6ae31f1f3d19cf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 15,
+      "line": 566,
+      "sha256": "3c0857e68fb97785cf3ff54e74907c71cc2693a69e70b85236db8cb848948c5f",
+      "ok": true,
+      "viewBox": "-8 -8 294.76171875 1107.75",
+      "svg_sha256": "959dfcf78b1baa6e22ca59dcf87e9bfd416f870ef6d52869040ce2d550edf389"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 16,
+      "line": 585,
+      "sha256": "789ef0ddc5bb1f9bbd6d01bb4e2aaf7f052b86b3fd4889024ccdd0022ec6e9c7",
+      "ok": true,
+      "viewBox": "-8 -8 655.125 346",
+      "svg_sha256": "3e3bd6200cccfe828129dc2708603f91b7655ae4a2a749b768e8f2a73a46417b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 17,
+      "line": 631,
+      "sha256": "50489794c73ce66f1993cc269ffdd8be4cf8fd420003a601c91c9b5781cbf495",
+      "ok": true,
+      "viewBox": "-8 -8 1829.90625 243.828125",
+      "svg_sha256": "774ae469436082deecddb5b441c7bcef815825742ca5698fb1035605cd5079c7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 18,
+      "line": 678,
+      "sha256": "7007ef0a96b156250f1e8ec3d8094be73e0c7f3ffaa2b3472cde304aeaabd9f6",
+      "ok": true,
+      "viewBox": "-8 -8 476.02734375 1393.390625",
+      "svg_sha256": "ef2388e9a8eafd48319e3caf002291dffeb47c80f0be31cb92a46c4cf68cac75"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 19,
+      "line": 728,
+      "sha256": "00abe71283bb6626b2d14ab3ce7011755d00b77526477b52663c1b4b036d8ff9",
+      "ok": true,
+      "viewBox": "-68 -10 705 607",
+      "svg_sha256": "2ba8e99195d789d1568511b2913e5f5a24ae37c6696c678ae4f949f101bdbdf3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 20,
+      "line": 764,
+      "sha256": "9c108f3823b9d2c0216cbe545e9812e9725b9d48fe24a47a84cd3f472b1b5262",
+      "ok": true,
+      "viewBox": "0 0 567.5234375 725",
+      "svg_sha256": "bdce13ff71461c53300c5d3b63bdd13576f10b93efd749efb458849303950c07"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 21,
+      "line": 793,
+      "sha256": "c3ed51f5a745b0a48ee9cac07f2feeb8ef52a8ee6bdd0bc3434f34c3ee087be6",
+      "ok": true,
+      "viewBox": "-50 -10 909 666",
+      "svg_sha256": "894a5d4216752cc59f2aee955428b70c343d8da39823e9fae3f210c766e64f4e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 22,
+      "line": 840,
+      "sha256": "8580dfb7192245b461a499961e5352d6fa28099e53b98bfff6d6873e8e1a66d6",
+      "ok": true,
+      "viewBox": "-8 -8 762.71875 740.609375",
+      "svg_sha256": "4b45818b68193e466a420ddc95cc2eb58695edd2edcd755e26e6451194922784"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 23,
+      "line": 868,
+      "sha256": "b707f1a054b2b34e50296e8d110aebca12e29347ebb534da87c94982b4a3969a",
+      "ok": true,
+      "viewBox": "-8 -8 1994.234375 1387.78125",
+      "svg_sha256": "53579107eec3e125d3e749c9e28e03a80acc35bc8d10c2eda99bd73ad8efefc5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 24,
+      "line": 897,
+      "sha256": "36b5cf593dd52e4d82bbbd92675112714ca5d1ced2e48707376df1a0a3627001",
+      "ok": true,
+      "viewBox": "-8 -8 762.71875 1593.234375",
+      "svg_sha256": "34fd5bda7908defc2e83ddb4879b2f95b6535853e63499a07421ce07af8f0b5d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 25,
+      "line": 924,
+      "sha256": "75945aa8ddac099609dd11a6ed5a91e164b7706aba53817ad8aa8427c41962f7",
+      "ok": true,
+      "viewBox": "-8 -8 1297.484375 272.1875",
+      "svg_sha256": "ac9bf3f505514bda651ad8be9b1360e78f34e733bc8abe23c7bfe269a469e1cc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 26,
+      "line": 945,
+      "sha256": "8e91a3c11b9bc441223a389ee048235d56f85b979ead973f759b05b256138b92",
+      "ok": true,
+      "viewBox": "-8 -8 520.21875 370",
+      "svg_sha256": "5ac01edd32a321998bb0d982f95d3294d8cb709facfc3dc324bf623e2c4da93d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 27,
+      "line": 966,
+      "sha256": "70090a881715def3593f1d8300979f591191933479048367975a5025bb23ac6a",
+      "ok": true,
+      "viewBox": "-84.5 -10 1301.5 723",
+      "svg_sha256": "a650d5fc5545c0fae23134e9a4ab16d10d775ac33e1ef2531a0fc899dfdaaa02"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 28,
+      "line": 1005,
+      "sha256": "6262ea0da9163f7cb89e35667c4317e4889f84d8bfccf2f97cce89d0c06ccb55",
+      "ok": true,
+      "viewBox": "0 0 431.11700439453125 708",
+      "svg_sha256": "91da2c5d62bc4c84968f2414eab1960f01bc2050047554a2d6ac7461611be482"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 29,
+      "line": 1024,
+      "sha256": "11aa63c9e7e16ccb2889e8a12487384fa816450f06f9cea319d59508c6eaaecb",
+      "ok": true,
+      "viewBox": "-8 -8 649.765625 160",
+      "svg_sha256": "5e6ff6be3c76de8024fe0d05f253b34c09da13d38d1835b308761814a56c9b13"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 30,
+      "line": 1065,
+      "sha256": "1ed9657ac5d7c92cbfcaec6cbb8440c040db9f1f239c4c6778a588c99d34504d",
+      "ok": true,
+      "viewBox": "-8 -8 866.390625 233",
+      "svg_sha256": "aa2c0331ef2bb87ed458c4f7364b7b86744c946f2328ff3c195531c73649cef3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 31,
+      "line": 1096,
+      "sha256": "e0043411362050480cfbc780b5b5b6f6cefd8ea7e81808382d81573c2a4f288c",
+      "ok": true,
+      "viewBox": "-50 -10 1068 1042",
+      "svg_sha256": "d8981e0b9211063f4bb585ac791e5838124ffa494ecb89b1878527a65a248b44"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 32,
+      "line": 1131,
+      "sha256": "f118f9d1ee2849cffe86282ac05c26a78d82962ea2fb0d90ed65341d281b4422",
+      "ok": true,
+      "viewBox": "-8 -8 361.734375 411",
+      "svg_sha256": "ae074f908c378ced654f17887c14f648cb4dcd6e43fe1adf8549a699e0334604"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 33,
+      "line": 1144,
+      "sha256": "fff83073f8fffae3b859d76203687cceb6917ca234dcdeae136f7afccedd846d",
+      "ok": true,
+      "viewBox": "-8 -8 1095.1015625 470",
+      "svg_sha256": "855a46260f85c39d57e7660c34e80b168bde8dcf866143d19a5a2ea439d80634"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 34,
+      "line": 1187,
+      "sha256": "a2e6b162e9096e4f617e3cb995747f27c6ab7ebef9c30a6a93044f66962e2883",
+      "ok": true,
+      "viewBox": "-8 -8 610.1171875 455.21533203125",
+      "svg_sha256": "53347bd524168c09f607fb03b751022b47c56827cfd46af9211f4eec7e532fe7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 35,
+      "line": 1208,
+      "sha256": "647869a741638cb55cdaf068ad125b5efc74a62e6426e7c90b4d0de146abe57c",
+      "ok": true,
+      "viewBox": "-8 -8 619.9609375 370",
+      "svg_sha256": "aa26a756a67412efb196d830dc76fc60c616ef282a1a71c4f266992d5ca44d2d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 36,
+      "line": 1252,
+      "sha256": "785d235df79d90ee2315c66aed48ed4f35a0d47ed9c8fe77380072d736464627",
+      "ok": true,
+      "viewBox": "-8 -8 636.015625 415.5",
+      "svg_sha256": "565b63145ed0f10f3c98419a131e1f5b5fb513e83b1f325f20f4d7c48342b0f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 37,
+      "line": 1370,
+      "sha256": "bb99846aaab8caaede6b4f7b014fe8473d27a9bd99dda1d17f72c195f36dc538",
+      "ok": true,
+      "viewBox": "-8 -8 685.8125 346",
+      "svg_sha256": "abeceeff01987539a06eef317a72022827d53df7d3db959e074bb8a27631b42c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 38,
+      "line": 1413,
+      "sha256": "95a3521f92ed2de377aa12f965e7a945b7795efe3b65ba597c252c5cd661fd50",
+      "ok": true,
+      "viewBox": "-8 -8 367.60546875 1051.375",
+      "svg_sha256": "cbb0886b640f20efb7406bcc47826af3b813983b5244de08c46c6127ae8177e5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 39,
+      "line": 1447,
+      "sha256": "96f846875c1e28eb7464f05f7ffc712dfccbec42356f45a2c8775c28f7e787a7",
+      "ok": true,
+      "viewBox": "-8 -8 1045.703125 55",
+      "svg_sha256": "edaec1d461948a5146c45cfa02bd83d08134f40699fef62044dcf8cb47b6d93d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 40,
+      "line": 1462,
+      "sha256": "dd5fe021c9e5fedc094bea1b4b5335c1dd8687343aef991d169a41e0420d6f28",
+      "ok": true,
+      "viewBox": "-50 -10 1197.5 723",
+      "svg_sha256": "e4c9b52e6e16a5ecd3f57b1e0f04762027880aee9d9fc34a5658e71dcee23ca5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 41,
+      "line": 1482,
+      "sha256": "1b85416a2c596aef7ace58b77d1e18977366feb4d1a211acf3ad50eb2220c2c6",
+      "ok": true,
+      "viewBox": "-8 -8 549.46875 1266.3125",
+      "svg_sha256": "c231f25f7e343a365d6dc7b402068f94b0b091e227a817725a3aaf97cb9d9080"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/01-architecture.md",
+      "index": 42,
+      "line": 1571,
+      "sha256": "9bc1abde8c8c07cc0a9aac172311f2300da39326d47317d0f8ac81be5f0923c8",
+      "ok": true,
+      "viewBox": "-8 -8 2003.8125 308.09375",
+      "svg_sha256": "082d4a2e197d6f7ae0747e3c10d12a75c448f96313a95dfd3ee6de591429e354"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 1,
+      "line": 17,
+      "sha256": "7f0bdded9b8260d445160379e5ec62b076e5d3bbf1b89772824403bbf0803047",
+      "ok": true,
+      "viewBox": "-8 -8 1677.171875 179",
+      "svg_sha256": "3a098f89271ff6c230c9c2f18ad0a4383a2430a96881f4bc9968f0b87647103d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 2,
+      "line": 44,
+      "sha256": "224e39d6b012a795a28624cd704010f4d75ab5f5d06322a4560189ab2749ab13",
+      "ok": true,
+      "viewBox": "-8 -8 439.21875 1113.671875",
+      "svg_sha256": "6a6498a67f87ced8c56937a868aa408bbb8189a9d62efe67d00ebd65feea8093"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 3,
+      "line": 95,
+      "sha256": "07cc2a7d72253632ad65dd24816bbb36582d3a3b55b12a0856cdefedaa089130",
+      "ok": true,
+      "viewBox": "-8 -8 491.49609375 1265.53125",
+      "svg_sha256": "dfbf910a9c003c4d8d2fb9caac1f09953dde2be390a771268e4aa10d0d1b0ec3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 4,
+      "line": 257,
+      "sha256": "354c397790144b8e8dc0eed5312e721ba980baad05fbf23053a346c807bce5de",
+      "ok": true,
+      "viewBox": "-50 -10 1241 519",
+      "svg_sha256": "1a8a534e6a4341f3d821fe0969257aaed261363d5ad7d3d05fa8e7c2b2abe057"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 5,
+      "line": 332,
+      "sha256": "a1b14a64f267173231a8cc678683511e421d3709376f2cf5be0dc24596b71279",
+      "ok": true,
+      "viewBox": "-8 -8 935.546875 411",
+      "svg_sha256": "58ede1f1a5008bddc12d89ef3f704a5addcbb0964192738350eb77b523676175"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 6,
+      "line": 424,
+      "sha256": "6e3228f3ce3f41d992d9e07751acf606cc503cef3002f21529ec547ebebf02f1",
+      "ok": true,
+      "viewBox": "0 0 450.9453125 748",
+      "svg_sha256": "5f1b126b48a81ccd791ad3dd701674d4e345bb95f0c60e159ad6cb5b27705ca8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 7,
+      "line": 461,
+      "sha256": "3e0d9b1b64cc7d959ed8dafd25951b04d31ff756da553c8d7018cd4505028dc2",
+      "ok": true,
+      "viewBox": "-8 -8 617 745.609375",
+      "svg_sha256": "4c22a328c6091241dc3db29ae86b40195cf5d9546b229c668d04b7becc9f4578"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 8,
+      "line": 545,
+      "sha256": "165089c5abe3d3dc632efcac799efcae6e4302a62ad1b85f6ad9db483b20aa6c",
+      "ok": true,
+      "viewBox": "-8 -8 609.703125 184.5",
+      "svg_sha256": "d8d1e918abeae51f0942ccaef0ad0116ad2938a4985dca7bb1de8642d01a2e2d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 9,
+      "line": 604,
+      "sha256": "ebd340357125a61fd6d7aaa016dddb1fb426ad231bf87106994f459deb2d11f5",
+      "ok": true,
+      "viewBox": "-8 -8 748.859375 1363.34375",
+      "svg_sha256": "d336bca0c4b542bde3f9c0df8201126e894fdc3cff3564f4c70e1e06c2cf4768"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 10,
+      "line": 679,
+      "sha256": "e2bdeac0a19c0d76a3d071bff47b9ce3d8465f6e6b0114afc7b86e250b4d923e",
+      "ok": true,
+      "viewBox": "-8 -8 707.921875 233",
+      "svg_sha256": "9bae9f255f30e2ad79438d5eaa5d8acb5d4290d7bfffe42f8b536945d859cbd6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 11,
+      "line": 704,
+      "sha256": "c96ca4780fa2796bda69df2d8cdf59e05951a7d62e3db5f74fce0104d24b1bc6",
+      "ok": true,
+      "viewBox": "-8 -8 422.37109375 1233.203125",
+      "svg_sha256": "64dc2791fa3b8ae67a51ac4e92e9952b56bbbaee371a9ae753b6c89e69759f75"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 12,
+      "line": 758,
+      "sha256": "20afd6ed1189d32af20205ff0be1ce9a8a23e04fabc3b522eeeb7c50f0727249",
+      "ok": true,
+      "viewBox": "0 0 336.58203125 571",
+      "svg_sha256": "94a258c7e06e10f7de70c9a69cfa059802dfa0676bab717b5a06fb10f1febdf7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 13,
+      "line": 820,
+      "sha256": "f11a4b9b3ab78122b70b82694a9eef40719058978f3cb51930ce18c47ed0cde3",
+      "ok": true,
+      "viewBox": "-8 -8 478.5 332",
+      "svg_sha256": "7fa46b5c0eed1421395a41cd68970dcc3e9b57cf727e7b11dff87d7d9b8a9b05"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 14,
+      "line": 875,
+      "sha256": "981b3efd813e5e4d6337cf14379f294520af7c8045620f06a9ef2a87f6adc703",
+      "ok": true,
+      "viewBox": "-8 -8 459.65234375 1010.453125",
+      "svg_sha256": "cb5edd61290724ab5c990f3b952c185be52e057baf3155cb864310b0630cab38"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 15,
+      "line": 891,
+      "sha256": "f0688a3e33491735fe272375c59a8bf2266fca99afd00bc4ad0139b26074d066",
+      "ok": true,
+      "viewBox": "-8 -8 1444.515625 55",
+      "svg_sha256": "6ddabd25953d699b19e1fce42d04153d2e7ff2802125bcef5b363bc921ab7111"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 16,
+      "line": 926,
+      "sha256": "b2ceede0750624bbcf44557610b2957adc3a832d7b62da8724e7d897ac42ae57",
+      "ok": true,
+      "viewBox": "0 0 189.5859375 748",
+      "svg_sha256": "0ac840b6892c5bcfae9a16e373ba353887908d353935bfa4e3a7da5df1ecce0f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 17,
+      "line": 950,
+      "sha256": "8a9690b41b98dce5bfddbd3644310db6674aca71d26f8ab32904ce31368bb546",
+      "ok": true,
+      "viewBox": "-8 -8 230.28125 678",
+      "svg_sha256": "91f0a6eaf73a3046f9034aded5d8d5f9a7fb3d0fec3a2f91b257209db188ad70"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 18,
+      "line": 1041,
+      "sha256": "2029dbcff13dfe3f91fd36c7163815f6a66ce2b6e800e1a64e0765721fbc45f2",
+      "ok": true,
+      "viewBox": "-8 -8 1940.171875 55",
+      "svg_sha256": "e1c9915f112f6898c98703673b6063d17d307572f1d8d592298a38cb8c38da56"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 19,
+      "line": 1095,
+      "sha256": "44b8b9568e8b78b84e694af808c6b46063f18727573b09ab615577afc0b5d599",
+      "ok": true,
+      "viewBox": "-20 0 275.03125 345",
+      "svg_sha256": "0f1b39aea2645b7f2d0f904df4e1878b7af6e9a8951e3cd2d419aae4dff243e3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 20,
+      "line": 1132,
+      "sha256": "52ed9dce39b8c7d087476dae273f6b56ef7553dafd8ec1b624a7517b3963b17e",
+      "ok": true,
+      "viewBox": "-8 -8 759.578125 164",
+      "svg_sha256": "161d893e4fc4bebd6de7a1882ec9bdf69f8e60451cb27e266a92128f7c4bfc4b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 21,
+      "line": 1193,
+      "sha256": "86bb2cbdde7c102834de9c671daf4f6993c104365b4ace8e7afba9e4a3056e0b",
+      "ok": true,
+      "viewBox": "-8 -8 322.5625 500",
+      "svg_sha256": "3219523c590b2d53bd93a45dfa6eeaeaf08c01ea284dfe6d9304f65d9f910745"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 22,
+      "line": 1275,
+      "sha256": "2d05b325f197e0bf9ef6d1c26033d835705b796f3ab7028849829b26d88183da",
+      "ok": true,
+      "viewBox": "-8 -8 798.6875 253",
+      "svg_sha256": "370b30ff9f2bcc1b2b45c1d393be017ac5d821be025510d956f65a8183827dd0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 23,
+      "line": 1410,
+      "sha256": "3b3d789552859b3736643dc4e967f0284626c98b502aa5153ddbbc3d26173782",
+      "ok": true,
+      "viewBox": "-8 -8 509.734375 591.984375",
+      "svg_sha256": "718865944bc33670b827a927332d12ebaaaade4c4f4b0fd74c09f9449b6caec7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 24,
+      "line": 1455,
+      "sha256": "fecb8f2b06bf4f0e3569226b2975f11ca60f264a946361e527cc51444202a453",
+      "ok": true,
+      "viewBox": "-8 -8 620.125 164",
+      "svg_sha256": "aac229bf88ac04c07c31e1eb84cb8aa35f4fa645326ff5920d22ca54401b81af"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 25,
+      "line": 1522,
+      "sha256": "e9eee66bdd057f0328a2f1397a538f8ec1eb43d642cde25dcb98309f230e157c",
+      "ok": true,
+      "viewBox": "-8 -8 876.90625 322",
+      "svg_sha256": "cbfde4a375a6e5c5f1472f9396a5d712822bb411dfb61493d239c26995b16259"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 26,
+      "line": 1551,
+      "sha256": "b789949f0336679b6b2356e1d592deda4a892501df20519b236f7a2b7b9655f6",
+      "ok": true,
+      "viewBox": "-8 -8 977.171875 322",
+      "svg_sha256": "84f8e819c9c96e638d7768155d05486d9727a19e93015376ec1863cde3fe7453"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 27,
+      "line": 1767,
+      "sha256": "abaca22d51e3bcced2c7b82846a24313f23b017b4e636a97fa19f50a4dbb9f78",
+      "ok": true,
+      "viewBox": "-8 -8 876.921875 342",
+      "svg_sha256": "2648d1aacd9e6136ff33849837ba436a3e922e6f2c0e3555cf130201f69a4954"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 28,
+      "line": 1814,
+      "sha256": "3d0f0270b3b18f27a70a8724a8878aa6f7702ba697d1855641094942fb867c7c",
+      "ok": true,
+      "viewBox": "-50 -10 1050 693",
+      "svg_sha256": "120ab291f8c8bd410cf202144982e1f594d452fae67f5c098cb0bbcc4b7868df"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 29,
+      "line": 1869,
+      "sha256": "2825738dc6911bb1908fda5379468c05db2bb5df5ff56565d1ba18b0f83d25b5",
+      "ok": true,
+      "viewBox": "-8 -8 713.3125 144",
+      "svg_sha256": "3fc0f5e8d8f2a96eafeae63e90c4d4ab55e6fdf6f85cf105224e771891584f23"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 30,
+      "line": 1929,
+      "sha256": "cb199879eb1167fc8e01a063f66c7a63ffcf13fe92a40d8c8806881db97d1c60",
+      "ok": true,
+      "viewBox": "-8 -8 649.953125 154.5",
+      "svg_sha256": "0b598042aaaa7e90387f461b762d24b49125d48b5ff0db721cf5fbfd8a76c663"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 31,
+      "line": 1951,
+      "sha256": "0458ce4c0b04472686fa1175be6bdbb6a16267ceb44e701efe4c38a163964e72",
+      "ok": true,
+      "viewBox": "0 0 714.4921875 458",
+      "svg_sha256": "09dfaf4c89ef646f00d8e5b988a838776e92e33c26afebd6916a3ea6acc185c9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 32,
+      "line": 2022,
+      "sha256": "37c28d2aeec6ed9696c426a7ce16826ab426b93d6eeca9d26e0846a47705f70a",
+      "ok": true,
+      "viewBox": "-8 -8 242.75 678",
+      "svg_sha256": "1ed553451268e5bbbffc4b370d3457f8e44340f47c7ee5c362f237ae6764b6f0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 33,
+      "line": 2058,
+      "sha256": "df9c9ea062231525541932ea7871bd3b41f4c8a1df91a22f5f709b6382db671f",
+      "ok": true,
+      "viewBox": "-8 -8 912.828125 243",
+      "svg_sha256": "5af093697900e11adeb0e4972fc47fe4e330f1b80ee31230c9814c63e646f721"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 34,
+      "line": 2162,
+      "sha256": "b686ff6d73d22194085893da10046b2ae7bc7ca107e284402f4ba59b8ebae01e",
+      "ok": true,
+      "viewBox": "-8 -8 860.421875 233",
+      "svg_sha256": "378548e4e5efba8139375de64f4c01e55e95a6c60f314124dbfa91085d5ca431"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 35,
+      "line": 2251,
+      "sha256": "d012830e7f51ad05ad986f22b88777fbabe9f88526a8047b8facf6418078f839",
+      "ok": true,
+      "viewBox": "-8 -8 1048.921875 55",
+      "svg_sha256": "3a39c0ad6420e94ea86250ceeff9ea6b986827ce04fdd4b876b5fa96a4b3b9a5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 36,
+      "line": 2270,
+      "sha256": "a9a3bc30e5e32fbf795e8dd9ae8136551b5dbc30c7c028f237663e7fe5b8ef4d",
+      "ok": true,
+      "viewBox": "-8 -8 350.09375 541.53125",
+      "svg_sha256": "a9864b900ea7ef7c9e2522d6a46ba239d7e8b61e05a072cca0ae536a85f6b1c2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 37,
+      "line": 2337,
+      "sha256": "4a3f21864c742e708bbf4fc3e87b8f96332b476288da7d2f91b67cba99317fdc",
+      "ok": true,
+      "viewBox": "0 0 712.125 409",
+      "svg_sha256": "6338333cae9f8726533b6b0155b4e70b61cd81e36c2e8b4ea4378778c6aed0ec"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 38,
+      "line": 2353,
+      "sha256": "c0d84f207950f0f8c0d08c9e199032468c3b0c45a45dd9f65fabf9fa34311805",
+      "ok": true,
+      "viewBox": "-8 -8 568.2578125 1043.484375",
+      "svg_sha256": "c86973f506d8ddbf62e51cd5eeadf335b09c2266cbcc456c04b595b1f344e0ac"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 39,
+      "line": 2497,
+      "sha256": "4321375306c37cc2f7441a0c83061f0c52e44341f7ffc622fcce69d087c9843c",
+      "ok": true,
+      "viewBox": "-8 -8 834.28125 114",
+      "svg_sha256": "b3f3aed94fdc3bc3edd49aeb74cd7cf6291b9ddb99243e8c43cecfee8c09a4d0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 40,
+      "line": 2514,
+      "sha256": "64c029bcaf691fc202fff13494129e0dd3a55f549eceb358802857350306f16b",
+      "ok": true,
+      "viewBox": "-8 -8 639.95703125 1447.375",
+      "svg_sha256": "77897eb34584b34432812cae3f0a7c4eb4a0163aab488187ff461ab0e49fe362"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 41,
+      "line": 2671,
+      "sha256": "056705471cff37db27d084fea9507caac47d47e85f67ff2ebb507d8f0e897821",
+      "ok": true,
+      "viewBox": "-8 -8 273.53515625 865.71875",
+      "svg_sha256": "7f0c6d2f2bb5efff020b789bfec39026cdf184d5d5e0290f1dfedc08bfbc9a8f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 42,
+      "line": 2705,
+      "sha256": "50f8b6c66238fa91cdebb8e8ad041e257705cbfc82ea1dd0bd3227a1edab5136",
+      "ok": true,
+      "viewBox": "-8 -8 1824.625 55",
+      "svg_sha256": "1ed86afd02b29c381db50579db4fe0dcd9ba493420185126400054b9a2de719a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 43,
+      "line": 2785,
+      "sha256": "a2cfbcce847098c52cbfd2a71f8ac2ce7594960eb7fcbebf661f917adad65d6d",
+      "ok": true,
+      "viewBox": "-8 -8 389.515625 868.59375",
+      "svg_sha256": "f6300172f2d27028860e09fc16cc1653596ac4dcb36387ea6f03ca070bf18a9e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 44,
+      "line": 2856,
+      "sha256": "af43b45b0915b8dd349d9cb3e983abb99defead1af8f89ea23e04a5a1e39d002",
+      "ok": true,
+      "viewBox": "-8 -8 684.05859375 1731.1875",
+      "svg_sha256": "967a5e9324fc02413fcf159fcf20a8e6236af514ac28f8c206d2c89d781788da"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 45,
+      "line": 2892,
+      "sha256": "ee89a17ba614d6f389b59b406b6aaf973eced57b3a4fa8344a438a52ba6fe12b",
+      "ok": true,
+      "viewBox": "-8 -8 1891.875 55",
+      "svg_sha256": "8767ff79cd0b0787df6d4985fb7a4f49cf46e6b42191eff4406fbc46f169f5e1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 46,
+      "line": 2922,
+      "sha256": "c827bbeb36ba3e63754c135c8c54a9346a1ff3acb2975fb6f096f02af919731e",
+      "ok": true,
+      "viewBox": "-8 -8 176.65625 678",
+      "svg_sha256": "e6083ce6b1cbe83b0d2a7bae380e1c26f9d98cf678266834bcbd45f0d3b773e1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 47,
+      "line": 2967,
+      "sha256": "cec4e51794ec7345ea92bbfd7d62539446994aacbb9a2f8829ab5441b236b986",
+      "ok": true,
+      "viewBox": "-50 -10 1217 636",
+      "svg_sha256": "5fadb3c3f469cbe8548df5f1ce78ce48bdf395aad4927c04447e800f671317e9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 48,
+      "line": 3001,
+      "sha256": "edf4f177f6b0faed063a28a57d9bb0fa12ec9c5dfa58e02445b6a44dbb3f13b4",
+      "ok": true,
+      "viewBox": "-8 -8 427.3984375 411",
+      "svg_sha256": "0130ff29e62ee25716f29bc583aab11f22ebf39281a348858e16b761992ac774"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 49,
+      "line": 3031,
+      "sha256": "f2f66f0402ded86f50f8301595538533d0a91f6ee2533b1fd7cf59f84d1b0240",
+      "ok": true,
+      "viewBox": "-8 -8 398.2109375 1177.03125",
+      "svg_sha256": "cf666ebab97050ed9100be4db5aa615ebc589db606b1f7d13b7ab8d3ac295b79"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/02-cephadm.md",
+      "index": 50,
+      "line": 3057,
+      "sha256": "9334cd6d0df1e63348b6ac9a45843cc079e0e78df7c0e620927809981df805e2",
+      "ok": true,
+      "viewBox": "-8 -8 1664.765625 178.796875",
+      "svg_sha256": "7a565604eeb9e007da4efe2009b0339408c5a90170730846fe0dd3cc41ca31f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 1,
+      "line": 9,
+      "sha256": "d2d3765c71a6bd1a5909fde20615e14f9204eaeda4e0cf4d2658d84c92c2fdd6",
+      "ok": true,
+      "viewBox": "-8 -8 838.1875 238.5",
+      "svg_sha256": "7451640a3f34728f096faa51c72d00847e2df53954a50f1f59a5e0387ed9f3e1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 2,
+      "line": 41,
+      "sha256": "0928d62e9332f785bc8771718d9add3d8b5cb9493ce73cdb9d93395b0335c55f",
+      "ok": true,
+      "viewBox": "-8 -8 443.21875 281",
+      "svg_sha256": "1f88e0d742df8226b3f42d3427317f375ee107e24c1cb144f8efb03d62b48620"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 3,
+      "line": 109,
+      "sha256": "3c591fff05c986d31b64f06686a22f6967d8f6cf5d480e9e7bff5b7c57846031",
+      "ok": true,
+      "viewBox": "0 0 483.9609375 523",
+      "svg_sha256": "dfe9c6d150152f692a577e0a28e8207ff47e154eb30e414329341fe8de34103d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 4,
+      "line": 194,
+      "sha256": "200e5fd5766956de4eb229e6a34089f055665aaebeffa32224f6b921e02bcba9",
+      "ok": true,
+      "viewBox": "-8 -8 594.484375 233",
+      "svg_sha256": "5fa929f74fc1aa088831dd0288f5c7851a42a825d4363daaf98fae0186318ea2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 5,
+      "line": 231,
+      "sha256": "5e0f23dbc12f4ec846727fda5a8897ab7562355d04c9333cd4ee15831399cb0b",
+      "ok": true,
+      "viewBox": "-8 -8 797.9609375 1142.046875",
+      "svg_sha256": "45661fbad1ba4800ace7d464f62bd32c379ba4c71461186d1b059b0c3705aceb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 6,
+      "line": 251,
+      "sha256": "35d8f39ab84283c010f665c7c93a53aac3e1010c01b6c9ea7f2d27b3d2e9b218",
+      "ok": true,
+      "viewBox": "-50 -10 888 577",
+      "svg_sha256": "850a7786bac4a12c8a8a3f2e93da98b0921b726a786103e15600c68c45bd3468"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 7,
+      "line": 508,
+      "sha256": "39c2824d2af8da6e4d9ba064a563908a6fc29a71d0086a9fe292f05c88831c25",
+      "ok": true,
+      "viewBox": "-8 -8 906.875 730.296875",
+      "svg_sha256": "e8c42afaa4cecd01a65d830ea2769d048a3471a2f1231de07267c240eec5bc78"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 8,
+      "line": 603,
+      "sha256": "b7ded83f888c45b91fefdf6a279f8c750d167d2eada06b054b8169599daa61c0",
+      "ok": true,
+      "viewBox": "-8 -8 1475.25 79",
+      "svg_sha256": "bde6de4d93d0f6b1f803657a10d937308500ce69574eda7add2172e37ca75a7f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 9,
+      "line": 622,
+      "sha256": "314717a5958beddbfd063d4c257bd9d7f93016e4945fef62e8967bcf743b9c07",
+      "ok": true,
+      "viewBox": "-8 -8 1206.875 55",
+      "svg_sha256": "bb80aeb2cce1b71aae3370df2e67c61e8c47fe079e187e1f87fe9fc62ccb0e1e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 10,
+      "line": 655,
+      "sha256": "726e55a14236f8f50b9585db23f31f976159667db8b9476562a45e40ce439a83",
+      "ok": true,
+      "viewBox": "-8 -8 376.03125 818.96875",
+      "svg_sha256": "35e8f65aca29b9fe8027ae1cb6e775512788e28477f78d832c35fa61d77d9d5f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 11,
+      "line": 715,
+      "sha256": "3017b8dabb3e0d1aab7e5342a6dd30dac97b9dcb695fa433366c7a8578c1e1bf",
+      "ok": true,
+      "viewBox": "-8 -8 481.89453125 281",
+      "svg_sha256": "45cef07fa93534b88a39779ca8e28c42dba6a73b64e24499346c82bbaf59130f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 12,
+      "line": 746,
+      "sha256": "84e6241ea678abc3cb8e398c2ff22212f06f3505bd2000ef836e932965a7681d",
+      "ok": true,
+      "viewBox": "-50 -10 716 403",
+      "svg_sha256": "96e82c6b5b8315cfa534d8296f0bf5fe09cd893c796a1183ce73508823d3d049"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 13,
+      "line": 784,
+      "sha256": "2fdd05f8abe9e57c46e11682bb3f8fc10f2464a4e1354b73eebf629856d040c6",
+      "ok": true,
+      "viewBox": "-8 -8 1152.84375 144",
+      "svg_sha256": "85b4b3c67ee57182cf57e6cda6f2e6d95c4f83bc86f26daa72a79a30456af432"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 14,
+      "line": 825,
+      "sha256": "a8e9dd277f6d5e5e514ebf73a1e390efb3f1942d5f1ba0474c40cd28c816caf1",
+      "ok": true,
+      "viewBox": "-8 -8 1402.921875 55",
+      "svg_sha256": "2201d62ef4c84dd1492a75a67db86b1df21c418f30a321491b42012d1b0062f5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 15,
+      "line": 851,
+      "sha256": "4637ca8fb8d44abbc79a15fc040cd55c0912cab947f7f36b1bed18d95464c8cf",
+      "ok": true,
+      "viewBox": "-8 -8 412.3125 866.453125",
+      "svg_sha256": "0746a666a8c203d71edaa67de49fdd17a1e29bbdec45456da771b566d69a7e57"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 16,
+      "line": 903,
+      "sha256": "959845333f2bcbe9f57b2b27e1c8c5ac7f9d9253e54ece6a4c4ac5056e9630ce",
+      "ok": true,
+      "viewBox": "-8 -8 1462.8125 55",
+      "svg_sha256": "de293501522e56789fc6b475dfca0ea75278e66e05b638ac811c9b37a0e52fbe"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 17,
+      "line": 959,
+      "sha256": "6f17e0a777317ee87b92b4fe2ab54982d39aa446367364ad4620d62c596794c4",
+      "ok": true,
+      "viewBox": "-8 -8 1233.96875 79",
+      "svg_sha256": "93f6d19ef6e355f3071a62ed33c2b52f57affb8149dabd38c7438dc8a67cf45e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 18,
+      "line": 981,
+      "sha256": "5569f3f5ec681f66aa78d685f8ad988473a0ff9bcc230ef3e55872f0ff8d968b",
+      "ok": true,
+      "viewBox": "-8 -8 516.25 837.34375",
+      "svg_sha256": "601a4f470cc28fb5ff946e0afe6ef8f3ff20d2ee201b4d9ea370264e3100847d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 19,
+      "line": 1054,
+      "sha256": "4ad9457bd6080af4b18cbe87e45dd47b91dfb80eb60d2870a533e3bfe8e2111e",
+      "ok": true,
+      "viewBox": "-8 -43 987.703125 179",
+      "svg_sha256": "70225da5388c6e37c2897b2be0a4866a5cdae10b42d07b632678451a32d8b455"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 20,
+      "line": 1084,
+      "sha256": "70147fe5c857ab44c5fe13e65ef24d54e57d68fc1f86b9bcc80c7764d0bb0c37",
+      "ok": true,
+      "viewBox": "-8 -8 890.171875 322",
+      "svg_sha256": "d31da797695ecf0dffde351eb9fc0733b0da7702bf8f753f500a55d72af3aa3d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 21,
+      "line": 1145,
+      "sha256": "aaf2ced6a8c74ce6ded3461beb34d3c6237e4e5d9ce5ecd1b8c577bde79f4d40",
+      "ok": true,
+      "viewBox": "-8 -8 303.5625 603.015625",
+      "svg_sha256": "0d81d7713deb47d07461093318702814b4eca1b6bca00d5044e2a36a3e752e33"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 22,
+      "line": 1186,
+      "sha256": "e9ec8bed94e5202c77920ad551d410432198d33c4800eb3ca75b92c7abe92b07",
+      "ok": true,
+      "viewBox": "-8 -8 280.78125 767",
+      "svg_sha256": "dc75f126bb39e5e7fe536f6956dea557ea5acd845b3a651812f00eed5c3193b2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 23,
+      "line": 1213,
+      "sha256": "f8e33a284534210c83ab37bd5007710a3fde272249ce4ef77c40a91cb86e3482",
+      "ok": true,
+      "viewBox": "-35 0 287.359375 742",
+      "svg_sha256": "526ea3879ca4b65c2fbafe682651171e2d9a9b4852c142a1193ea4d6e2f5e7aa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 24,
+      "line": 1261,
+      "sha256": "9595202d78b9397aa88204e56137695beb7f3c4d554df29b14124cd0875a421f",
+      "ok": true,
+      "viewBox": "-8 -8 731.6015625 1027.3125",
+      "svg_sha256": "0593b26354561c09cbe5878fdb3822fd2dd4ea3fc7696e093c2144292cd9648a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 25,
+      "line": 1293,
+      "sha256": "16d199bb1729b0bc023c310b624fc8697ede64fb25f668fe28e75d8d195ae346",
+      "ok": true,
+      "viewBox": "-8 -8 567.89453125 879.859375",
+      "svg_sha256": "1ea64f9d31475071a9ab7d72ef48cc28d74ce8a180c41545af6d980810f9afcc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 26,
+      "line": 1323,
+      "sha256": "911910d4b57a9319bc8c775afe8f24ce25214a68b93193fc5d0fabc2850bb82a",
+      "ok": true,
+      "viewBox": "-8 -8 520.3125 322",
+      "svg_sha256": "cc80f1887fe970784da6f61b214af1e0226b5b6a9efba5ced225120fd4e7d3a3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 27,
+      "line": 1351,
+      "sha256": "5c3cfdad028da0a170abd96d3c9141af7f8e5e90eea74e75ebc21541797f8ae7",
+      "ok": true,
+      "viewBox": "-8 -8 1454.65625 55",
+      "svg_sha256": "152f463d7348ad4c08501d1e817c7ad68b2fab689159130ce0ecb9bb522ff5d1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 28,
+      "line": 1406,
+      "sha256": "2e8520c2a7cad625ae140eb7f35d4f7278a2c15a5964e6eff1da9c68dff1ba8e",
+      "ok": true,
+      "viewBox": "-8 -8 533.875 411",
+      "svg_sha256": "40ccb3ed575f3135ce8d48cfe2cb099073db5f5b740aa9d07c8d40fa1ca6f214"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 29,
+      "line": 1449,
+      "sha256": "218a4c60e4f58fb6a3a3230e21a5ac7fcec369144589efd04df1bd285f18f775",
+      "ok": true,
+      "viewBox": "-8 -8 557.05078125 897.359375",
+      "svg_sha256": "3ce6fb04b1b20d8a85a4a7fc10621c63539340c903f2aa802ddc3601232beb81"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 30,
+      "line": 1465,
+      "sha256": "afc31e794d96c9fed4e78acc4c6821bee50ebc243efcb7903ef65e501b90c505",
+      "ok": true,
+      "viewBox": "-8 -8 622.953125 257",
+      "svg_sha256": "78d6da90d067485b92ebdf3181790ad3b9c07d27fbe099d4d0dead53b67cd7a6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 31,
+      "line": 1496,
+      "sha256": "cbe006b55e7a13567dc79f252554dd398ac696c557877f92c8469b37d9348861",
+      "ok": true,
+      "viewBox": "-8 -8 354.26953125 795.59375",
+      "svg_sha256": "95a6654d4aa242c724c05d15cea90a840a71ca033205402f193eb2e2a3fabdc1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 32,
+      "line": 1540,
+      "sha256": "e6d5eb6ba49546ba89831955ed4f6cc6d2d632c6b25ae33171b542411cb81f3c",
+      "ok": true,
+      "viewBox": "-8 -8 320.515625 500",
+      "svg_sha256": "61a61bf63c225a7caef74f6e530ceea41e4dbde93007e0c764b4650f0d7312db"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 33,
+      "line": 1593,
+      "sha256": "4986a54b09ac634b767275fb890d962e186c3e451a3627663d9b8f6205b2e233",
+      "ok": true,
+      "viewBox": "0 0 515.75 232",
+      "svg_sha256": "813532383d4332176bbf1f59aa1bbbcce5e13c48a147ca4aac68db740f5e6f09"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 34,
+      "line": 1632,
+      "sha256": "c2cbe9202968d95de0b5ef96c6a374688bb22fc442b20c070621332b53b441a5",
+      "ok": true,
+      "viewBox": "-8 -8 989.203125 904.9375",
+      "svg_sha256": "73b50f321a0cdad3d30469e47405cf072d5eddc73f4fec692abfea7f54547ecd"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 35,
+      "line": 1659,
+      "sha256": "ae4d715885e3d79ba3b448d11eab40f48f0e9b72882084e2fd3b50fc28c88bd9",
+      "ok": true,
+      "viewBox": "-8 -8 673.30078125 784.171875",
+      "svg_sha256": "0a5a834cbe3dba0c26797e0570cb7cb915c57d7c70e21cb860aea93048d8fab9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 36,
+      "line": 1694,
+      "sha256": "1e4e4fb070e6e98a3526367d88c22863b26df3321bd653d5d6e59184715dc6df",
+      "ok": true,
+      "viewBox": "-8 -8 522.6171875 889.6875",
+      "svg_sha256": "24a28847a7b24f8901330785eeb972de6bb1576f7fdd5cd53388bf0d57fb910e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 37,
+      "line": 1730,
+      "sha256": "1a90bfe3993eabcfa88901b0438d32fa826c0abf1bbc645dade0d7349ca10cc2",
+      "ok": true,
+      "viewBox": "-50 -10 1096 577",
+      "svg_sha256": "5b4d3e0bd09e66c53e6e58bc0a0a3470a43f4a4a34b8fcb30c71d85a0aec1402"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 38,
+      "line": 1751,
+      "sha256": "52171b4ff0377b605c199f10b43b721826e607f5e43900515b71eb13b4a7dd1d",
+      "ok": true,
+      "viewBox": "-8 -8 353.77734375 870.28125",
+      "svg_sha256": "7f545e101804d2c0c8756d93c63dffa9c80294a6b390e6216d9ea33f53e5e36a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 39,
+      "line": 1788,
+      "sha256": "8305eb38bcf1d6e4c3bc6d1a46a0e19fa88d0d030ef3b26bc23e893ab56bd3ef",
+      "ok": true,
+      "viewBox": "-8 -8 1263.390625 55",
+      "svg_sha256": "17d69745356a67b022e8424050378b1f599e1bef55a436f1dee4d42ef67b3ace"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 40,
+      "line": 1801,
+      "sha256": "d55c70cdd4b24d6520c5ba70f1cb8c7073c7cef7a1f2ce99cc1679e5f552c927",
+      "ok": true,
+      "viewBox": "-8 -8 442.34375 322",
+      "svg_sha256": "1fee4909e5c416aff8de44a44a3d00600b7bbe31cff4f8030d42d61290d6768f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 41,
+      "line": 1824,
+      "sha256": "6cdce4c5177457b9a59622ac3118d68c85401d59c3783feebda845ce8792cb2b",
+      "ok": true,
+      "viewBox": "-8 -8 1191.609375 631.828125",
+      "svg_sha256": "523b6bb0aecfb43be1f16949e57364cea22e6407c2caeee97f727bda5249c1ec"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 42,
+      "line": 1861,
+      "sha256": "92d35b5056ea5076860dd5f2cdfb449e111f1ff41af11a0ab5f188dd668f83ca",
+      "ok": true,
+      "viewBox": "-8 -8 1406.796875 55",
+      "svg_sha256": "abd0fa5c1e98323e4277af569363894106ffd2de7c5a49721e71e2a5c046839a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 43,
+      "line": 1901,
+      "sha256": "e9808696c5209e57720861a2f0dd59ebec5ce4351de9fe63108bd2f0813f371d",
+      "ok": true,
+      "viewBox": "-8 -8 275.203125 874.1875",
+      "svg_sha256": "90ae5be65073b7c701b6e0c45cfd9787ec20829ac6260b82d45ed276fb80a0f1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 44,
+      "line": 1945,
+      "sha256": "93831b55c7949bbf43ff2306c01100af445274554992881fc7f15fc445096144",
+      "ok": true,
+      "viewBox": "-8 -8 1804.125 55",
+      "svg_sha256": "4db8f2d5e15fc149b7be1f369676321b07e8c29fd444b089d8876a5e77d0aa0a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 45,
+      "line": 1972,
+      "sha256": "04b0d06882f295e1d384a10aa665e1f30e1bb5f0b408029c75a63b3675f7c140",
+      "ok": true,
+      "viewBox": "-8 -8 1732.453125 55",
+      "svg_sha256": "383515f447f2c0c1566d58e811c305722546501bcbbe7d89112f2cd83e532581"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 46,
+      "line": 2116,
+      "sha256": "4c5bae327495a01e3a7f86e56e85d4d23301da7f50ddb3b7cae987bfd24676d7",
+      "ok": true,
+      "viewBox": "-8 -8 645.296875 496.59375",
+      "svg_sha256": "e8a7f252bfd8b482b6a14c1cb38ebf26ac479c24f2ff3abe343aaa3b9e7b236e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 47,
+      "line": 2150,
+      "sha256": "d6872816c31dda26f7e921d1cb53cf45a6d2d0216e0ce5192107dd95462a1026",
+      "ok": true,
+      "viewBox": "-50 -10 755 519",
+      "svg_sha256": "e322c39b4e5793c292d89ddab4d7c2b3846f46d6bf27f8d3e748887fccb0b5ed"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 48,
+      "line": 2183,
+      "sha256": "84ec85c7ac3051c9b958c02d871057c5e863c1b60a5f34b96e6ea5c0e5fd2af1",
+      "ok": true,
+      "viewBox": "0 0 711.8046875 571",
+      "svg_sha256": "90962e6fe0e690454f25fed76897fd0b5dadd95e8f0191a51a5567190a21d143"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 49,
+      "line": 2248,
+      "sha256": "4060d5e9df8347cf1ac1d195999d131c8af7d7ae4a40f45139cfc5c10f9f6a06",
+      "ok": true,
+      "viewBox": "-8 -8 1068.90625 598.84375",
+      "svg_sha256": "b085d0efebe734ee9719bd7218ed14bc184b6c11820b739977b4b3125137914d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 50,
+      "line": 2338,
+      "sha256": "6fa26576d026fd10ba999afe67878102068d3bc9be22a92bb9c62e4d38ef009a",
+      "ok": true,
+      "viewBox": "0 0 253.96875 571",
+      "svg_sha256": "6bdd1544540063aacf4da34414d211e5e14b6bfe6df17b82cae47416a1a8d30c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 51,
+      "line": 2456,
+      "sha256": "35b2c5850728c13179474bf7f710c9786eb8ac10125275519a001335c5ea02b2",
+      "ok": true,
+      "viewBox": "-8 -8 625.5 281.25",
+      "svg_sha256": "455016f9e2d76876b31317d91c360488ef055f15000263ae878a31879c992980"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 52,
+      "line": 2561,
+      "sha256": "1964a467957af5a5c4fb16039301bfe4b0f4402a4819eb054c4f2769b2224fd9",
+      "ok": true,
+      "viewBox": "-8 -8 1405.5 233",
+      "svg_sha256": "c8a4afb4523d4668c12364796226e727a8c1680be81b0453d6de54a24edb3920"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/03-rados.md",
+      "index": 53,
+      "line": 2599,
+      "sha256": "0b1120967a7a8febff48fec1f656e5ab22179cbd4c59269950568a984dbf0032",
+      "ok": true,
+      "viewBox": "-8 -8 811.82421875 870.71875",
+      "svg_sha256": "2f71c02f457469b70af74dec64eb760b9cd56d8f1151c8076359446f100a45e9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 1,
+      "line": 7,
+      "sha256": "30197ddb9a8fe1da851742fb62751395efe8aa38b5bf6572f4e4467082a71f7d",
+      "ok": true,
+      "viewBox": "-50 -10 1233.5 519",
+      "svg_sha256": "6f15719c94795d3357addc8c8970dec47113fef1f04f592b1c0aa220666780c4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 2,
+      "line": 45,
+      "sha256": "10068b35343385253a67488f9be812aa8a82e6e976167b49f884ad6b80f7cfed",
+      "ok": true,
+      "viewBox": "0 0 347.91015625 886",
+      "svg_sha256": "3a85aada7af582e29d80ae33d9d9a34730b87ca49b4b93347ad33088fa846718"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 3,
+      "line": 67,
+      "sha256": "c0af9b3bf943c563db558cc5802236af127babed4737e707bdb9f2e50248a879",
+      "ok": true,
+      "viewBox": "-8 -8 487.40625 260",
+      "svg_sha256": "b7ae483ca0ab241ab0f904bcdf9a200d3b19a101c91e01b4dffe01ea2dbc5dc2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 4,
+      "line": 141,
+      "sha256": "ce1cda9f34b82ec8182870d573aaadd8e0854f5fc52a346d717da47cdca38d67",
+      "ok": true,
+      "viewBox": "-8 -8 777.5 188.5",
+      "svg_sha256": "3ea0eb0fa4ebee9e42f01f61ebd53b218560b690ba984ec5c27e531c0d06bb38"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 5,
+      "line": 160,
+      "sha256": "ce69f6db199fa925120601142a6ca6e4e25bef96f3ff81472a7fa7c4b3269dbe",
+      "ok": true,
+      "viewBox": "-50 -10 771 521",
+      "svg_sha256": "484262bf3c1dac091273e8c22f9322214c95bdbcc5277739af95f8e6324bf355"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 6,
+      "line": 240,
+      "sha256": "9a47ee0a8f11749b001798a3a5bf38e00244ab1e3427b6145274099dc4ef2038",
+      "ok": true,
+      "viewBox": "0 0 661.5390625 910",
+      "svg_sha256": "2070391a7be8ddbf9dce44779507bb4d049e106ef5304d3ed2e212b1423fa328"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 7,
+      "line": 259,
+      "sha256": "4479e60c3478f7e5f4609325f1fadcf846cb1d88b36c00f8d784987bdd56979b",
+      "ok": true,
+      "viewBox": "-8 -8 1540.765625 286.75",
+      "svg_sha256": "44644c3939e67566a62a64005640c2f14c135b9d155afeb8dc1251fcc21f029a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 8,
+      "line": 278,
+      "sha256": "7cc43069fdc072cdaab053aaa7bffd5a63ca82258e3cd65657acfdca223a26a0",
+      "ok": true,
+      "viewBox": "-8 -8 358.078125 572",
+      "svg_sha256": "94d7b3a9cb590dc29344561b3019fa4573d551ee42a102606ef190f6d99282a3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 9,
+      "line": 334,
+      "sha256": "505fcf9ccc099c9b8cedca1e651d42280b846846c15a691d4a2f0112d11b7791",
+      "ok": true,
+      "viewBox": "0 0 552.625 595",
+      "svg_sha256": "199c671ce30f3c08e196d5600ed0eecc52b69f0977f75b1538fa40abe4106356"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 10,
+      "line": 414,
+      "sha256": "e289b645fd2db52efd7c3b82716e1f4f7099813bf4e06cfb865ce1fdc4c2bdc4",
+      "ok": true,
+      "viewBox": "-8 -8 563.484375 500",
+      "svg_sha256": "8ce7ee9461e0e16c61e37f629199e205c3ddc48fe80ae02c07e513bd49e7d044"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 11,
+      "line": 483,
+      "sha256": "17db1c6e9b489615e70870e7ad95744095aa8e2a06336cbed7d9bc86c1573869",
+      "ok": true,
+      "viewBox": "-8 -8 1322.90625 144",
+      "svg_sha256": "3f6c7349c33ea584170438920a19a0b7153c0023a7d769dc0bfeee07ca4edfec"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 12,
+      "line": 641,
+      "sha256": "c1c89aaf84dd92806b7bc25d28e7f5d2178850e5467d2e6174bea797e7a24ffb",
+      "ok": true,
+      "viewBox": "-8 -8 1674.3125 144",
+      "svg_sha256": "a8366dc36ee831ab719b46c7126485f6a1ef865102c164af2d90647dbd2caeb9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 13,
+      "line": 760,
+      "sha256": "fc4577d3c48e4e4f24e5b202b7c9e0774de8fa0dca25e85eeeb0f9990ace3383",
+      "ok": true,
+      "viewBox": "-8 -8 1716.09375 144",
+      "svg_sha256": "bac8a8e5efef0fc53ba184836f59d56c2a1cce45d8e514c62d46d9c0f49907d3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/04-cephfs.md",
+      "index": 14,
+      "line": 842,
+      "sha256": "cc132595dec9a52df3395001cee39fb529761ea09fbf3a198e7764891cfd30bc",
+      "ok": true,
+      "viewBox": "-8 -8 483.328125 859.59375",
+      "svg_sha256": "eeeaabea873e23ea1424313a234394a6085c917209ea552428e80d4406befd92"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 1,
+      "line": 7,
+      "sha256": "c58a983dad6c63a9b6fefe59d7e153faeef729ae7ea8ef2400d10f8cd277b527",
+      "ok": true,
+      "viewBox": "-8 -8 1190.90625 168",
+      "svg_sha256": "4fd05079fb73c2d4f07a997f21376d549a15d3f704270f7a6259ce09ca1e21e3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 2,
+      "line": 79,
+      "sha256": "d3c7d09d2e70bc8a7395184b85ff2a45f069acae8b3e6b6b620e9f48dd8ea383",
+      "ok": true,
+      "viewBox": "-50 -10 759 549",
+      "svg_sha256": "7dac4804c57447013d77d6d1750ec5c42ee4f78a88b1e915e5edf495c7645b19"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 3,
+      "line": 143,
+      "sha256": "2ea87703c4d0b06339cc3c99b9d46cd5683417aaed324db7a3fc93e123d0e8d5",
+      "ok": true,
+      "viewBox": "0 0 333.93359375 660",
+      "svg_sha256": "a46a3e599b3df16e22857feb8dbdd1c2247c831bfe882e64f3d743422901b205"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 4,
+      "line": 176,
+      "sha256": "40f835ade0ef4cacf82040f9dc6c040159821fe2a67cc88651831544505bf771",
+      "ok": true,
+      "viewBox": "-8 -8 832.28125 144",
+      "svg_sha256": "5e8fea62e183e86e0979da6cdd2082c451ff5b6a678fad6072415d2b467399e6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 5,
+      "line": 211,
+      "sha256": "10f6dac00fb759cc22a6b3866389223855338da658a068cd44d01c309bb767c9",
+      "ok": true,
+      "viewBox": "-8 -8 943.265625 346",
+      "svg_sha256": "37f096404c7f2ce7f1ed865d8503dfd3226513baf174bb571dc6adf21f57aa38"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 6,
+      "line": 244,
+      "sha256": "5b9e9308437e4ebc8e301288024dcd02f837239d839051231dd775726cf5b3e4",
+      "ok": true,
+      "viewBox": "-50 -10 1175 693",
+      "svg_sha256": "4becac74c87646f4b398d0306c9de9ddb06a5593bcb97a4745b4cdfbfb5ffe89"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 7,
+      "line": 289,
+      "sha256": "c5b3f336dafabe9a14132a81965614004cb4afa5ce94c2c1bc83a07ca521c2de",
+      "ok": true,
+      "viewBox": "-8 -8 892.765625 144",
+      "svg_sha256": "b010f69de9dd3383437e016f0f53ddfe48d048800e2167eaed05bb97f7175f08"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 8,
+      "line": 375,
+      "sha256": "3ad553b91eb9b11a2f07753be51cc85a3405c8faacd6349d5392e104690ff2c1",
+      "ok": true,
+      "viewBox": "0 0 947.25 596",
+      "svg_sha256": "55f22140642fd733a4137ae7fca491e777bc5538571f21a1ea475a3914047f3e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/05-rbd.md",
+      "index": 9,
+      "line": 687,
+      "sha256": "b00eda74371b30c9a4d45f5355966548fd9fe0eb427bbcfc26f03a8a810a322c",
+      "ok": true,
+      "viewBox": "-8 -8 1203.84375 184.5",
+      "svg_sha256": "1cd3b7a566dca8376aa6ae5ed86f60fea1ccee1d9ffae13674b8e90f5a9541a3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 1,
+      "line": 9,
+      "sha256": "60035a7058e285be8c6e129ed7df85aa89a3624d31f13ccbfa9c764de9d9af23",
+      "ok": true,
+      "viewBox": "-50 -10 1642 635",
+      "svg_sha256": "91f0f81bcfe622611ae3dc4eccc20458f3652e536c5cc95903230f3f282a84b8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 2,
+      "line": 32,
+      "sha256": "a5a4f5623ce42e210b823335da9c43b9335692a75591a4eae82af9c6f7c1325a",
+      "ok": true,
+      "viewBox": "-8 -8 500.2578125 459",
+      "svg_sha256": "d30ac91c395f427b341526996c6c5d91ae9ec48bc4cce7ba7a7789b33aa9e7f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 3,
+      "line": 74,
+      "sha256": "4edce34896419b7d0626f40982c067dc388fbdaad9a049aaca454c048ba8cb07",
+      "ok": true,
+      "viewBox": "-8 -8 723.28125 268.6484375",
+      "svg_sha256": "cea988cf1234b385f72d0e1b7c120647e89da9b2dd5597ab8cdadee69215f8e7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 4,
+      "line": 385,
+      "sha256": "c55bc9ff71a85280081d2301c83a63c49562dcd4f544cb79bc69c70764066aa4",
+      "ok": true,
+      "viewBox": "0 0 462.34375 458",
+      "svg_sha256": "f00992e3c00ab3652339a0c04c87a39dc356004831159fad8f6160df6501c904"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 5,
+      "line": 410,
+      "sha256": "b37a48d093c8228483c78932e65d23ad03a8eb66f9e78cef1b280a5846d2277b",
+      "ok": true,
+      "viewBox": "-50 -10 1038 549",
+      "svg_sha256": "2869f088b957d33908d1a642c5b1e91054b233709dbd53392b82f3b77c06003b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 6,
+      "line": 439,
+      "sha256": "f949b742d4ba3fa8e7ec625426cb227b92e86bcf89e8214ca67f6d010536b47e",
+      "ok": true,
+      "viewBox": "-8 -8 897.15625 235.75",
+      "svg_sha256": "f7bcae1a399b8ef8f993dec2160c74d6e608b3c1b186381d2d8ade5785031edc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 7,
+      "line": 609,
+      "sha256": "5ec727d8fd666a2e04562972ea80ca4596ce28fbe52a5b5eb73002c166188757",
+      "ok": true,
+      "viewBox": "-8 -8 582.75 370",
+      "svg_sha256": "9d656906e0cba77f152dbb4f10fd93c085bab672bee46b51610989232dc9c468"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 8,
+      "line": 650,
+      "sha256": "baa06e44d79399fc18f96c5bd636d47a14b716aab454fa51b91edd7c82393055",
+      "ok": true,
+      "viewBox": "-8 -8 881.82421875 322",
+      "svg_sha256": "11eda42ab0855f4fddab3e928f071e794afd1994f5285548c1674aea47f132fa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 9,
+      "line": 681,
+      "sha256": "c1094292e6600906a42a187e312f086a0a55eaff36ffa176aa9e93471340e89c",
+      "ok": true,
+      "viewBox": "-50 -10 850 549",
+      "svg_sha256": "89f20c94a67347bcc08a2e9a181c9bd31b411519b1288ff2668555b283a6e2f7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 10,
+      "line": 826,
+      "sha256": "9a9569f84a1b3a6602d436693572a35bcac292b7b2dc34e34e27d553e64170a3",
+      "ok": true,
+      "viewBox": "-50 -10 940.5 607",
+      "svg_sha256": "89b6744ae3c1851088dd43fbfa4ffb1a07125aa35bbf20b14598d8a9a77cec60"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 11,
+      "line": 916,
+      "sha256": "d597a0218ecb879d6c8d25ced80876e6194ffe575e6fa46a2816ad9f9fd67eaa",
+      "ok": true,
+      "viewBox": "-8 -8 891 144",
+      "svg_sha256": "22ffb3311f114b510699159dc85566b163dbc33e9f5604ecd4d8a10d5f4015f6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 12,
+      "line": 944,
+      "sha256": "a57a49a95ff0bd6ae4fa04499d78855fd57bed18c81cc0ee2e74686186630d38",
+      "ok": true,
+      "viewBox": "-8 -8 578.9375 435",
+      "svg_sha256": "52d15f4e32e848d92ee7f22960234c2ef617798ec44fb6af522c3e4801c8a62d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/06-radosgw.md",
+      "index": 13,
+      "line": 996,
+      "sha256": "eb4a3e972fe7812d84ca7209015bdf1c648f2b639ce72208959f9b4d50aca7b5",
+      "ok": true,
+      "viewBox": "-8 -8 1524.515625 660.5",
+      "svg_sha256": "a62c7afacf6615218320a70f32f9ebbfdf882f2578bef88bab2c6a80150defea"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 1,
+      "line": 9,
+      "sha256": "6b9ff2e1ff90af75fea53a6d48d3c490e78ba049c61c02f49f1fd9e0ed379ed1",
+      "ok": true,
+      "viewBox": "-8 -8 1101.90625 346",
+      "svg_sha256": "7388b33509ec896df56bc204f695db4c9ae880cf40e872f7484fc87f0622c182"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 2,
+      "line": 95,
+      "sha256": "f4c79b51d28cc7a4e2f6f4bb1af8c6fcb89c4e069b29ce7f5bd205d62c2188fe",
+      "ok": true,
+      "viewBox": "-50 -10 987 577",
+      "svg_sha256": "30e7577abed134c2e969e194669503b9c52635c751cb2fd6a6ee5d6998ad307b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 3,
+      "line": 231,
+      "sha256": "c84d01aca8f6a7c3b7bd7b6b325f4fb96eee2027d919cc98a07e831e9f664671",
+      "ok": true,
+      "viewBox": "-8 -8 897.625 792.15625",
+      "svg_sha256": "c7c061e1293318ac2e9bc876469525949c6bb7d52ef67cddf839315b146779f4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 4,
+      "line": 271,
+      "sha256": "2790efcbea75208ae5d684d5eb03fcdf1114a0d47208a3fb67565e5cffa113e3",
+      "ok": true,
+      "viewBox": "-8 -8 1487.375 280",
+      "svg_sha256": "f75a2c98ce4d993fc660de49c1b4c000916ca29fceb4c0e5759856957b78e08f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 5,
+      "line": 360,
+      "sha256": "c6f216854a904d3051c3c481c1e377308b23b9fff102fce9f345af90d10cec6f",
+      "ok": true,
+      "viewBox": "-8 -8 1172.90625 164",
+      "svg_sha256": "3123a0c5348cb9e263e0cb0d369ca9862efbd12068067e4399ff1f51fd62f693"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/07-mgr.md",
+      "index": 6,
+      "line": 472,
+      "sha256": "cd9c365d5d7d36cb3877194dfce04dc8f7acd97ce21414cb8c0733496a829db5",
+      "ok": true,
+      "viewBox": "-50 -10 1022.5 689",
+      "svg_sha256": "621ffda4f9e4b7b8733058d48ffffd6b2589cd4456630f86b38e41e6f58d63de"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 1,
+      "line": 11,
+      "sha256": "affa7337495d76b152b9051dc502fddd4d0c0b492ad8fabd122ea9212aa228cc",
+      "ok": true,
+      "viewBox": "-8 -8 1449.4375 233",
+      "svg_sha256": "5d41cfa51dfd083f08c87327842ebc4c0766ade907b84652295e7cf10fe12ce1"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 2,
+      "line": 56,
+      "sha256": "9f1e4179a646424c53125172b0f631dd78b36c9d5f4fd75675cfa5a80a89ae8a",
+      "ok": true,
+      "viewBox": "-50 -10 911 461",
+      "svg_sha256": "83e6ef437b363a00b7684fbb2acbb92a271e4d6772f22c9b512fc5bd7ade2814"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 3,
+      "line": 90,
+      "sha256": "2bff9a478ecf8e910eae4122b23fd3dbcf3e98dc48dd68dfc8c48a00e03298de",
+      "ok": true,
+      "viewBox": "-8 -8 828.21875 144",
+      "svg_sha256": "b747fc04eb2c4d5144242c4995aa7ef287e0e6f49d23aa3eef7af5343407fe8e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 4,
+      "line": 161,
+      "sha256": "f82b850589be8bb56c19e52cd971e1990c6c0d0572a6df8337e63683b6894119",
+      "ok": true,
+      "viewBox": "-8 -8 1062.3125 691.59375",
+      "svg_sha256": "b7eb0ff68366f469dddb9ef6c384d6dec769caa54b1b6083c9b64f5f11ce4b91"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 5,
+      "line": 276,
+      "sha256": "cfdb64974fec78fa56e99ffb804ed553152296fa763db95684c770e7f6cbbaec",
+      "ok": true,
+      "viewBox": "-50 -10 906.5 461",
+      "svg_sha256": "17530d804011dff774b194cce981566a720d27e4b5c314ac860d1a9a8aaa8f8f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 6,
+      "line": 436,
+      "sha256": "3a3abba53b7324b9886237c38863846b0c9d6e9ddaec8eeee29ceb180294570d",
+      "ok": true,
+      "viewBox": "0 0 190.25 684",
+      "svg_sha256": "5ff7f9d296835755e662866525f560ee213fd0e68380aea3868751d89d085982"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 7,
+      "line": 580,
+      "sha256": "e24b5cb6f9909cdc793213f7061b0f64fe6d1a63cb723e9a1b97a9dc6e73aa7a",
+      "ok": true,
+      "viewBox": "-8 -8 1194.4375 277.5",
+      "svg_sha256": "81b4d06a0cc37c2a8fbfcdf37858cdfb5ca555f395c834c245dbc79f819dfd21"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/08-mgr-dashboard.md",
+      "index": 8,
+      "line": 711,
+      "sha256": "8fd346c586f52f3a729d7c22eb74c476fc78ea90699585651fa6602255e8764b",
+      "ok": true,
+      "viewBox": "-8 -8 579.046875 702",
+      "svg_sha256": "1d012b00ffe310ac287f52b3265aebb02751b6b5af8789020617290b12218123"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/09-monitoring.md",
+      "index": 1,
+      "line": 8,
+      "sha256": "af1e4af4b377e252fe80cae69a72331f964d87aff3e387237ce8595a1e45ca3f",
+      "ok": true,
+      "viewBox": "-8 -8 1170.578125 233",
+      "svg_sha256": "38da547591b1b4297450f3911e799ac8b08299a2c794a86f5db2a4b4d3ee1d0b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/09-monitoring.md",
+      "index": 2,
+      "line": 309,
+      "sha256": "d1c4d45f180265320a1d6aa8073f956f3e62a14988a52cb59c7539f6a4e69d6b",
+      "ok": true,
+      "viewBox": "-8 -8 812.28125 322",
+      "svg_sha256": "5ba046b301113469d0ec9ca64cc43c9002f4ff5613f7c4619dd64f581e1ceae9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/technical-whitepaper.md",
+      "index": 1,
+      "line": 35,
+      "sha256": "c7d240b1289039ba65e426c79fa0697d5418c130f3c0c46b526b21ae3f047c51",
+      "ok": true,
+      "viewBox": "-8 -8 1087.8984375 370",
+      "svg_sha256": "a60ad5c5c88b2cab656bd40f73f2b5bff5493958e328acb36de366d43a6541b9"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/technical-whitepaper.md",
+      "index": 2,
+      "line": 59,
+      "sha256": "9ff9791135e1d48f9ffbb3b8006def515bbbab2c2ec82ae05cc2303246c1e762",
+      "ok": true,
+      "viewBox": "-50 -10 1176.5 693",
+      "svg_sha256": "9d48ef51f8134ba8b47389522ba7a48aa7cf5ec24a8077aefa28bc19400fc0cf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/ceph/technical-whitepaper.md",
+      "index": 3,
+      "line": 132,
+      "sha256": "09f0ec8e217a6b8a11de79c32ebf3d496f7fcb4edc5a5794389d83f2049fd4ec",
+      "ok": true,
+      "viewBox": "0 0 586.84375 684",
+      "svg_sha256": "c8d283b909e75a783f6a6fcf3bb4e50dcc19e1637002d96bda148171d9f8bd1b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/development-manual.md",
+      "index": 1,
+      "line": 21,
+      "sha256": "8dd66650dae92347d8ea429628591b9c1ef48a9dfd2ac4e2092c77990244a364",
+      "ok": true,
+      "viewBox": "-8 -8 337.4609375 767",
+      "svg_sha256": "5b3f3824e55d79d1ac22ba55e0ce9614b74fec1583a3292955c2db57901bac35"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/operations-manual.md",
+      "index": 1,
+      "line": 1425,
+      "sha256": "6266280dcb444dc7fe26f0503142b55558cf9aeb18d264f8c82f40fb7e769abe",
+      "ok": true,
+      "viewBox": "0 0 330.53125 797",
+      "svg_sha256": "6f8d2caab0f92b29868bf0fdb502ebd9b6882e6eec7d962c126165d64a94b8da"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/operations-manual.md",
+      "index": 2,
+      "line": 1747,
+      "sha256": "76f59481770d75e454b10d2c96ad6a12ccb1b56bb8bec96ce665fb433b6d6c45",
+      "ok": true,
+      "viewBox": "-8 -8 1047.41796875 817.03125",
+      "svg_sha256": "5911f26210bd5b9c4804330ba0e2a73d62807dfa4b1bc13e2a7f0ba9cb2cafbc"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "index": 1,
+      "line": 50,
+      "sha256": "bf44452da594c358ec93ef3f513c2564b801e67caccba02b9cad597455db9966",
+      "ok": true,
+      "viewBox": "-8 -8 734.10546875 894.015625",
+      "svg_sha256": "b903fe015e27b73cfae33f4559162668cf89b5988900731c079a97fb88d971f8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "index": 2,
+      "line": 130,
+      "sha256": "76d42d3ab6f29e24f118d8ac29a7a12fada97e8bed864a399840893a4821b938",
+      "ok": true,
+      "viewBox": "-8 -8 595.484375 678",
+      "svg_sha256": "1fa10443010c30b99432bd787ab91930cf407d3bf25cbf91332cc20660a6573c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "index": 3,
+      "line": 189,
+      "sha256": "e70d20448d705ec9bac4275f7a6b43d684a583abf8c5a1f06b166dd1965c1903",
+      "ok": true,
+      "viewBox": "-85 -10 1186 545",
+      "svg_sha256": "03592564c3d4a5649c2a7c4162c5b270ced2d95b54856835ec5bb9056924c116"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "index": 4,
+      "line": 502,
+      "sha256": "c3a6748b3e49f0c31582c85181c9270aba8d72cde2100d616f6b94cac87359a3",
+      "ok": true,
+      "viewBox": "-8 -8 1095.015625 144",
+      "svg_sha256": "3a38b27fcf1b3dbe66ee343b6b279c9a544495055491902a2237edee2fb8ba98"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/technical-whitepaper.md",
+      "index": 5,
+      "line": 609,
+      "sha256": "446dcfb3f423d445bda44319c61a75128a2f5face819fd8bc386c59dc5e0689b",
+      "ok": true,
+      "viewBox": "-7.5 -8 332.28125 557",
+      "svg_sha256": "fd45eca34ceb810f933764f56e46af9a8124c99b0333c72153c97ef79f589fd7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/technical-whitepaper.md",
+      "index": 1,
+      "line": 33,
+      "sha256": "178690e38e39467d80a2889bb8259af395cb55c7a6e00df2a88b39fd94f53960",
+      "ok": true,
+      "viewBox": "-8 -8 1525.55078125 739",
+      "svg_sha256": "d8ec4c3c1c0309501e1b5bb31526c56128d80c2f1fcde9a1ec4213ffcf7b4b47"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/technology-stack-index.md",
+      "index": 1,
+      "line": 7,
+      "sha256": "1b631a56a5f7376be75a482da33a2b10cf02deefa250cbff41c5bf5935b15e82",
+      "ok": true,
+      "viewBox": "-8 -8 767.5 192",
+      "svg_sha256": "fc5c24cc4626ecf3bb550f6ad603bc31e6f5d3b6b8fb5c2635a84a8917fd8381"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/technology-stack-index.md",
+      "index": 2,
+      "line": 63,
+      "sha256": "10540149c37e1820e0321bda0e109b844ed8177267324da76e50066f544b8e9b",
+      "ok": true,
+      "viewBox": "-26.117000579833984 -8 392.41387939453125 500",
+      "svg_sha256": "14694abafeca21a9f0254a21f738f7d2f4262051aaae87a8d09d24fce8665e65"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/02-k8s-architecture.md",
+      "index": 1,
+      "line": 48,
+      "sha256": "16e27338443ca809d8e04ea023ebca9d77bf48ccdddee694c02a952d621c4352",
+      "ok": true,
+      "viewBox": "-8 -8 1962.79296875 535.22802734375",
+      "svg_sha256": "a47a94d97f3f09ec899e6d55c69b435cf7893e99da648e37daf44b14232d96f8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/02-k8s-architecture.md",
+      "index": 2,
+      "line": 131,
+      "sha256": "0e397e54f4f5149eb7d007f91cb4d5d732c51a5393980b64efd884486061e2af",
+      "ok": true,
+      "viewBox": "-50 -10 1360 723",
+      "svg_sha256": "ba4da1dfe6f4e01a22a84267a9003e0d3cd98929320c32a37f5711ac5060d477"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/02-k8s-architecture.md",
+      "index": 3,
+      "line": 207,
+      "sha256": "258a32cf490400d70525cec37538a75e47d442c198215814aaeca9f930e40280",
+      "ok": true,
+      "viewBox": "-8 -8 424.015625 880",
+      "svg_sha256": "5aa31b4f3efd1eff583b07ba4998d8b321bfc774a1c474ff45cc9919532f5a4e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "index": 1,
+      "line": 41,
+      "sha256": "7330e97a65fd555d792bc9dec617cdd105b6d542256142f318157dcafdff177e",
+      "ok": true,
+      "viewBox": "-8 -8 743.9765625 521.8770446777344",
+      "svg_sha256": "c816d4fc5b69ecec5ad4888777a353ab9c35f4806a913525d23ef96022fc9b40"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "index": 2,
+      "line": 85,
+      "sha256": "739192f2e7fb3cc973dd2a5c193032388f6e98e35b0fdfcd8d1d7098a6db1204",
+      "ok": true,
+      "viewBox": "-50 -10 967 901",
+      "svg_sha256": "9edf56b51439f5a60dbf17f6e3aa66e68e157cd7b1ae9f226e3c3ea93c817d60"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "index": 3,
+      "line": 180,
+      "sha256": "4598910d8aded4fcc6c9ab939a0c3955d7fef163b51a5033f5aa12cee8e68a2c",
+      "ok": true,
+      "viewBox": "-8 -8 714.234375 358",
+      "svg_sha256": "95da89ed99d8d7eff046195239f2d230e4d0b72e1752fedb31ef5f9166e48626"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "index": 4,
+      "line": 334,
+      "sha256": "c68f07ecd424bf168a19aa69e30e311815641aa0b9537a40a6fecec6dea248d9",
+      "ok": true,
+      "viewBox": "-8 -8 1185.609375 55",
+      "svg_sha256": "98aa4cd8db6786ac4cb693e12a6b3cd26fd9d38854f36a33a54511b49ee901aa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/03-control-plane.md",
+      "index": 5,
+      "line": 408,
+      "sha256": "87139635ab6d92b71947f4b70e6eb6f93317eaf56de0ae8c1c9a58dea2b03e64",
+      "ok": true,
+      "viewBox": "-95 -10 785 689",
+      "svg_sha256": "b5b5a56e39947e19e2084da16277d7ea271ac7976cd523ae9fbde94a4546d75a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/04-node-dataplane.md",
+      "index": 1,
+      "line": 88,
+      "sha256": "e632e5a0512164c2b161510242a35a2cfc01fd22787f415f1b69af24e5cbf5ac",
+      "ok": true,
+      "viewBox": "-57 -10 854 516",
+      "svg_sha256": "77623bcb11670dc1127861259c18a2b65adb21a180157d85f116d06270c8f507"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/04-node-dataplane.md",
+      "index": 2,
+      "line": 134,
+      "sha256": "9ecffd025ce44d5deb7a2a9f5f1ba56f25e27ef573e131cd7252e255ea515a07",
+      "ok": true,
+      "viewBox": "-50 -10 1294 781",
+      "svg_sha256": "8de9ec43d963da410d0e2cd708709b097fdacae1f991ea32a6d71895951b47f6"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/04-node-dataplane.md",
+      "index": 3,
+      "line": 282,
+      "sha256": "7fc93302bd1e116ed8c10899dad973b8c0910c5c77169f296e869b3c8fcfc3de",
+      "ok": true,
+      "viewBox": "-8 -8 1179.0625 55",
+      "svg_sha256": "dac243c43d10d0e7d21a69f85dcbb3e2ec74c83055af51e3a9e2a26c0e8b757b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/05-etcd.md",
+      "index": 1,
+      "line": 85,
+      "sha256": "9b53b082e279f694f232bf5b080cc11f2461550d9c76961bfd82540227bb0853",
+      "ok": true,
+      "viewBox": "-7.5 -8 1025.96875 214",
+      "svg_sha256": "ddd1e3289a9bf4b9626f3ecd6529ecf15928ce1c3c9730e1004a7c4436f2f102"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/05-etcd.md",
+      "index": 2,
+      "line": 144,
+      "sha256": "0a9accc71951312c57c906eee399d1340eb926a6aa948c3887da8f1e9765b3fc",
+      "ok": true,
+      "viewBox": "-8 -8 888.5625 303",
+      "svg_sha256": "ee240a4ea16ec507436e98b60a570112930271302266eef5725518fcb661a198"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/05-etcd.md",
+      "index": 3,
+      "line": 235,
+      "sha256": "e8d37522c5d5bd0d2bb2a3c34b97a3b8337a16363426151c9c99f900809b2c7a",
+      "ok": true,
+      "viewBox": "-103 -10 1012.5 569",
+      "svg_sha256": "f726ac508d2ae9e597ba0ceeeb6f4ad83437b83a5395944ee81947d685b111fa"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/05-etcd.md",
+      "index": 4,
+      "line": 379,
+      "sha256": "0ae52cd569f50866617a3276078d4c12607b14f02a3ee9cf284abc8856a6ffc1",
+      "ok": true,
+      "viewBox": "-104.5 -10 588.5 623",
+      "svg_sha256": "a7cad3c2fc65eb7b54ed8f134154e9e7cfcbd6351065e6a44e05f329dd40c026"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/06-pki-certificates.md",
+      "index": 1,
+      "line": 44,
+      "sha256": "3847b32cbfd1f4f1420bc58674d9de3be0ae151dd215c352c32e63f94ea67214",
+      "ok": true,
+      "viewBox": "-8 -8 510 606.015625",
+      "svg_sha256": "2838396f538ec804a3921a6525fb5c252ed826b7f0c33fbfc6a4602e0dc12416"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/06-pki-certificates.md",
+      "index": 2,
+      "line": 242,
+      "sha256": "fcc207a5698c7609f2130158b770e3f76de3945ff9bf43ee181d2018aeb3f25e",
+      "ok": true,
+      "viewBox": "-8 -8 488.21875 233",
+      "svg_sha256": "6dfe880e28cc6bfbc4e94ef15226abd3554e55d61c1eeec2e1fb898643968de7"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/06-pki-certificates.md",
+      "index": 3,
+      "line": 254,
+      "sha256": "6695de9eeeacaf2e45ae0ec3f69ca27ccbcb1e3af666de9cf88fdfa9b0f425bf",
+      "ok": true,
+      "viewBox": "-8 -8 2231.265625 308",
+      "svg_sha256": "bd63e89375d2f6e034c342f1299a57851d865a1c7c575055c75ff256f43de70d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/06-pki-certificates.md",
+      "index": 4,
+      "line": 426,
+      "sha256": "2b3a99bbd83d74f167c01379f607a61f0f03ad7819cda2d5ac7c97adb742f855",
+      "ok": true,
+      "viewBox": "-164 -10 1129 725",
+      "svg_sha256": "1dd4385440d7234632a4d3d8e3f6c38c712481faadc164cc4db716cec3a40069"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/07-ha-loadbalancer.md",
+      "index": 1,
+      "line": 40,
+      "sha256": "d1785fb34877343750d824afc62ceae84c35a14caa1e94140545523f86c42279",
+      "ok": true,
+      "viewBox": "-8 -8 611 233",
+      "svg_sha256": "98c10f8a0eeba27533a884e8213406500ae62fbd6f55046ad6165d619e2ccfa0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/07-ha-loadbalancer.md",
+      "index": 2,
+      "line": 88,
+      "sha256": "8e56e9fb84f85e1bdbcbb8bbbf2b5b29c19f333610a98a067bc86ab25b156af5",
+      "ok": true,
+      "viewBox": "-8 -8 539.609375 447",
+      "svg_sha256": "1ad19115b8c48880af5705ff1134ca00ffac974c796870b946e1d75c2d83f8c3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/07-ha-loadbalancer.md",
+      "index": 3,
+      "line": 237,
+      "sha256": "fdd7e09ba5baf427d44c4d9fc9cc3c27c39a7cd48f4befcacdcb6f8e2e60d6fe",
+      "ok": true,
+      "viewBox": "-8 -8 680.484375 144",
+      "svg_sha256": "b3154f8bfb8dcbc556f89e0e68f5b2f8872092887827523f3ab160873cf200c3"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/08-cri-runtime.md",
+      "index": 1,
+      "line": 41,
+      "sha256": "0b9de607c8aad8999b7cc1a35b60117feee974c0386fb03fdd26f6c86da0411a",
+      "ok": true,
+      "viewBox": "-8 -8 794.609375 257",
+      "svg_sha256": "95e67631122cc6aed9f98413832bf7f41ec4732200eb73aed73f1a85c8ed3d33"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/08-cri-runtime.md",
+      "index": 2,
+      "line": 94,
+      "sha256": "0dba04fba6d98c350881a46cb40427ebd9d73778e1c4a14cb80706e20667c094",
+      "ok": true,
+      "viewBox": "-50 -10 1386 864",
+      "svg_sha256": "a6ed4081b635782e0957c579ab96af1b3d014f4a5ce58f535c34d8c3ce1171bb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/09-cni-networking.md",
+      "index": 1,
+      "line": 49,
+      "sha256": "7d6e060b40bb9cfa427e74d7042f8451e5b08fbaee50dd174d49319fd8dd2733",
+      "ok": true,
+      "viewBox": "-8 -8 433.625 405",
+      "svg_sha256": "4e4f583b5d4f493e564581e1892da13bec059553d74591739b6d0611f9b19b0d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/09-cni-networking.md",
+      "index": 2,
+      "line": 88,
+      "sha256": "c99b95bf4dfd22f523c1688cadf08c0aa14f3e7789ebce760173a60ad059a3c0",
+      "ok": true,
+      "viewBox": "-128.5 -10 1019.5 689",
+      "svg_sha256": "4f6b09ab1734ada4518de0b2a24562c3a2a773aa2678ab3145db2d1b9a4eb74c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/09-cni-networking.md",
+      "index": 3,
+      "line": 161,
+      "sha256": "f4acff840a468641de18e8e4213b4d89a3fbc9fb59e647e6079cb44eb5324572",
+      "ok": true,
+      "viewBox": "-7.5 -8 221.515625 659",
+      "svg_sha256": "668a596ad6b5b78cd0e142602fec5198d7d499da0608eec156b2f59d463abe6c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/10-dns-service.md",
+      "index": 1,
+      "line": 25,
+      "sha256": "00c36009246a8b0ffe38239089517dc22e8a654bf7febc8444fcb57d7aa59de8",
+      "ok": true,
+      "viewBox": "-8 -8 820.109375 158.5",
+      "svg_sha256": "476f2a7356db7d1d2809c23b391ea07902c284de31e23f796af72b90dd0283ed"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/10-dns-service.md",
+      "index": 2,
+      "line": 73,
+      "sha256": "0040fe21a5b471990187109e28adef1d54f5b65aec272ed0e4310ce8d1e9000d",
+      "ok": true,
+      "viewBox": "-50 -10 1643.5 801",
+      "svg_sha256": "716a86cfade1df1fdd057676ac90e7db416f2e9df63183c0b85276564f3cab36"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/10-dns-service.md",
+      "index": 3,
+      "line": 123,
+      "sha256": "57bb2964adf23d078d31fdff25793c3cf6aad03dd6ca5d9ebf4d41324ddad2f9",
+      "ok": true,
+      "viewBox": "-7.5 -8 1689.546875 214",
+      "svg_sha256": "0826cad2f61adee5751c91b6d0a78ba4d166eecf979a2576234b48cddfc45283"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "index": 1,
+      "line": 44,
+      "sha256": "23559e2ce36fa52c858f0489725081b46d45317e1d6317349bea64b487072a31",
+      "ok": true,
+      "viewBox": "0 0 770.0625 450",
+      "svg_sha256": "ef7a8d5327cba37782a1f85dfc9194997870be65e52bb11c4178cde50b4654bf"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "index": 2,
+      "line": 66,
+      "sha256": "4e45244e927ca48fff4babeba7b2df9d3346d5b1b7bae2101ef46703ad3206c6",
+      "ok": true,
+      "viewBox": "-8 -8 807.703125 168",
+      "svg_sha256": "89329d28a5e933ae43f77402efe1a89afd225f198b6cde93fa489724d19daad4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "index": 3,
+      "line": 100,
+      "sha256": "c6f8330f001e5e4d1357c539027d4ba5b0ef3c30b70b2d4901249f52ed4aa3ab",
+      "ok": true,
+      "viewBox": "-112 -10 1011 387",
+      "svg_sha256": "a9277cc66582161cb81244e90865de1106cdb115e0015422007c8523d0057141"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "index": 4,
+      "line": 145,
+      "sha256": "857b3b97a0df5a13715f343a7abf340738708916deda8640779e0588a5692d41",
+      "ok": true,
+      "viewBox": "-8 -8 638.015625 540.28125",
+      "svg_sha256": "3849908d30e3d0899a20bfe32bc3114c84b270f04224f471eff63c24b1114a91"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/11-allocatable-qos.md",
+      "index": 5,
+      "line": 177,
+      "sha256": "7e6a42c92ba88b3bde1b68a8971db96087f8a89b80e5de761e1bd717d018064d",
+      "ok": true,
+      "viewBox": "-7.5 -8 601.5 453",
+      "svg_sha256": "1baef3cf316591a16bfb649000b3fa135dccbbb8186d883ac1d800be5e6ece2c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/12-addons-observability.md",
+      "index": 1,
+      "line": 17,
+      "sha256": "048fe2427d432db14b135fdd4bae1e88bcb66a2cb8d2d8aa3437c127e73f0946",
+      "ok": true,
+      "viewBox": "-8 -8 1456.19921875 450.234375",
+      "svg_sha256": "7898be1754a00bcc790d4440c78560e59a147b6c2987ed55bf000958324f94cd"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/12-addons-observability.md",
+      "index": 2,
+      "line": 104,
+      "sha256": "c2970889aa9d8d35664a149e6212234cf40573adb100bcd739332bbb19c42aa2",
+      "ok": true,
+      "viewBox": "-8 -8 1293.1875 356",
+      "svg_sha256": "c4bc0ed521d856ece31328023480d6197ff4875b75d3db4406f8095fc376ab0f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/12-addons-observability.md",
+      "index": 3,
+      "line": 144,
+      "sha256": "5e525e83c78bd3a92069e20f528b438da88db0741daa743755be835327a3a79d",
+      "ok": true,
+      "viewBox": "-54 -10 878 575",
+      "svg_sha256": "7dfdc31ae726485103070afda5741936c8080cf620f3bc6c228bf33ce0d2fcf4"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/12-addons-observability.md",
+      "index": 4,
+      "line": 239,
+      "sha256": "3877ad352a8b6e9d5f4d5203f4abc362d09328e988ee5d09f2798131c02f9e80",
+      "ok": true,
+      "viewBox": "-8 -8 548.0625 144",
+      "svg_sha256": "09a747ca1df13282fffbfb11528f1bb31cd54b5e36c21f275d7533c077247e8f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/13-artifact-supply-chain.md",
+      "index": 1,
+      "line": 14,
+      "sha256": "690df369522c8b88f2d9e23b8b7737f7ea2f562c583f9ccb07f51c709174eaf5",
+      "ok": true,
+      "viewBox": "-8 -8 1234.65625 402.5",
+      "svg_sha256": "0a7f321be024747c1019df15adad007ed9122915f8367cc862133156d9182fde"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/13-artifact-supply-chain.md",
+      "index": 2,
+      "line": 67,
+      "sha256": "42dad736f7cbbe41e4ca105541a4896766f5549b0859ee9fffa1dac59f36f25a",
+      "ok": true,
+      "viewBox": "-50 -10 1307.5 578",
+      "svg_sha256": "727718ff4c2eadc685a56ba5f3f38a5d8014731cefc903bd8018c63376ca10f0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/14-controlplane-software.md",
+      "index": 1,
+      "line": 12,
+      "sha256": "4bdf2d322e593c3228c9926833c9af497263680fdf0d7f82ca30f1e14c45f9a1",
+      "ok": true,
+      "viewBox": "-8 -8 985.640625 322",
+      "svg_sha256": "cf220d61697f7f9e301866df0faf17eb64f9ad8bdb6831ef8b347a0ef17037b8"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/15-security-lifecycle.md",
+      "index": 1,
+      "line": 59,
+      "sha256": "33f1146a7f9c96dc748b3c9e9d5bee090ce2ee50a83101f674b977ec2a30ae39",
+      "ok": true,
+      "viewBox": "0 0 450.3203125 482",
+      "svg_sha256": "d4015660c001baae35ac575907407eaaf6a97150190765157caaa99304fec91c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/15-security-lifecycle.md",
+      "index": 2,
+      "line": 104,
+      "sha256": "f6cf43e60c139b0681d0f955282dc00acf26334aff7a192516563fd75a49b493",
+      "ok": true,
+      "viewBox": "-113 -10 731.5 787",
+      "svg_sha256": "68d3a556792932e62c4fed8f5e2fec91e616000e6e1d7b2f0620540d619c072c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 1,
+      "line": 31,
+      "sha256": "dd7c02daf33ad12fcbeceac5584ebe41ddd159cd541fb5cc73302cd5bb15bb12",
+      "ok": true,
+      "viewBox": "-8 -8 1481.453125 165.765625",
+      "svg_sha256": "3f155b51926c1ff38aa886b993eb45be7c150dedb427059fbd21119e6997cbf5"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 2,
+      "line": 50,
+      "sha256": "70e0d18468ba674d27e09e139d6fa8958ac9c472bddc25f585a5769c915bf982",
+      "ok": true,
+      "viewBox": "-50 -10 1127 749",
+      "svg_sha256": "ed798a7f361c45498d9532c09dee79101e95d4c96f579c2aae4a2a30bdc7e9a0"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 3,
+      "line": 77,
+      "sha256": "390c9af147b2379f4b80627aaec11c92a2d9b266eb2de41e2a2ce1f231533b37",
+      "ok": true,
+      "viewBox": "-8 -8 534.81640625 672",
+      "svg_sha256": "309c106aa6bd40674d30ec197f37d75ef63d2dc50e5e44957df89663c3c55d2b"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 4,
+      "line": 124,
+      "sha256": "29bff98ced29508eeddd3cf1500b68da148f7dafaf836a1f66c1f8da6c587938",
+      "ok": true,
+      "viewBox": "-8 -8 1145.859375 144",
+      "svg_sha256": "9b59a1b0654c03f7eae9cc80b5a4067c9a15179cc685b042328388eaa319c34c"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 5,
+      "line": 138,
+      "sha256": "68cceb30a41b285b2332e4a31f5df353fb4dff5804e701d30de2f91674ba2a79",
+      "ok": true,
+      "viewBox": "-8 -8 1409.0234375 469",
+      "svg_sha256": "3b8b575c4b0a2c3c40d7694c442d4f8f3c2c3355bdf192df4cb9f997cae5df53"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 6,
+      "line": 192,
+      "sha256": "7375fc19903fed30dedb8978a3990d387b49d57bbe05d7b1c76e6d2fd61865da",
+      "ok": true,
+      "viewBox": "-8 -8 562.359375 281",
+      "svg_sha256": "d496af66c13f8cce656fc5749a411329a2852de1a82ddc32a5365718160a7f57"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "index": 7,
+      "line": 213,
+      "sha256": "b88a0b38b97eefaaf6fd8998f3c560a63c3ea2babe49bba61734b76f74ef6d66",
+      "ok": true,
+      "viewBox": "-8 -8 599.6171875 354.859375",
+      "svg_sha256": "96c1e90d4cbff7cb2410b56d40b34df7c217c4abc9f6f60a7987bae4ca3795eb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 1,
+      "line": 9,
+      "sha256": "0d63fb6699fa8f11c528e9a1b927737e679e6c72b6d00575f80990b0c4a3d4d1",
+      "ok": true,
+      "viewBox": "-8 -8 478.5625 370",
+      "svg_sha256": "ac8c16aa08595fe9b553cbc5f9470bf493d65b954633117d03df238cf01ce5eb"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 2,
+      "line": 39,
+      "sha256": "133833fefffd145d4fb2d603fe0480fdf92b627fe47c899b64a054dd8e2049b0",
+      "ok": true,
+      "viewBox": "-50 -10 889 399",
+      "svg_sha256": "fa507a1fd81f8cfcc7dcb78b193023dfc333f684f2154b8b4a7ae47fbbf3417e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 3,
+      "line": 73,
+      "sha256": "935f1a7cb8b96aeb1d1e434018aea54e7bc98f2ed9bfcd1e6f6fb67ce8f01f38",
+      "ok": true,
+      "viewBox": "-8 -8 953.171875 144",
+      "svg_sha256": "aa45954ad624521d472a7b60aaf909ded6db00441bffcc57ca0b57740777be47"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 4,
+      "line": 125,
+      "sha256": "b945277e8991b51ad528275549b5db60d915a9249944bcbd435c663843c3b2d8",
+      "ok": true,
+      "viewBox": "-8 -8 596.80078125 370",
+      "svg_sha256": "847a93f77661cb199f20e4769c49e933e93ed42d61493ab97a76c5814e9d247d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 5,
+      "line": 180,
+      "sha256": "7a5c811bd557f0751dbd3aeca699db6bf4de270b82c44245a028057c1709a0ec",
+      "ok": true,
+      "viewBox": "-8 -8 499.2578125 459",
+      "svg_sha256": "30e38a0f34d7041658175904270e2c02b44481a11350a45a9e7be82539c2176f"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/whitepaper/17-storage-middleware-addons.md",
+      "index": 6,
+      "line": 231,
+      "sha256": "3b49e8d8bb4005551234fef38e2f0966102ba0df61942605afeaf7156dea6a1b",
+      "ok": true,
+      "viewBox": "-8 -8 1789.9375 55",
+      "svg_sha256": "3474cd25ff4493e7c299e649fd41a746f345978b0ef4ce28696016e587e45d16"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/mysqltools/operations-manual.md",
+      "index": 1,
+      "line": 176,
+      "sha256": "2eb413ae0dc5460296d9a9208561a54b521ea101a8620de56bcb80a90306d8f6",
+      "ok": true,
+      "viewBox": "-8 -8 1373.078125 434.75",
+      "svg_sha256": "9bae1097800caae4e7a33900cdd5bb03e606c732044b0a6c657c94423fdd06ad"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/mysqltools/operations-manual.md",
+      "index": 2,
+      "line": 250,
+      "sha256": "2a736cfc6da4ed61e7d846f848cc823f7e1d752b96d0fcd9d6a0dc942d19ec75",
+      "ok": true,
+      "viewBox": "-8 -8 743.71484375 1448.03125",
+      "svg_sha256": "d6080d77e05d0251734370b2236cdd25bcea600eab51b9c34a9eb81cd7fe4363"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/starrocks/starmigration/README.md",
+      "index": 1,
+      "line": 58,
+      "sha256": "7d9507b3dc02e04c8bd604948eea233b3e61843b46fd7346c1a27339552734ab",
+      "ok": true,
+      "viewBox": "-8 -8 1235.75 55",
+      "svg_sha256": "10519ff5ae59538a139b315fa8869fe138b78189fedb277b7912f0fdb3545fb2"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "tools/starrocks/starrocks-3.5.7/README.md",
+      "index": 1,
+      "line": 19,
+      "sha256": "2fe316c65b4a9d35f601adc79ae3d5ce372da64d85ac72719ebc9a1bc95011c1",
+      "ok": true,
+      "viewBox": "-7.5 -8 1582.578125 323.65283203125",
+      "svg_sha256": "e429814e80608cd39a4a5e9d5d1eade7076bcdff2daceaf0c0ca922a165b7123"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.35.10/operations-manual.md",
+      "index": 1,
+      "line": 158,
+      "sha256": "1ab955b98c1ee77d2b36625513a3b117e188fb6d4cd15593f754dc89600b050e",
+      "ok": true,
+      "viewBox": "-8 -8 806.859375 702",
+      "svg_sha256": "6f06e09e76efcc72a78462c5aee9a7bad41aec971a04c2bdc17d009d9169525d"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/technical-whitepaper.md",
+      "index": 1,
+      "line": 27,
+      "sha256": "aa876ac9368ad6e91ac85be961b465671363ec3384dca01ef9d4070b783de000",
+      "ok": true,
+      "viewBox": "-8 -8 567.3125 1185.625",
+      "svg_sha256": "75581acde313039cb7fa3d58514bbefb7a8450605e41832dc252ba227248a3be"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/technical-whitepaper.md",
+      "index": 2,
+      "line": 73,
+      "sha256": "38f5e0b7da40aeb0d5c10d2530ff053af12e581325f5b577cd0d8f6d6d3d2102",
+      "ok": true,
+      "viewBox": "-8 -8 1537.234375 276.3140563964844",
+      "svg_sha256": "0bad8382c23cbae2926bd6b5fbd9310f93581e8bd6d407f8516e204b9b83ec74"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "upgrade/v1.36.6/technical-whitepaper.md",
+      "index": 3,
+      "line": 151,
+      "sha256": "e920b3475d559cb82b56331ccea6faff89bc6f8f89c8cfdc842d003d485a7b6e",
+      "ok": true,
+      "viewBox": "-8 -8 415.296875 257",
+      "svg_sha256": "1224004aad98b7f4cc5d1e545b6032d1cdc879e4b1dc6526acfc342e25edeb19"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "README.md",
+      "index": 1,
+      "line": 38,
+      "sha256": "3a95b9afe51b7c6dfa1478f557f8dc025a54005ad5250cd7a09640741dfdbdf7",
+      "ok": true,
+      "viewBox": "-8 -8 961.265625 322",
+      "svg_sha256": "7338270a87126915ed12245d6fb7559e6d15d4821bd2460704a2880c04c1fd9b"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "README.md",
+      "index": 2,
+      "line": 156,
+      "sha256": "8384732a2584e7ac2b0d41d4cd668757f126fd3a3605eda84d1634d25055c111",
+      "ok": true,
+      "viewBox": "-8 -8 734.421875 544.859375",
+      "svg_sha256": "e5f33a66b8be902d03636cbf748cc24edb80adfdbc762f7e4700aa2315fc7e94"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "README.md",
+      "index": 1,
+      "line": 41,
+      "sha256": "3a95b9afe51b7c6dfa1478f557f8dc025a54005ad5250cd7a09640741dfdbdf7",
+      "ok": true,
+      "viewBox": "-8 -8 961.265625 322",
+      "svg_sha256": "e39f6b911d7162e2821bb58d8d2bdf9757f726d96aafe92615c6e4972265e409"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "README.md",
+      "index": 2,
+      "line": 156,
+      "sha256": "8384732a2584e7ac2b0d41d4cd668757f126fd3a3605eda84d1634d25055c111",
+      "ok": true,
+      "viewBox": "-8 -8 734.421875 544.859375",
+      "svg_sha256": "cc331f6812292f1e7c19eab0165dbaf573c31ef632701f4b6776b852171a0296"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "README.md",
+      "index": 1,
+      "line": 54,
+      "sha256": "3a95b9afe51b7c6dfa1478f557f8dc025a54005ad5250cd7a09640741dfdbdf7",
+      "ok": true,
+      "viewBox": "-8 -8 961.265625 322",
+      "svg_sha256": "a215ebebdab246cf17f81ddbeaca0d791554fb89c1e57acb4d0f8c9858ede097"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "README.md",
+      "index": 2,
+      "line": 169,
+      "sha256": "04d7022a1039b7004ff2327b20f4b6470656fcb3b62d7f8f3ac6b14d61e0b7f9",
+      "ok": true,
+      "viewBox": "-8 -8 734.421875 544.859375",
+      "svg_sha256": "d5ca89e6df79c525329905f623343fd943d207ae54a33ce1e1cd080b1262d260"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "README.md",
+      "index": 1,
+      "line": 38,
+      "sha256": "3a95b9afe51b7c6dfa1478f557f8dc025a54005ad5250cd7a09640741dfdbdf7",
+      "ok": true,
+      "viewBox": "-8 -8 961.265625 322",
+      "svg_sha256": "a54ff27ff0ff0530c8f497a2dd05501c6c05357ce7f54a0343529fd57043be32"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "README.md",
+      "index": 2,
+      "line": 153,
+      "sha256": "04d7022a1039b7004ff2327b20f4b6470656fcb3b62d7f8f3ac6b14d61e0b7f9",
+      "ok": true,
+      "viewBox": "-8 -8 734.421875 544.859375",
+      "svg_sha256": "b9f65bfd1b0b5cd3e0c4e50b92e9311dad6e25ca8fe97bc16e9b61d8e8037992"
+    }
+  ],
+  "date": "2026-11-28",
+  "scope": "All tracked Markdown in the six current dev checkouts, plus the three new Ceph manuals; historical refs and detached evidence worktrees are outside this inventory.",
+  "github_platform_verification": "Not performed on a GitHub repository page; local browser rendering with two explicitly identified Mermaid versions. Official GitHub viewer asset was inspected separately, not counted as a platform pass.",
+  "additional_renderer": {
+    "renderer": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+    "total": 391,
+    "failed": 0,
+    "report_sha256": "5df96f63fd953b22dcb99d8b2ee57cbcc900d355f47498637c65866368cb8c08"
+  },
+  "visual_review": {
+    "scope": "Two repaired OpenEBS diagrams and three new Ceph whitepaper diagrams",
+    "author_review": true,
+    "customer_review": false,
+    "findings": "Labels and arrows readable; no clipped nodes observed; source identity bound per diagram.",
+    "artifacts": "See documentation-review-20261128.json for retained artifacts."
+  }
+}

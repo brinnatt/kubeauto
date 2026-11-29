@@ -107,9 +107,11 @@ CLI and must remain independently buildable, runnable and supportable.
 - A failed attempted fix is not a new baseline. Remove its speculative code and lab residue before continuing.
 - Track acceptance and schedule work through the matrix and evidence rules in
   [the execution-efficiency contract](#test-engineering-and-execution-efficiency-contract).
-- Ceph is an explicitly approved exception: preserve the nine modular documents
-  in `docs/storage/ceph/`. Fix proven documentation bugs only; do not restructure
-  or consolidate them to match the general middleware document layout.
+- Preserve the nine modular Ceph documents in `docs/storage/ceph/`; fix proven
+  documentation bugs only, without restructuring or consolidation. Complement
+  them with `operations-manual.md`, `technical-whitepaper.md` and
+  `development-manual.md` for kubeauto product use, operations and maintenance.
+  The nine modules are the mechanism reference, not a limit on the document count.
 
 ## Test-engineering and execution-efficiency contract
 

@@ -1159,10 +1159,11 @@ RADOSGW_REQUIRED_FACTS = {
 
 
 class StorageDocumentationTests(unittest.TestCase):
-    def test_ceph_is_an_independent_nine_document_storage_branch(self):
+    def test_ceph_preserves_nine_modules_and_provides_product_manuals(self):
         self.assertEqual(
             sorted(path.name for path in CEPH_ROOT.glob("*.md")),
-            sorted(CEPH_DOCUMENTS),
+            sorted((*CEPH_DOCUMENTS, "operations-manual.md",
+                    "technical-whitepaper.md", "development-manual.md")),
         )
         self.assertIn("完全独立", INDEX)
         self.assertNotRegex(INDEX, r"\]\([^)]*middleware/")
@@ -1718,7 +1719,7 @@ ceph() {
         ):
             self.assertIn(fact, recovery)
 
-    def test_mature_documents_use_github_renderable_mermaid_contract(self):
+    def test_mature_documents_follow_basic_mermaid_text_conventions(self):
         for document in (
             "01-architecture.md",
             "02-cephadm.md",
