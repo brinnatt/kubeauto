@@ -107,6 +107,7 @@ PY
 
 ```bash
 .venv/bin/python -B upgrade/validate.py upgrade/v1.34.13/test-matrix.yaml --status
+.venv/bin/python -B upgrade/validate.py upgrade/v1.34.13/test-matrix.yaml --status --component ceph
 .venv/bin/python -B - <<'PY'
 import os
 import subprocess
@@ -123,13 +124,27 @@ PY
 .venv/bin/python -B upgrade/validate.py upgrade/v1.34.13/test-matrix.yaml --combination-preflight
 ```
 
-第一条必须先通过证据校验才输出同一份状态快照；发现陈旧输入时拒绝输出正常
-PASS 总览，不改写矩阵。第二条把产品模块导入和测试夹具产生的运行日志隔离到临时目录，
+状态命令先校验证据，组件查询还校验冻结组合；通过后输出同一份目标矩阵状态及
+组件目标 pin、官方快照入口、所属主张、复用适用性、差异补证和未关闭项。
+共享父项的 live 记录不等于该组件另做了一轮现场深测，按 `claim` 和 `applicability`
+读取已接受范围，不能仅比较原组件矩阵与目标版本号来判定缺口。
+发现缺失或陈旧输入时返回 1，拒绝正常 PASS 总览；JSON 中的 `recorded_status`
+只保留矩阵登记值和诊断入口，不改写矩阵，也不自动作废旧 GA。
+若证据已按主仓契约迁往隔离工作区，显式选择原 checkout 及其矩阵：
+
+```bash
+.venv/bin/python -B upgrade/validate.py /path/to/original-checkout/upgrade/v1.34.13/test-matrix.yaml \
+  --evidence-root /path/to/original-checkout --status --component ceph
+```
+
+将路径和版本替换为本次主张绑定的原验收工作区；原输入、摘要、run ID 不变，
+读取失败先定位入口，不启动回归。上述计数仍只覆盖所选目标矩阵，不代签客户。
+临时日志示例把产品模块导入和测试夹具产生的运行日志隔离到临时目录，
 退出时清理，测试结果仍输出到终端；聚焦运行单个测试时沿用同一隔离方式。
 它不访问网络或实验室；制品合同需要相邻的
 `kubeauto-k8s-bin-dockerfile` checkout，缺失时会明确跳过，不能据此接受制品。
-第三条检查冻结声明、精确组件覆盖、显式 pin、已取得的官方快照摘要和迁移/恢复字段；
-当前组合尚未冻结，预期返回 1 并列出缺口，不修改矩阵。它只证明记录完备和身份，
+`--combination-preflight` 检查冻结声明、精确组件覆盖、显式 pin、已取得的官方快照摘要和迁移/恢复字段；
+未冻结组合返回 1 并列出缺口，已接受组合按实际记录校验，不修改矩阵。它只证明记录完备和身份，
 不能认证官方兼容或替代内容评审。
 `--require-pass` 检查全部父项，`--final-prerequisites` 额外执行组合检查及执行入口检查，
 并排除最终项自身；当前前置未齐时二者预期拒绝。

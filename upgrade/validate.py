@@ -218,6 +218,50 @@ def snapshot(data: dict) -> dict:
             'cases': [{k: c[k] for k in ('id', 'group', 'desc', 'status')} for c in cases]}
 
 
+def component_status(root: Path, directory: Path, data: dict, component_id: str) -> dict:
+    """Present recorded claims and pointers, without inventing a component run or GA."""
+    release = read_mapping(directory / 'release.yaml')
+    matches = [c for c in release['component_decisions'] if c['component_id'] == component_id]
+    if len(matches) != 1:
+        raise Invalid(f'unknown or duplicate component: {component_id}')
+    component = matches[0]
+    case_ids = {c['id'] for c in data['cases']}
+    required = set(component.get('acceptance_refs', [])) | {'UPG-15'}
+    for edge in component.get('transition_edges', []):
+        required.update(edge.get('depends_on', []))
+    if not required <= case_ids:
+        raise Invalid(f'{component_id}: acceptance references outside matrix')
+    selected = [c for c in data['cases'] if c['id'] in required or
+                component_id in c.get('component_ids', [])]
+    cases = []
+    for case in selected:
+        row = {k: case[k] for k in ('id', 'desc', 'status', 'evidence')}
+        row['subcases'] = case.get('subcases', [])
+        if case.get('evidence'):
+            receipt = read_mapping(owned_path(root, case['evidence']))
+            row['recorded_evidence'] = {k: receipt[k] for k in (
+                'accepted', 'source', 'target', 'method', 'claim', 'covered_subcases',
+                'applicability', 'checks', 'run_id', 'business_assertions', 'references') if k in receipt}
+        cases.append(row)
+    official = read_mapping(root / 'upgrade/official-sources.yaml')
+    sources = {s['id']: s for s in official['sources']}
+    return {
+        'component_id': component_id,
+        'scope': 'Recorded upgrade claims; shared case evidence is not a new component live run.',
+        'release': str((directory / 'release.yaml').relative_to(root)),
+        'decision': {k: component[k] for k in (
+            'decision', 'source', 'target_pins', 'rationale', 'acceptance_refs', 'transition_edges')
+            if k in component},
+        'official_sources': [{'id': sid, 'record': 'upgrade/official-sources.yaml',
+                              **{k: sources[sid][k] for k in (
+                                  'url', 'evidence_type', 'facts', 'limitations') if k in sources[sid]},
+                              'snapshots': official_copies(sources[sid])}
+                             for sid in component.get('source_ids', [])],
+        'cases': cases,
+        'unclosed_case_ids': [c['id'] for c in selected if c['status'] != 'pass'],
+    }
+
+
 def immutable_pins(value) -> bool:
     """Version groups and per-image/chart maps use the same immutable leaves."""
     if isinstance(value, dict):
@@ -322,27 +366,50 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('matrix', type=Path)
     parser.add_argument('--status', action='store_true')
+    parser.add_argument('--component', help='component id from the selected release; requires --status')
+    parser.add_argument('--evidence-root', type=Path,
+                        help='explicit original checkout containing the matrix and its bound inputs')
     parser.add_argument('--require-pass', action='store_true')
     parser.add_argument('--final-prerequisites', action='store_true')
     parser.add_argument('--combination-preflight', action='store_true',
                         help='read-only freeze completeness check, not compatibility certification')
     args = parser.parse_args(argv)
+    if args.component and not args.status:
+        parser.error('--component requires --status')
     try:
-        data, errors = validate(ROOT, args.matrix.resolve())
+        root = args.evidence_root.resolve() if args.evidence_root else ROOT
+        matrix = args.matrix.resolve()
+        if args.evidence_root and not matrix.is_relative_to(root / 'upgrade'):
+            raise Invalid('matrix must belong to the explicit evidence root upgrade/')
+        data, errors = validate(root, matrix)
         if args.require_pass or args.final_prerequisites:
             errors += [f"{c['id']}: prerequisite is {c['status']}" for c in data['cases']
                        if c['status'] != 'pass' and not (args.final_prerequisites and c['id'] == 'UPG-15')]
-        if args.combination_preflight or args.final_prerequisites:
-            errors += combination_errors(ROOT, args.matrix.resolve().parent, data['meta'])
+        if args.combination_preflight or args.final_prerequisites or args.component:
+            errors += combination_errors(root, matrix.parent, data['meta'])
         if args.final_prerequisites:
             meta = data['meta']
             if meta.get('execution_enabled') is not True or not meta.get('runner'):
                 errors.append('execution remains disabled or runner missing')
         if errors:
+            if args.status:
+                print(json.dumps({'validation': 'UPGRADE_MATRIX_VALIDATION_FAIL',
+                                  'evidence_root': str(root), 'matrix': str(matrix),
+                                  'source': data['meta']['source'], 'target': data['meta']['target'],
+                                  'errors': errors, 'recorded_status': snapshot(data),
+                                  'note': 'Recorded values only; current verification failed. '
+                                          'Check original evidence checkout before any GA or retest decision.'},
+                                 ensure_ascii=False, indent=2))
+                return 1
             print('UPGRADE_MATRIX_VALIDATION_FAIL\n' + '\n'.join(errors))
             return 1
         if args.status:
-            print(json.dumps(snapshot(data), ensure_ascii=False, indent=2))
+            result = snapshot(data) | {'validation': 'UPGRADE_MATRIX_VALIDATION_PASS',
+                                      'evidence_root': str(root), 'matrix': str(matrix),
+                                      'source': data['meta']['source'], 'target': data['meta']['target']}
+            if args.component:
+                result['component'] = component_status(root, matrix.parent, data, args.component)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
             print('UPGRADE_MATRIX_VALIDATION_PASS')
         return 0
