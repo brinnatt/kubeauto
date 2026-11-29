@@ -25,6 +25,17 @@ These instructions apply to the entire repository.
 读取对应版本，不擅自切换他人活动工作区，也不拿相邻仓的当前文件冒充配对版本。
 稳定分支没有 `upgrade/` 时，先只读定位已授权的版本分支，不为读取入口补建目录。
 
+任务涉及版本兼容、GA 状态或回归范围判断时（包括文档、提示词和制品维护），
+在作结论前读取配对主仓所属版本的 `upgrade/AGENTS.md`、`release.yaml`、
+`test-matrix.yaml` 及相关已接受证据；用现有 `upgrade/validate.py <目标矩阵> --status
+--component <组件ID>` 集中核对目标 pin、官方依据、复用条件、差异补证和未关闭项。
+稳定基线以所属产品矩阵和原 GA 证据为准，不为查询引入升级目录。
+历史运行矩阵的版本、候选目录的 pending 或单份旧记录不能单独推翻目标版本已接受的
+证据链；原 GA、目标适用性及差异补证沿现有验收契约判断，不因版本号或整仓 SHA
+变化要求全量回归。原始证据已迁出时显式指定原验收 checkout 的 `--evidence-root`，
+保持原输入与运行身份；读取失败先定位证据入口，不据此重置矩阵或宣布产品未 GA。
+上述读取和只读校验不授权构建、发布或现场测试。
+
 Before changing core code or running a core lab test, read:
 
 1. `tests/README.md`
