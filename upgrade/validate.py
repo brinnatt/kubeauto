@@ -240,8 +240,8 @@ def component_status(root: Path, directory: Path, data: dict, component_id: str)
         if case.get('evidence'):
             receipt = read_mapping(owned_path(root, case['evidence']))
             row['recorded_evidence'] = {k: receipt[k] for k in (
-                'accepted', 'source', 'target', 'method', 'claim', 'covered_subcases',
-                'applicability', 'checks', 'run_id', 'business_assertions', 'references') if k in receipt}
+                'accepted', 'source', 'target', 'method', 'claim', 'applicability', 'run_id') if k in receipt}
+            row['reference_count'] = len(receipt.get('references', []))
         cases.append(row)
     official = read_mapping(root / 'upgrade/official-sources.yaml')
     sources = {s['id']: s for s in official['sources']}
@@ -250,8 +250,10 @@ def component_status(root: Path, directory: Path, data: dict, component_id: str)
         'scope': 'Recorded upgrade claims; shared case evidence is not a new component live run.',
         'release': str((directory / 'release.yaml').relative_to(root)),
         'decision': {k: component[k] for k in (
-            'decision', 'source', 'target_pins', 'rationale', 'acceptance_refs', 'transition_edges')
+            'decision', 'source', 'target_pins', 'rationale', 'acceptance_refs')
             if k in component},
+        'transition_dependencies': [{'edge_id': edge['edge_id'], 'depends_on': edge['depends_on']}
+                                    for edge in component.get('transition_edges', [])],
         'official_sources': [{'id': sid, 'record': 'upgrade/official-sources.yaml',
                               **{k: sources[sid][k] for k in (
                                   'url', 'evidence_type', 'facts', 'limitations') if k in sources[sid]},
