@@ -148,6 +148,99 @@ class UpgradeEvidenceContracts(unittest.TestCase):
         self.assertIn('release combination is not frozen', result.stdout)
         self.assertNotIn('UPGRADE_MATRIX_VALIDATION_PASS', result.stdout)
 
+    def component_fixture(self):
+        receipt = self.accepted_baseline()
+        storage = self.data['cases'][8]
+        storage.update(status='pass', evidence='upgrade/v1.34.13/baseline.json', depends_on=[],
+                       subcases=['exact-source-identity'], subcase_expansion_complete=True)
+        self.data['cases'][0].update(status='pending', evidence='')
+        receipt.update(case_ids=['UPG-09'], method='reuse',
+                       claim='Original CSI 3.17.1 GA plus accepted 3.17.2 patch qualification',
+                       applicability={'conditions': 'same engine, chart and data format',
+                                      'differences': 'CSI 3.17.2 patch; scoped assertions qualified',
+                                      'reason': 'unchanged deep scenarios retain original GA'})
+        self.receipt.write_text(json.dumps(receipt))
+        official = self.root / 'upgrade/official.txt'
+        official.write_text('Fixed official target support and patch delta')
+        self.reference.write_text(json.dumps({'version': '3.17.1', 'status': 'pass'}))
+        receipt['references'][0]['sha256'] = self.digest(self.reference)
+        self.receipt.write_text(json.dumps(receipt))
+        edge = {'edge_id': 'ceph-platform', 'depends_on': ['UPG-09'],
+                'official_source_ids': ['CEPH'],
+                **{k: 'recorded boundary' for k in ('source', 'target', 'product_entry',
+                                                    'irreversible_point', 'recovery', 'cleanup')},
+                **{k: ['recorded assertion'] for k in ('preconditions', 'steps', 'success_conditions')}}
+        records = {
+            'upgrade/catalog.yaml': {'components': [{'id': 'ceph'}]},
+            'upgrade/official-sources.yaml': {'sources': [{
+                'id': 'CEPH', 'facts': ['Target supported'], 'obtained_content': {'local_copy': {
+                    'path': 'upgrade/official.txt', 'bytes': official.stat().st_size,
+                    'sha256': self.digest(official)}}}]},
+            'upgrade/v1.34.13/release.yaml': {
+                'source_kubernetes': 'v1.33.6', 'target_kubernetes': 'v1.34.13',
+                'review': {'release_frozen': True}, 'component_decisions': [{
+                    'component_id': 'ceph', 'decision': 'update', 'target_pins': {'csi': '3.17.2'},
+                    'rationale': 'Only patch differences qualified; retain original GA',
+                    'source_ids': ['CEPH'], 'acceptance_refs': ['UPG-09'],
+                    'transition_edges': [edge]}]},
+        }
+        for name, value in records.items():
+            (self.root / name).write_text(yaml.safe_dump(value))
+        self.assertEqual(self.check(), [])
+
+    def status_cli(self, *extra):
+        return subprocess.run([__import__('sys').executable, '-B', str(ROOT / 'upgrade/validate.py'),
+                               str(self.matrix_path), '--evidence-root', str(self.root),
+                               '--status', '--component', 'ceph', *extra], capture_output=True, text=True)
+
+    def test_component_cli_routes_old_ga_to_accepted_patch_without_resetting_it(self):
+        self.component_fixture()
+        before = {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        result = self.status_cli()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        view = json.loads(result.stdout)
+        self.assertEqual(view['component']['decision']['target_pins']['csi'], '3.17.2')
+        case = next(c for c in view['component']['cases'] if c['id'] == 'UPG-09')
+        self.assertEqual(case['status'], 'pass')
+        self.assertEqual(case['recorded_evidence']['method'], 'reuse')
+        self.assertIn('3.17.2 patch', case['recorded_evidence']['applicability']['differences'])
+        self.assertIn('UPG-15', view['component']['unclosed_case_ids'])
+        self.assertEqual({str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
+
+    def test_status_cli_missing_evidence_refuses_normal_pass_but_preserves_recorded_status(self):
+        self.component_fixture()
+        self.reference.unlink()
+        result = self.status_cli()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        view = json.loads(result.stdout)
+        self.assertNotIn('pass', view)
+        self.assertEqual(view['recorded_status']['pass'], 1)
+        self.assertTrue(any('UPG-09' in e and 'missing or stale' in e for e in view['errors']))
+        self.assertEqual(gate.read_mapping(self.matrix_path)['cases'][8]['status'], 'pass')
+
+    def test_component_cli_refuses_unknown_component_wrong_target_and_wrong_checkout(self):
+        self.component_fixture()
+        result = self.status_cli('--component', 'missing')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('unknown or duplicate component', result.stdout)
+        result = self.status_cli('--evidence-root', str(self.root / 'other'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('matrix must belong', result.stdout)
+        receipt = gate.read_mapping(self.receipt)
+        receipt['target'] = 'v1.35.10'
+        self.receipt.write_text(json.dumps(receipt))
+        result = self.status_cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('evidence identity', result.stdout)
+
+    def test_component_cli_refuses_missing_official_delta_even_when_case_receipt_is_accepted(self):
+        self.component_fixture()
+        (self.root / 'upgrade/official.txt').unlink()
+        result = self.status_cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('official.txt', result.stdout)
+        self.assertNotIn('UPGRADE_MATRIX_VALIDATION_PASS', result.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
