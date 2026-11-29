@@ -1,3 +1,5 @@
+import hashlib
+import json
 import re
 import string
 import unicodedata
@@ -49,6 +51,37 @@ def is_markdown_punctuation(character):
 
 
 class DocumentationContractTests(unittest.TestCase):
+    def test_customer_mermaid_sources_have_matching_browser_render_evidence(self):
+        """Reuse actual renders only for identical sources; this is not a renderer."""
+        report = json.loads((ROOT / "tests/evidence/documentation-mermaid-20261128.json").read_text())
+        self.assertEqual(report["failed"], 0, "Mermaid render failures block acceptance")
+        self.assertTrue(report["renderer"])
+        self.assertEqual(report["total"], len(report["results"]))
+        reviewed = {}
+        for row in report["results"]:
+            if row["repository"] == "kubeauto" and (
+                row["path"] == "README.md" or row["path"].startswith("docs/")
+            ):
+                self.assertTrue(row["ok"], row)
+                self.assertRegex(row["svg_sha256"], r"^[0-9a-f]{64}$")
+                key = (row["path"], row["index"])
+                self.assertNotIn(key, reviewed)
+                reviewed[key] = row["sha256"]
+        actual = {}
+        block = re.compile(r"(?ms)^ {0,3}```mermaid[^\S\n]*\n(.*?)^ {0,3}```[^\S\n]*$")
+        for document in CUSTOMER_MARKDOWN:
+            content = document.read_text(encoding="utf-8")
+            diagrams = block.findall(content)
+            self.assertEqual(len(diagrams), len(re.findall(
+                r"(?m)^ {0,3}(?:`{3,}|~{3,})mermaid\s*$", content
+            )), f"unaccounted Mermaid fence: {document.relative_to(ROOT)}")
+            for index, source in enumerate(diagrams, 1):
+                actual[(str(document.relative_to(ROOT)), index)] = hashlib.sha256(
+                    source.encode()
+                ).hexdigest()
+        self.assertTrue(actual)
+        self.assertEqual(actual, reviewed, "new/changed/missing Mermaid sources require actual rendering")
+
     def test_customer_markdown_avoids_optional_math_renderers(self):
         """Keep customer docs portable across GitHub and desktop Markdown readers."""
         math_fence = re.compile(r"(?im)^ {0,3}(?:`{3,}|~{3,})math\s*$")

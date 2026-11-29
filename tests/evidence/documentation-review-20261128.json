@@ -1,0 +1,458 @@
+{
+  "date": "2026-11-28",
+  "scope": "OpenEBS 第16章已证明的渲染缺陷、六仓当前 dev tracked Markdown 图审计、Ceph 三份产品手册及其必要导航/规则/文档合同修正；无产品实现变更。",
+  "status": "本轮缺陷修复、增量内容及读者路径作者检查完成；不重新授予整套文档 GA，不代表 GitHub 页面验收或客户签收。",
+  "baseline": [
+    {
+      "repository": "kubeauto",
+      "branch": "dev",
+      "head": "aeb5bf6221b28d028484aa22fc928332ab3d5a01"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "branch": "dev",
+      "head": "c0249f3ef0825972a8a883dc2d01bbe28c800a35"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "branch": "dev",
+      "head": "14ff5abd920fbbe18ac8c6313ad6804585ba4c42"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "branch": "dev",
+      "head": "e2d3cb19535b83c249516fbcfebb05d392fea895"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "branch": "dev",
+      "head": "095b6ffa21d209c5813535c5793d1c2cd871b59d"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "branch": "dev",
+      "head": "e49415711a85427850d23b4e2dd7d73f446fb41f"
+    }
+  ],
+  "root_cause": {
+    "product_defect": "docs/whitepaper/16-storage-openebs.md 两个未加引号的路径标签，以 [/ 开头被 Mermaid flowchart grammar 解释为形状语法，导致词法失败。",
+    "gate_defect": "原文档合同只查关键词、链接、部分图文本约定，没有逐图实际浏览器渲染；test_mature_documents_use_github_renderable_mermaid_contract 名称夸大文本规则能证明的范围。",
+    "accountability": "这是文档交付漏检。产品回归 PASS 或提示词要求不能充当渲染证据。原有未渲染文档的 GA 图形验收结论没有充分证据。",
+    "fix": "仅给两个路径标签加引号；重命名文本测试；增加现有文档合同的图源码/真实渲染证据一致性检查。该合同本身不是渲染器。",
+    "official": [
+      "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams",
+      "https://mermaid.js.org/syntax/flowchart.html",
+      "https://raw.githubusercontent.com/mermaid-js/mermaid/v10.9.1/packages/mermaid/src/diagrams/flowchart/parser/flow.jison"
+    ]
+  },
+  "rendering": {
+    "before": {
+      "markdown_files": 99,
+      "diagrams": 388,
+      "failed": 2,
+      "report": "before/report.json"
+    },
+    "after": {
+      "markdown_files": 102,
+      "diagrams": 391,
+      "renderers": [
+        {
+          "version": "Mermaid 10.9.1 / Chrome 131.0.6778.204",
+          "failed": 0,
+          "report": "final10/report.json",
+          "sha256": "2c027789180e7c858cab08dbe97b4e9fcd3d26d6af0f49b1362a2c9a1c39dda1"
+        },
+        {
+          "version": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+          "failed": 0,
+          "report": "final11/report.json",
+          "sha256": "5df96f63fd953b22dcb99d8b2ee57cbcc900d355f47498637c65866368cb8c08"
+        }
+      ]
+    },
+    "visual": {
+      "scope": "两张修复图、三张新增图",
+      "method": "实际浏览器截图与作者视觉检查",
+      "result": "标签、节点和箭头可读，未发现节点裁剪；状态图使用中文状态别名",
+      "record": "visual-review.json"
+    },
+    "negative_controls": [
+      {
+        "case": "旧失败记录阻断",
+        "log": "render-gate-negative.log",
+        "rc": 1
+      },
+      {
+        "case": "缺少一条图证据阻断",
+        "log": "render-gate-missing-negative.log",
+        "rc": 1
+      },
+      {
+        "case": "图源码摘要变化阻断",
+        "log": "render-gate-changed-negative.log",
+        "rc": 1
+      }
+    ],
+    "platform_boundary": "未在 GitHub 仓库页面执行验收；本地 Chrome 131.0.6778.204 两个指定版本的 SVG 渲染结果不能冒称 GitHub 平台 PASS。未对全部391图逐张做人工视觉审美评审。"
+  },
+  "ceph_layout": {
+    "defect": "AGENTS 仅保留九模块的限制与 test_ceph_is_an_independent_nine_document_storage_branch 精确九文件断言共同阻止惯例产品手册。",
+    "resolution": "保留九模块原布局与全部字节，补充 operations-manual.md、technical-whitepaper.md、development-manual.md；九模块不是目录文件总数上限。",
+    "original_modules": [
+      {
+        "path": "docs/storage/ceph/01-architecture.md",
+        "sha256": "36c977bbd804cfb2b97a3e452d77d88cf75e0326742103994df5b531da4138f0"
+      },
+      {
+        "path": "docs/storage/ceph/02-cephadm.md",
+        "sha256": "eac6e8a901a83b0b17309e97e86074b495d83f6fc1dbd2f900558e917f09109b"
+      },
+      {
+        "path": "docs/storage/ceph/03-rados.md",
+        "sha256": "6594f6c0daeda33c0da422969884493afe7a99b510c8ebeb37ee262503c932fa"
+      },
+      {
+        "path": "docs/storage/ceph/04-cephfs.md",
+        "sha256": "2c503b3944652d62ed85fd29855708cd9f791852aaddcaa35ae09e766e467534"
+      },
+      {
+        "path": "docs/storage/ceph/05-rbd.md",
+        "sha256": "04cdc015b8949b276b4d0dc8c64650ba2c7e2248fcd87bbf99e787f47541ac6c"
+      },
+      {
+        "path": "docs/storage/ceph/06-radosgw.md",
+        "sha256": "e52eda7a13dd3569fa3625537a773471f01b21b6037b26ade4430431c38a52e2"
+      },
+      {
+        "path": "docs/storage/ceph/07-mgr.md",
+        "sha256": "fe9d13946b26422126d13de0acc57b025ad29054428ae4d20d99e0b642423e9a"
+      },
+      {
+        "path": "docs/storage/ceph/08-mgr-dashboard.md",
+        "sha256": "1efeb290e8dda574cec5e53e7dfd83c8dcc1519918e819846a1646ba546f90fc"
+      },
+      {
+        "path": "docs/storage/ceph/09-monitoring.md",
+        "sha256": "ed26b1e38547d4e7b753e823cc51656c78d16bcc6b9fd5753afba535b4f0608c"
+      }
+    ],
+    "versions": {
+      "ceph": "20.2.4",
+      "default_csi": "v3.17.2",
+      "vendored_charts": "3.17.1 with configured driver and sidecar overrides",
+      "historical_matrix": "Ceph 20.2.4 / CSI v3.17.1 / Kubernetes 1.33.6, 28 items",
+      "current_combination": "Ceph20.2.4/CSI3.17.2/Kubernetes1.36.6：原GA证据复用、官方兼容/差异评审及必要升级补证已由UPG-09和最终UPG-15接受；原专项运行身份保留，不重新要求全套Ceph深测。"
+    }
+  },
+  "content_review": [
+    {
+      "requirement": "首次部署与使用的连续产品主线",
+      "sections": [
+        "docs/storage/ceph/operations-manual.md#选择接口与部署路径",
+        "docs/storage/ceph/operations-manual.md#配置并安装-ceph",
+        "docs/storage/ceph/operations-manual.md#启用-kubernetes-存储"
+      ],
+      "basis": [
+        "controller/cluster/cli.py",
+        "service/cluster/manager.py",
+        "conf/config.yml",
+        "playbooks/08.ceph.yml",
+        "roles/ceph/tasks/prepare.yml",
+        "roles/ceph/tasks/cluster.yml",
+        "roles/ceph/tasks/csi.yml",
+        "Ceph v20.2.4 cephadm install/operations"
+      ],
+      "finding": "九模块提供技术知识，但原来没有贯通 kubeauto 配置、安装、CSI 和业务使用的手册；独立 Ceph 不应被迫部署 Kubernetes。",
+      "repair_review": "分出独立 Ceph 与现有 Kubernetes 两路径；固定操作机、输入来源、磁盘授权、FSID、等待/停止判据；安装允许 HEALTH_WARN 的事实显式说明。作者按路径检查，未现场重跑。"
+    },
+    {
+      "requirement": "真实业务使用及结果可判断",
+      "sections": [
+        "docs/storage/ceph/operations-manual.md#业务首次使用与持久性验收",
+        "docs/storage/ceph/operations-manual.md#对象存储与应用接入"
+      ],
+      "basis": [
+        "Ceph-CSI v3.17.2 examples/rbd/storageclass.yaml",
+        "Ceph-CSI v3.17.2 examples/cephfs/storageclass.yaml",
+        "roles/ceph/templates",
+        "tests/ceph-test-matrix.yaml CEPH-08/09/10/11 既有业务与权限场景（旧版本组合）"
+      ],
+      "finding": "只有 PVC Bound 不能证明持久性；RWO 不得被当成多节点普通文件系统写；S3 ETag 不可当通用 SHA256。",
+      "repair_review": "同名 orders-data/shared-data 从清单到写入、摘要、只重建Pod后读回连续衔接；另一个Ready节点读CephFS；S3独立bucket PUT/GET/cmp、权限拒绝及清理；语法与链接检查通过。示例名称和输出是说明，不冒称本轮运行。"
+    },
+    {
+      "requirement": "巡检、变更、数据保护、排障及恢复出口",
+      "sections": [
+        "docs/storage/ceph/operations-manual.md#上线巡检与容量",
+        "docs/storage/ceph/operations-manual.md#生产变更与数据保护",
+        "docs/storage/ceph/operations-manual.md#按现象排障",
+        "docs/storage/ceph/operations-manual.md#参数速查"
+      ],
+      "basis": [
+        "现有九模块生产runbook",
+        "roles/ceph/tasks/cluster.yml",
+        "roles/ceph/tasks/csi.yml",
+        "conf/config.yml",
+        "tests/ceph-test-matrix.yaml"
+      ],
+      "finding": "开关关闭、改类名或改ceph_ver都不能冒称卸载、数据迁移或daemon滚动升级；快照/spec不等于独立业务与控制面备份。",
+      "repair_review": "任务索引列出前提、业务/PG判据、停止与恢复出口，精确链接九模块；参数区标明生效条件和Delete风险；未改变已有产品操作行为。"
+    },
+    {
+      "requirement": "沿控制与数据路径解释因果和选型",
+      "sections": [
+        "docs/storage/ceph/technical-whitepaper.md#控制面与数据面",
+        "docs/storage/ceph/technical-whitepaper.md#从-pvc-到业务确认",
+        "docs/storage/ceph/technical-whitepaper.md#可靠性与故障域",
+        "docs/storage/ceph/technical-whitepaper.md#客户端安全准入"
+      ],
+      "basis": [
+        "九模块01/03/04/05/06",
+        "Ceph v20.2.4 architecture",
+        "Ceph v20.2.4 AuthMonitor.cc",
+        "Ceph v20.2.4 cephadm/serve.py",
+        "当前Ceph role与CSI模板"
+      ],
+      "finding": "需要区分供给、挂载、应用确认；OSD up/in不表示延迟健康；独立Ceph不等于应用不受Kubernetes故障影响。",
+      "repair_review": "三图分别解释控制/数据链、PVC到确认和变更/恢复；正文解释参与者与权威状态、确认条件、故障与容量取舍；secure/CephX/RGW TLS分开。"
+    },
+    {
+      "requirement": "实测转化及统计口径",
+      "sections": [
+        "docs/storage/ceph/technical-whitepaper.md#慢盘与下线的实际对照",
+        "docs/storage/ceph/technical-whitepaper.md#容量性能与观测"
+      ],
+      "basis": [
+        "ceph-module-20261010T110759Z-775905 live.log SHA256 dcd77a4a37153e23257595dfddc83d25253c4b336a93edd5020fa123ac432d84",
+        "tests/helpers Ceph sample_business_latency实现",
+        "CEPH-13/14/25/27 历史记录"
+      ],
+      "finding": "若把32MiB目标PG采样、混合业务整组耗时或nearest-rank小样本称为单I/O P99/SLA，会误导生产选型。",
+      "repair_review": "分开固定/间歇两组健康基线及18样本；CEPH-25明确15次整组串行操作含CLI/SSH成本；标注旧组合、未外推IOPS/SLA；原日志保留原身份。"
+    },
+    {
+      "requirement": "开发接口与维护合同",
+      "sections": [
+        "docs/storage/ceph/development-manual.md#配置到资源的映射",
+        "docs/storage/ceph/development-manual.md#上游接口与维护合同",
+        "docs/storage/ceph/development-manual.md#所有权幂等与失败恢复",
+        "docs/storage/ceph/development-manual.md#修改验证与发行"
+      ],
+      "basis": [
+        "Ceph v20.2.4 cephadm/serve.py",
+        "Ceph v20.2.4 AuthMonitor.cc",
+        "Ceph-CSI v3.17.2 upgrade contract",
+        "现有FSID/磁盘/Secret/Helm实现",
+        "六仓配方与workflow"
+      ],
+      "finding": "不能将异步API的rc=0当协调完成、Helm atomic当Ceph对象回滚、Chart文件名当driver版本。",
+      "repair_review": "说明JSON/错误/超时/幂等、PV/FSID/密钥所有权、配置到资源及六仓消费者，指向固定最小验证入口，不新建实现或发布通道。"
+    }
+  ],
+  "reader_paths": [
+    {
+      "role": "首次实施者（作者模拟检查，无客户参与）",
+      "path": "选择接口→主机/磁盘/制品→独立安装或现有K8s→FSID与健康→CSI→PVC写入/消费者重建/读回→S3→上线记录",
+      "result": "输入、执行位置、同名对象、预期结果、停止条件和清理衔接；没有本轮现场成功声明。"
+    },
+    {
+      "role": "熟练运维（作者模拟检查，无客户参与）",
+      "path": "任务索引→巡检/变更/现象排障→精确九模块runbook→恢复及复验；参数速查定位作用域",
+      "result": "可辨别容量/慢盘/权限/内核等所属层，先保存证据并停步，保留FSID和恢复材料；没有把配置回退当数据恢复。"
+    }
+  ],
+  "official_research": {
+    "mode": "既有Ceph产品和九模块的增量产品手册整理，不引入新产品；复用已有专题解释，定点核对当前实现和固定版本上游接口。",
+    "inventory_artifacts": [
+      "official/manifest.json",
+      "official/additional-manifest.json",
+      "official/release-fallback-manifest.json"
+    ],
+    "categories": [
+      {
+        "category": "官方用户手册",
+        "entries": "doc/index.rst; rados/rbd/cephfs/radosgw index; Ceph-CSI README与RBD/CephFS示例",
+        "reuse": "原九模块的相应专题；本轮复核产品接口选择、StorageClass、业务语义与版本",
+        "mapping": "operations-manual 选择接口/业务首次使用/S3；technical-whitepaper 产品与技术体系"
+      },
+      {
+        "category": "官方运维手册",
+        "entries": "cephadm index/install/operations/services; rados/operations; monitoring",
+        "reuse": "原02/03/09模块生产runbook；本轮核对bootstrap、协调、CSI与恢复入口",
+        "mapping": "operations-manual 准备/安装/巡检/变更/排障"
+      },
+      {
+        "category": "官方技术白皮书等价专题",
+        "entries": "architecture.rst; RADOS/RBD/CephFS/RGW技术专题；上游无本项目同名独立产品白皮书",
+        "reuse": "原01/03/04/05/06/07/08/09模块；本轮定点核对确认/故障/安全因果",
+        "mapping": "technical-whitepaper全部机制章节与原九模块映射"
+      },
+      {
+        "category": "官方开发手册",
+        "entries": "dev/developer_guide/index.rst; dev/internals.rst; api/index.rst; rados/api/index.rst; mgr/index.rst; Ceph-CSI upgrade",
+        "reuse": "原九模块协议/API/开发专题；本轮核对AuthMonitor和cephadm serve具体实现",
+        "mapping": "development-manual 上游接口/错误/幂等/安全/维护"
+      }
+    ],
+    "excluded_boundary": "Rook/其它部署后端、托管服务及未采用语言重复SDK示例不成为本产品操作主线；共享协议、安全和恢复知识继续由九模块及三手册关联。NFS/SMB/iSCSI/NVMe-oF、multisite、镜像/快照等上游能力未宣称为当前自动安装且已验收的产品功能。",
+    "access_resolution": "固定tag的 doc/dev/index.rst 404已定位为 developer_guide/index.rst 与 internals.rst。固定tag的 doc/releases/tentacle.rst 和GitHub release API 404：改查官方tentacle releases网页，已读20.2.4发布日期、四项安全修复及critical-upgrade链接；滚动页20.2.5内容不用于变更本项目pin。",
+    "honesty_boundary": "原下载manifest中的read-pending不是逐页已读证明，保留原始状态。本轮没有重新完整通读全部上游正文，也不补签原九模块的完整历史来源覆盖；未据此宣称整套文档符合新标准或重新GA。"
+  },
+  "verification": {
+    "focused_contracts": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 KUBEAUTO_LOG_DIR=<TemporaryDirectory> .venv/bin/python -m unittest tests.unit.test_documentation_contract tests.unit.test_storage_documentation -v",
+      "tests": 42,
+      "rc": 0,
+      "log": "final-contracts.log"
+    },
+    "static": {
+      "local_links_and_anchors": 84,
+      "bash_blocks": 13,
+      "errors": [],
+      "behavior": "syntax only; no commands executed against hosts or clusters"
+    },
+    "git_diff_check_rc": 0,
+    "live_tests": "本轮未运行；仅核对版本适用的既有矩阵、实现及原日志",
+    "build_publish_push": "均未执行",
+    "final_inventory": "前轮102份Markdown清单与原九模块逐字检查保留；本次4份正文仅纠正GA复用说明，110处本地链接/锚点通过，4张图源码未变并复用逐图渲染证据，42项文档合同通过。未重复全库渲染或产品回归。"
+  },
+  "backports": [
+    {
+      "branch": "master",
+      "before": "7ae90e63eac8418fe27347d3ada224e423428381",
+      "after": "0aa876a6b0660d1215c31afad101c24eb546d345",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "sha256": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc",
+      "scope": "two quoted labels only; identical file and diagram source reuse; local commit, not pushed"
+    },
+    {
+      "branch": "v1.34.13",
+      "before": "031fbdba0a26597bbeaaf1e624fbdb2c22494c55",
+      "after": "19f84290417be0e8fb9837851b3653efe8dcb314",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "sha256": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc",
+      "scope": "two quoted labels only; identical file and diagram source reuse; local commit, not pushed"
+    },
+    {
+      "branch": "v1.35.10",
+      "before": "dfd26d25392f47693cca815c8ec2dc8cbb4ba53c",
+      "after": "cee61f89d1257bfe99a7a3af902f3a14aeef54ea",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "sha256": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc",
+      "scope": "two quoted labels only; identical file and diagram source reuse; local commit, not pushed"
+    },
+    {
+      "branch": "v1.36.6",
+      "before": "aeb5bf6221b28d028484aa22fc928332ab3d5a01",
+      "after": "9fe8e42c4551da2036de7030ec0dd650172ff40c",
+      "path": "docs/whitepaper/16-storage-openebs.md",
+      "sha256": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc",
+      "scope": "two quoted labels only; identical file and diagram source reuse; local commit, not pushed"
+    }
+  ],
+  "workspace_closeout": {
+    "checkout_verification": {
+      "results": [
+        {
+          "branch": "master",
+          "rc": 0,
+          "head": "0aa876a6b0660d1215c31afad101c24eb546d345",
+          "diagnostic": "Switched to branch 'master'",
+          "dev_added_ceph_manuals_absent": true
+        },
+        {
+          "branch": "v1.34.13",
+          "rc": 0,
+          "head": "19f84290417be0e8fb9837851b3653efe8dcb314",
+          "diagnostic": "Switched to branch 'v1.34.13'"
+        },
+        {
+          "branch": "v1.35.10",
+          "rc": 0,
+          "head": "cee61f89d1257bfe99a7a3af902f3a14aeef54ea",
+          "diagnostic": "Switched to branch 'v1.35.10'"
+        },
+        {
+          "branch": "v1.36.6",
+          "rc": 0,
+          "head": "9fe8e42c4551da2036de7030ec0dd650172ff40c",
+          "diagnostic": "Switched to branch 'v1.36.6'"
+        }
+      ],
+      "returned_to": "dev",
+      "file_count": 11,
+      "file_bytes_preserved": true,
+      "temporary_stash_removed": true
+    },
+    "six_repository_inventory": "workspace-summary.json；完整ignored物理文件清单压缩保存在workspace-final.json.gz",
+    "remote_refs": "remote-final.json；六仓均SSH BatchMode读取成功；四个OpenEBS正式分支本地提交尚未推送",
+    "temporary_worktrees": "本轮四个backport worktree均已移除；原三个detached证据worktree、既有ignored日志/缓存保持原样",
+    "nested_git": "六个日常checkout物理遍历未发现嵌套.git；另核对所有目录软链接目标根部未发现.git。未递归审计软链接指向的外部系统目录；IDE映射记录见workspace-summary.json。",
+    "boundary": "未遍历所有历史分支正文；kylinv10不在本轮审计/回移范围；兄弟仓无修改。"
+  },
+  "artifacts": {
+    "location": "/home/brinnatt/.local/share/kubeauto/documentation-evidence/20261128",
+    "manifest": "artifact-sha256.json",
+    "manifest_sha256": "895d6c2c4afdbe34f23875d7c3ee3474ae95d6a97b3ced866950d2eb85de27e1",
+    "retention": "本轮渲染/缺陷修复证据，匹配图源码时可复用；正式依赖解除后方可按证据保留策略回收，不作为临时垃圾删除。无.git、运行PID或客户密钥。",
+    "original_staging": "/tmp/kubeauto-doc-repair-p1re0vhw; necessary raw artifacts migrated with SHA256 verification to the retained location; task staging and task-only scripts removed after verification."
+  },
+  "changed_source_sha256": {
+    "AGENTS.md": "665f84c464214c1d83c404578fb6013ea98a214a7274a4da5a267ecd3fbab9cf",
+    "docs/documentation-quality-standard.md": "3c3955252f842ea7cdf0861ed9e4f57a1ac02656294b0a0bc61690375564a8aa",
+    "docs/operations-manual.md": "bfa4fb3ad7e46530254d948bb25d3bb55e36db0e07cd5eb6dbf0c3104603f37c",
+    "docs/storage/README.md": "af13af2af6655cc0c484dce0b52971e9351a8dea26e7ea9ffab5e3eb1dbb96d7",
+    "docs/whitepaper/16-storage-openebs.md": "97f6ff5283c2d2e6f6a002debf84198979ec871342951b644ab0d4a293b95bdc",
+    "tests/unit/test_documentation_contract.py": "6efaac901c12a430406ae6b06e83b0b868c7a475c216296aaae188a8f7f5da3b",
+    "tests/unit/test_storage_documentation.py": "372ab240e278611df52915ae62d19f2b7b0300366fc2e6c7674adfe96cfd2eb7",
+    "docs/storage/ceph/operations-manual.md": "ef923e22abca194fcaca6ac11be957f145226cd486f8a4c2f2bb4381110b3ac7",
+    "docs/storage/ceph/technical-whitepaper.md": "425693420a1f10af61472e35b99d241aae1b794b2e4f31b25c1e20179bea33b9",
+    "docs/storage/ceph/development-manual.md": "01ea741afb32426c8e62d2a7b4785877f8582101c5760a4c827299160d9813a6",
+    "tests/evidence/documentation-mermaid-20261128.json": "37fdbc107bdf029bf3996fa849cedc7889287d825dd0b179f16a88fa91491f1e"
+  },
+  "ga_reuse_correction": {
+    "correction": "撤回以专项原始运行版本不同推断当前组合未达到GA的表述。现有升级契约正确，问题是本轮新增文档没有完整消费已接受的UPG-09和最终UPG-15结论。",
+    "rule": "GA验收覆盖保持完整；先核对官方兼容、发布及源码差异、项目实际依赖。未受影响原GA证据继续有效，仅对受影响或新增断言补必要验证；关键缺口未闭合不得交付，禁止一刀切全量回归或无变化反复重测。",
+    "current_ga": "当前Ceph20.2.4/CSI3.17.2/Kubernetes1.36.6由已接受原GA、官方兼容和差异分析、升级补证共同承接；原运行身份不改签，不构成当前待验收。",
+    "verified": {
+      "official_snapshot_sha256_match": 3,
+      "ceph_inputs_matching_accepted_UPG09": 17,
+      "UPG09_accepted": true,
+      "UPG15_accepted": true,
+      "UPG15_durable_rc": 0,
+      "UPG15_finalized_rc": 0,
+      "UPG15_failure_markers": 0
+    },
+    "references_sha256": {
+      "upgrade/acceptance.md": "d1a84c6a098067c48aa939ab1196c7f954ee8d75d277173111648d0f34bd5b6e",
+      "upgrade/v1.36.6/evidence/combination-review.json": "c486b5e34c893c86092961477d80f504bfe4a0b4283fa2f8c2e0a705dc2145e5",
+      "upgrade/v1.36.6/evidence/UPG-09.json": "4b99a48d276b84a6df2471e3299c36563236d4261d962034af05abf442142306",
+      "upgrade/v1.36.6/evidence/UPG-09-applicability.json": "fa3efa2d661137773a55964eb7e404ccc0c808825fbeb45b23de06d26831868a",
+      "upgrade/v1.36.6/evidence/UPG-15.json": "c1772a51a2e2d32d0d665068505a8e7957349030e48f242491f284fe31b95232",
+      "upgrade/v1.36.6/evidence/UPG-15-arm-closeout.json": "a4f28acb6bb83b56c4b69d3c007a56c091b8c244d92346e3b68729e5ff79bbf1",
+      "upgrade/official-snapshots/2026-11-20-next-hop/ceph-csi-support": "7f4c9b5b14d1300568b323e65e580d65a42479e52ee77f146788cf2bd49c58f5",
+      "upgrade/official-snapshots/2026-11-20-next-hop/ceph3172-values-rbd": "de41051d115dabe3c7730a8b28070de41dc6bca137ea551292d11a00c9b24e04",
+      "upgrade/official-snapshots/2026-11-20-next-hop/ceph3172-values-cephfs": "79f1407a6bd4a8db4fcc7261a38e1f82b510631fac4da66a16dd6e4e1b8b1931"
+    },
+    "affected_files": [
+      "docs/storage/README.md",
+      "docs/storage/ceph/operations-manual.md",
+      "docs/storage/ceph/technical-whitepaper.md",
+      "docs/storage/ceph/development-manual.md"
+    ],
+    "checks": {
+      "contracts": 42,
+      "contracts_rc": 0,
+      "static_checks": "static-checks.json",
+      "diff_check_rc": 0,
+      "new_live_runs": 0,
+      "new_builds_or_publications": 0,
+      "new_renders": 0
+    },
+    "boundary": "本轮仅纠正文档和当前作者检查记录；不修改历史产品/升级矩阵及原证据、不重开已完成升级、不改变原性能测量身份。",
+    "artifacts": {
+      "location": "/home/brinnatt/.local/share/kubeauto/documentation-evidence/20261128/ga-reuse-correction",
+      "manifest_sha256": "ebc92e11b8d5c85939df803571c393e37319e887e0ab77697e27a117f69f00a2"
+    }
+  }
+}

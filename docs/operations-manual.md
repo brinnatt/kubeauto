@@ -17,7 +17,7 @@ kubeauto 用于快速部署 Kubernetes 集群及云原生周边组件：安装�
 - [技术栈索引](./technology-stack-index.md)：集中查找组件原理、项目入口、运维章节与官方来源
 - 仓库入口：[README.md](../README.md)
 - [中间件企业文档](./middleware/README.md)：Percona PXC、Apache Kafka、Redis、Prometheus、EFK/Loki 的用户与运维手册、技术白皮书和开发手册
-- [存储分路](./storage/README.md)：Ceph Tentacle Architecture、Cephadm、RADOS、CephFS、RBD、RGW、MGR、Dashboard、Monitoring 文档；当前不代表已启用 Ceph 运行能力
+- [存储分路](./storage/README.md)：Ceph 和 Longhorn 的产品手册与机制专题；Ceph 首次部署、CSI 与业务使用从[Ceph 用户与运维手册](./storage/ceph/operations-manual.md)进入，开关默认关闭，版本与验收边界按该手册核对
 
 ## 1.1、前言
 
