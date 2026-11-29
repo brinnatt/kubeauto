@@ -45,7 +45,9 @@
 
 1. 确认目标目录与源基线；首次六仓审计遵守父契约。当前开发快照不等于客户交付基线。
 2. 读取 `catalog.yaml`、源版本 `release.yaml` 与目标版本 `release.yaml`、
-   `acceptance-plan.yaml`、`test-matrix.yaml`，定位尚未关闭的出口。
+   `acceptance-plan.yaml`、`test-matrix.yaml`，运行
+   `upgrade/validate.py <目标矩阵> --status --component <组件ID>`，按输出定点读取
+   官方依据、复用条件及差异补证，再定位尚未关闭的出口；候选清单不作为当前验收状态。
 3. 在目标 `research.yaml` 中维护官方四类资料目录、增量、已知问题与兼容依据；
    `official-sources.yaml` 只是已核实结论和待查入口，不代表研究已完整完成。
 4. 先证明版本组合、桥接组合及迁移顺序，再确定代码、制品和矩阵影响。
@@ -76,4 +78,8 @@
 获授权、目标矩阵冻结并通过当前合同后才能启用。任何 `null` 命令仍表示不能执行，
 不得用旧 `--upgrade-only` 或成功标志桩
 替代跨 minor 证明。共享代码变化不改签历史输入；按源提交核验历史证据。
-状态快照只统计所选目标升级矩阵。
+状态快照只统计所选目标升级矩阵；组件查询同时核对冻结组合，不生成另一份组件状态。
+原始证据已迁至隔离工作区时，用当前 validator 的 `--evidence-root <原验收checkout>`
+和该工作区内的绝对矩阵路径只读核验，不把历史输入拷回日常 checkout。
+校验失败返回非零；`recorded_status` 仅为矩阵登记值，不能作为正常 PASS 总览，
+也不表示旧 GA 被撤销或必须重跑。先区分证据位置、源输入变化和真实验收缺口。
