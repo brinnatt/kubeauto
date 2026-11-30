@@ -8,6 +8,69 @@
 | 适用读者 | 实施工程师、平台管理员、应用负责人、Kafka 管理员、值班人员、安全管理员 |
 | 文档版本 | v1.0 |
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### Kafka：控制器、Broker、Operator 和客户端初始资源是不同层次
+
+Kafka 不需要专用 inventory 组；`hosts` 只提供 Kubernetes 节点、网络、Registry 和存储前置。`kafka_controller_size`、`kafka_broker_size` 等字段最终作用于 Strimzi NodePool/CR，`kafka_topology_key` 决定调度反亲和，不能用 `[kube_node]` 行数代替 Broker 数量。
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 版本与身份 | `kafka_install`、`kafka_ver`、`kafka_metadata_ver`、`strimzi_operator_ver`、`strimzi_drain_cleaner_ver`、`kafka_namespace`、`kafka_operator_namespace`、`kafka_drain_cleaner_namespace`、`kafka_cluster_name` | KRaft/Strimzi 固定版本、资源归属和运维组件；改 namespace/name 会改变对象身份，不能当作重命名 |
+| 拓扑与存储 | `kafka_storage_class`、`kafka_controller_size`、`kafka_broker_size`、两个 PVC 大小、`kafka_delete_claim`、`kafka_topology_key` | Controller/Broker 副本、PVC、故障域和删除策略；`delete_claim=true` 影响下线数据保留，生产须显式审批 |
+| 资源 | `kafka_controller_cpu_request`、`kafka_controller_memory_request`、`kafka_controller_cpu_limit`、`kafka_controller_memory_limit`、`kafka_controller_heap`、`kafka_broker_cpu_request`、`kafka_broker_memory_request`、`kafka_broker_cpu_limit`、`kafka_broker_memory_limit`、`kafka_broker_heap` | JVM heap 与容器 limit 的关系；只改 heap 不会自动增加节点内存，滚动后须核对真实 limit、GC 和业务延迟 |
+| 平台扩展 | `kafka_cruise_control_enabled`、`kafka_metrics_enabled`、`kafka_monitoring_release_label`、`kafka_drain_cleaner_enabled`、`kafka_bootstrap_resources_enabled` | 重平衡、指标、监控选择、排空保护和默认 Topic/User 是否创建；开关关闭不等于删除已有资源 |
+| 客户入口 | `kafka_app_user`、`kafka_app_password_secret`、`kafka_app_password_secret_key`、`kafka_default_topic`、`kafka_default_group_prefix`、`kafka_default_topic_partitions`、`kafka_default_topic_retention_ms`、`kafka_default_transactional_id_prefix` | Secret、Topic、Group、分区、保留和事务 ID 前缀；Topic 分区增加通常不可逆，保留时间影响磁盘和回放窗口 |
+| 配额与证书 | `kafka_user_producer_byte_rate`、`kafka_user_consumer_byte_rate`、`kafka_user_request_percentage`、`kafka_cluster_ca_validity_days`、`kafka_cluster_ca_renewal_days`、`kafka_drain_cleaner_ca_valid_days`、`kafka_drain_cleaner_cert_valid_days`、`kafka_drain_cleaner_cert_renew_before_days` | 客户用户配额和证书生命周期；renewal 必须小于 validity，配额变化会影响生产吞吐但不改变 Broker 磁盘容量 |
+
+Kafka 的控制面 Ready、Broker Pod Ready、Topic 可写和消费者追平是四个不同出口；配置变更后按这四层分别核验，不以一个成功标志代替业务结果。
+
 ## 目录
 
 1. 使用约定与职责
