@@ -8,6 +8,69 @@
 
 本文按 drafts 企业文档规范编写：主线路只保留客户需要依次执行的动作；异常处理、回滚和注意事项使用引用块集中说明。当前实现通过独立 MySQL role 和固定 runner 交付；命令中使用 `<...>` 的位置参数必须由客户环境评审后替换，不能直接复制示例凭据。
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### Percona PXC：`hosts` 提供 Kubernetes 节点基础，PXC 成员和备份由 `config.yml` 统一声明
+
+PXC 不需要专用 `[mysql]` inventory 组。`mysql_pxc_size`、`mysql_haproxy_size` 和 `mysql_storage_class` 引用的是 Kubernetes 资源和 StorageClass；它们必须落在 `hosts` 已加入的可调度节点故障域内。主机地址变更先按核心集群节点维护处理，不能直接改 PXC Pod 的 nodeName。
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 安装和身份 | `mysql_install`、`mysql_namespace`、`mysql_operator_namespace`、`mysql_cluster_name`、`pxc_operator_ver`、`pxc_ver`、`pxc_xtrabackup_ver`、`pxc_haproxy_ver`、`pxc_fluentbit_ver` | Operator、PXC CR、命名空间和制品身份；`no` 不卸载，改名称视为新实例，不会迁移旧 PVC |
+| 拓扑和存储 | `mysql_storage_class`、`mysql_pvc_size`、`mysql_pxc_size`、`mysql_haproxy_size` | PXC/HAProxy 成员数和卷；故障域由 Operator 的调度约束与集群节点标签共同决定，PXC 至少三成员，扩容需按副本和重建余量核算，PXC 数量与 HAProxy 数量不是同一含义 |
+| 资源与复制 | `mysql_pxc_cpu_request`、`mysql_pxc_memory_request`、`mysql_pxc_cpu_limit`、`mysql_pxc_memory_limit`、`mysql_haproxy_cpu_request`、`mysql_haproxy_memory_request`、`mysql_haproxy_cpu_limit`、`mysql_haproxy_memory_limit`、`mysql_gcache_size` | 调度、限流、GCache 增量传输和故障恢复窗口；request/limit 变化可能滚动，gcache 过小会增加 SST 风险 |
+| 身份与安全 | `mysql_secrets_name`、`mysql_tls_enabled` | 系统凭据 Secret 和 TLS；Secret 名称变化不等于密码轮换，必须按凭据章节验证新旧连接及证书 SAN |
+| 备份与 PITR | `mysql_backup_enabled`、`mysql_backup_storage_name`、`mysql_backup_credentials_secret`、`mysql_backup_bucket`、`mysql_backup_region`、`mysql_backup_endpoint`、`mysql_backup_verify_tls`、`mysql_backup_ca_bundle_secret`、`mysql_backup_ca_bundle_key`、`mysql_backup_force_path_style`、`mysql_backup_schedule`、`mysql_backup_retention_count`、`mysql_pitr_enabled`、`mysql_pitr_storage_name`、`mysql_pitr_bucket`、`mysql_pitr_upload_interval` | S3/兼容对象存储、TLS、计划保留和 binlog 上传；开启备份不等于恢复已验证，端点/桶/Secret 任一变化都要重新做独立恢复 |
+| 可选运维 | `mysql_logcollector_enabled` | 日志采集，不改变数据库数据路径；监控/日志资源仍需独立核对 |
+
+PXC 的 `mysql_*` 是产品输入，Percona Operator/数据库 CR 的原生字段是渲染结果；不要直接改 CR 期待下次 setup 保留。配置完成后先核对成员 UID、PVC/PV、复制状态和 HAProxy 端点，再开放业务写入。
+
 ## 目录
 
 1. [使用约定和状态](#第一章使用约定和状态)
