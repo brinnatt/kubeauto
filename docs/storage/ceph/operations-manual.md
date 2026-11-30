@@ -6,6 +6,102 @@
 
 九模块继续解释 Ceph 本身；本手册说明 kubeauto 的连续产品操作。[技术白皮书](technical-whitepaper.md)解释集成与选型，[开发手册](development-manual.md)解释配置、实现与维护。
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### Ceph：`hosts` 先确定设备所有权，再由 `config.yml` 决定服务组合
+
+Ceph 的主机行必须在 `[ceph]` 中声明；`ceph_hostname` 是 Ceph/cephadm 使用的远端真实主机名，必须等于该主机实际 `ansible_hostname`，不能把库存别名、IP 或任意显示名混进去。`ansible_host` 只是 SSH 地址。一个主机按需要重复出现在服务组中：
+
+```ini
+[ceph]
+ceph-a ansible_host=192.0.2.11 ceph_hostname=ceph-a ceph_devices=/dev/disk/by-id/wwn-DISK_A ceph_device_ids=SERIAL_A
+ceph-b ansible_host=192.0.2.12 ceph_hostname=ceph-b ceph_devices=/dev/disk/by-id/wwn-DISK_B ceph_device_ids=SERIAL_B
+ceph-c ansible_host=192.0.2.13 ceph_hostname=ceph-c ceph_devices=/dev/disk/by-id/wwn-DISK_C ceph_device_ids=SERIAL_C
+
+[ceph_bootstrap]
+ceph-a
+[ceph_mon]
+ceph-a
+ceph-b
+ceph-c
+[ceph_mgr]
+ceph-a
+ceph-b
+[ceph_osd]
+ceph-a
+ceph-b
+ceph-c
+[ceph_rgw]
+ceph-a
+ceph-b
+ceph-c
+```
+
+`ceph_devices` 是交给 OSD/LVM 的**数据盘路径列表**；优先使用 `/dev/disk/by-id/` 下由 WWN/serial 形成的稳定路径。`/dev/sdb` 这类内核枚举名可能在重启、HBA 顺序改变或新增磁盘后变成另一块盘，因此不能作为生产声明。稳定路径的好处是设备身份跨重启可复核，仍必须在现场用 `readlink -f`、`lsblk` 和资产记录确认它指向未挂载、允许被接管的盘；by-id 本身不是擦盘授权。
+
+`ceph_device_ids` 是与 `ceph_devices` **按位置一一对应的硬件身份**（序列号或 WWN），用于二次核对“声明的路径仍是批准的那块盘”。两列表项数量必须相同、顺序必须相同；一台主机多块盘时用逗号分隔，例如 `path-A,path-B` 对应 `SERIAL_A,SERIAL_B`。路径存在但身份不匹配时应停止，不能删除 `ceph_device_ids` 或换成 `/dev/sdX` 绕过保护。`ceph_db_devices`/`ceph_db_device_ids` 是可选的独立 RocksDB/WAL 盘，不能与数据盘重叠；它改变性能、容量和故障域，仍须逐盘核验。
+
+组的关系决定服务拓扑：`ceph_bootstrap` 只指定初始化入口；`ceph_mon` 决定监视器仲裁，生产通常为奇数且至少三个；`ceph_mgr` 决定管理平面冗余，至少两个；`ceph_osd` 决定哪些主机接管 `ceph_devices`；`ceph_rgw` 决定对象网关落在哪些主机，启用 RGW 时至少两个故障域。主机可以同时属于多个组，但会叠加 CPU、内存、网络和磁盘压力；把主机从组中删除不会自动迁移或删除已有 daemon。
+
+`config.yml` 字段按以下关系理解：
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 安装与版本 | `ceph_install`、`ceph_container_runtime`、`ceph_ver`、`ceph_upgrade_source_ver`、`ceph_image` | 选择是否执行 08、运行时和固定制品身份；`no` 不卸载，版本字段不能代替升级流程 |
+| 网络与副本 | `ceph_public_network`、`ceph_cluster_network`、`ceph_replication_size` | 公共/复制网络和新建池默认副本；改网络需核对路由、MTU、证书和已有集群，副本数不批量改旧池 |
+| 管理面与 RGW | `ceph_monitoring_install`、`ceph_dashboard_install`、`ceph_rgw_install`、`ceph_rgw_port`、`ceph_prometheus_image`、`ceph_alertmanager_image`、`ceph_node_exporter_image`、`ceph_grafana_image` | 创建监控、Dashboard、RGW 和端口；`ceph_rgw_port` 还影响代理、防火墙与客户端端点，镜像字段固定制品身份，关闭开关不等于删除已有服务 |
+| CSI 接入 | `ceph_csi_install`、`ceph_csi_ver`、`ceph_csi_registrar_ver`、`ceph_csi_provisioner_ver`、`ceph_csi_attacher_ver`、`ceph_csi_resizer_ver`、`ceph_csi_snapshotter_ver`、`ceph_csi_namespace`、`ceph_csi_provisioner_replicas` | 只影响 Kubernetes CSI 控制器/节点插件；不安装 Ceph 数据面，必须有目标集群 kubeconfig 和合格内核，sidecar 版本必须与 CSI 版本兼容 |
+| CSI 数据对象 | `ceph_csi_rbd_pool`、`ceph_csi_cephfs_name`、两个 StorageClass 字段 | 分别指定后端 pool、CephFS 和新 PVC 使用的类名；改名通常指向新对象，不搬迁旧 PVC/PV |
+| CSI 安全 | `ceph_csi_client_key_type`、`ceph_csi_legacy_aes_risk_accepted` | `aes256k` 是默认强制路径；旧 `aes` 只能显式接受风险并核验宿主客户端，不因 Secret 能创建就代表挂载安全 |
+
+完成配置后，先复核 `[ceph]` 的每条路径/身份和服务组闭合，再执行安装；任何未知盘、主机名不符、MON 数量不足或 CSI key type 不兼容都在前置阶段停止。
+
 ## 目录与任务入口
 
 - [选择接口与部署路径](#选择接口与部署路径)：决定独立存储或附带 Kubernetes CSI。

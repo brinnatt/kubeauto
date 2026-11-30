@@ -8,6 +8,68 @@
 | 默认状态 | `logging_install: "no"`，不创建日志资源 |
 | 交付原则 | 一个集群只选择 EFK 或 Loki；EFK 内只选择 direct 或 kafka-buffer |
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### EFK/Loki：先选唯一日志路线，再填写对应配置树
+
+EFK/Loki 不使用专用 inventory 组；`hosts` 提供 Kubernetes 节点、`k8s_nodename`、Registry、存储和外部网络前置。`logging_efk_es_nodes`、对象存储和入口字段引用集群节点/Secret/ConfigMap，名称必须在同一部署目录和命名空间内存在。`logging_solution` 与 `logging_efk_delivery` 是互斥选择：不能同时写 EFK 和 Loki，也不能把 direct 与 kafka-buffer 当成双写开关。
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 路线与身份 | `logging_install`、`logging_solution`、`logging_namespace`、`logging_transition_change_id`、`logging_monitoring_release_label` | 日志分支开关、唯一路线、资源命名空间和迁移保护；关闭不等于删除历史数据，路线切换必须有 change ID 和导出/保留计划 |
+| 固定版本 | `logging_eck_ver`、`logging_elasticsearch_ver`、`logging_kibana_ver`、`logging_fluent_bit_ver`、`logging_loki_ver`、`logging_loki_chart_ver`、`logging_alloy_ver`、`logging_alloy_chart_ver` | 采集、后端和图表制品身份；不要自行替换 `latest` 或只改一个组件的版本 |
+| EFK 数据面 | `logging_efk_delivery`、`logging_efk_es_nodes`、`logging_efk_storage_class`、`logging_efk_es_pvc_size`、`logging_efk_es_memory_request`、`logging_efk_es_memory_limit`、`logging_efk_es_heap`、`logging_efk_kibana_replicas`、`logging_efk_kibana_host` | direct 或 kafka-buffer 链路、节点候选、存储、资源和 Kibana；delivery 改变缓冲、lag、磁盘及恢复边界，不能在运行中随意切换 |
+| EFK 入口与保护 | `logging_ingress_controller`、`logging_ingress_class`、`logging_ingress_tls_secret`、`logging_efk_snapshot_endpoint`、`logging_efk_snapshot_region`、`logging_efk_snapshot_bucket`、`logging_efk_snapshot_path_style`、`logging_efk_snapshot_secret`、`logging_efk_snapshot_ca_configmap`、`logging_efk_writer_secret`、`logging_efk_writer_user`、`logging_efk_retention_days`、`logging_efk_kafka_topic`、`logging_efk_kafka_group`、`logging_efk_kafka_user`、`logging_efk_logstash_replicas` | 外部访问、快照、最小写入身份、保留与 Kafka 缓冲；任何 Secret、桶或 topic 变化都要做采集、查询、权限和恢复复验 |
+| Loki 数据面 | `logging_loki_storage_secret`、`logging_loki_storage_ca_configmap`、`logging_loki_storage_class`、`logging_loki_storage_endpoint`、`logging_loki_memory_request`、`logging_loki_memory_limit`、`logging_loki_tolerate_control_plane`、`logging_loki_storage_region`、`logging_loki_bucket_chunks`、`logging_loki_bucket_ruler`、`logging_loki_bucket_admin`、`logging_loki_gateway_auth_secret`、`logging_loki_gateway_client_secret`、`logging_loki_ingress_host`、`logging_loki_retention_days` | WAL/PVC、S3 chunks/ruler/admin、网关认证和保留；对象存储可达不等于写入、查询和 compactor 恢复成立 |
+
+配置完成后按“采集端 → 缓冲/后端 → 查询入口 → 快照/对象存储 → 删除与保留”逐层核验；Fluent Bit/Alloy Pod Ready、ES green 或 Loki Pod Ready 都不能单独证明日志已被客户查询到。
+
 ## 1. 产品范围与路线选择
 
 日志平台负责采集 Kubernetes 容器标准输出和标准错误，形成检索、可视化、告警及数据保护能力。客户在部署前根据查询模型、成本、缓冲需求和已有平台能力选择一条路线，产品不会自动迁移历史数据，也不会同时写入两个后端。
