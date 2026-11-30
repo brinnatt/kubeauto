@@ -2,6 +2,70 @@
 
 适用版本为 Longhorn **1.12.1、V1 与 V2 replicated 数据引擎、Kubernetes 1.33.6**，演练升级源为 1.12.0。本文供平台管理员、存储管理员及使用 PVC 的业务开发者共同使用；要求理解 Kubernetes、Linux 挂载、备份和基本 PKI。架构与取舍见[技术白皮书](technical-whitepaper.md)，配置到资源的映射与维护契约见[开发手册](development-manual.md)。项目已有 V1 业务证据，以及 V2 AIO 的三节点安装、访问模式、在线扩容、Retain/Delete、加密密钥恢复、TRIM、快照及外部全量／增量备份恢复验证结果；本手册的 V2 数据盘路径为 AIO 裸盘；原生 PCI 接管未作为产品接口开放。
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### Longhorn：`hosts` 提供候选节点，`config.yml` 区分 V1 文件系统盘与 V2 裸盘
+
+Longhorn 不使用 `ceph_*` 这类 inventory 服务组。`longhorn_storage_nodes`、`longhorn_v2_nodes` 和 `longhorn_block_disks` 中的名称必须能在 `hosts`/已注册 Kubernetes Node 中找到，并且名称、UID、稳定磁盘身份要与当前集群一致。V1 的 `longhorn_data_path` 是已准备好的文件系统路径；V2 的 `longhorn_block_disks` 是专用裸盘声明，不能格式化、挂载或与 V1 盘混用。V1/V2 同时启用还必须显式设置 `longhorn_allow_engine_coexistence`，否则产品会拒绝混合引擎。
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 安装身份 | `longhorn_install`、`longhorn_action`、`longhorn_version`、`longhorn_namespace`、`longhorn_image_prefix` | 安装/保持/卸载动作、版本、命名空间和制品来源；关闭安装不删除卷，`uninstall` 需要唯一 `longhorn_uninstall_id` |
+| V1 节点与容量 | `longhorn_storage_nodes`、`longhorn_data_path`、`longhorn_min_disk_gib`、`longhorn_data_engines`、`longhorn_default_replica_count` | 决定文件系统盘候选、最低容量、引擎和新卷默认副本；候选增删影响调度与重建，不能清空列表绕过卸载检查 |
+| V2 节点与裸盘 | `longhorn_v2_nodes`、`longhorn_block_disks`、`longhorn_v2_cpu_mask`、`longhorn_v2_cpu_cores`、`longhorn_v2_cpu_reservation_percentage`、`longhorn_v2_memory_mib`、`longhorn_v2_hugepages`、`longhorn_v2_interrupt_mode`、两个 iobuf 字段 | 节点 UID/盘 WWN、SPDK CPU/内存/大页和 iobuf 预算；任一身份或容量不符都停止，不能用设备名变化掩盖盘变化 |
+| 重建与安全 | `longhorn_v2_rebuild_bandwidth_limit`、`longhorn_grpc_tls_required`、`longhorn_snapshot_controller` | 重建带宽、内部 gRPC 安全和快照控制器所有权；`null`、`0` 和正数语义不同，变更须观察恢复窗口 |
+| StorageClass | `longhorn_storage_classes` | 每个类的副本、文件系统、回收策略、默认类、加密 Secret 和 recurring jobs；只影响新 PVC，已有卷不原地迁移 |
+| 备份与运维请求 | `longhorn_backup_target`、`longhorn_backup_secret`、`longhorn_recurring_jobs`、`longhorn_requests`、`longhorn_upgrade_id`、`longhorn_upgrade_system_backup`、`longhorn_uninstall_id` | 外部备份、计划和一次性升级/卸载请求；请求必须唯一且执行后按手册收尾，不能重复提交或把 UI 临时值当持久配置 |
+| 监控与等待 | `longhorn_monitoring_enabled`、`longhorn_monitoring_namespace`、`longhorn_monitoring_selector`、`longhorn_monitoring_release`、`longhorn_ready_timeout`、`longhorn_operation_timeout` | 采集目标和等待预算；只影响监控/门禁，不改变卷健康，超时应保留证据而不是盲目重试 |
+
+变更 V1/V2 节点或盘时，先执行 `ansible-inventory` 和 Node UID/WWN 复核，再分别核对 V1 挂载 receipt 或 V2 block declaration；配置渲染成功不能替代盘身份和数据保留验收。
+
 ## 任务索引
 
 首次使用按[规划](#规划与操作上下文) → [节点与凭据](#准备节点与稳定凭据) → [产品安装](#配置与产品安装) → [业务接入](#业务接入与验收) → [备份与恢复](#备份与恢复)连续执行。熟练人员从相应任务进入，先重建本节公共上下文，再检查该任务的特定前提。

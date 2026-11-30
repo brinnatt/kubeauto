@@ -1,5 +1,67 @@
 # Elasticsearch 用户与运维手册
 
+
+<!-- CONFIG-HOSTS-ENTRY-V1 -->
+
+## 配置入口：从 `kubecli new` 到两个配置文件
+
+客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
+
+```bash
+kubecli new <cluster>
+# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+```
+
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+
+### 两个文件分别控制什么
+
+| 文件 | 客户填写的内容 | 影响范围与关联 | 变更后的判断 |
+| --- | --- | --- | --- |
+| `clusters/<cluster>/config.yml` | 开关、名称、版本、节点候选列表、存储、资源、凭据/Secret 名、备份和一次性请求 | 由 Ansible/Jinja 或组件角色渲染 Kubernetes 对象、主机准备和组件参数；同一个字段可能同时影响控制器、数据面、PVC、Service、监控和恢复条件 | 先看字段的默认值、允许范围和依赖字段，再执行对应 `kubecli setup`；`no`/`false` 通常表示“不再创建或不执行”，不等于自动卸载或删除已有数据 |
+| `clusters/<cluster>/hosts` | Ansible 主机别名、`ansible_host`、SSH/解释器变量、Kubernetes 组，以及需要按主机声明的设备/主机名 | 决定谁被连接、哪些主机进入角色、主机名和磁盘身份是否能与 `config.yml` 中的候选列表对应；组成员会改变故障域、仲裁、调度和清理范围 | 用 `ansible-inventory -i ... --graph/--list` 检查最终组和变量；主机别名、节点名、地址或磁盘身份变化都要重新做身份与数据影响核对 |
+
+配置不是“变量越多越好”：字段是产品公开接口才可以填写；组件版本占位符（例如 `__component_version__`）必须由同一发布修订的 `kubecli new` 生成，不能写成 `latest`、浮动分支或自行拼接的镜像标签。凭据值、私钥和访问令牌放在受控 Secret/密码库，`config.yml` 只保存产品要求的 Secret 名和 key。
+
+### `hosts` 的通用读法
+
+主机行左侧是**库存别名**，不是一定等于远端 Linux hostname。`ansible_host` 是 SSH 到达地址，`ansible_user`/`ansible_become` 控制连接和提权，`ansible_python_interpreter` 只决定 Ansible 使用的 Python；它们不自动成为 Kubernetes 节点名、Ceph daemon 名或客户端访问地址。`k8s_nodename` 是 Kubernetes 节点身份，必须在 `[kube_master]`/`[kube_node]` 中唯一且稳定；组件配置中的 `*_nodes` 通常引用这个 Kubernetes 节点名，而不是随意写 IP。
+
+`[etcd]`、`[kube_master]`、`[kube_node]` 等组决定核心集群拓扑；同一主机可以属于多个组，但会叠加角色和资源消耗。组件没有专用 inventory 组时，先在 `hosts` 中声明主机，再在 `config.yml` 的候选列表引用它。修改组成员会影响调度、仲裁、副本和维护范围，不能只把一行挪到另一个组就当作扩容或缩容完成。
+
+最小复核命令（只读）如下：
+
+```bash
+ansible-inventory -i "clusters/<cluster>/hosts" --graph
+ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+```
+
+对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+
+### 共同的变更顺序
+
+1. 复制 `config.yml`、`hosts` 和当前对象/PVC/Secret 的非敏感身份；记录变更单、备份点、业务写入状态和回退条件。
+2. 先改 `hosts` 的主机/组/稳定身份，再改 `config.yml` 中引用这些身份的列表或开关；不要让候选列表暂时指向不存在的别名。
+3. 执行 inventory、YAML/字段范围和产品前置校验；任何失败先停在前置阶段。
+4. 用本手册指定的 `kubecli setup` 产品入口收敛，按字段的影响范围等待控制面和数据面完成。
+5. 复核实际节点/Pod/PVC/Secret/Service、监控、业务读写、数据摘要和清理边界；一次性请求完成后按本手册要求复位请求字段。
+
+下面的组件说明解释本手册所用前缀字段的**用途、相互关系和影响范围**；完整默认值仍以本版本 `conf/config.yml` 和本手册“参数速查”为准。
+
+### Elasticsearch：节点候选列表是 `config.yml`，主机名和故障域仍来自集群节点
+
+Elasticsearch 不使用专用 inventory 组。`elasticsearch_master_nodes`、`elasticsearch_data_nodes` 是 Kubernetes Node 名称候选列表，必须来自 `hosts` 中的 `k8s_nodename`/已注册 Node；候选节点不是已落地 Pod 的绑定，`elasticsearch_data_count` 决定实际成员数。standard 与 compact 是不同拓扑，不通过修改同一 CR 原地互换。
+
+| 字段组 | 包含字段 | 用途、关联和影响范围 |
+| --- | --- | --- |
+| 身份与版本 | `elasticsearch_install`、`elasticsearch_state`、`elasticsearch_namespace`、`elasticsearch_name`、`elasticsearch_ver`、`elasticsearch_eck_ver`、`elasticsearch_eck_upgrade_from`、`elasticsearch_eck_upgrade_change_id` | 业务 ES CR、ECK 共享平台和状态；`state=absent` 是受控删除请求，不能与 install=no 混用理解 |
+| 拓扑 | `elasticsearch_topology`、`elasticsearch_master_nodes`、`elasticsearch_data_nodes`、`elasticsearch_data_count` | standard/compact、节点候选与成员数；列表改动会影响调度、故障域和数据迁移，必须先核对容量和分片恢复 |
+| 存储与资源 | `elasticsearch_storage_class`、`elasticsearch_master_pvc_size`、`elasticsearch_data_pvc_size`、`elasticsearch_master_cpu`、`elasticsearch_master_memory`、`elasticsearch_data_cpu`、`elasticsearch_data_memory`、`elasticsearch_data_heap` | 主/数据卷和 JVM/容器资源；heap 不能超过内存保护预算，扩容 PVC 不等于分片自动恢复完成 |
+| 主机与网络 | `elasticsearch_manage_sysctl`、`elasticsearch_tolerate_control_plane`、`elasticsearch_node_ssh_user`、`elasticsearch_network_policy_enabled` | mmap/sysctl、是否容忍控制面、主机运维账号和网络策略；放宽控制面调度会改变隔离与资源竞争 |
+| 凭据、备份和扩展 | `elasticsearch_http_tls_secret`、`elasticsearch_file_realm_secret`、`elasticsearch_admin_secret`、`elasticsearch_s3_secret`、`elasticsearch_s3_ca_configmap`、`elasticsearch_repository_role`、`elasticsearch_kibana_enabled`、`elasticsearch_smartcn_enabled`、`elasticsearch_exporter_enabled`、`elasticsearch_exporter_secret`、`elasticsearch_monitoring_namespace`、`elasticsearch_monitoring_release`、`elasticsearch_wait_seconds`、`elasticsearch_requests` | 连接身份、快照仓库、Kibana/插件/Exporter、监控和一次性运维请求；Secret 名称变化必须验证证书、权限和恢复，等待时间只改变门禁预算，不改变组件健康 |
+
+变更节点候选后，用 `kubectl get node --show-labels`、实际 ES `_nodes` 和 PVC UID 三方对账；只在候选存在、故障域满足且分片恢复完成后关闭变更。
+
 ## 1. 适用范围与任务入口
 
 本手册面向 Kubernetes 平台管理员、搜索业务开发者和数据库运维人员，版本为 ECK 3.5.0、Elasticsearch 9.5.6、可选 Kibana 9.5.6、Kubernetes 1.33.6。Basic 为默认许可；业务集群与 EFK 数据面独立，共用一个经过身份校验的 ECK。本版本已完成专项矩阵及最终干净完整回归，验收条件见[技术白皮书](technical-whitepaper.md#13-交付范围与官方能力的关系)；客户仍须核对自己的容量、CSI、对象存储、身份和恢复路径。
