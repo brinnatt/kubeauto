@@ -880,6 +880,25 @@ stage_cephadm_artifact() {
 
 source "$ROOT/tests/helpers/ceph_evidence_runner.sh"
 
+if [[ "$MODE" == --ceph-production-by-id ]]; then
+  # Reuse the prepared, published v1.36.6 installation; never sync over its payload.
+  [[ "$CEPH_TEST_HOST" == root@192.168.122.243 && -z "$CEPH_TEST_JUMPER" ]]
+  : "${CEPH_BY_ID_RUN_ID:?set the scoped qualification run ID}"
+  : "${CEPH_BY_ID_EVIDENCE_DIR:?set an external evidence directory}"
+  : "${CEPH_BY_ID_STAGE:?prepare/reject/install/idempotence/clients/reboot/final/status}"
+  qualification_tmp="$(mktemp -d)"
+  trap 'rm -rf -- "$qualification_tmp"' EXIT
+  export KUBEAUTO_LOG_DIR="$qualification_tmp/logs" PYTHONDONTWRITEBYTECODE=1
+  "$middleware_doc_python" -B -m unittest tests.unit.test_ceph_production_by_id -v
+  mkdir -p "$CEPH_BY_ID_EVIDENCE_DIR"
+  bash "$ROOT/tests/helpers/run-durable-gate.sh" \
+    "$CEPH_BY_ID_EVIDENCE_DIR/$CEPH_BY_ID_STAGE" CEPH_BY_ID_EXIT \
+    "$middleware_doc_python" -B -u "$ROOT/tests/helpers/ceph_production_by_id.py" \
+    --stage "$CEPH_BY_ID_STAGE" --run-id "$CEPH_BY_ID_RUN_ID" \
+    --evidence-dir "$CEPH_BY_ID_EVIDENCE_DIR"
+  exit 0
+fi
+
 if [[ "$MODE" == --longhorn-* ]]; then
   source "$ROOT/tests/helpers/longhorn-runner.sh"
   longhorn_dispatch "$MODE"
