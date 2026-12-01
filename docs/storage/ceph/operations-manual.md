@@ -83,7 +83,46 @@ ceph-b
 ceph-c
 ```
 
-`ceph_devices` 是交给 OSD/LVM 的**数据盘路径列表**；优先使用 `/dev/disk/by-id/` 下由 WWN/serial 形成的稳定路径。`/dev/sdb` 这类内核枚举名可能在重启、HBA 顺序改变或新增磁盘后变成另一块盘，因此不能作为生产声明。稳定路径的好处是设备身份跨重启可复核，仍必须在现场用 `readlink -f`、`lsblk` 和资产记录确认它指向未挂载、允许被接管的盘；by-id 本身不是擦盘授权。
+`ceph_devices` 是交给 OSD/LVM 的**整块数据盘路径列表**；当前产品生产准入只接受 `/dev/disk/by-id/...`。`/dev/sdb`、`/dev/vdb`、`/dev/nvme0n1` 这类内核枚举名可能在重启、HBA/virtio 控制器顺序改变、虚拟磁盘重新挂接或新增磁盘后指向另一块盘，因此不能作为生产声明。稳定路径的好处是设备身份跨重启可复核，仍必须在现场用 `readlink -f`、`lsblk` 和资产记录确认它指向未挂载、允许被接管的盘；by-id 本身不是擦盘授权。
+
+### 磁盘身份分层：物理机、虚拟机和 NVMe
+
+客户环境不一定能看到 WWN。判断标准是“能否得到**稳定路径 + 可复核硬件身份**”，而不是设备名称看起来是否稳定。按当前 kubeauto 的生产门禁，分层如下：
+
+| 场景 | 现场可能看到的内容 | 当前产品结论 | 客户应如何处理 |
+| --- | --- | --- | --- |
+| 物理 SAS/SATA/FC 盘 | `by-id/wwn-*`、`by-id/scsi-*`、`by-id/ata-*`，并能从 `lsblk` 读到 SERIAL/WWN | 支持 | 选择实际唯一的 by-id 链接；`ceph_device_ids` 填同一块盘的 SERIAL 或 WWN，并保存资产对账结果 |
+| 物理 NVMe 盘 | `by-id/nvme-eui.*` 或 `by-id/nvme-*`，且 `lsblk` 至少能读到非空 SERIAL 或 WWN | 支持 | 使用 NVMe 的 by-id 链接；不要把 `/dev/nvme0n1` 当永久身份。EUI 只作为路径和辅助对账信息，`ceph_device_ids` 仍填 `lsblk` 实际输出的 SERIAL 或 WWN。多 namespace 或控制器更换时逐一确认 namespace、容量和身份 |
+| 虚拟磁盘，但虚拟化平台透传唯一 serial/WWN/WWID | 可能是 `by-id/virtio-*`、`by-id/scsi-*`、`by-id/wwn-*` 或 `by-id/nvme-*` | 支持，前提是每块盘身份唯一且重启/迁移后保持 | 让虚拟化管理员为每块数据盘设置稳定且不重复的 serial/WWN；在客户 VM 内重新盘点并用 `udevadm`、`readlink`、`lsblk` 三方核对后再写入 `hosts` |
+| 虚拟磁盘只有 `/dev/disk/by-path/*` | 只能看到 PCI/virtio/SCSI 拓扑路径，没有 SERIAL/WWN，也没有 by-id | **当前产品生产不支持** | 不得把 by-path 填入 `ceph_devices`，也不得把路径字符串伪装成 `ceph_device_ids`。要求平台补充稳定 serial/WWN；若平台做不到，应停止该方案或改用已支持的物理盘/虚拟盘 |
+| 只有 `/dev/sdX`、`/dev/vdX` 或 `/dev/nvmeXnY` | 只有内核枚举名 | **当前产品生产不支持** | 不得继续安装，不得删除 `ceph_device_ids` 绕过校验；先补齐稳定设备身份 |
+| 设备是 `dm-*`、multipath、LVM PV、分区、带文件系统或有挂载/holder | `dm-name-*`、`dm-uuid-*`、`/dev/mapper/mpath*`、`lvm-pv-uuid-*`，或 `vdb1`/`nvme0n1p1` 等 | 不作为 OSD 原始盘 | 这些通常是系统根盘、swap、已有卷、FC/iSCSI 多路径设备或分区的派生视图；不要把它们当作新的 OSD 盘。当前准入还会拒绝根文件系统 backing device、分区、文件系统、挂载和未知 holder |
+
+`/dev/disk/by-path` 表示“从哪条 PCI/SCSI/virtio 拓扑路径到达设备”，不是设备自身的唯一硬件身份。它在固定虚拟机上可能暂时不变，但控制器槽位、PCI 地址、总线枚举、迁移模板或磁盘重新挂接改变后可能指向另一块盘；因此它不能替代 SERIAL/WWN，也不能满足当前角色的生产断言。Ceph 上游文档中的 `paths` 示例是上游通用能力，不等于 kubeauto 的生产接口；本项目在进入 cephadm 前就拒绝 by-path。测试夹具中的 by-path 只用于模拟受控故障身份，不是客户生产例外。
+
+NVMe 需要单独理解：`/dev/nvme0n1` 是控制器和 namespace 的内核编号，`nvme1n1` 不保证永远对应同一块盘；可接受的是 `/dev/disk/by-id/nvme-eui.*`、`nvme-*` 或平台生成的 `wwn-*`，并且 `ceph_device_ids` 必须与 `lsblk -dn -o SERIAL,WWN` 的实际值一致。EUI 只有在同样出现在 `lsblk` 的 SERIAL 或 WWN 列时才能作为 ID 提交；仅有 `udevadm` 的 EUI、只有 by-path 或 serial/WWN 为空，都不能建立当前产品要求的盘所有权。多路径 NVMe、`/dev/dm-*` 和 namespace 分区也不满足整盘 `TYPE=disk` 约束，不能通过改写路径或 ID 继续。
+
+FC、iSCSI 或其他共享存储即使能生成 `by-id` 链接，也要先确认链接最终解析为当前产品接受的整块 `TYPE=disk`，而不是 multipath 的 `dm-*` 或带 holder 的映射设备。当前角色没有把多路径聚合设备作为生产 OSD 接口；如果现场必须使用多路径，应在提交前停止并取得该产品版本的明确支持结论，不能仅凭路径稳定或 `multipath -ll` 有输出继续安装。
+
+下面的示例正是“虚拟化磁盘没有 WWN”的情况：`vdb`、`vdc`、`vdd` 是内核设备名，`udevadm` 只给出了 `by-path`，没有 `ID_SERIAL`、`ID_WWN` 或 `/dev/disk/by-id` 链接；`vda` 下的 `rlm-root`、`rlm-swap` 又是系统 LVM。该主机在补齐稳定虚拟磁盘身份前不能作为 OSD 主机提交。
+
+建议对每个候选**整盘**逐项收集以下只读证据；`<device>` 只能替换为候选整盘，例如 `/dev/vdb` 或 `/dev/nvme0n1`，不能替换为分区：
+
+```bash
+device=/dev/vdb
+lsblk -dn -o PATH,NAME,TYPE,SIZE,RO,FSTYPE,MOUNTPOINTS,MODEL,SERIAL,WWN "$device"
+readlink -f -- "$device"
+udevadm info --query=property --name="$device" \
+  | grep -E '^(ID_SERIAL=|ID_SERIAL_SHORT=|ID_WWN=|ID_WWN_WITH_EXTENSION=|ID_PATH=|DEVLINKS=)'
+resolved=$(readlink -f -- "$device")
+for link in /dev/disk/by-id/* /dev/disk/by-path/*; do
+  [ -L "$link" ] || continue
+  [ "$(readlink -f -- "$link")" = "$resolved" ] || continue
+  printf '%s -> %s\n' "$link" "$resolved"
+done
+```
+
+只有同时满足“路径属于 `/dev/disk/by-id`、解析目标是预期整盘、`SERIAL` 或 `WWN` 非空、没有分区/文件系统/挂载/holder、身份在资产表中唯一”才可写入 `hosts`。如果输出只有 `by-path`，应把结果交给虚拟化管理员处理，而不是继续试装。
 
 `ceph_device_ids` 是与 `ceph_devices` **按位置一一对应的硬件身份**（序列号或 WWN），用于二次核对“声明的路径仍是批准的那块盘”。两列表项数量必须相同、顺序必须相同；一台主机多块盘时用逗号分隔，例如 `path-A,path-B` 对应 `SERIAL_A,SERIAL_B`。路径存在但身份不匹配时应停止，不能删除 `ceph_device_ids` 或换成 `/dev/sdX` 绕过保护。`ceph_db_devices`/`ceph_db_device_ids` 是可选的独立 RocksDB/WAL 盘，不能与数据盘重叠；它改变性能、容量和故障域，仍须逐盘核验。
 
@@ -140,7 +179,7 @@ ceph-c
 | 产品修订、Ceph/CSI/sidecar 组合及镜像 digest | 发行清单；交付负责人 | 修订与源码/制品一致，目标架构镜像可取 |
 | 主机地址、真实短主机名、OS、内核与 SSH 用户 | CMDB、实际主机；主机管理员 | 名称解析一致，`ceph_hostname` 等于实际 `ansible_hostname` |
 | public/cluster CIDR 与端口策略 | 网络设计；网络管理员 | 所有客户端能访问 MON/OSD，存储节点可互通；cephadm 能 SSH 到受管主机 |
-| 每块盘的 by-id 路径、SERIAL/WWN、容量和用途 | 资产清单及只读盘点；磁盘所有者 | 非系统盘、无其它业务，路径与批准身份一一对应 |
+| 每块盘的 by-id 路径、SERIAL/WWN、容量和用途 | 资产清单及只读盘点；磁盘所有者；虚拟机还需虚拟化管理员确认磁盘身份配置 | 非系统盘、无其它业务，路径与批准身份一一对应；虚拟盘不能只有 by-path 或 `/dev/sdX`/`/dev/vdX`/`/dev/nvmeXnY` |
 | 业务容量、增长、恢复空间与备份目标 | 业务与存储负责人 | 副本、重建和备份预算分别成立，备份不只保留在本集群 |
 | Kubernetes 集群名、kubeconfig 与节点清单（启用 CSI 时） | 既有集群记录；平台管理员 | 客户端内核支持 secure msgr2 及所选 CephX key type |
 
@@ -153,11 +192,12 @@ uname -r
 lscpu
 free -h
 timedatectl
-lsblk --bytes -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,SERIAL,WWN
+lsblk --bytes -o PATH,NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,MODEL,SERIAL,WWN
 ls -l /dev/disk/by-id/
+ls -l /dev/disk/by-path/
 ```
 
-对资产表中每一条候选路径，再执行 `lsblk`、`wipefs --no-act` 和 `swapon --show`，核对没有分区、签名、挂载、swap 或 holders。没有签名不能证明盘上没有业务数据，仍须盘主授权。不能仅因报错提示“非空”就运行 `wipefs -a`；产品拒绝身份未知或外来 Ceph 数据是正确保护行为。BlueStore DB 独立盘是可选项，共用 DB 盘会扩大故障影响面，首次部署可不配置。
+对资产表中每一条候选路径，再执行 `lsblk`、`udevadm info`、`wipefs --no-act` 和 `swapon --show`，核对没有分区、签名、挂载、swap 或 holders，并确认 by-id 链接解析到同一整盘。没有签名不能证明盘上没有业务数据，仍须盘主授权。不能仅因报错提示“非空”就运行 `wipefs -a`；产品拒绝身份未知或外来 Ceph 数据是正确保护行为。BlueStore DB 独立盘是可选项，共用 DB 盘会扩大故障影响面，首次部署可不配置。
 
 Ceph 主机需 systemd、时间同步、LVM2、可用 Python 和受支持容器运行时。kubeauto 可安装相应发行版前置包并选择已有 Podman/Docker；当前 cephadm 启动器实际要求能够运行固定制品的 **Python 3.8+**，不以旧安装说明中的 3.6 下限替代。OS 主版本、厂商回补和运行内核均须核对，不能只比较版本字符串；见[客户端安全准入](technical-whitepaper.md#客户端安全准入)。
 
@@ -512,12 +552,12 @@ ceph_cmd mgr services
 | `ceph_csi_rbd_pool` / `ceph_csi_cephfs_name` | 对象名；kubernetes-rbd / kubernetes-cephfs | 自动创建对象；改名会指向新对象，不搬迁旧数据 |
 | `ceph_csi_rbd_storage_class` / `ceph_csi_cephfs_storage_class` | 类名；ceph-rbd / cephfs | 影响新 PVC；默认 Delete，不自动设置为集群默认类 |
 | `ceph_csi_provisioner_replicas` | 整数≥2；3 | Helm 控制器副本，与数据副本无关 |
-| `ceph_devices` / `ceph_device_ids` | 逗号列表；无默认盘 | 主机变量，by-id 与 SERIAL/WWN 逐项对应；授权盘会被接管 |
+| `ceph_devices` / `ceph_device_ids` | 逗号列表；无默认盘 | 主机变量；生产只接受 `/dev/disk/by-id`，与 SERIAL/WWN 逐项对应。`by-path`、`/dev/sdX`、`/dev/vdX`、`/dev/nvmeXnY` 不能替代；授权盘会被接管 |
 | `ceph_db_devices` / `ceph_db_device_ids` | 可选逗号列表；空 | 共享 DB 盘要单独核算故障域及容量，不与 data 重叠 |
 
 ## 版本与验证边界
 
-官方依据为 [Ceph v20.2.4 文档源码](https://github.com/ceph/ceph/tree/v20.2.4/doc)、[Cephadm 安装](https://docs.ceph.com/en/tentacle/cephadm/install/)、[Ceph-CSI v3.17.2](https://github.com/ceph/ceph-csi/tree/v3.17.2)；滚动页面的示例以固定 tag 和本产品配置校正。
+官方依据为 [Ceph v20.2.4 文档源码](https://github.com/ceph/ceph/tree/v20.2.4/doc)、[Cephadm 安装](https://docs.ceph.com/en/tentacle/cephadm/install/)、[Cephadm OSD 设备服务](https://docs.ceph.com/en/tentacle/cephadm/services/osd/)、[Ceph-CSI v3.17.2](https://github.com/ceph/ceph-csi/tree/v3.17.2)；Ceph 官方 OSD 文档说明路径过滤在 Linux/HBA 重新枚举时可能变化，并单独讨论 NVMe 非旋转设备；滚动页面的示例以固定 tag 和本产品配置校正。本产品的更严格生产边界以 `roles/ceph/tasks/prepare.yml` 为准：只接受 by-id 并再次核对 SERIAL/WWN。
 
 [专项矩阵](../../../tests/ceph-test-matrix.yaml)保留 Ceph 20.2.4 / CSI v3.17.1 / Kubernetes 1.33.6 的 28 项原 GA 运行记录，覆盖独立安装、幂等、四类业务路径、安全、慢盘/下线差异、故障后校验、升级、监控与清理。升级后的验收由原 GA 证据、官方兼容性与差异分析、必要补证共同组成；原记录保留运行身份，不因版本号变化而整体失效，也不要求全部重跑。
 
