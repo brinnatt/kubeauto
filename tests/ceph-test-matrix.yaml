@@ -415,3 +415,27 @@ coverage_summary:
   pending: 0
   fail: 0
   overall_assessment: "28/28 PASS"
+
+# Incremental qualification; the accepted 28-case run above keeps its original identity.
+production_identity_supplement:
+  evidence: "tests/evidence/ceph-production-by-id-v1366.json"
+  assessment: "7/7 PASS; durable rc=0; independent receipt validation PASS; scoped fixtures removed, healthy deployment retained"
+  scope: "Published v0.1.10 / Kubernetes v1.36.6 / Ceph 20.2.4 / CSI v3.17.2; prepared k8s-dev on .243; normal by-id+SERIAL, no test override"
+  runner: "CEPH_TEST_HOST=root@192.168.122.243 CEPH_BY_ID_STAGE=<stage> CEPH_BY_ID_RUN_ID=<run> CEPH_BY_ID_EVIDENCE_DIR=<external-directory> bash tests/run_enterprise_regression.sh --ceph-production-by-id"
+  reuse: "Original engine/CSI functional, recovery, security, backup and performance evidence remains under its accepted inputs. This supplement qualifies the normal disk entry and lifecycle only."
+  official_reference:
+    - "https://github.com/ceph/ceph/blob/v20.2.4/src/ceph-volume/ceph_volume/util/device.py"
+    - "https://github.com/ceph/ceph/blob/v20.2.4/doc/cephadm/services/osd.rst"
+    - "https://github.com/ceph/ceph/blob/v20.2.4/doc/rados/operations/pg-states.rst"
+    - "https://libvirt.org/formatdomain.html#hard-drives-floppy-disks-cdroms"
+  fixture_boundary: "Six supplied storage hosts .135/.40/.72/.212/.165/.238, three observed unused by-id disks per host; existing k8s-dev compute .243/.246/.210/.193 and cached local Registry. Hold existing lock names on actual control .243 and shared-pool control .122.2; historical .47.130 is offline and is not part of this deployment."
+  cleanup_scope: "Restore negative-test inventory in finally; remove only run-owned qualification namespace/volumes and temporary reboot unit. Retain healthy user deployment, cache, configured Registry and original evidence; never wipe user-prepared hosts."
+  disproof_command: "CEPH_BY_ID_STAGE=status with the same runner parameters; any missing stage, nonzero durable rc, hash/identity drift or leaked fixture refuses acceptance"
+  cases:
+    - {stage: prepare, owners: [CEPH-02, CEPH-03, CEPH-04], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=prepare", desc: "Published version, image payloads, pool leases, clean disks and observed identities; preserve original configuration"}
+    - {stage: reject, owners: [CEPH-04], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=reject", desc: "Wrong SERIAL denied through real kubecli setup 08 before bootstrap; restore exact inventory and prove disks unused"}
+    - {stage: install, owners: [CEPH-04, CEPH-05], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=install", desc: "Normal setup 08 creates 18 OSDs, MON quorum and healthy cluster with no test override"}
+    - {stage: idempotence, owners: [CEPH-06], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=idempotence", desc: "Second normal setup preserves FSID, OSD IDs/UUIDs and by-id disk declarations"}
+    - {stage: clients, owners: [CEPH-08, CEPH-09], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=clients", desc: "Prepared Kubernetes v1.36.6 plus CSI v3.17.2; two provisioners per driver on two schedulable workers with official mandatory anti-affinity; real RBD/CephFS PVC write/read SHA256"}
+    - {stage: reboot, owners: [CEPH-04, CEPH-06, CEPH-08, CEPH-09], status: pass, expected_marker: "CEPH_BY_ID_STAGE_PASS stage=reboot", desc: "Representative storage host reboots; actual boot ID changes, disk/OSD/FSID identity remains, recreated Pod remounts original PVCs and hashes match"}
+    - {stage: final, owners: [CEPH-28], status: pass, expected_marker: "CEPH_BY_ID_DELIVERY_PASS cases=7", desc: "All prerequisite stages accepted; final data check, scoped fixture cleanup and healthy retained deployment; published product bytes unchanged"}

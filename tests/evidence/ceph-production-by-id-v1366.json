@@ -1,0 +1,691 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "run_id": "by-id-v1366-20261201a",
+  "status": "pass",
+  "scope": "User-prepared k8s-dev on Kubernetes v1.36.6; qualify normal production by-id+SERIAL admission and lifecycle. No product implementation changes, image builds/publication or unrelated full regression.",
+  "source": {
+    "repository": "kubeauto",
+    "development_baseline": "712565d05c9c8cdb36665e67b4c77b665e222f50",
+    "version_branch_baseline": "1da252b9d69f07e45b7443f338ca510a66fd1e01",
+    "versions": {
+      "kubeauto": "v0.1.10",
+      "kubernetes": "v1.36.6",
+      "ceph": "20.2.4",
+      "ceph_csi": "v3.17.2",
+      "containerd": "2.3.7",
+      "os": "Rocky Linux 9.8",
+      "kernel": "5.14.0-687.10.1.el9_8.0.1.x86_64"
+    },
+    "published_cli_sha256": "9d87c207d0942361f1cfe14054ea3ae848aa53158bdace554bc8a83cbb2c9680",
+    "published_cli_binding": "upgrade/v1.36.6/evidence/product-arm-publication.json: official amd64 ELF",
+    "cephadm_sha256": "5b78c8d5772ef7c5c8619dac6ee0b36716b829338ea7a11c9f2b896626ab354f",
+    "role_file_count": 17,
+    "role_sha256": {
+      "roles/ceph/files/ceph-csi-cephfs-3.17.1.tgz": "100c00932b1969df63400e5bb477b5ef2701371fb350e5b8cb8c4fb2873aa117",
+      "roles/ceph/files/ceph-csi-cephfs-3.17.1.tgz.sha256": "3c1d60313e4bfdcdd4bd765865ac313f265a12d7dc28069799b37e1aceaba40b",
+      "roles/ceph/files/ceph-csi-rbd-3.17.1.tgz": "75527adefcdf248e9acd2e9759205ddf4fd444824157e3e1914cf9659544bffc",
+      "roles/ceph/files/ceph-csi-rbd-3.17.1.tgz.sha256": "56013c6375a12a18cc2e445652ddebfe3359f6694c4d8a8cdebacf5bfd5f5e9a",
+      "roles/ceph/files/kernel-client-check.py": "340dead99366ba4302f888a438a6454600962dad9b6759f6d92fbe52f83e4687",
+      "roles/ceph/tasks/cephadm.yml": "57f540406c268758a9c1d4c0e89f6841a9dfa9f1f493b133c2da953593d9398b",
+      "roles/ceph/tasks/client-preflight.yml": "86aedb774207dcb1e1d9d03794738afcbbbc6f1c1e606c21a3349f568d9534c6",
+      "roles/ceph/tasks/cluster.yml": "44c9f0ef620af283f48956f0b850becd2cc1896e6be418376e31fae0e5fc50ca",
+      "roles/ceph/tasks/csi.yml": "10e4727ab17a480e4da720d0a0e1568e43be07c224810ac78548282d2e4e7459",
+      "roles/ceph/tasks/host-prerequisites.yml": "944712c5487837603b898b6ed5323931c7e6b23f3cbf42ad8456218eca7a9afd",
+      "roles/ceph/tasks/main.yml": "4779da7d8aa4c61e1aa6184477d9bb5cb5b58a21ed5771dd7b916522be9b0ba9",
+      "roles/ceph/tasks/prepare.yml": "4f615737a0918f4f6283edc8f23c1dd09ddc0bb81eca2cd11b97136e4fee001d",
+      "roles/ceph/templates/bootstrap.conf.j2": "91fd67cf229edfa3cafe5fdbb0185d955ca570ebeb559f73df8667caaf158510",
+      "roles/ceph/templates/cluster-spec.yml.j2": "ba1d2eb0faee292ec82bc38f2bbc37cd8d5fa8f1ec64d1eda032786f155cee5e",
+      "roles/ceph/templates/csi-cephfs-values.yml.j2": "d19b9f88d01a103f59833aca5b7f29b32578006306d450b10f9d7e75dc4dfc10",
+      "roles/ceph/templates/csi-rbd-values.yml.j2": "499e3c2c18495ef32734b5d2675b143398b0d38ec63fa82207311ef3b021f78e",
+      "roles/ceph/templates/monitoring-spec.yml.j2": "6a966ae420eb67acd05df3a3acf9f1102bb7abd1e223536d2f93fa812432ce5e"
+    },
+    "product_bytes_unchanged_at_final": true
+  },
+  "reuse": {
+    "original_ceph": "28/28 PASS, run_id=ceph-module-20261010T110759Z-775905; original matrix entries and coverage_summary byte-preserved",
+    "original_fixture_boundary": "Runner-owned mapper aliases and dm identities; original fault/engine/security/backup/performance results keep original inputs, not claimed as physical WWN testing",
+    "target_upgrade": {
+      "evidence_root": "/home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6",
+      "validator": "upgrade/validate.py <evidence-root>/upgrade/v1.36.6/test-matrix.yaml --evidence-root <evidence-root> --status --component ceph",
+      "rc": 0,
+      "output": "upgrade-ceph-status.json",
+      "unclosed_case_ids": []
+    },
+    "unchanged_inputs": "Production roles/ceph and generated Ceph pins match dev and v1.36.6. Only the normal stable identity admission/lifecycle gap is supplemented; no version-wide rerun."
+  },
+  "fixture": {
+    "control": "192.168.122.243",
+    "compute": [
+      "192.168.122.243",
+      "192.168.122.246",
+      "192.168.122.210",
+      "192.168.122.193"
+    ],
+    "storage": [
+      "192.168.122.135",
+      "192.168.122.40",
+      "192.168.122.72",
+      "192.168.122.212",
+      "192.168.122.165",
+      "192.168.122.238"
+    ],
+    "disks": {
+      "192.168.122.135": {
+        "boot_id": "99cece1e-d2e2-4b16-96da-78e43026b94d",
+        "disks": [
+          {
+            "identity": "serial-ceph-01-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-01-d1",
+            "serial": "serial-ceph-01-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-01-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-01-d2",
+            "serial": "serial-ceph-01-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-01-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-01-d3",
+            "serial": "serial-ceph-01-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "es-dr-135",
+        "inventory_line": "192.168.122.135 ceph_hostname='es-dr-135' ceph_devices='/dev/disk/by-id/virtio-serial-ceph-01-d1,/dev/disk/by-id/virtio-serial-ceph-01-d2,/dev/disk/by-id/virtio-serial-ceph-01-d3' ceph_device_ids='serial-ceph-01-d1,serial-ceph-01-d2,serial-ceph-01-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      },
+      "192.168.122.165": {
+        "boot_id": "7a3f78e3-c24c-4514-8a77-07cd3e9b4816",
+        "disks": [
+          {
+            "identity": "serial-mceph-02-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-02-d1",
+            "serial": "serial-mceph-02-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-02-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-02-d2",
+            "serial": "serial-mceph-02-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-02-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-02-d3",
+            "serial": "serial-mceph-02-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "rocky9-worker1",
+        "inventory_line": "192.168.122.165 ceph_hostname='rocky9-worker1' ceph_devices='/dev/disk/by-id/virtio-serial-mceph-02-d1,/dev/disk/by-id/virtio-serial-mceph-02-d2,/dev/disk/by-id/virtio-serial-mceph-02-d3' ceph_device_ids='serial-mceph-02-d1,serial-mceph-02-d2,serial-mceph-02-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      },
+      "192.168.122.212": {
+        "boot_id": "c6440ded-519a-430e-955f-1368900f075d",
+        "disks": [
+          {
+            "identity": "serial-mceph-01-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-01-d1",
+            "serial": "serial-mceph-01-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-01-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-01-d2",
+            "serial": "serial-mceph-01-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-01-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-01-d3",
+            "serial": "serial-mceph-01-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "es-data-212",
+        "inventory_line": "192.168.122.212 ceph_hostname='es-data-212' ceph_devices='/dev/disk/by-id/virtio-serial-mceph-01-d1,/dev/disk/by-id/virtio-serial-mceph-01-d2,/dev/disk/by-id/virtio-serial-mceph-01-d3' ceph_device_ids='serial-mceph-01-d1,serial-mceph-01-d2,serial-mceph-01-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      },
+      "192.168.122.238": {
+        "boot_id": "e6be7572-457c-48c2-92a7-5854ac5cf194",
+        "disks": [
+          {
+            "identity": "serial-mceph-03-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-03-d1",
+            "serial": "serial-mceph-03-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-03-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-03-d2",
+            "serial": "serial-mceph-03-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-mceph-03-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-mceph-03-d3",
+            "serial": "serial-mceph-03-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "rocky9-worker2",
+        "inventory_line": "192.168.122.238 ceph_hostname='rocky9-worker2' ceph_devices='/dev/disk/by-id/virtio-serial-mceph-03-d1,/dev/disk/by-id/virtio-serial-mceph-03-d2,/dev/disk/by-id/virtio-serial-mceph-03-d3' ceph_device_ids='serial-mceph-03-d1,serial-mceph-03-d2,serial-mceph-03-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      },
+      "192.168.122.40": {
+        "boot_id": "7d410a3d-03ad-4eef-ba3e-f41c829d4637",
+        "disks": [
+          {
+            "identity": "serial-ceph-02-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-02-d1",
+            "serial": "serial-ceph-02-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-02-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-02-d2",
+            "serial": "serial-ceph-02-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-02-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-02-d3",
+            "serial": "serial-ceph-02-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "es-dr-40",
+        "inventory_line": "192.168.122.40 ceph_hostname='es-dr-40' ceph_devices='/dev/disk/by-id/virtio-serial-ceph-02-d1,/dev/disk/by-id/virtio-serial-ceph-02-d2,/dev/disk/by-id/virtio-serial-ceph-02-d3' ceph_device_ids='serial-ceph-02-d1,serial-ceph-02-d2,serial-ceph-02-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      },
+      "192.168.122.72": {
+        "boot_id": "23ef32e3-6e21-4ac9-b5b7-36495dacc1b0",
+        "disks": [
+          {
+            "identity": "serial-ceph-03-d1",
+            "kernel": "/dev/vdb",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-03-d1",
+            "serial": "serial-ceph-03-d1",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-03-d2",
+            "kernel": "/dev/vdc",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-03-d2",
+            "serial": "serial-ceph-03-d2",
+            "size": 107374182400,
+            "wwn": null
+          },
+          {
+            "identity": "serial-ceph-03-d3",
+            "kernel": "/dev/vdd",
+            "path": "/dev/disk/by-id/virtio-serial-ceph-03-d3",
+            "serial": "serial-ceph-03-d3",
+            "size": 107374182400,
+            "wwn": null
+          }
+        ],
+        "hostname": "es-dr-72",
+        "inventory_line": "192.168.122.72 ceph_hostname='es-dr-72' ceph_devices='/dev/disk/by-id/virtio-serial-ceph-03-d1,/dev/disk/by-id/virtio-serial-ceph-03-d2,/dev/disk/by-id/virtio-serial-ceph-03-d3' ceph_device_ids='serial-ceph-03-d1,serial-ceph-03-d2,serial-ceph-03-d3' ansible_python_interpreter=/usr/bin/python3.12"
+      }
+    },
+    "disk_count": 18,
+    "disk_size_gib": 100,
+    "normal_paths": "/dev/disk/by-id/virtio-* paired with real SERIAL",
+    "test_exception": false,
+    "leases": {
+      "controls": [
+        "192.168.122.243",
+        "192.168.122.2"
+      ],
+      "locks": [
+        "kubeauto-ceph-priority.lock",
+        "kubeauto-ceph-compute.lock",
+        "kubeauto-redis-core-pool.lock"
+      ],
+      "historical_control": "192.168.47.130 offline; never used as fallback"
+    },
+    "cached_images": {
+      "count": 12,
+      "identities": "cached-image-identities.json",
+      "verification": "Registry manifest config digest equals existing Docker image ID; existing payload reused, no re-download"
+    },
+    "retained_prerequisites": "Distribution Python 3.12, scoped Podman Registry drop-in, generated cluster configuration and existing Registry cache are deployment dependencies, not temporary fault fixtures."
+  },
+  "acceptance": {
+    "cases": [
+      {
+        "stage": "prepare",
+        "status": "pass",
+        "durable_receipt": "prepare-1796112040770584664",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "c226d2af7c23169d6adda22378b002eda807a3d838e31c1bf758bbfdb2fb6dd4",
+        "helper_snapshot": "attempts/prepare-1796112041796340547/gate.py.txt",
+        "helper_sha256": "bd659fc36978206f4ba162c03aea2ecb64067a64d7b69f0898e7a11ccbc06faa",
+        "started": 1796112041.7966285,
+        "finished": 1796112094.2840734
+      },
+      {
+        "stage": "reject",
+        "status": "pass",
+        "durable_receipt": "reject-1796112183809144221",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "95d42e38e7c81c9e027b1caad601846946fbe53c1f955b8662b3df97842bffcb",
+        "helper_snapshot": "attempts/reject-1796112184830287054/gate.py.txt",
+        "helper_sha256": "bd659fc36978206f4ba162c03aea2ecb64067a64d7b69f0898e7a11ccbc06faa",
+        "started": 1796112184.8305256,
+        "finished": 1796112302.5909495
+      },
+      {
+        "stage": "install",
+        "status": "pass",
+        "durable_receipt": "install-1796112485512039432",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "4d26cf0542b1465df43cf5816c22e83ad9f632c728bd4aba99c2f6e2e2a7222f",
+        "helper_snapshot": "attempts/install-1796112486550406276/gate.py.txt",
+        "helper_sha256": "7ce71c885f42c990d8221a8e0a9561b90625d1d8aa9b2f542724c6d71a79afc5",
+        "started": 1796112486.5507767,
+        "finished": 1796113298.0919595
+      },
+      {
+        "stage": "idempotence",
+        "status": "pass",
+        "durable_receipt": "idempotence-1796113343341338190",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "7ac9f0368bea3e51c00d53a187d061dee6231f19f19d20b400747e7b4a4baa79",
+        "helper_snapshot": "attempts/idempotence-1796113344412965384/gate.py.txt",
+        "helper_sha256": "f42ed82f08f9a67dc756a709fd97263f4c2833bddb2262696019f46219fcd138",
+        "started": 1796113344.4133716,
+        "finished": 1796113557.3273726
+      },
+      {
+        "stage": "clients",
+        "status": "pass",
+        "durable_receipt": "clients-1796115448000170859",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "9bd1e1f6c683ad1740b36ccad4c0c177bb4fc21d0cfc9dce34ef43d528860bf7",
+        "helper_snapshot": "attempts/clients-1796115449281523636/gate.py.txt",
+        "helper_sha256": "768c966dcddff2b08eb696c51448441dbb7320844a05c11634a69fe87bfa0d86",
+        "started": 1796115449.2818592,
+        "finished": 1796115754.9905703
+      },
+      {
+        "stage": "reboot",
+        "status": "pass",
+        "durable_receipt": "reboot-1796116073058395761",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "cae4df6c32449a3a744c55e7a7b224b1765e1f6bec21e9cf7cfe53248e839cbb",
+        "helper_snapshot": "attempts/reboot-1796116074360539099/gate.py.txt",
+        "helper_sha256": "7aa52ccf4f565e3d48c7364ce85752caa01baaed54132701c052914f88cb3360",
+        "started": 1796116074.360944,
+        "finished": 1796116441.5379224
+      },
+      {
+        "stage": "final",
+        "status": "pass",
+        "durable_receipt": "final-1796116544589922229",
+        "durable_exit": 0,
+        "durable_finalized": 0,
+        "log_sha256": "118c38337edfeb97b80a63af758ac3d826a44962a5706ead3fc63b1c3c08d259",
+        "helper_snapshot": "attempts/final-1796116545825526879/gate.py.txt",
+        "helper_sha256": "7aa52ccf4f565e3d48c7364ce85752caa01baaed54132701c052914f88cb3360",
+        "started": 1796116545.8259287,
+        "finished": 1796116614.275711
+      }
+    ],
+    "total": 7,
+    "pass": 7,
+    "unexpected_failure_markers_in_accepted_receipts": 0,
+    "independent_receipt_check": {
+      "status": "pass",
+      "marker": "CEPH_BY_ID_ACCEPTED_EVIDENCE_PASS",
+      "durable_exit": 0,
+      "durable_finalized": 0,
+      "log": "status.log",
+      "checks": "Journal cases, latest attempts, snapshot hashes, unambiguous durable zero receipts and required stage/final markers; not a new live run"
+    },
+    "unit_tests": {
+      "count": 15,
+      "status": "pass",
+      "evidence": "status.log",
+      "focus": "Identity admission, negative restoration, prerequisite refusal, durable receipt/snapshot validation, health waiting and resuming completed reboot without repeating mutation"
+    }
+  },
+  "results": {
+    "fsid": "dd3cc2c2-836f-40d3-9802-aa3a8bde75bc",
+    "health": {
+      "checks": {},
+      "mutes": [],
+      "status": "HEALTH_OK"
+    },
+    "daemon_counts": {
+      "alertmanager": 3,
+      "crash": 6,
+      "grafana": 1,
+      "mds": 2,
+      "mgr": 2,
+      "mon": 3,
+      "node-exporter": 6,
+      "osd": 18,
+      "prometheus": 2,
+      "rgw": 2
+    },
+    "all_daemons_running_no_pending_config": true,
+    "osds_up_in": 18,
+    "mon_quorum": 3,
+    "csi_provisioner_replicas_per_driver": 2,
+    "data_sha256": "6c9dd3e40f4b77fd1c5fd2f5a7bf80f4948a7133ab70c4d8250f30afab6b1089",
+    "volumes": [
+      "RBD RWO 1Gi",
+      "CephFS RWX 1Gi"
+    ],
+    "reboot": {
+      "host": "192.168.122.135",
+      "count": 1,
+      "before_boot_id": "99cece1e-d2e2-4b16-96da-78e43026b94d",
+      "after_boot_id": "aec3b01a-4340-4bfd-b4cc-2056dac6b15f",
+      "fsid_osd_id_uuid_disk_identity_preserved": true,
+      "pod_recreated_original_pvcs_remounted_hashes_equal": true
+    },
+    "cleanup": {
+      "deleted_pvs": [
+        "pvc-876d16ad-05c7-4e75-a034-3efabfb3101e",
+        "pvc-25304595-6820-4903-a3f5-894eaca21728"
+      ],
+      "namespace": "ceph-by-id-qualification"
+    },
+    "retained": {
+      "cluster": "/usr/local/kubeauto/clusters/k8s-dev",
+      "reason": "user-prepared deployment retained healthy; only qualification fixtures removed"
+    },
+    "final_marker": "CEPH_BY_ID_SCOPED_CLEAN_VERIFY_PASS; CEPH_BY_ID_DELIVERY_PASS cases=7"
+  },
+  "attempt_history": {
+    "raw_journal": "journal.json",
+    "attempts": [
+      {
+        "stage": "prepare",
+        "status": "fail",
+        "snapshot_sha256": "96366ae21e94060bdd96a5a404e69258385fc3420dc90cdbd4298638acc436eb",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/prepare-1796111876052297869"
+      },
+      {
+        "stage": "prepare",
+        "status": "pass",
+        "snapshot_sha256": "bd659fc36978206f4ba162c03aea2ecb64067a64d7b69f0898e7a11ccbc06faa",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/prepare-1796112041796340547"
+      },
+      {
+        "stage": "reject",
+        "status": "pass",
+        "snapshot_sha256": "bd659fc36978206f4ba162c03aea2ecb64067a64d7b69f0898e7a11ccbc06faa",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/reject-1796112184830287054"
+      },
+      {
+        "stage": "install",
+        "status": "pass",
+        "snapshot_sha256": "7ce71c885f42c990d8221a8e0a9561b90625d1d8aa9b2f542724c6d71a79afc5",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/install-1796112486550406276"
+      },
+      {
+        "stage": "idempotence",
+        "status": "pass",
+        "snapshot_sha256": "f42ed82f08f9a67dc756a709fd97263f4c2833bddb2262696019f46219fcd138",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/idempotence-1796113344412965384"
+      },
+      {
+        "stage": "clients",
+        "status": "fail",
+        "snapshot_sha256": "2e068c621cfd745405d131283ea3d2fc1ec21e275ccc0072789a73f0207bc491",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/clients-1796113603869429926"
+      },
+      {
+        "stage": "clients",
+        "status": "pass",
+        "snapshot_sha256": "768c966dcddff2b08eb696c51448441dbb7320844a05c11634a69fe87bfa0d86",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/clients-1796115449281523636"
+      },
+      {
+        "stage": "reboot",
+        "status": "fail",
+        "snapshot_sha256": "768c966dcddff2b08eb696c51448441dbb7320844a05c11634a69fe87bfa0d86",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/reboot-1796115837975837492"
+      },
+      {
+        "stage": "reboot",
+        "status": "pass",
+        "snapshot_sha256": "7aa52ccf4f565e3d48c7364ce85752caa01baaed54132701c052914f88cb3360",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/reboot-1796116074360539099"
+      },
+      {
+        "stage": "final",
+        "status": "pass",
+        "snapshot_sha256": "7aa52ccf4f565e3d48c7364ce85752caa01baaed54132701c052914f88cb3360",
+        "directory": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a/attempts/final-1796116545825526879"
+      }
+    ],
+    "failures_are_retained_not_overwritten": true,
+    "classification": [
+      {
+        "case": "prepare initial attempt",
+        "kind": "test gate/environment",
+        "resolution": "Separate SSH stderr from JSON, restore prepared configuration on refusal; subsequent clean prepare passed."
+      },
+      {
+        "case": "clients initial attempt",
+        "kind": "configuration error",
+        "resolution": "CSI default 3 conflicted with two schedulable workers and official mandatory hostname anti-affinity. Evidence saved, only owned stuck process/temp files removed; config set to 2, normal 08 reconciled without reinstalling Ready Kubernetes.",
+        "raw": "clients-topology-interruption.json; diagnostics/csi-before-two-replicas.json"
+      },
+      {
+        "case": "reboot initial postcondition",
+        "kind": "test wait ordering",
+        "resolution": "Actual reboot completed once; transient clock skew retained as WARN until HEALTH_OK. Resume validates postconditions, does not reboot again. No WARN admitted as PASS.",
+        "raw": "diagnostics/reboot-transient-health.json"
+      }
+    ],
+    "other_observation": "MON map expansion prompted documented reconfig/short OSD restarts, one transient systemd219/CGROUP auto-recovered; diagnostics showed no OOM. Final all daemons running without pending config. Healthy PG state may include scrubbing/deep; repair/inconsistent/degraded still refused.",
+    "expected_negative": "Wrong SERIAL through actual kubecli setup 08 rejected before bootstrap; hosts restored in finally and all 18 disks remained unused."
+  },
+  "official_sources": {
+    "incremental_manifest": "official/manifest.json",
+    "entries": [
+      {
+        "file": "ceph-osd.rst",
+        "url": "https://raw.githubusercontent.com/ceph/ceph/v20.2.4/doc/cephadm/services/osd.rst",
+        "sha256": "e6bb85206544221add0e107e9d2fc5631afb50650a7c775d3e45e29fea0344c7"
+      },
+      {
+        "file": "ceph-device.py",
+        "url": "https://raw.githubusercontent.com/ceph/ceph/v20.2.4/src/ceph-volume/ceph_volume/util/device.py",
+        "sha256": "e8b03c4429789b8748e2cf043a197c301fbe5cfb3851fa4e8100a4ea129836d7"
+      },
+      {
+        "file": "csi-rbd-storageclass.yaml",
+        "url": "https://raw.githubusercontent.com/ceph/ceph-csi/v3.17.2/examples/rbd/storageclass.yaml",
+        "sha256": "b16177a4e3f45e98d4af80bf5575d84a0f50280c247898c76d456581c70cd352"
+      },
+      {
+        "file": "csi-cephfs-storageclass.yaml",
+        "url": "https://raw.githubusercontent.com/ceph/ceph-csi/v3.17.2/examples/cephfs/storageclass.yaml",
+        "sha256": "be1ea29f4089061b91a097687871eaf5bd3eebb832d45a196d497a19b7d1ecd7"
+      },
+      {
+        "file": "pg-states.rst",
+        "url": "https://github.com/ceph/ceph/blob/v20.2.4/doc/rados/operations/pg-states.rst",
+        "sha256": "9e3df95b4a1dd9fa4e04f47021a16ce76b502b3efc07302ea83eb21ea524ca17",
+        "acquired_from": "fixed-tag official document"
+      },
+      {
+        "file": "serve.py",
+        "url": "https://github.com/ceph/ceph/blob/v20.2.4/src/pybind/mgr/cephadm/serve.py",
+        "sha256": "dd7d76f62ab16207ff54824c3ba450bb27dad33f6817c5aaf58ca824f01eb0ea",
+        "acquired_from": "/usr/share/ceph/mgr/cephadm/serve.py from verified cached Ceph v20.2.4 image"
+      },
+      {
+        "file": "cephadm-deploy.py",
+        "url": "https://github.com/ceph/ceph/blob/v20.2.4/src/cephadm/cephadmlib/deploy.py",
+        "sha256": "2dbcb4f48dab2031d2efe0321a1d6610d469551473a0267873005cd5196bb072",
+        "acquired_from": "cephadmlib/deploy.py from checksum-verified cephadm zip"
+      }
+    ],
+    "libvirt": "https://libvirt.org/formatdomain.html#hard-drives-floppy-disks-cdroms",
+    "prior_official_research": "tests/evidence/documentation-review-20261128.json#official_research",
+    "research_boundary": "Existing Ceph product, not a newly introduced product. Reuse unchanged nine-module/three-manual topics and fixed-version upgrade research, incrementally inspect disk identity, path resolution, CSI values, PG states and cephadm lifecycle. This record does not retroactively certify complete reading of every official manual or reopen all existing documents."
+  },
+  "documentation": {
+    "path": "docs/storage/ceph/ceph-example.md",
+    "static_and_render": {
+      "path": "docs/storage/ceph/ceph-example.md",
+      "sha256": "5d720c1e8e89c7651a63f988137eb56b1acc2b09d0818a4633d1c0f4e84cd514",
+      "local_links_checked": 27,
+      "blocks": {
+        "mermaid": 1,
+        "text": 1,
+        "xml": 1,
+        "bash": 13,
+        "ini": 1,
+        "yaml": 2,
+        "toml": 1
+      },
+      "configuration_matches_accepted_files": true,
+      "bash_syntax": "pass",
+      "yaml_no_duplicate_keys": "pass",
+      "xml_toml": "pass",
+      "renderers": [
+        {
+          "version": "10.9.1",
+          "chrome": "131.0.6778.204",
+          "source_sha256": "65861a5989c1c68454a2dfdb7af74ae875b0b46b323b4d323eb013ad8932b3fb",
+          "renderer_sha256": "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936d6",
+          "svg_sha256": "30ab4a3b898c305a08dfb013e187c1a8aa7c1e687fc09bd77f1b0ad94a1fe5a2",
+          "png_sha256": "5d2350c0f7fa517c513f543c0aa78a5044d3be8c864590fde76255030b30224b",
+          "size": {
+            "width": 1109.21875,
+            "height": 317.5,
+            "x": 20,
+            "y": 20
+          },
+          "status": "pass"
+        },
+        {
+          "version": "11.12.0",
+          "chrome": "131.0.6778.204",
+          "source_sha256": "65861a5989c1c68454a2dfdb7af74ae875b0b46b323b4d323eb013ad8932b3fb",
+          "renderer_sha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+          "svg_sha256": "fb74e19561d63395f36afc940e617dcb5dadb93ea1a93bda42f66205df840a76",
+          "png_sha256": "15641358d8445d9c13a1cc2a334f96e63e3c71c33c7887214a368d38dfbcb684",
+          "size": {
+            "width": 1202.0625,
+            "height": 396,
+            "x": 20,
+            "y": 20
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    "render_visual_inspection": "Both saved Chrome screenshots inspected: Chinese text, all nodes and arrows visible without clipping. Local Mermaid 10.9.1/11.12.0 rendering; not a claim of GitHub server rendering.",
+    "reviewer": "author; no independent customer sign-off claimed",
+    "content_review": [
+      {
+        "requirement": "Customer can configure two files against actual environment",
+        "section": "准备两个配置文件",
+        "basis": "accepted-hosts and accepted-config.yml exact semantic comparison",
+        "result": "Full effective inventory, all Ceph fields, path/ID position pairing, service groups, Python and network relationships explained."
+      },
+      {
+        "requirement": "Choose stable identity by deployment type",
+        "section": "磁盘身份怎么选",
+        "basis": "Actual 18 virtio serial disks; fixed Ceph device source; libvirt disk contract; existing operations reference",
+        "result": "Virtio serial without bus change distinguished from physical WWN, NVMe namespace and unsupported by-path/kernel names; hardware/VM migration test limits explicit."
+      },
+      {
+        "requirement": "First deployer follows a continuous path",
+        "section": "安装与健康判断 → 业务卷从创建到重新挂载",
+        "basis": "Accepted install/clients/idempotence/reboot/final stages",
+        "result": "CSI=no 08 before missing kubeconfig, then CSI=yes/provisioner=2 90 only for new Kubernetes; existing Ready cluster uses 08. Context, health, PVC, hash/remount and scoped Delete cleanup included."
+      },
+      {
+        "requirement": "Experienced operator can stop and recover safely",
+        "section": "异常时在哪里停止 → 进入生产后的变更",
+        "basis": "Actual negative test, scheduling/wait diagnostics and existing production runbooks",
+        "result": "Minimal diagnostic, refusal, correction and reverification by symptom; no wiping unknown disk or deleting real PVC to mask failure."
+      },
+      {
+        "requirement": "Distinguish technical facts from unsupported promises",
+        "section": "环境与请求路径 / 验证范围与依据",
+        "basis": "Observed topology, accepted original/upgrade evidence and supplement",
+        "result": "Single etcd, two schedulable workers, shared virtual physical failure domain and capacity reserve limits explicit; no physical WWN/NVMe/performance/SLA overclaim."
+      }
+    ],
+    "defects_closed": [
+      {
+        "defect": "First draft DB/WAL link referenced 13.5 instead of 13.4",
+        "fix": "Corrected anchor; all 27 local links now resolve."
+      }
+    ],
+    "reader_paths": {
+      "first_deployer": "Environment → disk inventory → saved two-file configuration → selected install route → health → PVC/write/hash/remount → owned cleanup; author checked input/output/context continuity, no additional live execution.",
+      "operator": "Symptom table → minimum diagnostics → safe stop/correction → same product entry and health/data check; disk migration/replacement/backup links resolve."
+    },
+    "scope_limit": "Example only; nine modules and three manuals unchanged. Demo namespace/marker rename and prose splitting reuse actual operation evidence; no additional cluster created."
+  },
+  "limitations": [
+    "Actual added hardware coverage is virtio SERIAL, not physical WWN or NVMe qualification.",
+    "One representative storage host rebooted; no cross-hypervisor migration or multi-host concurrent fault injected.",
+    "Kubernetes example has a single etcd member; VM physical failure domains are not proven independent.",
+    "RWX volume I/O/remount exercised through one consumer; this supplement does not newly sign multi-node concurrent file access.",
+    "No new performance, backup/restore or S3 claim; accepted unaffected functional evidence retains original scope."
+  ],
+  "artifacts": {
+    "root": "/home/brinnatt/.local/share/kubeauto/ceph-evidence/by-id-v1366-20261201a",
+    "raw_subdirectory": "by-id-v1366-20261201a",
+    "remote_raw": "/var/lib/kubeauto-ceph-by-id/by-id-v1366-20261201a",
+    "manifest": "raw-manifest.json",
+    "manifest_sha256": "9eb5eaac7d7cd492d41e9bf386b291f02e9a77fbf1e3c47daa12ad95422dca48",
+    "source_sha256": {
+      "tests/helpers/ceph_production_by_id.py": "7aa52ccf4f565e3d48c7364ce85752caa01baaed54132701c052914f88cb3360",
+      "tests/unit/test_ceph_production_by_id.py": "8046b63e0988770100a91bd7475a826a138afbc4b6e532c540bb4f76cee46987",
+      "tests/run_enterprise_regression.sh": "85cae7ea4476a09686574783a9edd9843d8c4c5a91777ae6df7c40bfa5a9562a",
+      "tests/ceph-test-matrix.yaml": "144f38e8c99079fe2d69853b3eed776bc0c602c62c26ea239131799e6aaf968e",
+      "docs/storage/ceph/ceph-example.md": "5d720c1e8e89c7651a63f988137eb56b1acc2b09d0818a4633d1c0f4e84cd514"
+    },
+    "retention": "Keep raw journal, original/accepted configuration, all failed and accepted attempt snapshots, durable receipts and diagnostics outside daily checkout. Do not remove or re-sign historical evidence."
+  }
+}
