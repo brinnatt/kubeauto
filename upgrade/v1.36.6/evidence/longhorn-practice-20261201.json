@@ -1,0 +1,1045 @@
+{
+  "schema_version": 1,
+  "run_id": "longhorn-v1366-20261201a",
+  "status": "pass",
+  "claim": "Eight approved target-platform representative groups; unchanged historical 54-case GA retains its original identity.",
+  "scope": {
+    "kubernetes": "v1.36.6",
+    "longhorn": "1.12.2",
+    "cases": 8,
+    "excluded": [
+      "full 54-case rerun",
+      "site DR",
+      "performance",
+      "stability soak",
+      "engine upgrades",
+      "image builds/publication"
+    ]
+  },
+  "source": {
+    "branch": "dev",
+    "base_sha": "900f0a4a6022c8c5d6b21696713e68a5d9496032",
+    "qualified_product_inputs": {
+      "v1": {
+        "roles/longhorn/files/block-check.py": "b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee",
+        "roles/longhorn/files/block-retire.py": "43fff93ab49f95051f0952dbbf0238a953e808198d761975beb1bf39c708f214",
+        "roles/longhorn/files/host-check.py": "7ca7645ecab510a2e56dce0252f32b680abab893cab778c4f53296633fafe573",
+        "roles/longhorn/files/images.json": "e9e4d6f7853143a53784e97560384af80bb84d9ee6564aef3ad1e4994dc918d6",
+        "roles/longhorn/files/longhorn.py": "0cacc72feb007fde78b749e826c374709d13a3b4bfc04d1fed4e4487496eae40"
+      },
+      "v2": {
+        "roles/longhorn/files/block-check.py": "b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee",
+        "roles/longhorn/files/block-retire.py": "43fff93ab49f95051f0952dbbf0238a953e808198d761975beb1bf39c708f214",
+        "roles/longhorn/files/host-check.py": "7ca7645ecab510a2e56dce0252f32b680abab893cab778c4f53296633fafe573",
+        "roles/longhorn/files/images.json": "e9e4d6f7853143a53784e97560384af80bb84d9ee6564aef3ad1e4994dc918d6",
+        "roles/longhorn/files/longhorn.py": "0cacc72feb007fde78b749e826c374709d13a3b4bfc04d1fed4e4487496eae40"
+      }
+    },
+    "change": "Equivalent CPU mask population count compatible with Python 3.9: four bit_count expressions only.",
+    "publication_boundary": "Real source kubecli qualification. Existing v0.1.10 published ELF was preserved and does not contain the fix; no new product binary or image published."
+  },
+  "baseline": {
+    "full_ga": {
+      "path": "tests/evidence/longhorn-full-ga-20261103.json",
+      "sha256": "fa2b6b07e9213ffbd1e93b61ae75524f63daa6c8fc5cf09f72ddb326897a7a40"
+    },
+    "accepted_cases": 54,
+    "patch_carry": {
+      "path": "upgrade/v1.34.13/evidence/longhorn-patch-carry.json",
+      "sha256": "548af84142a7d108a54933d1568cf04f77b74559259426bfc59ca67d4c328538"
+    },
+    "target_release": {
+      "path": "upgrade/v1.36.6/release.yaml",
+      "sha256": "7f28c189975edf9449b6e4a933b55f188ea836e4ae592f4a6f93ec9cd414f708"
+    },
+    "accepted_upgrade_evidence_root": "/home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6",
+    "official_platform_source": "upgrade/official-sources.yaml#LONGHORN-1122-PLATFORM",
+    "applicability": "Official 1.12.2 tested Kubernetes minors include 1.36; retain manager/instance-manager kubeauto.1 patches, companion CSI pins, stable object/data interfaces and original GA dependencies. This run adds actual target-platform paths; it does not re-sign historical cases as newly executed."
+  },
+  "artifact_inventory": {
+    "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/artifact-identities.json",
+    "sha256": "2e39129258c5d8292acc32989b963f8cb5509291fac4f0039444737ff03bb592"
+  },
+  "artifact_count": 16,
+  "topology": {
+    "v1": {
+      "control": "192.168.122.243",
+      "cluster": "k8s-dev",
+      "storage": [
+        "192.168.122.135",
+        "192.168.122.40",
+        "192.168.122.72"
+      ]
+    },
+    "v2": {
+      "control": "192.168.47.146",
+      "cluster": "longhorn-v2-practice",
+      "storage": [
+        "192.168.47.146",
+        "192.168.47.147",
+        "192.168.47.148"
+      ]
+    },
+    "boundary": "Independent clusters; no reverse VPN SSH prerequisite; no claim of production physical failure-domain separation."
+  },
+  "accepted": {
+    "shared": {
+      "artifacts": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/artifacts-1796135662291739624/receipt.json",
+          "sha256": "4aca7d82ac39535bccb46f7f55809f9cb60f3162cbba04599d5b7e1f6814cc52"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/artifacts-1796135662291739624/gate.py.txt",
+          "sha256": "7c7d2ae3d75d769316e4b2af21f196af6286c31b1bcac9ac6a0f44872cbc6ecd"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/artifacts-20261201-223422-32182.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/artifacts-20261201-223422-32182.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/artifacts-1796135662291739624/snapshot-controller-manifest.json",
+            "sha256": "ea39f4ac8a45486b44dfb4f3d709e7e5eb3f5ec1ace2621ccd8efd0d558f3c58"
+          }
+        ]
+      },
+      "inventory": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/inventory-1796134758414386083/receipt.json",
+          "sha256": "59f5cba44fc86ccce61f3c2a854ad405f3244a2fbab69eee4019f7480f9f1118"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/inventory-1796134758414386083/gate.py.txt",
+          "sha256": "e4fa116f273f6f6e3385a10186f4edfbe127d16d0f215e114571c3e205a3c872"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/inventory.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/inventory.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": []
+      },
+      "v1install": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/v1install-1796137765611959300/receipt.json",
+          "sha256": "94517f7eaa0084623c188d5cd0550b41f7d566187dfa8b2ba854d06e7e0f3c0a"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/attempts/v1install-1796137765611959300/gate.py.txt",
+          "sha256": "f79bc13fa246e79531660d1f9276dc01cc98466fd010a673ed32d21ca536a5aa"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/v1install-20261201-230925-34555.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/v1install-20261201-230925-34555.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": []
+      }
+    },
+    "v1": {
+      "backup": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/backup-1796141419793859925/receipt.json",
+          "sha256": "e86afd4a6e9be0ed22e058bbed389a383b88f0a7a3cdc13f1f25b647359b32b2"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/backup-1796141419793859925/gate.py.txt",
+          "sha256": "d4c7447ad8163c754a4d78caee0fd1d4b52a18442e0e769c9b9baf0e616813a9"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/backup-20261202-001019-42432.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/backup-20261202-001019-42432.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/backup-1796141419793859925/backup-v1-full.json",
+            "sha256": "8ade9f6fa1b735f004e16c5b29367aef2407143831c22ec72f0804b9fd2a85df"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/backup-1796141419793859925/backup-v1-incremental.json",
+            "sha256": "8c23d8587e7237273d561773b1b013d1cb6b3303285b686ab54b083675ce8837"
+          }
+        ]
+      },
+      "fault": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/fault-1796140024835683334/receipt.json",
+          "sha256": "355cd754fd08c6a70cc0eac72afb7b2d91ae4cabd7e0d357b71ae982a2e35c23"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/fault-1796140024835683334/gate.py.txt",
+          "sha256": "f1801d08ff8381930210060a07486263aeb0934c5006b4fb2f9c1abecd194830"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/fault-20261201-234704-39284.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/fault-20261201-234704-39284.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/fault-1796140024835683334/replica-fault-v1.json",
+            "sha256": "9653cf58850b9df18c7feb388a57eced73e5252ca7ff2a8351981ac3e0541ba5"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/fault-1796140024835683334/ledger-v1-verified.json",
+            "sha256": "bb9b02e678109c053c30aafd5de0c8a873e503f00ae1780ac1737f781e56b357"
+          }
+        ]
+      },
+      "final": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/final-1796141983235785170/receipt.json",
+          "sha256": "11f26e8061a4d680c0665462c9f5815098442d847c4997ce9a5fda99acfaf442"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/final-1796141983235785170/gate.py.txt",
+          "sha256": "c230b4841d2c6c8bf2bdb75ae73efabbdb71482cb9e152a66ee6b62a949d59b1"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-20261202-001943-43336.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-20261202-001943-43336.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/final-1796141983235785170/document-verification.json",
+            "sha256": "4f65a2f7471a85605d7cc1b1a6f8b419ae20acca61bcfff11421d7ec2da34bb5"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/final-1796141983235785170/csi-contents-before-cleanup.json",
+            "sha256": "81ac03fae658af33e728e7295615c5a81de71f05d473e7d9eab8101ead810789"
+          }
+        ]
+      },
+      "install": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/install-1796138818737361767/receipt.json",
+          "sha256": "1bda21bcc102e98d6b0d84257e2ee3f39e65e76d4b38e7ffffac8aadb4eee583"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/install-1796138818737361767/gate.py.txt",
+          "sha256": "24bab48d365a8987573b0741bfac2bfc05bc229bb90d4be30d8600ecf490dc07"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/install-20261201-232658-36243.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/install-20261201-232658-36243.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": []
+      },
+      "maintenance": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/maintenance-1796140116636662243/receipt.json",
+          "sha256": "95931821fb3d3638fe9de8a4743ccb2a7ef0aa0aee2013ea7f1f013eb2add6a6"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/maintenance-1796140116636662243/gate.py.txt",
+          "sha256": "f1801d08ff8381930210060a07486263aeb0934c5006b4fb2f9c1abecd194830"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/maintenance-20261201-234836-39491.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/maintenance-20261201-234836-39491.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/maintenance-1796140116636662243/ledger-v1-verified.json",
+            "sha256": "b8b268ce4909858b3d983c0f2ce974710f24d6bbbd9ab2e318ddd18056c7c34c"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/maintenance-1796140116636662243/maintenance-v1.json",
+            "sha256": "e3fb672a59418a4dc75a5acc65bcc804ed6b1de817f64b6edb029321d69afe1d"
+          }
+        ]
+      },
+      "rwo": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwo-1796139088519115864/receipt.json",
+          "sha256": "af76893a3c8eb3f48359b804ce5441cb622fb47ee1988c270af6ebc233b97427"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwo-1796139088519115864/gate.py.txt",
+          "sha256": "a167509ba94a07932435f7332b363525121a047d7e7f5e762dced762e0bc9e09"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/rwo-20261201-233128-37064.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/rwo-20261201-233128-37064.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwo-1796139088519115864/rwo-v1.json",
+            "sha256": "36774d0a09441c710169baa7790e28be418baa777b554247f41de5a6b7773a33"
+          }
+        ]
+      },
+      "rwx": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwx-1796139195589180678/receipt.json",
+          "sha256": "4b0d2000178ade8bb60e3c367be695c157ef40a2dcb7a1c1e711c698289c278b"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwx-1796139195589180678/gate.py.txt",
+          "sha256": "a167509ba94a07932435f7332b363525121a047d7e7f5e762dced762e0bc9e09"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/rwx-20261201-233315-37405.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/rwx-20261201-233315-37405.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/rwx-1796139195589180678/rwx-v1.json",
+            "sha256": "9b0472a99f678bad714b1a1cbc349cdff2859ac3e444ee112ae0d8138c17e4fb"
+          }
+        ]
+      },
+      "snapshot": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/snapshot-1796139312634307823/receipt.json",
+          "sha256": "60ec68a4a79dce3e37da6666e777a5c702e3bab05919ed442af1197a14d30dbd"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/snapshot-1796139312634307823/gate.py.txt",
+          "sha256": "2842b773d84fdfd2b7773c9409ec839b47f6c65717b235f8ea612605584164ef"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/snapshot-20261201-233512-37705.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/snapshot-20261201-233512-37705.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/attempts/snapshot-1796139312634307823/snapshot-v1.json",
+            "sha256": "e02995c9513cf897c1ecfa30cceff89f45cfe19f67be64bb4e24052fa010abd2"
+          }
+        ]
+      },
+      "source-runtime.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/source-runtime.json",
+        "sha256": "0370497e3acf7502a287e2898ec4e6616337fbca30d2bd83489c7810c9da134a"
+      },
+      "accepted-config.yml": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/accepted-config.yml",
+        "sha256": "61d37736cd9e016826ad273655117f88c9d71579c8b1ad745c09909edfe83b27"
+      },
+      "accepted-hosts": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/accepted-hosts",
+        "sha256": "ddd3013cee216d72e307d636494ce3d13c425bd5f5240b346dc26b1db8524b33"
+      },
+      "final-nodes.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-nodes.json",
+        "sha256": "8e4d6544227391717d109a9ee8392fa5223ed083fadefb4951e31df7ac6b2e9f"
+      },
+      "final-longhorn-nodes.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-longhorn-nodes.json",
+        "sha256": "82dc07832e045bf6bb360355b5656f89e36d26e610d6c8db7582f1613afdc3be"
+      },
+      "final-pods.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-pods.json",
+        "sha256": "c8d9c94c170f3140a5f98257e554bf4a497913177feb3661eb3d243d83b99bee"
+      },
+      "final-config.yml": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v1/final-config.yml",
+        "sha256": "61d37736cd9e016826ad273655117f88c9d71579c8b1ad745c09909edfe83b27"
+      }
+    },
+    "v2": {
+      "backup": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/backup-1796171692369931416/receipt.json",
+          "sha256": "53203a81c31286e1e14cabeb59347d506d78af5beccbfd54e21ad56d9d62b8c6"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/backup-1796171692369931416/gate.py.txt",
+          "sha256": "06d9bcb6f665c18ce05eb34f2f4a298c88f2073a527b89f1ca35510db07284fa"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/backup-20261202-083452-59604.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/backup-20261202-083452-59604.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/backup-1796171692369931416/backup-v2-full.json",
+            "sha256": "0a92bb3acd4ccc8cbb85b5498652929c1d1b9d35514577a339ec2a536cfba343"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/backup-1796171692369931416/backup-v2-incremental.json",
+            "sha256": "50ea2ae23046c7805560197ac5ee5b3be69a0beeacd645469c1047e518e7caa3"
+          }
+        ]
+      },
+      "fault": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/fault-1796171042636264750/receipt.json",
+          "sha256": "fd1b20b34f1c045fbecf1ba7f318f0f110bb57305a2ecf4379cd5d8b0f092506"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/fault-1796171042636264750/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/fault-20261202-082402-58097.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/fault-20261202-082402-58097.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/fault-1796171042636264750/replica-fault-v2.json",
+            "sha256": "1aac70d601eac45000c01d1f802457eeef0f0852c2ad1f10ed29b954df7f804b"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/fault-1796171042636264750/ledger-v2-verified.json",
+            "sha256": "2a6e3ea458ac2c1513164538602e50b5f2991e21d1f580cdf2a2bc5347b01a93"
+          }
+        ]
+      },
+      "final": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/final-1796172279182174002/receipt.json",
+          "sha256": "8efc0bbc936f16b0e7af250504563e54e24611e01f668810b747a6bbdf3c4d75"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/final-1796172279182174002/gate.py.txt",
+          "sha256": "06d9bcb6f665c18ce05eb34f2f4a298c88f2073a527b89f1ca35510db07284fa"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-20261202-084439-60731.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-20261202-084439-60731.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/final-1796172279182174002/document-verification.json",
+            "sha256": "c82a44206c440391b939f23fd37f59034a4bf01f914edf09c87e8e8b33b919c3"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/final-1796172279182174002/csi-contents-before-cleanup.json",
+            "sha256": "2b1f8b5c589e81e2e313b05f957249dd66cca55b38cf8bc19bea5cba6cdc035d"
+          }
+        ]
+      },
+      "install": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/install-1796170078626786251/receipt.json",
+          "sha256": "e299c8033fb964bd4136208d55f1cda113fccb7e3238e75d0d1bc1969db4b9d8"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/install-1796170078626786251/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/install-20261202-080758-55696.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/install-20261202-080758-55696.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/install-1796170078626786251/multipath-192.168.47.146.json",
+            "sha256": "433145aa86c2ac8faa2925449d88e3937af184f1102d6c77fae669efb445b526"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/install-1796170078626786251/multipath-192.168.47.147.json",
+            "sha256": "0a163eaf993645cd592320c8ebfdb624dbbab7c50a3a6b4780dadf255c319a7a"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/install-1796170078626786251/multipath-192.168.47.148.json",
+            "sha256": "ab8558b882a30b2db98db5e0f39cf9a67058f563a2432d65270d73448051e0ec"
+          }
+        ]
+      },
+      "linked": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/linked-1796170912547932494/receipt.json",
+          "sha256": "7ad6fdd9fc29652f2c9e137e4efbf0536b7f65eb13891595cc90ae626929b639"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/linked-1796170912547932494/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/linked-20261202-082152-57770.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/linked-20261202-082152-57770.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/linked-1796170912547932494/linked.json",
+            "sha256": "3356d1eb34471dd75c470e4fa35aa63478c37d1d6b269c73bd3b017a67d58b8e"
+          }
+        ]
+      },
+      "maintenance": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/receipt.json",
+          "sha256": "78832a7511c75eaad14466710ece27b9721787c2546b673be3b891bc6c40133e"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/gate.py.txt",
+          "sha256": "06d9bcb6f665c18ce05eb34f2f4a298c88f2073a527b89f1ca35510db07284fa"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/maintenance-20261202-083442-59477.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/maintenance-20261202-083442-59477.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.146.json",
+            "sha256": "70d2ed818c2ad6dab49357e53e08757057cffbfd5ad0ed99b9be175b573abc9e"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.147.json",
+            "sha256": "791a2cacf952444c6c0bbe7cb11a78634ad3c42cf7b8b821329df8e83b7c3ac7"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.148.json",
+            "sha256": "8712e0817eb9d91f4e84da843437ec779f4bfd1ab793d2a547820a6232e1f4d9"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/ledger-v2-verified.json",
+            "sha256": "f96f8b246058af4e98adb9bdd0dc323f3a8272430696cd28d9253705b53763c7"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/maintenance-continuation.json",
+            "sha256": "cb8360fbb7dd6c48c116f870648bb5e135a82f0e61785b3edc5d872426ea996b"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/maintenance-v2.json",
+            "sha256": "e8154f413a9900f6d0abd7b43a2adad2e7f29242bcabf5a0920b976aab0f3d0e"
+          }
+        ]
+      },
+      "prepare": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/prepare-1796169756106906345/receipt.json",
+          "sha256": "0a7232a1f6c229cce559b862e0260aeb67ddfcc99f975968c7aadd23bdeff18e"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/prepare-1796169756106906345/gate.py.txt",
+          "sha256": "8ea417d208928daf21d12441a4f0bd4ace6548416e6e4e8b718ab6b1974f5273"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/prepare-20261202-080236-55070.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/prepare-20261202-080236-55070.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": []
+      },
+      "rwo": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwo-1796170581485445279/receipt.json",
+          "sha256": "69c7c27c69ffbc8c36bda3c5506d61b4f4cb8654228a1cf097bf6ad70f3a5670"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwo-1796170581485445279/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/rwo-20261202-081621-56671.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/rwo-20261202-081621-56671.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwo-1796170581485445279/rwo-v2.json",
+            "sha256": "e1b909fad55d1f6c34765df255b1e56a34a7cbbd85e2913dc1d4095fcdbbc396"
+          }
+        ]
+      },
+      "rwx": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwx-1796170738404418234/receipt.json",
+          "sha256": "a83b485365b25160dba0778ebe6c8d471bcbc5bca1e158baabbdd6fe9807bd01"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwx-1796170738404418234/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/rwx-20261202-081858-57144.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/rwx-20261202-081858-57144.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/rwx-1796170738404418234/rwx-v2.json",
+            "sha256": "07e2a5a94499ff3cef24a4f1b66be1f29cd01d3acf829fa089f3d8071544a6e9"
+          }
+        ]
+      },
+      "snapshot": {
+        "receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/snapshot-1796170778043318257/receipt.json",
+          "sha256": "9b51aad362b602f4b2bdf370ff4dc22799fa840e78da1475dd956c8fc596b4c1"
+        },
+        "helper": {
+          "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/snapshot-1796170778043318257/gate.py.txt",
+          "sha256": "b347e81d9e7a2e1da7091e336afbfc8ffa13672ade2c4b9dcd0cfef13839b9ce"
+        },
+        "durable": {
+          ".exit": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/snapshot-20261202-081937-57355.exit",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          ".finalized": {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/snapshot-20261202-081937-57355.finalized",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          }
+        },
+        "rc": 0,
+        "observations": [
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/snapshot-1796170778043318257/snapshot-v2.json",
+            "sha256": "ffc029be848ed1dffb5c4994afbc36b18a45939830d325f09613c35afe5ea51c"
+          }
+        ]
+      },
+      "source-runtime.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/source-runtime.json",
+        "sha256": "0370497e3acf7502a287e2898ec4e6616337fbca30d2bd83489c7810c9da134a"
+      },
+      "accepted-config.yml": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/accepted-config.yml",
+        "sha256": "e45d5086e654622d335550d7be6039ead2a657c159786ea0c2cfc0abd06ac79b"
+      },
+      "accepted-hosts": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/accepted-hosts",
+        "sha256": "56514d335be3a2d1f7cb41ff6717f45d3b39f274a2647cb9d9a86f5ca5f6e018"
+      },
+      "final-nodes.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-nodes.json",
+        "sha256": "7125ae5bd851d8c24ab12cc0a1dfe18a390e3b5e9f595dfe7617ed6b59b0fbe4"
+      },
+      "final-longhorn-nodes.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-longhorn-nodes.json",
+        "sha256": "eab811dd4073d9b1061818f6c19743a2afe9751bce41243609efd7de9c913b5c"
+      },
+      "final-pods.json": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-pods.json",
+        "sha256": "d6f53ad543a7c9a52a4b50d2de9bc537cda4ca78de0bb46879e83959fdd6f2c8"
+      },
+      "final-config.yml": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/final-config.yml",
+        "sha256": "e45d5086e654622d335550d7be6039ead2a657c159786ea0c2cfc0abd06ac79b"
+      }
+    }
+  },
+  "results": {
+    "run_id": "longhorn-v1366-20261201a",
+    "pass": 8,
+    "total": 8,
+    "cases": [
+      {
+        "id": "LHP-01",
+        "name": "两池安装与幂等",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "install",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "install",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-02",
+        "name": "RWO生命周期与跨节点重挂",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "rwo",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "rwo",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-03",
+        "name": "RWX跨节点交叉读写",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "rwx",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "rwx",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-04",
+        "name": "在线扩容与CSI快照恢复",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "snapshot",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "snapshot",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-05",
+        "name": "V2 linked clone修订代表路径",
+        "status": "pass",
+        "engines": {
+          "v2": {
+            "status": "pass",
+            "stage": "linked",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-06",
+        "name": "单远端副本故障与重建",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "fault",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "fault",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-07",
+        "name": "节点正常维护",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "maintenance",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "maintenance",
+            "execution": "pass"
+          }
+        }
+      },
+      {
+        "id": "LHP-08",
+        "name": "全量增量备份恢复与收尾",
+        "status": "pass",
+        "engines": {
+          "v1": {
+            "status": "pass",
+            "stage": "final",
+            "execution": "pass"
+          },
+          "v2": {
+            "status": "pass",
+            "stage": "final",
+            "execution": "pass"
+          }
+        }
+      }
+    ],
+    "preparation": {
+      "artifacts": "pass",
+      "inventory": "pass",
+      "v1install": "pass"
+    },
+    "completed_stages": {
+      "v1": {
+        "backup": "pass",
+        "fault": "pass",
+        "final": "pass",
+        "install": "pass",
+        "maintenance": "pass",
+        "rwo": "pass",
+        "rwx": "pass",
+        "snapshot": "pass"
+      },
+      "v2": {
+        "backup": "pass",
+        "fault": "pass",
+        "final": "pass",
+        "install": "pass",
+        "linked": "pass",
+        "maintenance": "pass",
+        "prepare": "pass",
+        "rwo": "pass",
+        "rwx": "pass",
+        "snapshot": "pass"
+      }
+    }
+  },
+  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a",
+  "findings": [
+    {
+      "classification": "new runner lease",
+      "finding": "V2 maintenance data/identity proof completed, but the restarted node naturally lost its SSH lease guardian and stage finalization returned rc1. Added identity-bound post-reboot lease reacquisition. Original failed rc1 retained; fixed runner reacquired the pool and independently reverified the same boot, Node, disk, hugepages, all volumes and every original confirmed ledger byte without a second reboot."
+    },
+    {
+      "classification": "environment prerequisite",
+      "finding": "Ubuntu .146/.148 had active multipath services with zero maps. Reused the original accepted no-consumer multipath fixture, journaled original identity/config/enable state, stopped socket before service, and renewed only after verified maintenance reboot. Product protection unchanged."
+    },
+    {
+      "classification": "fixture",
+      "finding": "Calico filter-chain precedence prevented the first bounded replica injection; exact original endpoint drops moved to mangle POSTROUTING, removed in finally, original GA fixture unchanged."
+    },
+    {
+      "classification": "environment",
+      "finding": "Docker owned stale containerd shim after core preparation; only Docker refreshed, Kubernetes containerd PID and original registry identity preserved."
+    },
+    {
+      "classification": "fixture",
+      "finding": "New backup Secret omitted the accepted fixture AWS_CERT.strip(); corrected only exact run-owned credentials. No product backup change."
+    },
+    {
+      "classification": "execution efficiency",
+      "finding": "Paused read-only block proof with rc130 retained; completed immutable full request reused by UID/hash and source-point check. Batched object reads retain every original Store.backup_receipt assertion."
+    },
+    {
+      "classification": "environment",
+      "finding": "Ubuntu 192.168.47.147 became unresponsive during core preparation; delivery owner confirmed hang and rebooted it. Exact temporary apt source restored, only unfinished node tasks resumed, all three v1.36.6 nodes Ready and V2 resource admission passed. Hang root cause remains unproven; no Longhorn failure attribution."
+    }
+  ],
+  "known_product_fix": {
+    "proof": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/python39-compat.json",
+      "sha256": "ef86a88cb8cd37919c9a7be422a23aa00fed4b26f427efcbd53e3b9b048bde29"
+    },
+    "log": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/python39-compat.log",
+      "sha256": "055d61275b31ba1ded2bbb2facf80f4b2b636048cfb00839d93373e9dc0ecd09"
+    }
+  },
+  "documentation": {
+    "document": {
+      "path": "docs/storage/longhorn/longhorn-example.md",
+      "sha256": "d2b4c37b11b22b9f0c5815a6f4e9da896eba32043b053229f10ae6377dc64b45"
+    },
+    "author_boundary": "Author content and reader-path review; no independent reviewer/customer signature claimed.",
+    "author_content_reader_review": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/example-review/content-reader-path.json",
+      "sha256": "ec1284ac06c71877dfa80db2f2961afb88d849b3ed3353a043f04d4701a00417"
+    },
+    "verification_receipt": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/longhorn-example-check.json",
+      "sha256": "7632ef04d2818437918a617957e4a028677cb17e93ffb43d266d20819ba75033"
+    },
+    "reused_reading_inventory": {
+      "path": "tests/evidence/longhorn-documentation-current-content-review-20261024.json",
+      "sha256": "a99cc7725cd1979908fa52bd2229de8ff80afefe5eb86458680986dbde50d99c"
+    },
+    "static_and_render": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/example-review/static-and-render.json",
+      "sha256": "38e33f2cb8201b6eae80c92470ad7e58afe5a9acb8551a8a31ae6c92e37d7302"
+    }
+  },
+  "cleanup": {
+    "v1": {
+      "status": "pass",
+      "preserved": "Kubernetes, healthy Longhorn, image cache, original evidence"
+    },
+    "v2": {
+      "status": "pass",
+      "preserved": "Kubernetes, healthy Longhorn, image cache, original evidence"
+    }
+  },
+  "focused_contracts": {
+    "tests": 32,
+    "rc": 0,
+    "evidence": {
+      ".log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/focused-contracts-20261202c.log",
+        "sha256": "46c3da511eadfe3925352021da0c26d6744821b41d7278a5d1008b6c0c9e58da"
+      },
+      ".exit": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/focused-contracts-20261202c.exit",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      ".finalized": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/focused-contracts-20261202c.finalized",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      }
+    },
+    "inputs": [
+      {
+        "path": "upgrade/lab/longhorn_target.py",
+        "sha256": "06d9bcb6f665c18ce05eb34f2f4a298c88f2073a527b89f1ca35510db07284fa"
+      },
+      {
+        "path": "upgrade/tests/test_longhorn_target.py",
+        "sha256": "e43da19a94e23d453be2f8361cb00b175ca9ed6101c4ae3775a99c1cf102668c"
+      },
+      {
+        "path": "tests/unit/test_longhorn_python_compat.py",
+        "sha256": "a6ba0b069390e8f776d9353be5bcffe2a2d5f647884f0cb0da0980c8efea3780"
+      },
+      {
+        "path": "roles/longhorn/files/longhorn.py",
+        "sha256": "0cacc72feb007fde78b749e826c374709d13a3b4bfc04d1fed4e4487496eae40"
+      },
+      {
+        "path": "roles/longhorn/files/block-check.py",
+        "sha256": "b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee"
+      }
+    ]
+  },
+  "historical_host_interruption_evidence": {
+    "ssh_session_rc": 255,
+    "session_log": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/v2-host-session-final-check.log",
+      "sha256": "898e95aaba928c13abf58b678dcf799005e0673b28ffc2453980371b3eaea331"
+    },
+    "preserved_core_log": {
+      "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/v2-preserved-core-final-check.log",
+      "sha256": "ccb7d5ac18647ad9b856c245bdace3d9c298a1cf647ae7804cb69d6fa0c704e3"
+    }
+  },
+  "preparation_boundary": "Historical failed shared prepare is retained with its original topology; current admission uses root v1install for V1 and engine v2 prepare for the independent V2 cluster. V2 prepare accepted after owner reboot and scoped continuation; historical failed attempts retain their original identities."
+}

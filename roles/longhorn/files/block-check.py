@@ -64,7 +64,7 @@ def platform_receipt(c, loaded=False):
     mask = int(c['cpu_mask'], 16)
     cores = int(c.get('cpu_cores', 0))
     online = online_cpu_mask()
-    if cores < 0 or (cores > 0 and cores > online.bit_count()):
+    if cores < 0 or (cores > 0 and cores > bin(online).count('1')):
         raise ValueError('Longhorn V2 exclusive CPU count exceeds online host CPUs')
     if not cores and (not mask or mask & online != mask):
         raise ValueError('Longhorn V2 CPU mask exceeds online host CPUs')

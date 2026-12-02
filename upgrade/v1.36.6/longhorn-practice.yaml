@@ -1,0 +1,182 @@
+schema_version: 1
+component: longhorn
+target:
+  kubernetes: v1.36.6
+  longhorn: 1.12.2
+product_baseline: v0.1.10
+product_qualification:
+  entry: 真实源码kubecli CLI；包含Longhorn Python 3.9等价置位计数修复
+  published_binary: 原v0.1.10二进制保留，未更新或发布；源码验收不代签其修复状态
+  impact: 仅Longhorn CPU mask计数兼容性；四处bit_count替换，未改变引擎、存储或恢复语义
+scope: 用户批准的八组代表性实践；复用原54项GA，不重跑或改签原矩阵
+baseline: tests/evidence/longhorn-full-ga-20261103.json
+official_sources:
+- upgrade/official-sources.yaml#LONGHORN-1122-PLATFORM
+- upgrade/v1.34.13/evidence/longhorn-patch-carry.json
+- upgrade/v1.36.6/release.yaml
+runner: bash tests/run_enterprise_regression.sh --longhorn-target-practice
+status: LONGHORN_TARGET_STAGE=status bash tests/run_enterprise_regression.sh --longhorn-target-practice
+runtime_inputs:
+- LONGHORN_TARGET_RUN_ID
+- LONGHORN_TARGET_EVIDENCE_DIR
+- LONGHORN_TARGET_STAGE
+- LONGHORN_TARGET_ENGINE
+product_entry: config.yml + kubecli setup <所属独立集群> 09
+fixture_boundary:
+  control: 192.168.122.243
+  preserved_cluster: k8s-dev
+  v2_control: 192.168.47.146
+  v2_cluster: longhorn-v2-practice
+  topology: 两个独立Kubernetes v1.36.6集群；VPN单向可达不增加反向网络前置
+  v1:
+  - 192.168.122.135
+  - 192.168.122.40
+  - 192.168.122.72
+  v2:
+  - 192.168.47.146
+  - 192.168.47.147
+  - 192.168.47.148
+  ceph_retirement_fsid: dd3cc2c2-836f-40d3-9802-aa3a8bde75bc
+  ceph_retirement_hosts:
+  - 192.168.122.135
+  - 192.168.122.40
+  - 192.168.122.72
+  - 192.168.122.212
+  - 192.168.122.165
+  - 192.168.122.238
+  disk_admission: 冻结by-id与真实SERIAL/WWN；系统盘排除；不使用DR目标149
+  cleanup: 仅本run业务对象、故障与对象库；保留Kubernetes、已安装健康Longhorn、镜像缓存和原Ceph证据
+excluded:
+- 全量54项重跑
+- 全站DR
+- 加密负例
+- 性能基准
+- 长稳
+- 组件升级
+- 镜像构建发布
+cases:
+- id: LHP-01
+  name: 两池安装与幂等
+  stages:
+  - install
+  status: pass
+  disproof: 安装未通过产品入口、目标镜像或三副本拓扑不符，或第二次执行改变对象/数据身份
+  engines:
+    v1:
+      status: pass
+      stage: install
+      execution: pass
+    v2:
+      status: pass
+      stage: install
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-02
+  name: RWO生命周期与跨节点重挂
+  stages:
+  - rwo
+  status: pass
+  disproof: 任一引擎fsync确认字节在跨节点重挂后摘要不符
+  engines:
+    v1:
+      status: pass
+      stage: rwo
+      execution: pass
+    v2:
+      status: pass
+      stage: rwo
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-03
+  name: RWX跨节点交叉读写
+  stages:
+  - rwx
+  status: pass
+  disproof: 两节点读写不互见、摘要不符或share-manager异常
+  engines:
+    v1:
+      status: pass
+      stage: rwx
+      execution: pass
+    v2:
+      status: pass
+      stage: rwx
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-04
+  name: 在线扩容与CSI快照恢复
+  stages:
+  - snapshot
+  status: pass
+  disproof: 文件系统容量未增长，恢复卷未保留快照前数据或包含快照后数据
+  engines:
+    v1:
+      status: pass
+      stage: snapshot
+      execution: pass
+    v2:
+      status: pass
+      stage: snapshot
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-05
+  name: V2 linked clone修订代表路径
+  stages:
+  - linked
+  status: pass
+  disproof: 真实父子副本关系不符、写入未隔离或依赖删除保护未拒绝
+  engines:
+    v2:
+      status: pass
+      stage: linked
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-06
+  name: 单远端副本故障与重建
+  stages:
+  - fault
+  status: pass
+  disproof: 故障期确认写账本不完整，或未恢复到三个健康副本
+  engines:
+    v1:
+      status: pass
+      stage: fault
+      execution: pass
+    v2:
+      status: pass
+      stage: fault
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-07
+  name: 节点正常维护
+  stages:
+  - maintenance
+  status: pass
+  disproof: drain重启恢复后身份/确认数据不符或仍有故障残留
+  engines:
+    v1:
+      status: pass
+      stage: maintenance
+      execution: pass
+    v2:
+      status: pass
+      stage: maintenance
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
+- id: LHP-08
+  name: 全量增量备份恢复与收尾
+  stages:
+  - backup
+  - final
+  status: pass
+  disproof: 独立对象库未完成两种备份或新卷恢复不符，或限定清理与健康复验失败
+  engines:
+    v1:
+      status: pass
+      stage: final
+      execution: pass
+    v2:
+      status: pass
+      stage: final
+      execution: pass
+  evidence: upgrade/v1.36.6/evidence/longhorn-practice-20261201.json
