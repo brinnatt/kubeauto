@@ -899,6 +899,33 @@ if [[ "$MODE" == --ceph-production-by-id ]]; then
   exit 0
 fi
 
+if [[ "$MODE" == --longhorn-target-practice ]]; then
+  : "${LONGHORN_TARGET_RUN_ID:?set the scoped run ID}"
+  : "${LONGHORN_TARGET_EVIDENCE_DIR:?set an external evidence directory}"
+  : "${LONGHORN_TARGET_STAGE:?set the scoped stage}"
+  qualification_tmp="$(mktemp -d)"
+  trap 'rm -rf -- "$qualification_tmp"' EXIT
+  export KUBEAUTO_LOG_DIR="$qualification_tmp/logs" PYTHONDONTWRITEBYTECODE=1
+  "$middleware_doc_python" -B -m unittest upgrade.tests.test_longhorn_target -v
+  mkdir -p "$LONGHORN_TARGET_EVIDENCE_DIR"
+  target_state_dir="$LONGHORN_TARGET_EVIDENCE_DIR"
+  target_engine_args=()
+  if [[ -n "${LONGHORN_TARGET_ENGINE:-}" ]]; then
+    [[ "$LONGHORN_TARGET_ENGINE" == v1 || "$LONGHORN_TARGET_ENGINE" == v2 ]]
+    target_state_dir="$target_state_dir/engines/$LONGHORN_TARGET_ENGINE"
+    target_engine_args=(--engine "$LONGHORN_TARGET_ENGINE")
+  fi
+  mkdir -p "$target_state_dir"
+  target_prefix="$target_state_dir/$LONGHORN_TARGET_STAGE-$(date +%Y%m%d-%H%M%S)-$BASHPID"
+  export LONGHORN_TARGET_RECEIPT_PREFIX="$target_prefix"
+  bash "$ROOT/tests/helpers/run-durable-gate.sh" \
+    "$target_prefix" LONGHORN_TARGET_EXIT \
+    "$middleware_doc_python" -B -u "$ROOT/upgrade/lab/longhorn_target.py" \
+    --stage "$LONGHORN_TARGET_STAGE" --run-id "$LONGHORN_TARGET_RUN_ID" \
+    --evidence-dir "$LONGHORN_TARGET_EVIDENCE_DIR" "${target_engine_args[@]}" 2>&1 | tee "$target_prefix.log"
+  exit 0
+fi
+
 if [[ "$MODE" == --longhorn-* ]]; then
   source "$ROOT/tests/helpers/longhorn-runner.sh"
   longhorn_dispatch "$MODE"

@@ -174,7 +174,7 @@ def check_v2_resources(c, node):
     cpu = quantity(available.get('cpu', 0))
     mask = int(c.get('longhorn_v2_cpu_mask', '0x3'), 16)
     exclusive = int(c.get('longhorn_v2_cpu_cores', 0))
-    cores = exclusive or mask.bit_count()
+    cores = exclusive or bin(mask).count('1')
     percentage = Decimal(c.get('longhorn_v2_cpu_reservation_percentage', 25))
     # Node allocatable CPU is a quantity, not the largest online CPU ID.
     # block-check.py independently verifies mask membership against host sysfs.
@@ -782,7 +782,7 @@ def check_engine_changes(c, api, nodes):
             raise ValueError('cannot disable an engine while its volumes remain')
     v2_names = {nodes[a]['metadata']['name'] for a in c.get('longhorn_v2_nodes', [])}
     exclusive = int(c.get('longhorn_v2_cpu_cores', 0))
-    reactor_mcpu = (exclusive or int(c.get('longhorn_v2_cpu_mask', '0x3'), 16).bit_count()) * 1000
+    reactor_mcpu = (exclusive or bin(int(c.get('longhorn_v2_cpu_mask', '0x3'), 16)).count('1')) * 1000
     by_name = {node['metadata']['name']: node for node in nodes.values()}
     for obj in api.get('nodes.longhorn.io', namespace=NAMESPACE)['items']:
         if exclusive and obj.get('status', {}).get('cpuPolicy') != 'static':
@@ -1347,7 +1347,7 @@ def v2_manager_ready(c, api, manager):
             '--enable-irq-affinity', '--enable-workqueue-affinity', '--enable-rps')):
         return False
     request = quantity(resources.get('requests', {}).get('cpu', 0))
-    if request < (exclusive or int(c['longhorn_v2_cpu_mask'], 16).bit_count()):
+    if request < (exclusive or bin(int(c['longhorn_v2_cpu_mask'], 16)).count('1')):
         return False
     if exclusive and (pod.get('status', {}).get('qosClass') != 'Guaranteed' or
             request != request.to_integral_value() or
