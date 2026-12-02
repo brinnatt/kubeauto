@@ -1736,3 +1736,52 @@ harbor_native_arm64_bridge_supplement:
     mechanism: upgrade/v1.36.6/technical-whitepaper.md#数据保护与架构迁移
     maintenance: upgrade/v1.36.6/development-manual.md#harbor维护接口
   runtime_boundary: 原生ARM101资格f与最终g均完成五阶段、双0、零失败及限定清理（v1366-harbor-arm-20261122f/g）；UPG-12/13/15补充已验收，v0.1.10正式发行身份见evidence/product-arm-publication.json。不扩Kubernetes或其它组件，不推导跨CPU逻辑迁移或性能。
+
+harbor_stopping_release_increment:
+  observed_on: '2026-12-03'
+  versions:
+    v2.14.6: f435c95078d017ec48cd185e393a47d1ba4c6e65
+    v2.15.5: 8c17ef6ede52bf95c8b98c530d5d50cb315a134d
+  baseline: 本文件Harbor四类官方目录的96项映射继续承担未变知识；本节仅补停留版本、迁移及源码构建差异，不改签旧阅读或运行身份。
+  acceptance_matrix: upgrade/v1.36.6/harbor-maintenance-practice.yaml
+  sources:
+  - official_category: 官方运维手册
+    original_topic: Upgrade Harbor and Migrate Data，2.14/2.15/2.16版本入口
+    urls:
+    - https://goharbor.io/docs/2.14.0/administration/upgrade/
+    - https://goharbor.io/docs/2.15.0/administration/upgrade/
+    - https://goharbor.io/docs/2.16.0/administration/upgrade/
+    status: understood
+    mechanism_and_constraints: 三个指南分别从2.11、2.12、2.14接受迁移；迁移改变配置与schema，必须先停写并备份。core启动执行schema迁移，旧二进制不能直接挂载新数据库回退。
+    project_mapping: 精确目标版本、逐跳独立恢复点、保留原checkpoint与恢复隔离目录。
+    document_destination: upgrade/v1.36.6/operations-manual.md#选择路径与准备恢复空间
+  - official_category: 官方开发手册
+    original_topic: 官方tag构建规则、ARM架构适配与离线包
+    urls:
+    - https://github.com/goharbor/harbor/tree/f435c95078d017ec48cd185e393a47d1ba4c6e65
+    - https://github.com/goharbor/harbor/tree/8c17ef6ede52bf95c8b98c530d5d50cb315a134d
+    - https://github.com/goharbor/harbor/pull/22311
+    status: understood
+    mechanism_and_constraints: 借鉴官方ARM构建适配，在原生ARM构建对应tag；保持目标应用、schema、配置身份，制品携带完整补丁和来源，不把项目构建称为官方二进制发行。
+    project_mapping: ext-images通用selected入口发布两项固定tag；AMD64复用官方发行包，ARM64绑定源码、补丁与包摘要。
+    document_destination: upgrade/v1.36.6/development-manual.md#harbor维护接口
+  - official_category: 官方技术白皮书
+    original_topic: 版本迁移与数据库、队列状态归属
+    status: understood
+    mechanism_and_constraints: 复用原架构目录并核对两tag迁移及Valkey构建文件；数据库主版本与队列格式变化要求整套一致恢复，源码可审计不等于业务可靠性已实测。
+    project_mapping: 2.14的PG迁移、2.15的PG18及Valkey，以及开放外部写入前的索引重建保持原产品保护。
+    document_destination: upgrade/v1.36.6/technical-whitepaper.md#数据保护与架构迁移
+  - official_category: 官方用户手册
+    original_topic: 项目、制品、多架构、机器人及配额/保留/GC
+    status: understood
+    mechanism_and_constraints: 复用原完整功能目录；本轮通过既有四组固定夹具验证停留版本真实使用，不以安装健康或源码构建替代push/pull及权限/策略断言。
+    project_mapping: HMP-03至HMP-06限定四组生产闭环与同版恢复；其它能力沿原证据适用条件复用。
+    document_destination: upgrade/v1.36.6/operations-manual.md#harbor
+  boundary: 当前交付移除第三方2.14.4构建依赖；上节仅保留历史来源与原验收身份，不作为当前推荐路径。现场结果以本轮矩阵及原始durable记录为准，不由本研究记录代签。
+
+  database_compatibility_correction:
+    official_source: https://github.com/postgres/postgres/commit/245eb832f88631c986a2dadad2cbe94f57089fd6
+    understood: 新增属性版本安全保护后，旧pg_dump会输出pg_attver，旧目标数据库拒绝；官方明确指出跨版本回退风险。
+    observed: ARM本轮2.14.6为PG15.20、2.15.5为PG18.7，原官方2.16为PG18.6；隔离备份副本复现pg_restore拒绝pg_attver，与官方机制一致。
+    correction: 仅重建2.16 ARM数据库层，复用有源码provenance的PG18.7基础层及2.16官方脚本；其它11镜像保持ID，AMD官方包不变。
+    boundary: 新迁移载体v2.16.0-kubeauto.1；不改签原发行、原GA或新建证据，不删除数据库内部属性，不扩大到无关产品。

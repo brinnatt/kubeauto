@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-05"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "amd64 Harbor v2.15.5 four real production groups and stopped same-version recovery with original/new artifacts, native multiarch clients, Kubernetes1.36.6 HTTP roll-forward/rollback, identity/authorization/rotation and quota/immutability/retention/GC",
+  "input_files": {
+    "common/constants.py": "edd39267becf6ae4817ae6ac4def055a20828d0c6843ce96186e9827acf21563",
+    "conf/config.yml": "0a9c205e7a3bb950db6935e07e0dab1ad4ffc6fe98e7bbe5221c3d3c07c4dc7a",
+    "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+    "playbooks/11.harbor.yml": "75bb47c2ef0c29e590da0b28344df691ca21a368f8499590ca00b05351c5964d",
+    "roles/harbor/tasks/main.yml": "61a9da72850e38e19fc3534e0061e06a94023929e52bdd0120486854eaa5df02",
+    "roles/harbor/templates/harbor-csr.json.j2": "d1d20c8a717ca73a8e517e7ecac226e87941e12b1add677621cc9679681ea9bf",
+    "roles/harbor/templates/harbor-v1.10.yml.j2": "01f907078709f0c555eeab125be0f92f41ed5d0ffc6c7efe55eb8882e3ea97ab",
+    "roles/harbor/templates/harbor-v2.10.yml.j2": "1b4e20dd3027f9cca16571ca6a52d0e22ecdc19a057d512f702d8ee31520e620",
+    "roles/harbor/templates/harbor-v2.11.yml.j2": "11bd0289cdd207b475780f62ef475c992048d57aa235a5b00239ba5b3b1be4bc",
+    "roles/harbor/templates/harbor-v2.12.yml.j2": "1af025f3085b48b8b35b05d167c99073606ee8e239cb7306b1fd390d62e6a64d",
+    "roles/harbor/templates/harbor-v2.13.yml.j2": "3c8b405264743417b9c6bb5625df671478c97db447adbfd64191a33d40988c41",
+    "roles/harbor/templates/harbor-v2.16.yml.j2": "e060c8ad2f94b1d609293aa3924d706c5846596a72d806c5424b96423fbdb6a8",
+    "roles/harbor/vars/main.yml": "eb194ec12e18332deaa53800cfd0cdd523f4440ae9b8fbc6d9e9fb0e306e2238",
+    "upgrade/lab/harbor-maintenance.sh": "6254aa2dc602e5a70d058cd3de501024c4be2f2feddf7c32f03cfc06dadf0e78",
+    "upgrade/lab/harbor_fixture.py": "c315bcff7debf567e5d284305cee84eae566ef701fde7fa8cba56e403e6cdfab",
+    "upgrade/lab/harbor_maintenance.py": "4e43ad67f1ac8ff62a50719abdcb3e69c4d56fc1cde9cd28f68edca81e7255e8",
+    "upgrade/lab/harbor_production.py": "a5789a0503a3b9716a264cddc4ae156f5e334a2d9d5d86eef0bec6e08d52e48f",
+    "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+    "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+    "upgrade/product/library/harbor_migration.py": "2cea419115a7981d2b3842ae7d06d6cc04d25770a866eed54e900f7196f40fd8",
+    "upgrade/product/release_policy.py": "e5faa79e064e4ca2d289fbbd1afee64318403f5d5d677dd1c5ad5417ab5485d5",
+    "upgrade/tests/test_entrypoint.py": "7b092fc61697c0507e8a188d9df3602583c4f80a501ccfb59d35941a87d704ec",
+    "upgrade/tests/test_harbor_maintenance.py": "89404dd8fb8d7b49562961de6097437f83e3f3166594237bf1a23fb08e8c2946",
+    "upgrade/tests/test_harbor_migration.py": "145d08a02b89617459c702233efd89dd105e52e378c1259ba5bb0b303a6012dc",
+    "upgrade/tests/test_harbor_production.py": "c25b44b21c33c1ba032dd674490bb43693d9cb07c7338e5fe2cc003cc8ea9e4b",
+    "upgrade/tests/test_launcher.py": "d84509e4448f10cb3a4028eb8e16a0a88e85981f835763fd6992a7b7e70f50a6",
+    "upgrade/tests/test_release_policy.py": "21a7284cd64b9b0b24bf6fccacbc5d50dfea8f377fc3913310d824059e26bae9",
+    "upgrade/tests/test_validate.py": "3c4234ea12ef640fd914f77363002bd27e5208994287199c29ddda488ae35277",
+    "upgrade/v1.36.6/harbor-maintenance-inputs.json": "0f96dff2ec63322cc3a5272fb5503bc5ee06d3f2b317e437b22a10073a9884b8",
+    "upgrade/validate.py": "3f82a096611d9882798ab5d907c307295dd5c7160ffd3bd2720cd49e1d2de587"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/prepare-20261203-003931-110191.log",
+      "sha256": "28439d17e617c71e9a10a93a8cd3f944b29d2c05a7f9aec76483957671ef5326",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/prepare-20261203-003931-110191",
+      "marker": "HARBOR_MAINTENANCE_PREPARE_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/upgrade-215-20261203-012652-114858.log",
+      "sha256": "fc77d23a19dee986f8ecec9e6c01926b00ac6f80f08ee85029f03cfaf5974e8d",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/upgrade-215-20261203-012652-114858",
+      "marker": "HARBOR_MAINTENANCE_UPGRADE_215_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/prepare-20261203-013324-115254.log",
+      "sha256": "1c29da428393c635ab0baf4c097daf3fe2c424b2576cd0e6411eab5643f91a9c",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/prepare-20261203-013324-115254",
+      "marker": "PREPARE_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/seed-20261203-013355-115389.log",
+      "sha256": "d81bb7d73894dfcc8db7bff2669063629e34becfe2c0d97d64ac0146f709d60e",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/seed-20261203-013355-115389",
+      "marker": "SEED_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/multiarch-20261203-013527-115678.log",
+      "sha256": "012a9314ed41b44b8ff649590692d17c6cfa925dac4de66245bbcb5293f0fe4d",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/multiarch-20261203-013527-115678",
+      "marker": "HARBOR_PRODUCTION_MULTIARCH_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/kubernetes-20261203-013646-115951.log",
+      "sha256": "9ddf76632b5fe81520df421e5b7ce552007c5736818e88a9329396a8f89cc8c0",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/kubernetes-20261203-013646-115951",
+      "marker": "HARBOR_PRODUCTION_KUBERNETES_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/identity-20261203-013910-116289.log",
+      "sha256": "d3a13b762e1bc4a5a078ad15a56a9acbcc8bcc905b8ff91b711416de9d31cbe8",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/identity-20261203-013910-116289",
+      "marker": "HARBOR_PRODUCTION_IDENTITY_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/governance-20261203-014002-116456.log",
+      "sha256": "08803ee0a91f4e0a0a78cad0fb3fa7702305a629ae8d2f67fd079595077577c5",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/governance-20261203-014002-116456",
+      "marker": "HARBOR_PRODUCTION_GOVERNANCE_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/restore-215-20261203-014505-117004.log",
+      "sha256": "b57f9bff65f0237a48e6d27bec2134edcbba8e075a75a57e2b25949fb065523f",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/restore-215-20261203-014505-117004",
+      "marker": "HARBOR_MAINTENANCE_RESTORE_215_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    }
+  ],
+  "result_records": {
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/prepare.json": {
+      "sha256": "9699551040535370a5008073a5a72b8238092cb72a10d870590f5e13ed8ed447",
+      "stage": "prepare"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/upgrade-215.json": {
+      "sha256": "0d04a6d9de9f83b743868983faee4ba9a9b73a2d6408e82476af51f68831645f",
+      "stage": "upgrade-215"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/prepare.json": {
+      "sha256": "f3b1ab838b9ef60ba20d0b4314b6d622b8a52ca38aaf1528555505d9be443c7f",
+      "stage": "prepare"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/seed.json": {
+      "sha256": "0e72a064f0d9290ad7b0adb048e627e3c1b8bf21e016effe1c4e7d4d0db5fff7",
+      "stage": "seed"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/multiarch.json": {
+      "sha256": "061932422bbd98911b4b0ff1151c35a8ca844ea59e51314cf3bf301dbc41d102",
+      "stage": "multiarch"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/kubernetes.json": {
+      "sha256": "7c782764ae4716fc2a4ac9b41390487a6989dee07fc9b6eeeae63d97e77ec032",
+      "stage": "kubernetes"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/identity.json": {
+      "sha256": "755f0694ca3e030631d49c198fd97133e1fb44b4713598be8a727097d1707329",
+      "stage": "identity"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/cases/v2.15.5/governance.json": {
+      "sha256": "0d30b10a6dcacd2b8a9d72f0dbb389e7c6d75a765257568cb1e6801812d40ff4",
+      "stage": "governance"
+    },
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/restore-215.json": {
+      "sha256": "0a56c70106f04091b7c40b36203a40e468b9c1ede03c54e5ed4711e7fcf6b134",
+      "stage": "restore-215"
+    }
+  },
+  "server_architecture": "amd64",
+  "run_id": "hmp-20261202a",
+  "maintenance_input_reuse": {
+    "prior_proof": {
+      "path": "upgrade/v1.36.6/evidence/harbor-maintenance-amd64-215-20261203e.json",
+      "sha256": "d23d16f18f77b1b4b752102c0c90ce052118693fc2e52f68dfa699d078124137"
+    },
+    "analysis_path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/source-readiness-reuse-analysis-final.json",
+    "sha256": "29311ddf9d9996e57e397ec494f622968de1c1abdf350a7f15df8e6c926e939a",
+    "reason": "ARM-only inventory alias now uses the preinstalled resolvable TLS domain. Explicit resume-prepare is restricted to the recorded final alias-readiness failure, exact owner/package/CA/native healthy source, no existing ledger, and invokes only the original product readiness task. Default source setup command and all AMD64 business, restore, paths and cleanup methods remain unchanged. Shell addition only admits and names this new explicit resume stage. Prior raw logs retain their original producer identities; no product source changed."
+  }
+}

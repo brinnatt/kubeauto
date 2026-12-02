@@ -43,6 +43,7 @@
         configuration: '{{ harbor_original_config }}'
         ca_file: '{{ harbor_original_ca }}'
         packages: '{{ UPGRADE_HARBOR_PACKAGES }}'
+        target_version: '{{ UPGRADE_HARBOR_TARGET | default("v2.16.0") }}'
         transfer_directory: '{{ UPGRADE_HARBOR_TRANSFER | default(omit, true) }}'
       register: harbor_migration_result
 

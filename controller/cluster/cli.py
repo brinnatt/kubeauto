@@ -237,9 +237,11 @@ class KubeautoCLI:
         parser.add_argument('--harbor-ca-file', metavar='REMOTE_PATH',
                             help='Trusted CA on the Harbor host; required for backup')
         parser.add_argument('--harbor-bridge-package', metavar='REMOTE_PATH',
-                            help='Official v2.14.6 AMD64 offline installer on the Harbor host')
+                            help='Verified v2.14.6 offline installer for the Harbor host architecture')
+        parser.add_argument('--harbor-target-version', choices=['v2.14.6', 'v2.15.5', 'v2.16.0'],
+                            help='Exact Harbor upgrade target; default v2.16.0')
         parser.add_argument('--harbor-target-package', metavar='REMOTE_PATH',
-                            help='Official v2.16.0 offline installer for the Harbor host architecture')
+                            help='Verified offline installer for the exact target and host architecture')
         parser.add_argument('--harbor-transfer-dir', metavar='REMOTE_PATH',
                             help='Private stopped export on the clean target host; required for import')
 
@@ -1121,6 +1123,9 @@ Examples:
         preparing = getattr(args, 'prepare', False)
         continuity = getattr(args, 'continuity', None)
         harbor = getattr(args, 'harbor', None)
+        harbor_target = getattr(args, 'harbor_target_version', None)
+        if harbor_target and harbor != 'upgrade':
+            raise ValueError('--harbor-target-version requires --harbor upgrade')
         harbor_inputs = [getattr(args, name, None) for name in ['harbor_backup_dir', 'harbor_ca_file',
                          'harbor_bridge_package', 'harbor_target_package', 'harbor_transfer_dir']]
         if harbor:
@@ -1129,7 +1134,8 @@ Examples:
             from upgrade.product.entrypoint import run_harbor_operation
             return run_harbor_operation(ClusterManager(), args.cluster, operation=harbor,
                 backup_directory=harbor_inputs[0], ca_file=harbor_inputs[1],
-                bridge_package=harbor_inputs[2], target_package=harbor_inputs[3], transfer_directory=harbor_inputs[4])
+                bridge_package=harbor_inputs[2], target_package=harbor_inputs[3], transfer_directory=harbor_inputs[4],
+                target_version=harbor_target or 'v2.16.0')
         if any(harbor_inputs):
             raise ValueError('Harbor maintenance paths require an explicit --harbor operation')
         if preparing != bool(continuity):

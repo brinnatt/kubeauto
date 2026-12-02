@@ -11,8 +11,8 @@
 `v2.16.0`，使用官方 AMD64/ARM64 制品。进入 [固定组合](v1.36.6/release.yaml)、
 [验收范围](v1.36.6/acceptance-plan.yaml)、[矩阵](v1.36.6/test-matrix.yaml) 与
 [正式产品发布证据](v1.36.6/evidence/product-arm-publication.json)核对当前状态和制品身份。
-原运行验收使用 x86；本轮追加 Harbor 原生 ARM64 补充，选定 IabSDocker 2.14.4
-仅作过渡，最终仍为官方 2.16.0。原生 ARM64 补充已完成验收，见
+原运行验收使用x86；随后原生ARM64历史补充曾使用IabSDocker 2.14.4过渡，
+最终为官方2.16.0。该次已完成验收，保留历史身份，见
 [ARM 补充记录](v1.36.6/evidence/harbor-arm64-supplement.json)，不扩展其它组件回归。
 后续 minor 不因候选路线已列出而自动执行，客户生产签收独立于项目验收。
 
@@ -20,6 +20,11 @@ Harbor 2.16.0 的生产使用增量单独登记在[四组专项矩阵](v1.36.6/h
 和[证据摘要](v1.36.6/evidence/harbor-production-practice-20261202.json)：私有镜像进入 Kubernetes、
 原生双架构选择、机器人权限与轮换、配额及制品生命周期。它补充生产使用证据，保留原 GA
 和升级矩阵的运行身份；专项状态与限定清理按矩阵内的固定入口核验。
+
+Harbor2.14.6、2.15.5的停留生产增量见[独立矩阵](v1.36.6/harbor-maintenance-practice.yaml)：
+每版本、每服务端CPU的四组生产闭环和同版恢复，以及最小迁移边。ARM包改由同版本
+官方源码原生构建，不再分发IabSDocker过渡包；原GA、原始备份及原发布身份保留。
+使用同一个validator查询本轮状态，不把制品发布成功或旧PASS当作新增业务验收。
 
 后续维护源码以 [1.36.6 维护基线](v1.36.6/maintenance-baseline.yaml) 为准：
 六仓已将适用的 dev 增量合入正式版本并对齐，记录固定六仓提交和复用证据。

@@ -24,14 +24,13 @@
 来源遵守[主仓分支规则](../AGENTS.md#版本分支与交付收尾)，再按目标
 `release.yaml` 和 `acceptance-plan.yaml` 的实际准入及用户授权推进。
 
-交付负责人已追加授权仅补 Harbor 原生 ARM64 验收，并选择
-[`IabSDocker/harbor`](https://github.com/IabSDocker/harbor) 提供 ARM 过渡包；
-目标仍为官方 `v2.16.0`，不扩展 Kubernetes 或其它组件回归。
-选定制品、供应链核查、验收结果及交付边界见
-[ARM 补充记录](v1.36.6/evidence/harbor-arm64-supplement.json)。
-原 x86/Kubernetes 验收保留原身份；新增 ARM 同CPU桥接、恢复、新建与最终验收
-已由本跳矩阵补充证据闭合。第三方包仍仅作过渡，不标为官方构建；生产使用须采用
-包含此实现并已正式发布的新产品修订，实际发布身份与源码冻结分别核对。
+Harbor原生ARM64历史补充已完成，原运行身份见
+[ARM补充记录](v1.36.6/evidence/harbor-arm64-supplement.json)。该次使用的IabSDocker
+2.14.4为历史过渡包，不再作为当前新交付依赖。当前用户另行批准2.14.6、2.15.5双架构
+停留生产闭环、同版恢复及最小迁移路径，固定范围、入口与状态见
+[本轮矩阵](v1.36.6/harbor-maintenance-practice.yaml)。AMD64复用官方发行；ARM64通过
+ext-images通用入口由相同tag的官方源码构建并双推。保留旧GA与历史制品身份，
+只验上述差异；不启动其它组件或旧矩阵全量回归。尚未PASS的本轮条目不得用于生产。
 
 所有新增升级专用文件放在 `upgrade/`，包括方案、版本记录、正式升级矩阵、
 后续 runner/合同/fixture、升级证据摘要和升级操作文档。根 AGENTS 只保留升级导航及六仓通用规则。

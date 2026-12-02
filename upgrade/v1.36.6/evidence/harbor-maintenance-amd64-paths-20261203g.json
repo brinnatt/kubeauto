@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-07"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "amd64 actual main 2.13->2.14.6->2.15.5->2.16.0 plus 2.14.6->2.16.0 and 2.13->2.15.5; original and newly written target ledgers verified; original GA unchanged",
+  "input_files": {
+    "common/constants.py": "edd39267becf6ae4817ae6ac4def055a20828d0c6843ce96186e9827acf21563",
+    "conf/config.yml": "0a9c205e7a3bb950db6935e07e0dab1ad4ffc6fe98e7bbe5221c3d3c07c4dc7a",
+    "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+    "playbooks/11.harbor.yml": "75bb47c2ef0c29e590da0b28344df691ca21a368f8499590ca00b05351c5964d",
+    "roles/harbor/tasks/main.yml": "61a9da72850e38e19fc3534e0061e06a94023929e52bdd0120486854eaa5df02",
+    "roles/harbor/templates/harbor-csr.json.j2": "d1d20c8a717ca73a8e517e7ecac226e87941e12b1add677621cc9679681ea9bf",
+    "roles/harbor/templates/harbor-v1.10.yml.j2": "01f907078709f0c555eeab125be0f92f41ed5d0ffc6c7efe55eb8882e3ea97ab",
+    "roles/harbor/templates/harbor-v2.10.yml.j2": "1b4e20dd3027f9cca16571ca6a52d0e22ecdc19a057d512f702d8ee31520e620",
+    "roles/harbor/templates/harbor-v2.11.yml.j2": "11bd0289cdd207b475780f62ef475c992048d57aa235a5b00239ba5b3b1be4bc",
+    "roles/harbor/templates/harbor-v2.12.yml.j2": "1af025f3085b48b8b35b05d167c99073606ee8e239cb7306b1fd390d62e6a64d",
+    "roles/harbor/templates/harbor-v2.13.yml.j2": "3c8b405264743417b9c6bb5625df671478c97db447adbfd64191a33d40988c41",
+    "roles/harbor/templates/harbor-v2.16.yml.j2": "e060c8ad2f94b1d609293aa3924d706c5846596a72d806c5424b96423fbdb6a8",
+    "roles/harbor/vars/main.yml": "eb194ec12e18332deaa53800cfd0cdd523f4440ae9b8fbc6d9e9fb0e306e2238",
+    "upgrade/lab/harbor-maintenance.sh": "fb80dbb6b901aaf8c0acc416ec48d84b1c003edf30e2d3f2b3d328386f6ce54d",
+    "upgrade/lab/harbor_fixture.py": "c315bcff7debf567e5d284305cee84eae566ef701fde7fa8cba56e403e6cdfab",
+    "upgrade/lab/harbor_maintenance.py": "6c03a8bfb05529d1b9307939e754b6549f476defd99d0f19bd3d0751bcd78ada",
+    "upgrade/lab/harbor_production.py": "a5789a0503a3b9716a264cddc4ae156f5e334a2d9d5d86eef0bec6e08d52e48f",
+    "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+    "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+    "upgrade/product/library/harbor_migration.py": "273a75b5b51d45d9342156ca3be02dfbdb604dd8f36347e7f9790a94a4c96b10",
+    "upgrade/product/release_policy.py": "e5faa79e064e4ca2d289fbbd1afee64318403f5d5d677dd1c5ad5417ab5485d5",
+    "upgrade/tests/test_entrypoint.py": "7b092fc61697c0507e8a188d9df3602583c4f80a501ccfb59d35941a87d704ec",
+    "upgrade/tests/test_harbor_maintenance.py": "bd5612f5b1fdb82b9aaeef9fcb25144b7b96cfcc7bbbf33208252d4234c48cda",
+    "upgrade/tests/test_harbor_migration.py": "0287b29fc46e0c06b73373e28c0b878b5134300b85d02d0ebbfcee2dee28a2b2",
+    "upgrade/tests/test_harbor_production.py": "c25b44b21c33c1ba032dd674490bb43693d9cb07c7338e5fe2cc003cc8ea9e4b",
+    "upgrade/tests/test_launcher.py": "d84509e4448f10cb3a4028eb8e16a0a88e85981f835763fd6992a7b7e70f50a6",
+    "upgrade/tests/test_release_policy.py": "21a7284cd64b9b0b24bf6fccacbc5d50dfea8f377fc3913310d824059e26bae9",
+    "upgrade/tests/test_validate.py": "3c4234ea12ef640fd914f77363002bd27e5208994287199c29ddda488ae35277",
+    "upgrade/v1.36.6/harbor-maintenance-inputs.json": "d05d268cf19d48bc30726e2f432fc556751fc66de6900f398e51caf614aeebf9",
+    "upgrade/validate.py": "3f82a096611d9882798ab5d907c307295dd5c7160ffd3bd2720cd49e1d2de587"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/paths-20261203-020459-118332.log",
+      "sha256": "9321342e8b42fce7e588ebf967d84f0e6c17949e148884c0496d29ffe3ab5a0e",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/paths-20261203-020459-118332",
+      "marker": "HARBOR_MAINTENANCE_PATHS_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    }
+  ],
+  "result_records": {
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/paths.json": {
+      "sha256": "a29df62af4449ae1ef55568228e6aee2f8521380c4035d1c655fbe6cf2624c74",
+      "stage": "paths"
+    }
+  },
+  "server_architecture": "amd64",
+  "run_id": "hmp-20261202a",
+  "resumed_execution_history": [
+    {
+      "kind": "diagnostic",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/product-upgrade-main-216-original-success.log",
+      "sha256": "d60e9a9c073ca9b7f125306952063a884a9fb42c10d418cb9c02d2be6fe015c5",
+      "purpose": "Original successful migration / failed unordered-permission check; preserved historical identity, not a standalone PASS"
+    },
+    {
+      "kind": "diagnostic",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/amd64/paths-20261203-015051-117394.log",
+      "sha256": "823024947557f54f3e3366c5a737a6763a627ac5283f781d4c187f3f6bd0aac6",
+      "purpose": "Original successful migration / failed unordered-permission check; preserved historical identity, not a standalone PASS"
+    }
+  ],
+  "maintenance_input_reuse": {
+    "prior_proof": {
+      "path": "upgrade/v1.36.6/evidence/harbor-maintenance-amd64-paths-20261203f.json",
+      "sha256": "12dae9e72de905952d1cb8355f277d6ec527e9801ece547e7c8ef9a3161223b7"
+    },
+    "analysis_path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/queue-tag-reuse-analysis-final.json",
+    "sha256": "a15be408db26c30f28ae0645ac2304697ac7f5925acb68328009a894b071de98",
+    "reason": "New ARM64 source package only repairs queue script metadata to 0755. Production module AST is unchanged except the two ARM64 package SHA256 constants; AMD64 official package bytes and all other package pins remain identical. Runner adds explicitly guarded ARM-only checkpoints after verified original-source recovery; the second retry additionally requires the exact stale target-tag refusal and no-consumer tag cleanup receipt. No product behavior changed for that fixture refusal. The real SIGTERM contract now flushes its diagnostic before atomically publishing the child PID; this fixes the proven signal-before-output test race, without changing the production command supervisor. Existing AMD64 calls use the original to-214 checkpoint and unchanged commands; paths and cleanup only add recognition of the ARM retry checkpoint. Existing raw receipts, producer snapshots, native control qualification and original AMD64 business/restore/migration/cleanup evidence retain their original identities. No old GA is re-signed as new execution."
+  }
+}

@@ -142,8 +142,80 @@ def evidence_valid(root: Path, meta: dict, case: dict) -> None:
             raise Invalid('original log lacks success/cleanup or contains a failure')
 
 
+def validate_harbor_maintenance(root: Path, data: dict) -> tuple[dict, list[str]]:
+    """Additive registry scope; never reinterpret the original UPG evidence."""
+    if (data.get('schema_version') != 1 or data.get('component') != 'registry' or
+            data.get('target') != {'kubernetes': 'v1.36.6', 'harbor': ['v2.14.6', 'v2.15.5']} or
+            [c.get('id') for c in data.get('cases', [])] != [f'HMP-{n:02}' for n in range(1, 11)]):
+        raise Invalid('Harbor maintenance target or approved scope differs')
+    groups = {group['id'] for group in data['groups']}
+    errors = []
+    for case in data['cases']:
+        try:
+            if case.get('status') not in {'pending', 'pass', 'fail'} or case['group'] not in groups:
+                raise Invalid('invalid status or capability group')
+            if case['status'] != 'pass':
+                continue
+            proof = read_mapping(owned_path(root, case['evidence']))
+            if (proof.get('accepted') is not True or case['id'] not in proof.get('case_ids', []) or
+                    proof.get('target') != data['target'] or not proof.get('claim')):
+                raise Invalid('accepted evidence identity differs')
+            if not proof.get('input_files') or not proof.get('raw_records'):
+                raise Invalid('exact inputs and actual execution evidence are required')
+            kinds = {record.get('kind') for record in proof['raw_records']}
+            if case['id'] == 'HMP-01' and 'actions' not in kinds:
+                raise Invalid('artifact publication requires actual successful Actions evidence')
+            if case['id'] != 'HMP-01' and 'durable' not in kinds:
+                raise Invalid('this scope requires actual durable execution evidence')
+            markers = {record.get('marker') for record in proof['raw_records'] if record.get('kind') == 'durable'}
+            if case['id'] in ('HMP-03','HMP-04','HMP-05','HMP-06'):
+                label = '214' if case['id'] in ('HMP-03','HMP-04') else '215'
+                required = {'HARBOR_PRODUCTION_'+group+'_PASS' for group in
+                            ('MULTIARCH','KUBERNETES','IDENTITY','GOVERNANCE')}
+                required.add('HARBOR_MAINTENANCE_RESTORE_'+label+'_PASS')
+                if not required <= markers:
+                    raise Invalid('four production groups and same-version recovery are required')
+            if case['id'] in ('HMP-07','HMP-08') and 'HARBOR_MAINTENANCE_PATHS_PASS' not in markers:
+                raise Invalid('actual migration path execution is required')
+            if case['id'] == 'HMP-10':
+                cleaned = [r for r in proof['raw_records'] if r.get('marker') == 'HARBOR_MAINTENANCE_CLEANUP_PASS']
+                if len({r['prefix'] for r in cleaned}) != 2:
+                    raise Invalid('both native server scopes require independent cleanup receipts')
+            for name, checksum in proof['input_files'].items():
+                check_hash(root, name, checksum)
+            for record in proof['raw_records']:
+                path = Path(record['path'])
+                if not path.is_absolute() or path.is_symlink() or path.is_relative_to(root):
+                    raise Invalid('raw evidence requires an external canonical path')
+                if hashlib.sha256(path.read_bytes()).hexdigest() != record['sha256']:
+                    raise Invalid('raw execution evidence is missing or changed')
+                if record['kind'] == 'actions':
+                    run = read_mapping(path)
+                    if (run.get('status') != 'completed' or run.get('conclusion') != 'success' or
+                            run.get('head_sha') != record['head_sha'] or run.get('id') != record['run_id']):
+                        raise Invalid('Actions run is not the exact successful execution')
+                elif record['kind'] == 'durable':
+                    log = path.read_text()
+                    prefix = Path(record['prefix'])
+                    if (prefix.parent != path.parent or
+                            not all(Path(str(prefix)+suffix).read_text().strip() == '0'
+                                    for suffix in ('.exit', '.finalized')) or
+                            log.splitlines().count(record['marker']) != 1 or
+                            'Traceback (most recent call last)' in log or
+                            record['exit_marker']+' rc=0' not in log):
+                        raise Invalid('durable exit, success marker or cleanup is incomplete')
+                else:
+                    raise Invalid('unsupported execution evidence type')
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            errors.append(case['id']+': '+str(error))
+    return data, errors
+
+
 def validate(root: Path, path: Path) -> tuple[dict, list[str]]:
-    data = read_mapping(path)
+    header = read_mapping(path)
+    if header.get('meta', {}).get('kind') == 'harbor-maintenance':
+        return validate_harbor_maintenance(root, header)
+    data = header
     errors = []
     if data.get('schema_version') != 1:
         raise Invalid('unsupported matrix schema_version')
@@ -386,8 +458,9 @@ def main(argv=None) -> int:
         data, errors = validate(root, matrix)
         if args.require_pass or args.final_prerequisites:
             errors += [f"{c['id']}: prerequisite is {c['status']}" for c in data['cases']
-                       if c['status'] != 'pass' and not (args.final_prerequisites and c['id'] == 'UPG-15')]
-        if args.combination_preflight or args.final_prerequisites or args.component:
+                       if c['status'] != 'pass' and not (args.final_prerequisites and c['id'] in ('UPG-15','HMP-10'))]
+        harbor = data.get('meta', {}).get('kind') == 'harbor-maintenance'
+        if (args.combination_preflight or args.final_prerequisites or args.component) and not harbor:
             errors += combination_errors(root, matrix.parent, data['meta'])
         if args.final_prerequisites:
             meta = data['meta']
@@ -409,8 +482,13 @@ def main(argv=None) -> int:
             result = snapshot(data) | {'validation': 'UPGRADE_MATRIX_VALIDATION_PASS',
                                       'evidence_root': str(root), 'matrix': str(matrix),
                                       'source': data['meta']['source'], 'target': data['meta']['target']}
-            if args.component:
+            if args.component and not harbor:
                 result['component'] = component_status(root, matrix.parent, data, args.component)
+            elif args.component:
+                if args.component != 'registry':
+                    raise Invalid('Harbor maintenance owns only registry')
+                result['component'] = {'component_id': 'registry', 'pins': data['target'],
+                                       'scope': data['scope'], 'baseline': data['baseline']}
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
             print('UPGRADE_MATRIX_VALIDATION_PASS')

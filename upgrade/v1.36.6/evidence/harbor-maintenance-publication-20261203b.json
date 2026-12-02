@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-01"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "Two immutable .2 official-source ARM payloads: exact prior native compilation reused, only queue health script metadata repaired, real default-user queue/official-health probes, 11 other image IDs unchanged; original official AMD packages unchanged; current dual-end dual-CPU readback and on-host package/provenance admission. No business claim.",
+  "input_files": {
+    "upgrade/v1.36.6/harbor-maintenance-inputs.json": "d05d268cf19d48bc30726e2f432fc556751fc66de6900f398e51caf614aeebf9",
+    "upgrade/product/library/harbor_migration.py": "273a75b5b51d45d9342156ca3be02dfbdb604dd8f36347e7f9790a94a4c96b10"
+  },
+  "raw_records": [
+    {
+      "kind": "actions",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/publication-queue-metadata-20261203/run-success-attempt2.json",
+      "sha256": "52308640e88302a005ffa663cb7949f88806151375f8c1ccb5b5acfa1e02a99f",
+      "run_id": 46955727108,
+      "head_sha": "096e99d29045b54cac2a9d3d0fff708d3f1fd937"
+    },
+    {
+      "kind": "actions",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/publication-queue-metadata-20261203/readback-success-run.json",
+      "sha256": "7d3b7b21fb6f2ca49cabe6c5e8424566cc0808d2d63ba1847d8322defc8eea5c",
+      "run_id": 46959484014,
+      "head_sha": "096e99d29045b54cac2a9d3d0fff708d3f1fd937"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/metadata2-package-refresh.log",
+      "sha256": "7304b4ed0e75407a951c9f7c886e6c257dff3cb901bad7820f6bf087b6c002a6",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/metadata2-package-refresh",
+      "marker": "HARBOR_METADATA_PACKAGES_REFRESH_PASS",
+      "exit_marker": "HARBOR_METADATA_PACKAGE_REFRESH_EXIT"
+    }
+  ],
+  "publication_boundary": {
+    "source_repository": "brinnatt/kubeauto-ext-images-dockerfile",
+    "source_sha": "096e99d29045b54cac2a9d3d0fff708d3f1fd937",
+    "mode": "selected",
+    "count": 2,
+    "accepted_attempt": 2,
+    "readback_run_id": 46959484014,
+    "first_attempt": "Release job missing from completed log archive; cannot determine its termination cause. Attempt2 read-verified/reused already published 214 and completed 215. Both successful native preparations reused; no recompile."
+  },
+  "artifacts": {
+    "jobs-attempt1.json": "0c2459deae09bbf1c43f835754dca9484856b4a2dc47be4d3094dd743e5c3589",
+    "native-8b/native-prepare.log": "cd91e861bd5a69d6cd4b99be6741a9d163fae69d87470a55f2b8a9c836973b69",
+    "native-8b/native-prepare.status": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494",
+    "native-8b.zip": "9d054442842e28ce6e54567fb0e15fe0d415b62c358d4024d15ec921ea67c1a4",
+    "native-db/native-prepare.log": "34b034b35a6d0fec041c5a50e9d24c05355f5ca1c270a841ff859fe541ba8b24",
+    "native-db/native-prepare.status": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494",
+    "native-db.zip": "2ea28b0eb2f25674fb0a7d989d71ee4575097bb7d773bbe1ef33a058dcf22eb1",
+    "readback-evidence/plan-verify.log": "e3661bc9c1e9f43697a86cea909667d8da4ef5d871d02a7442672ce8849a1185",
+    "readback-evidence/plan-verify.status": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494",
+    "readback-evidence/plan.log": "14c1e9876c5edc1b817fc4db063a24c5e472bd80ac4b3a0b07c4534f4d7b30cd",
+    "readback-evidence/plan.status": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494",
+    "readback-evidence.zip": "182350a454fb44f334c65126803a759347ce2599ed56650ab67a01e4fc52fe69",
+    "readback-plan/image-plan.json": "c7981bfca456f80ad861f3175f3333e3a9a1f2e6536d01d512d3382086f62c48",
+    "readback-plan.zip": "76b4610dffcc74dd7fc22874b990246546e82a35455272ed6cc5f2fdc65831eb",
+    "readback-success-run.json": "7d3b7b21fb6f2ca49cabe6c5e8424566cc0808d2d63ba1847d8322defc8eea5c",
+    "release-evidence-attempt2/records/db31682ab9f51427efef334db55f0f6a3c3fb120d6fd2da2893248805cd4708a.json": "45b32ecc69d2ab136f21e724b50c432a2ac48779b7f49ef5a1d53e48fa00b087",
+    "release-evidence-attempt2/runs/46955727108-2/release-0.log": "81a50b4f1e0253e32af602f1fab31cb62d8efb95e6e1e1c6c00c805fe0f26733",
+    "release-evidence-attempt2/runs/46955727108-2/release-0.status": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494",
+    "release-evidence-attempt2.zip": "a052c705836c23b753a73f03db73b0e9db75840bd893d7c51a38cf0434800408",
+    "run-attempt1-logs.zip": "42f0ee6f4122762fbd761681de216e5e328370cff05207ccd1370eb6ba26f7e2",
+    "run-attempt1.json": "3860caf94a10c69c52dcd8235ebd89a41577d920b905dc7743477b8164c55c11",
+    "run-success-attempt2.json": "52308640e88302a005ffa663cb7949f88806151375f8c1ccb5b5acfa1e02a99f"
+  },
+  "native_builds": {
+    "v2.14.6": {
+      "official_commit": "f435c95078d017ec48cd185e393a47d1ba4c6e65",
+      "package_sha256": "ff3788d72b8a764498d07cc494ced396c84e3093cbaa6337955192d3000a7af2",
+      "metadata_repair": {
+        "carrier": "hub.talkedu.cn/kubeauto/harbor-offline@sha256:1c9c4f5dab50d674eddd398de9e71362b7cff7105dbc2e0925d26f902c49c6e8",
+        "original_package_sha256": "1f5e48d14e6e3e9fa2e55552b7eaf4f202950b8e5c3d625b29c469befc987ad0",
+        "original_provenance_sha256": "807d8920a353e0d1c33452608d1b55ed3a90887a19afd043fb9ff88c0f49644e",
+        "changed_image": "goharbor/redis-photon:v2.14.6",
+        "original_image_id": "sha256:80da0c12ba24c514670654281c3275cb0b00d50b3ae0cb760211b7cfffea0724",
+        "path": "/usr/bin/docker-healthcheck",
+        "mode": "0755",
+        "unchanged_images": {
+          "goharbor/harbor-core:v2.14.6": "sha256:d4414ed200d2bdc75bf7302653f9c47b75750b0975ee79e70ff618f30e83e5b0",
+          "goharbor/harbor-db:v2.14.6": "sha256:7c3fa676291b58d0449f35e6b392952fd3801bfd09ece0cef40d1c618ee33d03",
+          "goharbor/harbor-exporter:v2.14.6": "sha256:2b99247403edb88e054e7e085a870b23ab2c058701adae205426b21d1142647b",
+          "goharbor/harbor-jobservice:v2.14.6": "sha256:77d4fc28cace9351505b36c0893ac7ce8ca61a4178ed2af4a3ddddffed94bf90",
+          "goharbor/harbor-log:v2.14.6": "sha256:424dda7155378410b4af70405ed02c72d4530879234e32096baae3e91c76abc0",
+          "goharbor/harbor-portal:v2.14.6": "sha256:770fc7e04c64bc8312a4a41557d8fba6acb20ed41b238f33b55904cced67bd0b",
+          "goharbor/harbor-registryctl:v2.14.6": "sha256:e7f41508bbe8dd96c2f3459c6939e28d2f68f8ce130140cbaef86972b79a7264",
+          "goharbor/nginx-photon:v2.14.6": "sha256:b016afc5d3e44851ac0f8aa68b7a8428258a1cc222145c0a3d6a94367b3c29f3",
+          "goharbor/registry-photon:v2.14.6": "sha256:49026e6a3a96395d65cebb16b7dc0f9a3db3a8235bb877bcf1db63528c951815",
+          "goharbor/prepare:v2.14.6": "sha256:cdc8c2a3674509f651a89b72ae72efbfd11a3ec6e85882a844d128da7190b1e4",
+          "goharbor/trivy-adapter-photon:v2.14.6": "sha256:526b7da845bc7e71c368a49a0fcacc16d139e7ef3b9736b75e2368c2939a3e1c"
+        },
+        "compile_reused": true
+      }
+    },
+    "v2.15.5": {
+      "official_commit": "8c17ef6ede52bf95c8b98c530d5d50cb315a134d",
+      "package_sha256": "47c108dafdc834729071d75296330a78970239afd91c58b998dc7f6491bc3028",
+      "metadata_repair": {
+        "carrier": "hub.talkedu.cn/kubeauto/harbor-offline@sha256:c0d615c187bed1147abf625001c533b40da4ef91afea0198bf8f4583a13b548a",
+        "original_package_sha256": "f41c907478d147931914a94fa1756c3a04dd150059a3526f92eed06e35cb939c",
+        "original_provenance_sha256": "a876e847f5eeb595bacd6d496d079445b24e0f939ed6cf36e248444b25129f97",
+        "changed_image": "goharbor/valkey-photon:v2.15.5",
+        "original_image_id": "sha256:2227b5387c58653d4945f727e54d5a163c42cf76e984d2671fd559b1abdb7587",
+        "path": "/usr/bin/docker-healthcheck",
+        "mode": "0755",
+        "unchanged_images": {
+          "goharbor/harbor-core:v2.15.5": "sha256:c9bbc0e3151be5f4c75ea75c4163dc0d3501c54d62eceeb32758aa7877616008",
+          "goharbor/harbor-db:v2.15.5": "sha256:3c5713caaae0a6c5e38b154a77de3ba8a9ea9b147ed72e5cd2e4bd1f837da94e",
+          "goharbor/harbor-exporter:v2.15.5": "sha256:92866a8034377d999d036f17f756fa9a554b445464991215f5f41d122ee7437b",
+          "goharbor/harbor-jobservice:v2.15.5": "sha256:baef0c2e20dcb82d54cca5c524e2b230b7e0d4f39b8bf5796a8d007d8b184b08",
+          "goharbor/harbor-log:v2.15.5": "sha256:009f7e9b2a0d399304cfc688d34dc0d67c5c6a940f12090b50bb695a14a0314f",
+          "goharbor/harbor-portal:v2.15.5": "sha256:c78675ee19675082ea2b516a6f47e71fbbba75241bb4517ec1e8d5e5a75a5fc6",
+          "goharbor/harbor-registryctl:v2.15.5": "sha256:f0e62c56df62e31116dc9a137fdfc2242141b197b1a2d444ad67f24189d0436b",
+          "goharbor/nginx-photon:v2.15.5": "sha256:af9be96c561529ea49617811c2d83799bd1da705e3962e7fbc2c0b73e788afe1",
+          "goharbor/registry-photon:v2.15.5": "sha256:8554ce4ed09f4ce2b2ef4e4430d997f4137fcb492f248ff0c9b66acfdcbfd187",
+          "goharbor/prepare:v2.15.5": "sha256:a531a670bec38a3869c49864a40223da76fdb3bcf79995755c369dea430be0ff",
+          "goharbor/trivy-adapter-photon:v2.15.5": "sha256:234467f24e5f2f3e03adba76f8aa190ddc4af0997bf7d4fd0c2987653c5ee50c"
+        },
+        "compile_reused": true
+      }
+    }
+  },
+  "prior_publication": {
+    "path": "upgrade/v1.36.6/evidence/harbor-maintenance-publication-20261203.json",
+    "sha256": "98de14cc9369e0965e116ba415b73c53aa745730dd2d3cb548bb82f2dbc2e614",
+    "identity": "Original .1 package publication retained for source compilation provenance; not the current production installer"
+  },
+  "admission_result": {
+    "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/metadata2-package-admission.json",
+    "sha256": "edd3d2c4f39fb60689b0b83ac2cba04891659c13f76338b6fa07257a04aad3f7"
+  }
+}

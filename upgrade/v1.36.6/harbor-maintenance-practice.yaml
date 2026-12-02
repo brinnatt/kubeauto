@@ -1,0 +1,127 @@
+schema_version: 1
+component: registry
+target:
+  kubernetes: v1.36.6
+  harbor:
+  - v2.14.6
+  - v2.15.5
+scope: 用户批准的停留生产闭环、同版本恢复、最小迁移路径及ARM官方源码供应链；原GA保留原身份
+runner: bash upgrade/lab/harbor-maintenance.sh
+baseline:
+- upgrade/v1.36.6/evidence/UPG-15.json
+- upgrade/v1.36.6/evidence/UPG-15-arm-closeout.json
+- upgrade/v1.36.6/evidence/harbor-production-practice-20261202.json
+resources:
+  amd64_server: 192.168.122.217
+  arm64_server: 192.168.37.101
+  control: 192.168.122.243
+  node: 192.168.122.210
+  supply: 192.168.122.2
+  preserve:
+  - 现有Kubernetes
+  - Longhorn
+  - 历史原始证据
+  - 共享ARM镜像缓存
+  cleanup: 仅本run拥有的实例、项目、运行容器、CA、域名、网络夹具、临时数据及租约；备份归档外置保留
+production_groups:
+- 升级前制品与用户/权限连续性；新push；K8s1.36.6冷拉、HTTP、滚更与digest回退
+- 同tag双架构index；两种CPU真实选择、无缓存运行
+- 用户、CI及pull-only机器人、跨项目拒绝、轮换新旧secret
+- quota拒绝、immutable、retention和GC dry/实际、保留制品冷拉运行
+restore: 每个目标写入新数据后，一致停止备份、同版恢复，验证新旧内容、身份、策略、真实运行
+routes:
+- v2.13.0 -> v2.14.6 -> v2.15.5 -> v2.16.0
+- v2.13.0 -> v2.15.5
+- v2.14.6 -> v2.16.0
+official_sources:
+- url: https://github.com/goharbor/harbor/tree/f435c95078d017ec48cd185e393a47d1ba4c6e65
+  use: 2.14.6应用、schema及配置固定来源
+- url: https://github.com/goharbor/harbor/tree/8c17ef6ede52bf95c8b98c530d5d50cb315a134d
+  use: 2.15.5应用、PG18与Valkey差异
+- url: https://github.com/goharbor/harbor/pull/22311
+  use: 官方ARM构建适配，不引入2.16业务代码
+- url: https://goharbor.io/docs/2.14.0/administration/upgrade/
+  use: 源版本2.11及以后
+- url: https://goharbor.io/docs/2.15.0/administration/upgrade/
+  use: 源版本2.12及以后
+- url: https://goharbor.io/docs/2.16.0/administration/upgrade/
+  use: 源版本2.14及以后
+- url: https://github.com/postgres/postgres/commit/245eb832f88631c986a2dadad2cbe94f57089fd6
+  use: 新属性版本元数据的跨大版本迁移及降级风险；仅修ARM216数据库兼容层
+excluded:
+- 其它Kubernetes或组件版本
+- 旧GA全量回归
+- 2.14/2.15全新安装承诺
+- 外部数据库/缓存/对象存储/internalTLS
+- 扩展跨CPU迁移目标
+- 扫描/复制/签名/LDAP/OIDC/性能长稳重跑
+cases:
+- id: HMP-01
+  group: source
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-publication-pg187-20261203.json
+  desc: 两个停留源码包及216 ARM数据库兼容修订，双端双架构发布与回读
+- id: HMP-02
+  group: contracts
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-02-pg187-20261203.json
+  desc: 精确停留目标、迁移路径、拒绝与恢复合同
+- id: HMP-03
+  group: production
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-03-pg187-20261203.json
+  desc: AMD64 2.14.6 四组生产闭环及同版恢复
+- id: HMP-04
+  group: production
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-04-pg187-20261203.json
+  desc: ARM64 2.14.6 四组生产闭环及同版恢复
+- id: HMP-05
+  group: production
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-05-pg187-20261203.json
+  desc: AMD64 2.15.5 四组生产闭环及同版恢复
+- id: HMP-06
+  group: production
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-06-pg187-20261203.json
+  desc: ARM64 2.15.5 四组生产闭环及同版恢复
+- id: HMP-07
+  group: migration
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-hmp-07-pg187-20261203.json
+  desc: AMD64 主链、2.13直达2.15、2.14继续至2.16
+- id: HMP-08
+  group: migration
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-arm64-paths-20261203.json
+  desc: ARM64 主链、2.13直达2.15、2.14继续至2.16
+- id: HMP-09
+  group: documentation
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-documents-20261203.json
+  desc: 停留版本、官方源码制品、升级恢复客户文档
+- id: HMP-10
+  group: final
+  status: pass
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-final-20261203.json
+  desc: 本次范围证据聚合与清理复验
+meta:
+  kind: harbor-maintenance
+  source: v2.13.0
+  target: v1.36.6 / Harbor停留生产补证
+  execution_enabled: true
+  runner: bash upgrade/lab/harbor-maintenance.sh
+groups:
+- id: source
+  name: 官方源码与制品
+- id: contracts
+  name: 本地准入合同
+- id: production
+  name: 停留生产及恢复
+- id: migration
+  name: 迁移路径
+- id: documentation
+  name: 客户文档
+- id: final
+  name: 范围收尾

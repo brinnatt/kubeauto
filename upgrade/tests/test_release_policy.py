@@ -13,6 +13,103 @@ from upgrade.tests import test_launcher as launcher_fixture
 from upgrade import validate
 
 class ReleasePolicyContracts(unittest.TestCase):
+    def maintenance_fixture(self):
+        fixture, _, _ = self.complete_release_fixture()
+        original = fixture.root / release_policy.VERSION_DIRECTORY / 'test-matrix.yaml'
+        shutil.copyfile(fixture.matrix, original)
+        shutil.copyfile(fixture.matrix.parent/'release.yaml', original.parent/'release.yaml')
+        root = fixture.root.parent / (fixture.root.name+'-maintenance')
+        shutil.copytree(fixture.root, root)
+        self.addCleanup(shutil.rmtree, root)
+        changed = root/'upgrade/product/entrypoint.py'
+        changed.write_text('accepted maintenance fixture = True\n')
+        matrix = validate.read_mapping(Path(__file__).parents[1]/'v1.36.6/harbor-maintenance-practice.yaml')
+        raw = root.parent/(root.name+'-raw'); raw.mkdir(); self.addCleanup(shutil.rmtree,raw)
+        records = []
+        markers = ['HARBOR_MAINTENANCE_CONTRACTS_PASS', 'HARBOR_MAINTENANCE_PATHS_PASS']
+        markers += ['HARBOR_PRODUCTION_'+g+'_PASS' for g in ('MULTIARCH','KUBERNETES','IDENTITY','GOVERNANCE')]
+        markers += ['HARBOR_MAINTENANCE_RESTORE_'+g+'_PASS' for g in ('214','215')]
+        markers += ['HARBOR_MAINTENANCE_CLEANUP_PASS']*2
+        for i, marker in enumerate(markers):
+            prefix = raw/str(i)
+            log = Path(str(prefix)+'.log'); log.write_text(marker+'\nFIXTURE_EXIT rc=0\n')
+            for suffix in ('.exit','.finalized'):Path(str(prefix)+suffix).write_text('0\n')
+            records.append({'kind':'durable','path':str(log),'sha256':hashlib.sha256(log.read_bytes()).hexdigest(),
+                            'prefix':str(prefix),'marker':marker,'exit_marker':'FIXTURE_EXIT'})
+        action = raw/'action.json'
+        action.write_text(json.dumps({'status':'completed','conclusion':'success','head_sha':'a'*40,'id':1}))
+        records.append({'kind':'actions','path':str(action),'sha256':hashlib.sha256(action.read_bytes()).hexdigest(),
+                        'head_sha':'a'*40,'run_id':1})
+        proof = root/release_policy.VERSION_DIRECTORY/'fixture-maintenance.json'
+        proof.write_text(json.dumps({'accepted':True,'case_ids':[c['id'] for c in matrix['cases']],
+            'target':matrix['target'],'claim':'isolated fixture; no project acceptance',
+            'input_files':{'upgrade/product/entrypoint.py':hashlib.sha256(changed.read_bytes()).hexdigest()},
+            'raw_records':records}))
+        for case in matrix['cases']:case.update(status='pass',evidence=str(proof.relative_to(root)))
+        supplement = root/release_policy.VERSION_DIRECTORY/'harbor-maintenance-practice.yaml'
+        import yaml
+        supplement.write_text(yaml.safe_dump(matrix))
+        return fixture.root,root,root/release_policy.VERSION_DIRECTORY/'test-matrix.yaml',supplement,proof
+
+    def test_maintenance_export_reuses_original_acceptance_and_binds_only_covered_changes(self):
+        baseline,root,matrix,supplement,proof = self.maintenance_fixture()
+        output = root/'policy.json'
+        policy = release_policy.export(root,matrix,output,baseline_root=baseline,supplement=supplement)
+        self.assertEqual(set(policy['maintenance_acceptance']['changed_inputs']),{'upgrade/product/entrypoint.py'})
+        self.assertEqual(len(policy['maintenance_acceptance']['supplement_accepted_ids']),10)
+        release_policy.admit_build(root,matrix,output)
+        (root/'requirements').write_text('unqualified dependency\n')
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'requirements'):
+            release_policy.export(root,matrix,root/'refused.json',baseline_root=baseline,supplement=supplement)
+        self.assertFalse((root/'refused.json').exists())
+
+    def test_maintenance_export_refuses_pending_stale_original_and_changed_upgrade_matrix(self):
+        import yaml
+        baseline,root,matrix,supplement,proof = self.maintenance_fixture()
+        output = root/'refused.json'
+        original = supplement.read_text(); data=yaml.safe_load(original)
+        data['cases'][-1]['status']='pending';supplement.write_text(yaml.safe_dump(data))
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'incomplete'):
+            release_policy.export(root,matrix,output,baseline_root=baseline,supplement=supplement)
+        supplement.write_text(original)
+        (baseline/'upgrade/official.txt').write_text('stale original input\n')
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'original acceptance'):
+            release_policy.export(root,matrix,output,baseline_root=baseline,supplement=supplement)
+        matrix.write_text(matrix.read_text()+'\n# rewritten\n')
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'rewrite'):
+            release_policy.export(root,matrix,output,baseline_root=baseline,supplement=supplement)
+        self.assertFalse(output.exists())
+
+    def test_maintenance_export_checks_carried_inputs_and_original_durable_receipts(self):
+        baseline,root,matrix,supplement,_ = self.maintenance_fixture()
+        names=('roles/longhorn/files/block-check.py','roles/longhorn/files/longhorn.py')
+        hashes={}
+        for name in names:
+            path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('accepted equivalent fixture\n')
+            hashes[name]=hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'lack accepted coverage'):
+            release_policy.export(root,matrix,root/'refused.json',baseline_root=baseline,supplement=supplement)
+        durable=root.parent/(root.name+'-raw')/'carried.exit';durable.write_text('0\n')
+        receipt={'rc':0,'durable':{'.exit':{'path':str(durable),'sha256':hashlib.sha256(durable.read_bytes()).hexdigest()}}}
+        stages={'install','rwo','rwx','snapshot','fault','maintenance','backup','final'}
+        accepted={key:{stage:receipt for stage in values} for key,values in {
+            'shared':{'artifacts','inventory','v1install'},'v1':stages,'v2':stages|{'linked','prepare'}}.items()}
+        carry=release_policy.VERSION_DIRECTORY+'/carried-fixture.json'
+        proof={'status':'pass','scope':{'kubernetes':release_policy.TARGET,'longhorn':'1.12.2'},
+               'source':{'qualified_product_inputs':{'v1':hashes,'v2':hashes}},'accepted':accepted,
+               'artifact_inventory':receipt['durable']['.exit'],
+               'baseline':{key:receipt['durable']['.exit'] for key in ('full_ga','patch_carry','target_release')},
+               'documentation':{'path':'unrelated-changed-documentation-checker','sha256':'0'*64}}
+        (root/carry).write_text(json.dumps(proof))
+        policy=release_policy.export(root,matrix,root/'policy.json',baseline_root=baseline,supplement=supplement,carry=carry)
+        self.assertEqual(len(policy['maintenance_acceptance']['changed_inputs']),3)
+        durable.write_text('1\n')
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'reference changed'):
+            release_policy.export(root,matrix,root/'refused.json',baseline_root=baseline,supplement=supplement,carry=carry)
+        durable.write_text('0\n');proof['accepted']['v2'].pop('final');(root/carry).write_text(json.dumps(proof))
+        with self.assertRaisesRegex(UpgradeAdmissionRefused,'complete native scope'):
+            release_policy.export(root,matrix,root/'refused.json',baseline_root=baseline,supplement=supplement,carry=carry)
+
     def complete_release_fixture(self):
         fixture = launcher_fixture.LauncherContracts(methodName='runTest')
         fixture.setUp(); self.addCleanup(fixture.doCleanups)
