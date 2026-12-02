@@ -1,0 +1,31 @@
+{
+  "run_id": "longhorn-v1366-20261201a",
+  "date": "2026-12-02",
+  "renderer": "Mermaid 10.9.1 / Chrome 131.0.6778.204",
+  "additional_renderer": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+  "renderer_sha256": "61b335a46df05a7ce1c98378f60e5f3e77a7fb608a1056997e8a649304a936d6",
+  "total": 2,
+  "failed": 0,
+  "results": [
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/longhorn-example.md",
+      "index": 1,
+      "sha256": "5675c9d559cedf2ecdbd7030f7eac0e7560a6b29c4143eee56c54a3c66393359",
+      "ok": true,
+      "svg_sha256": "d5c1ef08aecc7c8ef886ef0ae930deda373740a068404ae1ef0e0a36b4417050",
+      "png_sha256": "793d4e75eee6296315fc2f1fd42867b0c33aaf4ad7c137d8cef59a6616da572e"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/storage/longhorn/longhorn-example.md",
+      "index": 2,
+      "sha256": "6705512ca8783fab0f552a780167ffe656c95e09e651a8e8935ff0a3b21f7d9c",
+      "ok": true,
+      "svg_sha256": "95b75627d7393f56e1dd3cd83665cdb6af7ab2684ea52693c10d999fd7384e37",
+      "png_sha256": "178784694c65053fa47b61b87d6e60318714f79a9bc1a641f4bc7f151be02d75"
+    }
+  ],
+  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/example-review",
+  "boundary": "Only two new Longhorn example diagrams. Frozen 20261128 report and historical diagrams retain their identity. Both versions actually rendered; author visual inspection confirmed labels/arrows, separate pools and before/after paths without overlap or clipping."
+}

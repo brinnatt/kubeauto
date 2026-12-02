@@ -54,11 +54,17 @@ class DocumentationContractTests(unittest.TestCase):
     def test_customer_mermaid_sources_have_matching_browser_render_evidence(self):
         """Reuse actual renders only for identical sources; this is not a renderer."""
         report = json.loads((ROOT / "tests/evidence/documentation-mermaid-20261128.json").read_text())
+        # Preserve the frozen original report; new Longhorn example diagrams
+        # have their own browser-render receipts with the actual run identity.
+        supplement = json.loads((ROOT / "tests/evidence/documentation-mermaid-longhorn-example-20261202.json").read_text())
         self.assertEqual(report["failed"], 0, "Mermaid render failures block acceptance")
+        self.assertEqual(supplement["failed"], 0)
+        self.assertTrue(supplement["renderer"])
+        self.assertEqual(supplement["total"], len(supplement["results"]))
         self.assertTrue(report["renderer"])
         self.assertEqual(report["total"], len(report["results"]))
         reviewed = {}
-        for row in report["results"]:
+        for row in [*report["results"], *supplement["results"]]:
             if row["repository"] == "kubeauto" and (
                 row["path"] == "README.md" or row["path"].startswith("docs/")
             ):
