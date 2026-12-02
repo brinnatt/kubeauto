@@ -53,26 +53,45 @@ def is_markdown_punctuation(character):
 class DocumentationContractTests(unittest.TestCase):
     def test_customer_mermaid_sources_have_matching_browser_render_evidence(self):
         """Reuse actual renders only for identical sources; this is not a renderer."""
-        report = json.loads((ROOT / "tests/evidence/documentation-mermaid-20261128.json").read_text())
-        # Preserve the frozen original report; new Longhorn example diagrams
-        # have their own browser-render receipts with the actual run identity.
-        supplement = json.loads((ROOT / "tests/evidence/documentation-mermaid-longhorn-example-20261202.json").read_text())
-        self.assertEqual(report["failed"], 0, "Mermaid render failures block acceptance")
-        self.assertEqual(supplement["failed"], 0)
-        self.assertTrue(supplement["renderer"])
-        self.assertEqual(supplement["total"], len(supplement["results"]))
-        self.assertTrue(report["renderer"])
-        self.assertEqual(report["total"], len(report["results"]))
+        # Discover supplements without editing or replacing frozen reports.
+        reports = sorted((ROOT / "tests/evidence").glob("documentation-mermaid-*.json"))
+        self.assertTrue(reports, "missing browser-render reports")
+        rows = []
+        for path in reports:
+            report = json.loads(path.read_text())
+            self.assertEqual(report["failed"], 0, f"Mermaid render failures in {path.name}")
+            self.assertTrue(report["renderer"])
+            self.assertEqual(report["total"], len(report["results"]))
+            rows.extend(report["results"])
+
+        # Reuse the Ceph example's canonical accepted receipt in place.
+        ceph = json.loads((ROOT / "tests/evidence/ceph-production-by-id-v1366.json").read_text())
+        render = ceph["documentation"]["static_and_render"]
+        self.assertEqual(render["blocks"]["mermaid"], 1)
+        self.assertTrue(render["renderers"])
+        for renderer in render["renderers"]:
+            self.assertEqual(renderer["status"], "pass")
+            self.assertTrue(renderer["version"])
+            self.assertTrue(renderer["chrome"])
+            for field in ("source_sha256", "renderer_sha256", "svg_sha256", "png_sha256"):
+                self.assertRegex(renderer[field], r"^[0-9a-f]{64}$")
+        self.assertEqual(len({r["source_sha256"] for r in render["renderers"]}), 1)
+        rows.append({
+            "repository": "kubeauto", "path": render["path"], "index": 1,
+            "sha256": render["renderers"][0]["source_sha256"],
+            "svg_sha256": render["renderers"][0]["svg_sha256"], "ok": True,
+        })
         reviewed = {}
-        for row in [*report["results"], *supplement["results"]]:
+        for row in rows:
             if row["repository"] == "kubeauto" and (
                 row["path"] == "README.md" or row["path"].startswith("docs/")
             ):
                 self.assertTrue(row["ok"], row)
                 self.assertRegex(row["svg_sha256"], r"^[0-9a-f]{64}$")
+                self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
                 key = (row["path"], row["index"])
-                self.assertNotIn(key, reviewed)
-                reviewed[key] = row["sha256"]
+                # Keep earlier sources when a later run renders a changed graph.
+                reviewed.setdefault(key, set()).add(row["sha256"])
         actual = {}
         block = re.compile(r"(?ms)^ {0,3}```mermaid[^\S\n]*\n(.*?)^ {0,3}```[^\S\n]*$")
         for document in CUSTOMER_MARKDOWN:
@@ -86,7 +105,10 @@ class DocumentationContractTests(unittest.TestCase):
                     source.encode()
                 ).hexdigest()
         self.assertTrue(actual)
-        self.assertEqual(actual, reviewed, "new/changed/missing Mermaid sources require actual rendering")
+        self.assertEqual(sorted(actual.keys() - reviewed.keys()), [], "missing render evidence")
+        self.assertEqual(sorted(reviewed.keys() - actual.keys()), [], "render evidence for missing diagram")
+        for key, source_sha in actual.items():
+            self.assertIn(source_sha, reviewed[key], f"changed Mermaid source requires rendering: {key}")
 
     def test_customer_markdown_avoids_optional_math_renderers(self):
         """Keep customer docs portable across GitHub and desktop Markdown readers."""
