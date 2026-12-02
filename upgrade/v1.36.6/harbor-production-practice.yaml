@@ -1,0 +1,83 @@
+schema_version: 1
+component: registry
+target:
+  kubernetes: v1.36.6
+  harbor: v2.16.0
+scope: 用户批准的四组生产闭环；不重跑或改签原GA与升级矩阵
+baseline:
+- upgrade/v1.36.6/evidence/UPG-15.json
+- upgrade/v1.36.6/evidence/UPG-15-arm-closeout.json
+runner: bash upgrade/lab/harbor-production.sh
+entry: config.yml + kubecli new / setup 11；业务通过Docker、Harbor官方API和Kubernetes真实入口
+runtime_inputs:
+- HARBOR_PRODUCTION_RUN_ID
+- HARBOR_PRODUCTION_EVIDENCE_DIR
+- HARBOR_PRODUCTION_STAGE
+stages:
+- inventory
+- prepare
+- seed
+- multiarch
+- kubernetes
+- identity
+- governance
+- cleanup
+status_command: HARBOR_PRODUCTION_STAGE=status bash upgrade/lab/harbor-production.sh
+official_sources:
+- url: https://raw.githubusercontent.com/goharbor/harbor/v2.16.0/api/v2.0/swagger.yaml
+  sha256: 31b2704922bafe8eb95b840d2828661454ed1e3aa3cf7b4779249a18b6a54821
+  use: 项目、机器人轮换、配额、不可变、retention与GC的真实API契约
+- url: https://github.com/goharbor/website/tree/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs
+  use: 原96主题研究复用；新增生产场景定点读取机器人、配额、不可变、retention、GC
+- url: https://github.com/goharbor/harbor/blob/v2.16.0/src/lib/config/systemconfig.go
+  use: GC默认两小时；零小时仅官方测试钩子，生产不得设置；本独占实例临时使用并恢复
+- url: https://github.com/goharbor/harbor/blob/v2.16.0/src/server/v2.0/handler/gc.go
+  use: 手动GC真实参数及执行入口
+resources:
+  harbor: 192.168.122.217
+  kubernetes_control: 192.168.122.243
+  kubernetes_node: 192.168.122.210
+  arm_client: 192.168.37.101
+  transport: 两VPN不互通；SSH转发仅作可回收网络夹具，CA验证和认证保持开启
+  preservation: 现有Kubernetes、Longhorn、原证据、ARM运行时与镜像缓存
+  cleanup: 本run命名空间、项目、机器人、镜像、容器、CA与hosts增量、独立Harbor及Docker数据；按原状态恢复
+excluded:
+- 全量回归
+- 迁移恢复重演
+- 扫描
+- 签名
+- 复制
+- 代理缓存
+- Webhook
+- LDAP/OIDC
+- 性能长稳
+- 外部镜像发布
+cases:
+- id: HPP-01
+  name: 私有制品发布、Kubernetes无缓存使用、滚动升级与digest回退
+  status: pass
+  marker: HARBOR_PRODUCTION_KUBERNETES_PASS
+  disproof: kubectl get pods返回的imageID、HTTP版本、CA/认证或原digest回退任一不符
+  command: HARBOR_PRODUCTION_STAGE=kubernetes bash upgrade/lab/harbor-production.sh
+  evidence: upgrade/v1.36.6/evidence/harbor-production-practice-20261202.json
+- id: HPP-02
+  name: 同tag多架构索引与AMD64/ARM64原生选择运行
+  status: pass
+  marker: HARBOR_PRODUCTION_MULTIARCH_PASS
+  disproof: docker pull同tag后架构、子manifest或HTTP内容不符
+  command: HARBOR_PRODUCTION_STAGE=multiarch bash upgrade/lab/harbor-production.sh
+  evidence: upgrade/v1.36.6/evidence/harbor-production-practice-20261202.json
+- id: HPP-03
+  name: CI机器人最小权限、跨项目隔离与凭据轮换
+  status: pass
+  marker: HARBOR_PRODUCTION_IDENTITY_PASS
+  disproof: pull-only推送或A身份读B成功、旧secret仍可新认证，或新secret发布及现有业务失败
+  command: HARBOR_PRODUCTION_STAGE=identity bash upgrade/lab/harbor-production.sh
+  evidence: upgrade/v1.36.6/evidence/harbor-production-practice-20261202.json
+- id: HPP-04
+  name: 配额拒绝、不可变、保留dry-run与GC后无缓存使用
+  status: pass
+  marker: HARBOR_PRODUCTION_GOVERNANCE_PASS
+  disproof: 超配额或覆盖成功、dry-run删数据、实际保留集合不符、GC无实际回收或保留业务失败
+  command: HARBOR_PRODUCTION_STAGE=governance bash upgrade/lab/harbor-production.sh
+  evidence: upgrade/v1.36.6/evidence/harbor-production-practice-20261202.json

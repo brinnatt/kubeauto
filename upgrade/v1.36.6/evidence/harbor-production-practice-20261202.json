@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "run_id": "hpp-20261202a",
+  "scope": "Four production-use groups; original GA retained unchanged",
+  "status": "pass",
+  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a",
+  "cases": {
+    "HPP-02": {
+      "accepted": true,
+      "stage": "multiarch",
+      "evidence_sha256": "fb0912a5880579bf0ea5c7f5c4e86038c439df3f99f7fe8aa2754b876a189826",
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/multiarch-20261202-181245-85555",
+      "result": {
+        "v1": {
+          "index_digest": "sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+          "children": {
+            "amd64": "sha256:6102181b62ff6f6e6be3ea02f985a794a7badeb3e57f402d639b482171c5eb7c",
+            "arm64": "sha256:dfb4f7e2de483957446f36ef9afe58980cae9e1358e18b9b5beae2e64396dd15"
+          },
+          "native": {
+            "amd64": {
+              "architecture": "amd64",
+              "id": "sha256:f972fa380c43c148f181938a99b300dd0314f35c95f9982534186b8251d590ec",
+              "repo_digests": [
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:6102181b62ff6f6e6be3ea02f985a794a7badeb3e57f402d639b482171c5eb7c"
+              ],
+              "http": "hpp-20261202a version=v1\n"
+            },
+            "arm64": {
+              "architecture": "arm64",
+              "id": "sha256:26f38ae4a30f46cf5ebebcc47333d0eae0201a68ab1670ce45acda6bd161d9b2",
+              "repo_digests": [
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:dfb4f7e2de483957446f36ef9afe58980cae9e1358e18b9b5beae2e64396dd15"
+              ],
+              "http": "hpp-20261202a version=v1\n"
+            }
+          }
+        },
+        "v2": {
+          "index_digest": "sha256:702e70fb93e8406184291296462c08e757cda5aaf5b7d55da8e1c4f44e2a2a3c",
+          "children": {
+            "amd64": "sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a",
+            "arm64": "sha256:63fae59ff49acebfc0e7bcd1904e6edb30065ebb3dd3281a1a0c8f32589bf2ed"
+          },
+          "native": {
+            "amd64": {
+              "architecture": "amd64",
+              "id": "sha256:3b9a8e3a01d5d18bbed5aafbfeb2631229b7dc1c731e9fff44b099c109fb1192",
+              "repo_digests": [
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/lifecycle@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a",
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:702e70fb93e8406184291296462c08e757cda5aaf5b7d55da8e1c4f44e2a2a3c",
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a"
+              ],
+              "http": "hpp-20261202a version=v2\n"
+            },
+            "arm64": {
+              "architecture": "arm64",
+              "id": "sha256:a35c3461be477c6c68105dedb8e10fee5cd127f3d5207993fe041800d9eb96cb",
+              "repo_digests": [
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:63fae59ff49acebfc0e7bcd1904e6edb30065ebb3dd3281a1a0c8f32589bf2ed",
+                "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:702e70fb93e8406184291296462c08e757cda5aaf5b7d55da8e1c4f44e2a2a3c"
+              ],
+              "http": "hpp-20261202a version=v2\n"
+            }
+          }
+        },
+        "run_id": "hpp-20261202a",
+        "stage": "multiarch",
+        "marker": "HARBOR_PRODUCTION_MULTIARCH_PASS",
+        "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+        "ended": 1796206436.364009,
+        "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/multiarch-20261202-181245-85555"
+      }
+    },
+    "HPP-01": {
+      "accepted": true,
+      "stage": "kubernetes",
+      "evidence_sha256": "0be3db8b88dbff62279d584a6045712b74d6bbf02f8817a31239befbf21c5288",
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/kubernetes-20261202-181452-85863",
+      "result": {
+        "observations": {
+          "initial": [
+            {
+              "pod": "web-64fd69b5ff-gtpwj",
+              "uid": "a4167248-50f0-4377-b53a-401363184786",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+              "http": "hpp-20261202a version=v1\n",
+              "node": "worker-01"
+            },
+            {
+              "pod": "web-64fd69b5ff-vbhr8",
+              "uid": "f467ec2a-e3fa-4404-aa37-e0f67a00cb3d",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+              "http": "hpp-20261202a version=v1\n",
+              "node": "worker-01"
+            }
+          ],
+          "upgrade": [
+            {
+              "pod": "web-84cfb6d577-jbv9g",
+              "uid": "db98a889-b7c8-44af-b3c4-9d094e1fe2ad",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:702e70fb93e8406184291296462c08e757cda5aaf5b7d55da8e1c4f44e2a2a3c",
+              "http": "hpp-20261202a version=v2\n",
+              "node": "worker-01"
+            },
+            {
+              "pod": "web-84cfb6d577-spr77",
+              "uid": "9dc8c5d4-afbc-4fec-a046-595e89f8e96d",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:702e70fb93e8406184291296462c08e757cda5aaf5b7d55da8e1c4f44e2a2a3c",
+              "http": "hpp-20261202a version=v2\n",
+              "node": "worker-01"
+            }
+          ],
+          "rollback": [
+            {
+              "pod": "web-64fd69b5ff-2w7j7",
+              "uid": "3741fe11-3756-460e-ae07-d90278c3fb70",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+              "http": "hpp-20261202a version=v1\n",
+              "node": "worker-01"
+            },
+            {
+              "pod": "web-64fd69b5ff-bwmjl",
+              "uid": "537ef069-21b8-41d5-adef-df314c1578b7",
+              "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+              "http": "hpp-20261202a version=v1\n",
+              "node": "worker-01"
+            }
+          ]
+        },
+        "ca_validation": true,
+        "image_pull_policy": "Always",
+        "authentication": "pull-only robot",
+        "run_id": "hpp-20261202a",
+        "stage": "kubernetes",
+        "marker": "HARBOR_PRODUCTION_KUBERNETES_PASS",
+        "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+        "ended": 1796206544.1782227,
+        "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/kubernetes-20261202-181452-85863"
+      }
+    },
+    "HPP-03": {
+      "accepted": true,
+      "stage": "identity",
+      "evidence_sha256": "f1d9caa1839c78a13262628a1446c291c35e69b3e1e494bda10369d6b4b843ce",
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/identity-20261202-181640-86076",
+      "result": {
+        "pull_only_push": "denied",
+        "cross_project_pull": "denied",
+        "old_secret_fresh_push": "denied",
+        "new_secret_push": "success",
+        "business": [
+          {
+            "pod": "web-64fd69b5ff-2w7j7",
+            "uid": "3741fe11-3756-460e-ae07-d90278c3fb70",
+            "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+            "http": "hpp-20261202a version=v1\n",
+            "node": "worker-01"
+          },
+          {
+            "pod": "web-64fd69b5ff-bwmjl",
+            "uid": "537ef069-21b8-41d5-adef-df314c1578b7",
+            "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+            "http": "hpp-20261202a version=v1\n",
+            "node": "worker-01"
+          }
+        ],
+        "run_id": "hpp-20261202a",
+        "stage": "identity",
+        "marker": "HARBOR_PRODUCTION_IDENTITY_PASS",
+        "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+        "ended": 1796206648.281352,
+        "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/identity-20261202-181640-86076"
+      }
+    },
+    "HPP-04": {
+      "accepted": true,
+      "stage": "governance",
+      "evidence_sha256": "8055adb10502df68235c459f22046d60f6ea42e527dec62f2bd6545704401e23",
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-183033-87512",
+      "result": {
+        "retention": {
+          "dry": {
+            "execution": {
+              "dry_run": true,
+              "end_time": "2026-12-02T10:31:29Z",
+              "id": 6,
+              "policy_id": 1,
+              "start_time": "2026-12-02T10:31:26.439383Z",
+              "status": "Success",
+              "trigger": "MANUAL"
+            },
+            "tasks": [
+              {
+                "end_time": "2026-12-02T10:31:29Z",
+                "execution_id": 6,
+                "id": 6,
+                "job_id": "af3283e7d82cf7c6f2ae97c8",
+                "repository": "lifecycle",
+                "retained": 1,
+                "start_time": "2026-12-02T10:31:26Z",
+                "status": "Success",
+                "status_code": 3,
+                "total": 2
+              }
+            ]
+          },
+          "actual": {
+            "execution": {
+              "end_time": "2026-12-02T10:32:00Z",
+              "id": 7,
+              "policy_id": 1,
+              "start_time": "2026-12-02T10:31:57.232025Z",
+              "status": "Success",
+              "trigger": "MANUAL"
+            },
+            "tasks": [
+              {
+                "end_time": "2026-12-02T10:32:00Z",
+                "execution_id": 7,
+                "id": 7,
+                "job_id": "96d3f843bf4adb8252aded56",
+                "repository": "lifecycle",
+                "retained": 1,
+                "start_time": "2026-12-02T10:31:57Z",
+                "status": "Success",
+                "status_code": 3,
+                "total": 2
+              }
+            ]
+          },
+          "kept": "sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a",
+          "removed": "sha256:65e422ebcc9523f007ac0b7ae5ea8c69c353303fcf3d37216be6e85e9d80fbd9"
+        },
+        "keeper_runtime": {
+          "empty_daemon_before": true,
+          "pull": {
+            "rc": 0,
+            "out": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/lifecycle@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a: Pulling from hpp-178ea67a40/lifecycle\n2a9999ca1f01: Pulling fs layer\n684982aa1102: Pulling fs layer\n684982aa1102: Download complete\n2a9999ca1f01: Verifying Checksum\n2a9999ca1f01: Download complete\n2a9999ca1f01: Pull complete\n684982aa1102: Pull complete\nDigest: sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a\nStatus: Downloaded newer image for harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/lifecycle@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a\nharbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/lifecycle@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a\n",
+            "err": ""
+          },
+          "http": "hpp-20261202a version=v2\n",
+          "image_id": "sha256:3b9a8e3a01d5d18bbed5aafbfeb2631229b7dc1c731e9fff44b099c109fb1192",
+          "repo_digests": [
+            "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/lifecycle@sha256:f0e0cda7f067792cadb6339f44a9faac0f6bdae298f95d91488f0894100be92a"
+          ]
+        },
+        "business": [
+          {
+            "pod": "web-64fd69b5ff-2w7j7",
+            "uid": "3741fe11-3756-460e-ae07-d90278c3fb70",
+            "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+            "http": "hpp-20261202a version=v1\n",
+            "node": "worker-01"
+          },
+          {
+            "pod": "web-64fd69b5ff-bwmjl",
+            "uid": "537ef069-21b8-41d5-adef-df314c1578b7",
+            "imageID": "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+            "http": "hpp-20261202a version=v1\n",
+            "node": "worker-01"
+          }
+        ],
+        "run_id": "hpp-20261202a",
+        "stage": "governance",
+        "marker": "HARBOR_PRODUCTION_GOVERNANCE_PASS",
+        "runner_sha256": "5fce7673de29890d774490b86d7d6b612007735042fc9addc7e386857e16e301",
+        "ended": 1796207742.169308,
+        "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-183033-87512",
+        "quota": {
+          "hard_bytes": 2284706,
+          "over_quota_push": "denied",
+          "prior_runtime": {
+            "architecture": "amd64",
+            "id": "sha256:f972fa380c43c148f181938a99b300dd0314f35c95f9982534186b8251d590ec",
+            "repo_digests": [
+              "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40-b/web@sha256:6102181b62ff6f6e6be3ea02f985a794a7badeb3e57f402d639b482171c5eb7c",
+              "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:3eb8965838275c99a689f63b06c281cb7e229a4368a0690ec7b8c009672e2315",
+              "harbor-practice.kubeauto.invalid:28443/hpp-178ea67a40/web@sha256:6102181b62ff6f6e6be3ea02f985a794a7badeb3e57f402d639b482171c5eb7c"
+            ],
+            "http": "hpp-20261202a version=v1\n"
+          }
+        },
+        "immutable": {
+          "overwrite": "denied",
+          "v1_index_digest_unchanged": true
+        },
+        "gc": {
+          "reclaimed_bytes": 2105795,
+          "discard_layer_digest": "sha256:83a452b14dd4565fe4c4ba8e842b7ab17646adf375d37973da8f5d6f70fbd4ab",
+          "discard_blob_removed": true,
+          "test_only_time_window_hours": 0,
+          "production_default_hours": 2,
+          "default_restored": true,
+          "dry": {
+            "creation_time": "2026-12-02T10:33:14.494Z",
+            "id": 8,
+            "job_status": "Success",
+            "schedule": {
+              "next_scheduled_time": "0001-01-01T00:00:00.000Z",
+              "type": "Manual"
+            },
+            "update_time": "2026-12-02T10:33:33.000Z"
+          },
+          "actual": {
+            "creation_time": "2026-12-02T10:34:20.383Z",
+            "id": 9,
+            "job_status": "Success",
+            "schedule": {
+              "next_scheduled_time": "0001-01-01T00:00:00.000Z",
+              "type": "Manual"
+            },
+            "update_time": "2026-12-02T10:34:33.000Z"
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "ARM registry transport uses temporary loopback SSH; original sshd configuration unchanged",
+    "No new ARM Kubernetes cluster; native ARM OCI client with original ARM Harbor-server GA reused",
+    "GC zero-hour hook was temporary and restored; actual deletion and cold pull proved, production default two-hour elapsed window not timed.",
+    "No new scanning, signing, replication, proxy-cache, webhook, identity-provider, performance or endurance claims.",
+    "Native Docker loopback transport has no CA rejection negative case; Kubernetes direct TLS, configured CA and authenticated pull were exercised."
+  ],
+  "accepted": true,
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": "v2.16.0"
+  },
+  "production_code_changes": [],
+  "external_image_publications": [],
+  "baseline_reuse": {
+    "accepted": true,
+    "matrix": "/home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6/upgrade/v1.36.6/test-matrix.yaml",
+    "evidence_root": "/home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6",
+    "original_checkout": "415e4df606ec6b07dfcc0b09f3728781a3d7bd75",
+    "validator_result": "15/15 PASS; registry unclosed_case_ids=[]",
+    "validation_sha256": "8084011356377198046941bc3c4975b4da779fc2ab16513a7e419f608f42ebb0",
+    "identity": "Original AMD64 and native ARM64 GA/upgrade evidence unchanged; these four groups are supplements."
+  },
+  "stage_receipts": {
+    "inventory": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/inventory-20261202-173430-82163",
+      "evidence_sha256": "4805a4cfc5ec82fe381b1d98a4b2852be34a3cb0b7b981f8340ddbce9ac42326",
+      "runner_sha256": "e41a68452ab1eb5a4d2533f602928a2396e06d393e2078ff83be1e3f829bab00",
+      "source_snapshot_retained": false,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "56911892144626742d87c1b5f18d2e5b371e01a380adab2f3d1d5c748663c1e3",
+      "limitation": "Initial read-only inventory preceded source-snapshot retention; its recorded SHA and durable receipts are preserved, not reconstructed."
+    },
+    "prepare": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-180000-84382",
+      "evidence_sha256": "ca0d5e8bf1e66fe69a996943b7f4f0b2d603329afb7d7f438c0edcd52859eaad",
+      "runner_sha256": "a523cd1924eea82eab8cc4b4a6ebc544663240491b381fc27e184114432cebb0",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "1bb6a902444f1f94ba271fb0db1410562ebf367e4ebc9163bcd863b9bf0c5cee"
+    },
+    "seed": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/seed-20261202-180726-85008",
+      "evidence_sha256": "05b87966f242e6dc51f4c0289b05c4b9abd2c48e1d380f4e89b68ec7ec20351a",
+      "runner_sha256": "fc3bfbeb803c9f3ea3f5b02b81fdb7a1217e12414f6d28d48981cc1116b1f85b",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "597cfa3ad4ab9357503cd8f15e22c239a159124b848f77935854ab67cab2777b"
+    },
+    "multiarch": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/multiarch-20261202-181245-85555",
+      "evidence_sha256": "fb0912a5880579bf0ea5c7f5c4e86038c439df3f99f7fe8aa2754b876a189826",
+      "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "07e3aabd463ae0debe072013da5bd310f9f3ebdc100176792bb0487d1c1a72c4"
+    },
+    "kubernetes": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/kubernetes-20261202-181452-85863",
+      "evidence_sha256": "0be3db8b88dbff62279d584a6045712b74d6bbf02f8817a31239befbf21c5288",
+      "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "83c6698b50a113c914cf614b82d15f2202fdf462d9bafccb607c00caffa4707e"
+    },
+    "identity": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/identity-20261202-181640-86076",
+      "evidence_sha256": "f1d9caa1839c78a13262628a1446c291c35e69b3e1e494bda10369d6b4b843ce",
+      "runner_sha256": "63f3ccca2d41a31798f412e7d911cd54392eca41df625090daff1523775366c6",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "19a88b72ab60413d620e8dc573d90edf97ae3cddca7a412d97cd4cdc97a5f771"
+    },
+    "governance": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-183033-87512",
+      "evidence_sha256": "8055adb10502df68235c459f22046d60f6ea42e527dec62f2bd6545704401e23",
+      "runner_sha256": "5fce7673de29890d774490b86d7d6b612007735042fc9addc7e386857e16e301",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "020f77b56bc07189c3ad0975cec45e8cd8071482acf2e74a343d47adf76c649b"
+    },
+    "cleanup": {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/cleanup-20261202-183618-88188",
+      "evidence_sha256": "fb67262541973c491fe129b5724c24d48a29eafc9fd40951e638fb266df25404",
+      "runner_sha256": "7752bcc1c9a78101ebef7ab26c624a4fdc6a49d70db506561e4fa82669a2d065",
+      "source_snapshot_retained": true,
+      "exit": 0,
+      "finalized": 0,
+      "log_sha256": "ec46c0eacff531f18b9b3f037e2eb5339af9a3237b09e775bcc80c9f497c7111"
+    }
+  },
+  "cleanup": {
+    "accepted": true,
+    "result": {
+      "shared_nodes_ready": 7,
+      "preserved": [
+        "Kubernetes",
+        "Longhorn",
+        "original evidence",
+        "ARM runtime cache"
+      ],
+      "owned_projects_namespaces_trust_hosts_runtime": "removed",
+      "run_id": "hpp-20261202a",
+      "stage": "cleanup",
+      "marker": "LAB_CLEAN_VERIFY_PASS",
+      "runner_sha256": "7752bcc1c9a78101ebef7ab26c624a4fdc6a49d70db506561e4fa82669a2d065",
+      "ended": 1796207879.5131373,
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/cleanup-20261202-183618-88188"
+    },
+    "post_cleanup_sha256": "40cd348c11f7bac42150e2720d01b86e836f4d8a03079dc420f0001a3c3aeef1",
+    "longhorn_pods_retained": 39,
+    "original_arm_sshd_allowtcpforwarding": "no",
+    "temporary_services": "inactive"
+  },
+  "official_incremental_research": [
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/administration/configure-project-quotas/_index.md",
+      "sha256": "da78be735be548fbbcc2ff177626091d836fe2c6b8a02e583c5e53f5c77fc77f",
+      "bytes": 3424
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/administration/garbage-collection/_index.md",
+      "sha256": "6f031fd7c1fc28fe2f4281d5628d64bab911ad84724aaa4bd882196694265d6f",
+      "bytes": 4546
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/administration/robot-accounts/_index.md",
+      "sha256": "6765bc055b3512810c7d3bb6183ab6ad653f1b8e5cea98ba93aa058435464e79",
+      "bytes": 130087
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/working-with-projects/project-configuration/create-robot-accounts.md",
+      "sha256": "ecd3c600af8c13cd9cd113e6b0e4e086974c099f7cfe048968d5cae5034a6e44",
+      "bytes": 7412
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/working-with-projects/working-with-images/create-tag-immutability-rules.md",
+      "sha256": "e2d74a24e1eb84d9782a9be87e11cfd7dbfbd2afb5347d7130c3d0073df9c9c2",
+      "bytes": 3920
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goharbor/website/f592bafad330584e5ddaaf0ba05ab44ac751e73e/docs/working-with-projects/working-with-images/create-tag-retention-rules.md",
+      "sha256": "57c20bb52311cc36e888e9c1a275740aafb7669c403929012dacb59c4114ed4c",
+      "bytes": 12672
+    }
+  ],
+  "fixture_image_readback": {
+    "run_url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/46853008196",
+    "run_id": 46853008196,
+    "sha": "e54c0659dfa08faee07c0b590f63ce06df3892e9",
+    "tag": "images-hpp-readback-20261202a",
+    "mode": "readback",
+    "mutation": "none",
+    "selected": [
+      "brinnatt/busybox:1.37"
+    ],
+    "artifact_sha256": "3d20743c4d27a57a40bfff53df5962b8ea1a4b56efb9905838e0acfcdaa14bd8",
+    "two_registry_manifest_digest": "sha256:bf223bcfd477154f8616aa956e1cd1b62f72dcf8d6ef426c745b9bcabbe9043a",
+    "raw_evidence_sha256": "d9f92694edf3d70d5b5800dc8a8625883ad49eee9ac713d52e33d357450e412c"
+  },
+  "local_validation": {
+    "contract_tests": 13,
+    "result": "pass",
+    "shell_syntax": "pass",
+    "python_ast": "pass",
+    "yaml_json_parse": "pass",
+    "changed_readme_links": "pass"
+  },
+  "failed_attempts": [
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-181828-86309",
+      "exit": 1,
+      "log_sha256": "831ba7edab7fee3c6d440c0e0417629c4bf41bee127c57aa4b505bb2a9f428ab",
+      "accepted": false,
+      "classification": "test-gate API response assertion; original failed rc preserved; HPP-04 alone rerun after fixture restoration"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-182214-86685",
+      "exit": 1,
+      "log_sha256": "d7c67740300a408a677f0726c40c6c77dd1c6cfd3a15ca73308e62d12535a5a8",
+      "accepted": false,
+      "classification": "test-gate API response assertion; original failed rc preserved; HPP-04 alone rerun after fixture restoration"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/governance-20261202-182511-86908",
+      "exit": 1,
+      "log_sha256": "99669ccfae7f30a674fdebe95e6697ed221865857296d5acaff1cbcabcef55b8",
+      "accepted": false,
+      "classification": "test-gate API response assertion; original failed rc preserved; HPP-04 alone rerun after fixture restoration"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/multiarch-20261202-181011-85338",
+      "exit": 1,
+      "log_sha256": "3d5e0bfbd92985ba3827e6c1e0ad11d09bf0720af694bd73d18c9b4049d3580b",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-173455-82242",
+      "exit": 1,
+      "log_sha256": "dce4a21a73b9981c4161c7ca77c99031d579c0fb134849bb692031adad14aa70",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-174147-82578",
+      "exit": 1,
+      "log_sha256": "5d6920d7a9b87c6e801fe1309e18df47eb4d6002fb5da1a1a5377baf70d70655",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-174250-82682",
+      "exit": 1,
+      "log_sha256": "831a7d92c7317787dd61653520983a59dc7cfae777a622701d4662f06135b55b",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-174929-83032",
+      "exit": 1,
+      "log_sha256": "a1fe16eced489e8cdb43717b74b1e97952a28e98b8cf24c70251e915ed86d3b1",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-175051-83318",
+      "exit": 1,
+      "log_sha256": "edbe2cf090a18d57cb57e4d4f0988f422f20b9e9b30d638edb858db7f2314357",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-175626-83517",
+      "exit": 1,
+      "log_sha256": "0bef6aadf23ffeff38a1a4b8ad83b1eb9a373068a0ef8bbb549104c7e1e06cbc",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/prepare-20261202-175835-84326",
+      "exit": 1,
+      "log_sha256": "ca16ad0e50ad4cd68c36a602eb1e5e9c4f6423b8813f99427a317daf46c1393a",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    },
+    {
+      "receipt_prefix": "/home/brinnatt/.local/share/kubeauto/harbor-production-practice/hpp-20261202a/seed-20261202-180226-84752",
+      "exit": 1,
+      "log_sha256": "fe8dd006b514e6cb2e763f767f250acc87740d5de14474b6d73b2301525a9630",
+      "accepted": false,
+      "classification": "preparation/transport/fixture attempt; diagnostics retained privately; not accepted as product evidence"
+    }
+  ]
+}
