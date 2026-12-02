@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-01"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "Two exact official-source ARM payloads, unchanged official AMD packages, native image/ELF probes, dual publication and subsequent exact two-image readback; no production business claim",
+  "input_files": {
+    "upgrade/v1.36.6/harbor-maintenance-inputs.json": "0f96dff2ec63322cc3a5272fb5503bc5ee06d3f2b317e437b22a10073a9884b8",
+    "upgrade/product/library/harbor_migration.py": "2cea419115a7981d2b3842ae7d06d6cc04d25770a866eed54e900f7196f40fd8"
+  },
+  "raw_records": [
+    {
+      "kind": "actions",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/publication-20261203/harbor-c-success-run.json",
+      "sha256": "da437cc3763264f622af4883af59e99dc752ab064af0ad843d36773fc0963b4e",
+      "run_id": 46914837080,
+      "head_sha": "27ad9c90f44efb5c29f5f2d5076f0ff00e8545cf"
+    },
+    {
+      "kind": "actions",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/publication-20261203/harbor-readback-run.json",
+      "sha256": "10046628d07e416061c75be373f76ed7575bb831e2995763e582fafc81439ae6",
+      "run_id": 46923926934,
+      "head_sha": "27ad9c90f44efb5c29f5f2d5076f0ff00e8545cf"
+    }
+  ],
+  "publication_boundary": {
+    "source_repository": "brinnatt/kubeauto-ext-images-dockerfile",
+    "source_sha": "27ad9c90f44efb5c29f5f2d5076f0ff00e8545cf",
+    "mode": "selected",
+    "count": 2,
+    "reused_native_payloads": true,
+    "first_attempt": "failure; original publication log unavailable; do not infer its termination cause",
+    "accepted_attempt": 2
+  },
+  "artifacts": {
+    "harbor-readback-plan.zip": "8e1bfdae4150f727d4a72da4803eeb23f570a242c6db886bcc953bd58ac5fb42",
+    "harbor-native-214-evidence.zip": "1cc8272a84dd886c75e71be7474cd32450e86a5947ea083f606357aeec9da758",
+    "harbor-c-215-evidence.zip": "3431ddb4ee2d6eed66c6c75d1fdacac71483513fbc999ecea602601ec0e09467",
+    "harbor-c-214.log": "d9cfe2f5adb84ceda9e5f1d5ca1f8cada2c2a5a76c072cafe7713af3aad80e5a",
+    "harbor-c-success-release.log": "4124e35a4cd5c16d7ba6910fe80415dab1200ee3a61a5bbfe8f80922df1ad2f0",
+    "harbor-c-release-evidence.zip": "843318b9666c5ea8f7d718e3a31ba524487eba332b3890069a11fb609e01c130",
+    "harbor-readback-plan-evidence.zip": "817b0bae331b945064dfa71e12f8b802040cb91dadf54132f46b0151380083f2",
+    "harbor-c-success-run.json": "da437cc3763264f622af4883af59e99dc752ab064af0ad843d36773fc0963b4e",
+    "harbor-readback-run.json": "10046628d07e416061c75be373f76ed7575bb831e2995763e582fafc81439ae6"
+  },
+  "native_builds": {
+    "v2.14.6": {
+      "official_commit": "f435c95078d017ec48cd185e393a47d1ba4c6e65",
+      "package_sha256": "1f5e48d14e6e3e9fa2e55552b7eaf4f202950b8e5c3d625b29c469befc987ad0"
+    },
+    "v2.15.5": {
+      "official_commit": "8c17ef6ede52bf95c8b98c530d5d50cb315a134d",
+      "package_sha256": "f41c907478d147931914a94fa1756c3a04dd150059a3526f92eed06e35cb939c"
+    }
+  }
+}

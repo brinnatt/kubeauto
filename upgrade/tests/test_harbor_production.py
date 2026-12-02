@@ -7,10 +7,18 @@ import unittest
 from unittest.mock import patch
 
 from upgrade.lab.harbor_production import (Practice, plan, SERVER, ARM, AUTHORITY, save, digest,
-                                          retention_tasks_valid, immutable_rule_matches)
+                                          retention_tasks_valid, immutable_rule_matches, project_is_cached)
 
 
 class HarborProductionContract(unittest.TestCase):
+    def test_cold_kubernetes_boundary_is_scoped_to_exact_project(self):
+        images=[{'repoTags':[AUTHORITY+'/old/web:v1'], 'repoDigests':[]}]
+        self.assertFalse(project_is_cached(images,'new'))
+        self.assertTrue(project_is_cached(images,'old'))
+        self.assertFalse(project_is_cached(images,'ol'))
+        images=[{'repoTags':[], 'repoDigests':[AUTHORITY+'/new/web@sha256:abc']}]
+        self.assertTrue(project_is_cached(images,'new'))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

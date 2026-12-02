@@ -31,7 +31,8 @@ def _read_matrix(path: Path) -> tuple[dict, list[str]]:
 def admit_static(path: Path = DEFAULT_MATRIX, *, required: Iterable[str] = ()) -> dict:
     """Return a frozen matrix snapshot after all requested prerequisites pass."""
     matrix, _ = _read_matrix(Path(path))
-    errors = validate.combination_errors(ROOT, Path(path).parent, matrix["meta"])
+    errors = ([] if matrix['meta'].get('kind') == 'harbor-maintenance' else
+              validate.combination_errors(ROOT, Path(path).parent, matrix["meta"]))
     if errors:
         raise UpgradeAdmissionRefused("; ".join(errors))
     rows = {case["id"]: case for case in matrix["cases"]}
@@ -53,7 +54,8 @@ def run(path: Path = DEFAULT_MATRIX, *, runner: Callable[[], object],
     the kubecli/config.yml path only after leases and recovery points exist.
     """
     matrix, _ = _read_matrix(Path(path))
-    errors = validate.combination_errors(ROOT, Path(path).parent, matrix["meta"])
+    errors = ([] if matrix['meta'].get('kind') == 'harbor-maintenance' else
+              validate.combination_errors(ROOT, Path(path).parent, matrix["meta"]))
     if errors:
         raise UpgradeAdmissionRefused("; ".join(errors))
     rows = {case["id"]: case for case in matrix["cases"]}

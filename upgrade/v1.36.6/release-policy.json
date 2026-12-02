@@ -16,7 +16,48 @@
     "UPG-14",
     "UPG-15"
   ],
-  "build_inputs_sha256": "91c86a2569b3a3425eda4d9b0789e5bc3516378461caafb9ed81824d9bd1df5f",
+  "build_inputs_sha256": "33ce2ab841e34894b618cb401cf815a6f23a9801f61140b734686d2fd4a31826",
+  "maintenance_acceptance": {
+    "baseline_build_inputs_sha256": "91c86a2569b3a3425eda4d9b0789e5bc3516378461caafb9ed81824d9bd1df5f",
+    "baseline_matrix_sha256": "430ca49e0e72b52cf24f8950c979fc32777877401d4261a4e43b7b97b349af8b",
+    "changed_inputs": {
+      "common/constants.py": "edd39267becf6ae4817ae6ac4def055a20828d0c6843ce96186e9827acf21563",
+      "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+      "roles/longhorn/files/block-check.py": "b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee",
+      "roles/longhorn/files/longhorn.py": "0cacc72feb007fde78b749e826c374709d13a3b4bfc04d1fed4e4487496eae40",
+      "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+      "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+      "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+      "upgrade/product/library/harbor_migration.py": "24b7aa205a7b3773f5c265a7bf310c968e3960cc4ab5fe048654833ce2cbd655",
+      "upgrade/product/release_policy.py": "e5faa79e064e4ca2d289fbbd1afee64318403f5d5d677dd1c5ad5417ab5485d5"
+    },
+    "evidence": {
+      "upgrade/v1.36.6/evidence/harbor-maintenance-arm64-paths-20261203.json": "556ff076022fc5eb2ff9b8a5ed0f43ee52d3b30831d37c4b19cc67b7a7813cce",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-documents-20261203.json": "f28ace15f360ea37da9f9aa9faca6e7b83e45725bb5073693b343749b3402223",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-final-20261203.json": "2ecf7e950318b147024bddc103a925865d94b904df78d83e38bef56e9624a4df",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-02-pg187-20261203.json": "93f12f8095b684d904fcb0f0570b70564a18285fa8fa529c517d5ddb94bc092a",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-03-pg187-20261203.json": "e72d1597e4283d0b4406001c161665fbbe6ab54fd255e80498239e817222ad3a",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-04-pg187-20261203.json": "36ab1a6c7e8d7fea55434a1cd7d0bf1f2236c1f44dbe2b4b1f04fffe59c5e429",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-05-pg187-20261203.json": "dc81590e0c06c7b70260d6f75653865c032f740b9ce7fe9be8995f81edc1f42b",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-06-pg187-20261203.json": "fe033f127ee11b2dd45a62fac5a4f8a1cfce43a1e9196080af8c99d25ad163c2",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-hmp-07-pg187-20261203.json": "786593f01b4692aabd964a0e2bbf29c62af46838b310d169212b6c69ca2247d1",
+      "upgrade/v1.36.6/evidence/harbor-maintenance-publication-pg187-20261203.json": "d3e5ef688495d33342cc7f07155712408acbdced7b677672d7fd5759497cdadf",
+      "upgrade/v1.36.6/evidence/longhorn-practice-20261201.json": "15dbaa977e058cbd02a1321b1164ac5a17b35cd86bbe0b41538ef6badec29e1b"
+    },
+    "supplement_accepted_ids": [
+      "HMP-01",
+      "HMP-02",
+      "HMP-03",
+      "HMP-04",
+      "HMP-05",
+      "HMP-06",
+      "HMP-07",
+      "HMP-08",
+      "HMP-09",
+      "HMP-10"
+    ],
+    "supplement_matrix_sha256": "b87fcc45dc59356617fb9c3f413e4d2deaa66328ce691e725d70dfb11009faf1"
+  },
   "matrix_sha256": "430ca49e0e72b52cf24f8950c979fc32777877401d4261a4e43b7b97b349af8b",
   "runtime_data": {
     "upgrade/product/api-auth-observe.yml": "6c3fa82c10570193cc9c3a4d39fc87add749ffe2771604d23390f5cde2ce4093",
@@ -33,10 +74,10 @@
     "upgrade/product/docker.yml": "7da6f05b0c6b456ad4a348203623c9f5b09bd848247c84f28ce5917676f87163",
     "upgrade/product/etcd-observe.yml": "717533afbb0209c6552d0f9465d0ca1fc337461193fe17b9813993021e7e9ba1",
     "upgrade/product/etcd.yml": "ef881e24e82093a6714465e38a93d8bdc32388487fddc5e14d111473764b19a2",
-    "upgrade/product/harbor.yml": "0915a3af1d0f209fe08778494a1b321c4cb54bc9823ff13f462b2799c0b63796",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
     "upgrade/product/inventory.yml": "c5f5e2b9b35ce1029235959d4f59199ac46ca256afd554f57d3d8c586c978e5b",
     "upgrade/product/kubernetes-observe.yml": "493b2ec1c90f91d468038d424ab76f07349a9596c0ede84772c7afae0e4b666d",
-    "upgrade/product/library/harbor_migration.py": "cb93cea14c4e94726bf355da5e0fefd31ac55b10593386e4e02576ea4a165c6f",
+    "upgrade/product/library/harbor_migration.py": "24b7aa205a7b3773f5c265a7bf310c968e3960cc4ab5fe048654833ce2cbd655",
     "upgrade/product/metrics-eviction.yml": "e30b53957e946b8d69dcea3b2feeaaacb895713f68c031e5d467e4e6d933b745",
     "upgrade/product/next-preconditions.yml": "5d0785b65105a03b0d26f4693fda5376940739b5e269432c7b19ae58f5d70566",
     "upgrade/product/node.yml": "0112a7d7eb7b528575f7e4da5f7147108f3820f6f819e0904a839da936d6627c",

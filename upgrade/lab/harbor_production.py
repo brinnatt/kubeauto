@@ -96,6 +96,12 @@ def retention_tasks_valid(tasks):
             tasks[0]['retained'] == 1 and tasks[0]['total'] == 2 and tasks[0]['status'] == 'Success')
 
 
+def project_is_cached(images, project):
+    prefix = AUTHORITY+'/'+project+'/'
+    return any(ref.startswith(prefix) for image in images
+               for ref in image.get('repoTags',[])+image.get('repoDigests',[]))
+
+
 def immutable_rule_matches(actual, expected):
     # Optional false is omitted by Harbor's JSON serializer.
     return all(actual.get(key, False if key == 'disabled' else None) == value
@@ -103,8 +109,11 @@ def immutable_rule_matches(actual, expected):
 
 
 class Practice:
-    def __init__(self, run_id, directory):
-        self.plan = plan(run_id)
+    def __init__(self, run_id, directory, *, scope_plan=None, registry_server=SERVER):
+        require(registry_server in (SERVER, ARM), 'unapproved registry host')
+        self.server = registry_server
+        self.plan = plan(run_id) if scope_plan is None else scope_plan
+        require(self.plan['run_id'] == run_id, 'foreign scope plan')
         self.directory = Path(directory).resolve()
         require(not self.directory.is_relative_to(ROOT), 'raw evidence must remain outside checkout')
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -115,6 +124,7 @@ class Practice:
         require(self.data['plan']['run_id'] == run_id, 'foreign run state')
         self.project, self.ns = self.plan['project'], self.plan['namespace']
         self.prefix = REMOTE + '/' + run_id
+        self.data_prefix = self.prefix
 
     def record(self):
         save(self.state, self.data)
@@ -643,8 +653,11 @@ print(p.returncode)
         self.docker(host, ['pull', image], identity=identity or self.identity('reader'))
         inspect = json.loads(self.docker(host, ['image', 'inspect', image])['out'])[0]
         name = self.ns + '-http'
-        self.docker(host, ['run', '-d', '--name', name, image])
+        # HTTP is exercised through exec on loopback. No host bridge is needed;
+        # separate create/start ensures a failed start is still reaped.
+        self.docker(host, ['create', '--network=none', '--name', name, image])
         try:
+            self.docker(host, ['start', name])
             response = self.docker(host, ['exec', name, 'wget', '-qO-', 'http://127.0.0.1:8080/'])['out']
             require(response == self.plan['run_id'] + ' version=' + version + '\n', 'native HTTP payload mismatch')
             return {'architecture': inspect['Architecture'], 'id': inspect['Id'],
@@ -713,7 +726,8 @@ print(p.returncode)
                       '.dockerconfigjson': base64.b64encode(json.dumps(auth).encode()).decode()}}
         self.kubectl('apply', '-f', '-', data=json.dumps(secret))
         cached = json.loads(self.remote(NODE, 'crictl images -o json').stdout)
-        require(not any(AUTHORITY in str(r) for r in cached['images']), 'Kubernetes image cache is not clean')
+        require(not project_is_cached(cached['images'],self.project),
+                'this project is already cached on the Kubernetes node')
         observations = {}
         for label, version in (('initial', 'v1'), ('upgrade', 'v2'), ('rollback', 'v1')):
             self.kubectl('apply', '-f', '-', data=json.dumps(self.deployment(self.data['indexes'][version]['index_digest'])))
@@ -776,19 +790,19 @@ with p.open('xb') as f:f.write(os.urandom(2*1024*1024))
 
     def core_gc_fixture(self, enable):
         """Official test-only hook; never changes a customer/default config."""
-        compose = self.prefix + '/data/harbor/docker-compose.yml'
+        compose = self.data_prefix + '/data/harbor/docker-compose.yml'
         override = self.prefix + '/gc-test-only.yml'
         if enable:
-            self.transfer(SERVER, override, b'services:\n  core:\n    environment:\n      GC_TIME_WINDOW_HOURS: "0"\n')
+            self.transfer(self.server, override, b'services:\n  core:\n    environment:\n      GC_TIME_WINDOW_HOURS: "0"\n')
         args = ['docker-compose', '-f', compose]
         if enable: args += ['-f', override]
         args += ['up', '-d', '--no-deps', 'core']
-        self.remote(SERVER, shlex.join(args), log='gc-core-' + ('fixture' if enable else 'restore') + '.log')
-        self.poll('core-container-health', lambda: self.remote(SERVER,
+        self.remote(self.server, shlex.join(args), log='gc-core-' + ('fixture' if enable else 'restore') + '.log')
+        self.poll('core-container-health', lambda: self.remote(self.server,
             "docker inspect harbor-core --format '{{.State.Health.Status}}'").stdout.decode().strip(),
             lambda value: value == 'healthy')
         self.poll('core-health', lambda: self.api('GET', 'health'), lambda v: v['status'] == 'healthy')
-        environment = json.loads(self.remote(SERVER, "docker inspect harbor-core --format '{{json .Config.Env}}'").stdout)
+        environment = json.loads(self.remote(self.server, "docker inspect harbor-core --format '{{json .Config.Env}}'").stdout)
         require(('GC_TIME_WINDOW_HOURS=0' in environment) == enable, 'GC fixture environment not restored')
 
     def retention_execution(self, policy_id, dry):
@@ -885,8 +899,8 @@ p=Path(payload['prefix']);assert (p/'owner').read_text()==payload['run_id']
         actual = self.retention_execution(pid, False)
         self.api('GET', 'projects/' + self.project + '/repositories/lifecycle/artifacts/' + removed, expected=(404,))
         require(self.artifact('lifecycle', 'keep')['digest'] == kept, 'retention removed keeper')
-        blob_dir = self.prefix + '/data/registry/docker/registry/v2/blobs'
-        before = json.loads(self.python(SERVER, '''
+        blob_dir = self.data_prefix + '/data/registry/docker/registry/v2/blobs'
+        before = json.loads(self.python(self.server, '''
 from pathlib import Path
 print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(payload).rglob('data')}))
 ''', blob_dir).stdout)
@@ -896,13 +910,13 @@ print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(pay
         self.core_gc_fixture(True)
         try:
             dry_gc, _ = self.gc_execution(True)
-            after_dry = json.loads(self.python(SERVER, '''
+            after_dry = json.loads(self.python(self.server, '''
 from pathlib import Path
 print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(payload).rglob('data')}))
 ''', blob_dir).stdout)
             require(before == after_dry, 'GC dry-run deleted blob bytes')
             real_gc, gc_log = self.gc_execution(False)
-            after = json.loads(self.python(SERVER, '''
+            after = json.loads(self.python(self.server, '''
 from pathlib import Path
 print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(payload).rglob('data')}))
 ''', blob_dir).stdout)
@@ -921,12 +935,23 @@ print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(pay
 
     def cold_keeper(self, kept):
         """A second isolated daemon has zero images/blobs, defeating cache false PASS."""
+        # containerd appends its socket names; composed case paths exceed the
+        # Unix socket limit even when Docker's public socket still fits.
+        runtime = '/run/kubeauto-harbor-cold-' + hashlib.sha256(self.prefix.encode()).hexdigest()[:12]
+        self.python(SERVER, '''
+from pathlib import Path
+import subprocess
+p=Path(payload['prefix']);assert (p/'owner').read_text()==payload['run_id']
+assert subprocess.run(['systemctl','is-active','--quiet','kubeauto-harbor-cold']).returncode!=0
+r=Path(payload['runtime']);assert not r.exists() and not r.is_symlink()
+r.mkdir(mode=0o700);(r/'owner').write_text(payload['prefix'])
+''', {'prefix':self.prefix,'run_id':self.plan['run_id'],'runtime':runtime})
         args = ['systemd-run', '--unit=kubeauto-harbor-cold', '--collect', '/usr/local/bin/dockerd',
                 '--host=unix://' + self.prefix + '/cold.sock', '--data-root=' + self.prefix + '/cold-data',
-                '--exec-root=' + self.prefix + '/cold-exec', '--pidfile=' + self.prefix + '/cold.pid',
+                '--exec-root=' + runtime, '--pidfile=' + self.prefix + '/cold.pid',
                 '--bridge=none', '--iptables=false', '--ip6tables=false', '--ip-forward=false', '--ip-masq=false']
-        self.remote(SERVER, shlex.join(args), log='cold-daemon.log')
         try:
+            self.remote(SERVER, shlex.join(args), log='cold-daemon.log')
             self.poll('cold-daemon', lambda: self.remote(SERVER,
                 'docker --host unix://' + self.prefix + '/cold.sock info >/dev/null', check=False).returncode,
                 lambda value: value == 0)
@@ -945,7 +970,14 @@ print(json.dumps({str(p.relative_to(payload)):p.stat().st_size for p in Path(pay
             finally:
                 self.docker(SERVER, ['rm', '-f', name], cold=True)
         finally:
-            self.remote(SERVER, 'systemctl stop kubeauto-harbor-cold')
+            self.remote(SERVER, 'systemctl stop kubeauto-harbor-cold',check=False)
+            self.python(SERVER, '''
+from pathlib import Path
+import subprocess,shutil
+assert subprocess.run(['systemctl','is-active','--quiet','kubeauto-harbor-cold']).returncode!=0
+r=Path(payload['runtime']);assert not r.is_symlink() and (r/'owner').read_text()==payload['prefix']
+shutil.rmtree(r)
+''', {'prefix':self.prefix,'runtime':runtime})
 
     def cleanup(self):
         self.kubectl('delete', 'namespace', self.ns, '--ignore-not-found=true', '--wait=true', '--timeout=120s')

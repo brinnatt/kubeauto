@@ -28,13 +28,27 @@ import uuid
 
 
 PACKAGES = {
-    # Explicitly selected third-party ARM bridge; final 2.16 remains official.
-    'v2.14.4': {'arm64': '524ab0439cdb421f3226c689c5d5799f9e4dda6dd3a26dbdf0cc2311690e0626'},
-    'v2.14.6': {'amd64': 'f3adaff30c4531c58f9d6ee8c5164f95f08582651c12b698b92be9e98df55cf6'},
+    'v2.14.6': {'amd64': 'f3adaff30c4531c58f9d6ee8c5164f95f08582651c12b698b92be9e98df55cf6',
+                'arm64': 'ff3788d72b8a764498d07cc494ced396c84e3093cbaa6337955192d3000a7af2'},
+    'v2.15.5': {'amd64': '18f9d4c47ad603743591e814b6c32136532ba7670132a94f4d9661f0fe46882c',
+                'arm64': '47c108dafdc834729071d75296330a78970239afd91c58b998dc7f6491bc3028'},
     'v2.16.0': {'amd64': '643c137d8e829c857ef0ba45c46b5d6d8553077340bbd4929ded7e92808e77ff',
-                 'arm64': '6525af9c26cc24e48ecf37d3f7d9d139895b39a037a3de697f995171ce65524a'},
+                 'arm64': '8b7e87e1c4926992eef1fb7745fb58e6b0fe462e1f982dfd91335a667f513fda'},
 }
-BRIDGES = {'amd64': 'v2.14.6', 'arm64': 'v2.14.4'}
+BRIDGES = {'amd64': 'v2.14.6', 'arm64': 'v2.14.6'}
+TARGETS = ('v2.14.6', 'v2.15.5', 'v2.16.0')
+# Old 2.14.4 remains an admissible installed customer source, never a new
+# package/build dependency. Its original backup can still be restored.
+SOURCES = ('v2.13.0', 'v2.14.4', *TARGETS)
+
+
+def upgrade_path(source, target):
+    """Exact patch releases within the official source-minor migration windows."""
+    if target not in TARGETS or source not in SOURCES or source >= target:
+        raise Refused('unsupported Harbor source/target or downgrade; use the original stopped recovery point')
+    if source == 'v2.13.0' and target == 'v2.16.0':
+        return ['v2.14.6', 'v2.16.0']
+    return [target]
 
 
 class Refused(ValueError):
@@ -94,7 +108,10 @@ def interruptible():
 
 class Harbor:
     def __init__(self, *, data_directory, backup_directory, binary_directory,
-                 configuration, ca_file, packages=None, transfer_directory=None):
+                 configuration, ca_file, packages=None, transfer_directory=None, target_version='v2.16.0'):
+        if target_version not in TARGETS:
+            raise Refused('an exact accepted Harbor target version is required')
+        self.target_version = target_version
         self.data = real_path(data_directory)
         self.backup = real_path(backup_directory)
         if within(self.backup, self.data) or within(self.data, self.backup):
@@ -327,7 +344,7 @@ class Harbor:
                 raise Refused('backup already exists; inspect its durable checkpoint instead of replacing it')
             return receipt
         if receipt.get('phase') not in ['backup-complete', 'restore-stop-intent', 'restore-extract-intent',
-                'restored', 'upgrade-intent', 'v2.14.4-ready', 'v2.14.6-ready', 'v2.16.0-ready',
+                'restored', 'upgrade-intent', 'v2.14.4-ready', 'v2.14.6-ready', 'v2.15.5-ready', 'v2.16.0-ready',
                 'portable-export-intent', 'portable-export-complete']:
             raise Refused('the stopped backup is incomplete; preserve its first failure')
         if not {'data.tar', 'images.tar'} <= set(receipt.get('files', {})):
@@ -567,7 +584,7 @@ class Harbor:
             receipt = self.load(stopped=True)
             return self.finish_backup(receipt)
         version = self.api('systeminfo').get('harbor_version', '').split('-')[0]
-        if version not in ['v2.13.0', BRIDGES[self.arch], 'v2.16.0']:
+        if version not in SOURCES:
             raise Refused('this migration requires an inventoried exact Harbor source release')
         self.health(version)
         composition = self.composition()
@@ -779,12 +796,13 @@ class Harbor:
 
     def upgrade(self):
         receipt = self.load()
-        if receipt['phase'] == 'v2.16.0-ready':
-            self.health('v2.16.0')
-            return {'changed': False, 'marker': 'HARBOR_OFFICIAL_MIGRATION_PASS', 'target': 'v2.16.0'}
-        if receipt['phase'] != 'backup-complete' or receipt['source'] not in ['v2.13.0', BRIDGES[self.arch]]:
+        target = self.target_version
+        if receipt['phase'] == target+'-ready' and receipt.get('target') == target:
+            self.health(target)
+            return {'changed': False, 'marker': 'HARBOR_OFFICIAL_MIGRATION_PASS', 'target': target}
+        if receipt['phase'] != 'backup-complete':
             raise Refused('upgrade requires a complete stopped source backup; inspect interrupted checkpoints before recovery')
-        versions = [BRIDGES[self.arch], 'v2.16.0'] if receipt['source'] == 'v2.13.0' else ['v2.16.0']
+        versions = upgrade_path(receipt['source'], target)
         packages = {version: self.package(version) for version in versions}
         composition = self.composition()
         stopped = self.containers(composition, running=False)
@@ -796,7 +814,7 @@ class Harbor:
         required_space = sum(path.stat().st_size*4 for path in packages.values()) + database_size*2 + 1024**3
         if shutil.disk_usage(self.data.parent).free < required_space:
             raise Refused('insufficient space for official installer extraction, image loading and database migration')
-        self.checkpoint(receipt, 'upgrade-intent', target='v2.16.0', packages={v: digest(p) for v,p in packages.items()})
+        self.checkpoint(receipt, 'upgrade-intent', target=target, packages={v: digest(p) for v,p in packages.items()})
         return self.run_releases(receipt, versions, composition, self.install/'harbor.yml')
 
     def run_releases(self, receipt, versions, previous, configuration_path, *, portable_dump=None):
@@ -815,7 +833,7 @@ class Harbor:
                 with_trivy='trivy-adapter' in previous['services'])
             self.checkpoint(receipt, 'upgrade-intent', active_composition=current, active_version=version)
             try:
-                if version == 'v2.16.0' or portable_dump is not None:
+                if version in ['v2.15.5', 'v2.16.0'] or portable_dump is not None:
                     # The official PG15->18 script refreshes collation metadata but
                     # does not rebuild indexes. Rebuild while core/proxy/jobs are
                     # stopped, so non-ASCII customer metadata has the same safety
@@ -826,7 +844,7 @@ class Harbor:
                     if portable_dump is not None:
                         self.restore_logical(database, portable_dump)
                         portable_dump = None
-                    if version == 'v2.16.0':
+                    if version in ['v2.15.5', 'v2.16.0']:
                         self.command([self.docker, 'exec', '--user', 'postgres', database,
                                       'reindexdb', '-a', '-U', 'postgres'], timeout=3600)
                 # Start dependencies and core only. Neither external proxy nor
@@ -853,7 +871,7 @@ class Harbor:
                 raise
             previous = current
         return {'changed': True, 'marker': 'HARBOR_OFFICIAL_MIGRATION_PASS', 'source': receipt['source'],
-                'target': 'v2.16.0', 'architecture': self.arch, 'recovery': receipt.get('source_recovery', str(self.backup))}
+                'target': versions[-1], 'architecture': self.arch, 'recovery': receipt.get('source_recovery', str(self.backup))}
 
     def restore(self):
         receipt = self.load()  # All backup bytes are checked before stopping anything.
@@ -932,6 +950,7 @@ def main():
         'ca_file': {'type': 'path', 'required': True},
         'packages': {'type': 'dict', 'default': {}},
         'transfer_directory': {'type': 'path'},
+        'target_version': {'type': 'str', 'choices': list(TARGETS), 'default': 'v2.16.0'},
     }, supports_check_mode=False)
     values = dict(module.params); operation = values.pop('operation')
     try:

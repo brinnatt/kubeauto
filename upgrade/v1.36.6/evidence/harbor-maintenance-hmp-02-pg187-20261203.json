@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-02"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "139 local contracts (one existing skip), original native ARM control qualification reused; exact ARM216 package SHA and tightly guarded direct-path continuation; no Harbor business claim",
+  "input_files": {
+    "common/constants.py": "edd39267becf6ae4817ae6ac4def055a20828d0c6843ce96186e9827acf21563",
+    "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+    "upgrade/lab/harbor-maintenance.sh": "791f15d0884424d8d1dcc0dda4f9cd3871aff731c27bffd95f0f2af9780db43c",
+    "upgrade/lab/harbor_maintenance.py": "227952257de91171e55473f72196a3c69c6e5a575c980ed29b871bddcaa22e97",
+    "upgrade/lab/harbor_production.py": "a5789a0503a3b9716a264cddc4ae156f5e334a2d9d5d86eef0bec6e08d52e48f",
+    "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+    "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+    "upgrade/product/library/harbor_migration.py": "24b7aa205a7b3773f5c265a7bf310c968e3960cc4ab5fe048654833ce2cbd655",
+    "upgrade/product/release_policy.py": "e5faa79e064e4ca2d289fbbd1afee64318403f5d5d677dd1c5ad5417ab5485d5",
+    "upgrade/tests/test_entrypoint.py": "7b092fc61697c0507e8a188d9df3602583c4f80a501ccfb59d35941a87d704ec",
+    "upgrade/tests/test_harbor_maintenance.py": "2251ca9cefd58c5d48b8655ffdc3c2142804f370313cd4339cbfed3b90836271",
+    "upgrade/tests/test_harbor_migration.py": "0287b29fc46e0c06b73373e28c0b878b5134300b85d02d0ebbfcee2dee28a2b2",
+    "upgrade/tests/test_harbor_production.py": "c25b44b21c33c1ba032dd674490bb43693d9cb07c7338e5fe2cc003cc8ea9e4b",
+    "upgrade/tests/test_launcher.py": "d84509e4448f10cb3a4028eb8e16a0a88e85981f835763fd6992a7b7e70f50a6",
+    "upgrade/tests/test_release_policy.py": "21a7284cd64b9b0b24bf6fccacbc5d50dfea8f377fc3913310d824059e26bae9",
+    "upgrade/tests/test_validate.py": "3c4234ea12ef640fd914f77363002bd27e5208994287199c29ddda488ae35277",
+    "upgrade/validate.py": "3f82a096611d9882798ab5d907c307295dd5c7160ffd3bd2720cd49e1d2de587"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/contracts-20261203u.log",
+      "sha256": "e74025fa1559a5776b3e794aee046c1642074d51e2fd59a3458e5bf838951e04",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/contracts-20261203u",
+      "marker": "HARBOR_MAINTENANCE_CONTRACTS_PASS",
+      "exit_marker": "HARBOR_MAINTENANCE_CONTRACTS_EXIT"
+    },
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/control-transport-20261203.log",
+      "sha256": "561694cb3d147da18e91fa9f69253290d3e3888b6cfb80fe833e70a83c1896ed",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/control-transport-20261203",
+      "marker": "HARBOR_CONTROL_TRANSPORT_QUALIFICATION_PASS",
+      "exit_marker": "HARBOR_CONTROL_TRANSPORT_EXIT"
+    }
+  ],
+  "maintenance_input_reuse": {
+    "prior_proof": {
+      "path": "upgrade/v1.36.6/evidence/harbor-maintenance-contracts-20261203q.json",
+      "sha256": "8ddb0153682a89e84eb70fa879cbd06c597611ce21e333e186576c7c9a3eadf2"
+    },
+    "analysis_path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/queue-tag-reuse-analysis-final.json",
+    "sha256": "a15be408db26c30f28ae0645ac2304697ac7f5925acb68328009a894b071de98",
+    "reason": "New ARM64 source package only repairs queue script metadata to 0755. Production module AST is unchanged except the two ARM64 package SHA256 constants; AMD64 official package bytes and all other package pins remain identical. Runner adds explicitly guarded ARM-only checkpoints after verified original-source recovery; the second retry additionally requires the exact stale target-tag refusal and no-consumer tag cleanup receipt. No product behavior changed for that fixture refusal. The real SIGTERM contract now flushes its diagnostic before atomically publishing the child PID; this fixes the proven signal-before-output test race, without changing the production command supervisor. Existing AMD64 calls use the original to-214 checkpoint and unchanged commands; paths and cleanup only add recognition of the ARM retry checkpoint. Existing raw receipts, producer snapshots, native control qualification and original AMD64 business/restore/migration/cleanup evidence retain their original identities. No old GA is re-signed as new execution."
+  },
+  "pg187_input_reuse": {
+    "prior_proof": {
+      "path": "upgrade/v1.36.6/evidence/harbor-maintenance-contracts-20261203s.json",
+      "sha256": "9db12e39e22751ca2450aa1db61c95865329e1c7bbd2433d9bae817d74e53aba"
+    },
+    "analysis_path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/pg187-reuse-analysis.json",
+    "sha256": "acb2aadee8a93df292ab1680e21b196e86d06ec9cc0e82eced1e97f8ade690b5",
+    "reason": "Only ARM64 2.16 target installer SHA changes in production; module AST otherwise identical. Both stopping-version packages and all AMD64 package bytes/commands remain unchanged. Runner adds an ARM-only continuation after the proven PG15.20-to-old18.6 failure and verified original product restore, plus recognition of its new owned checkpoint during cleanup. It does not change original paths() or any business/restore operation. The new native DB probe verifies PG15-to18 DDL/data migration; HMP-08 alone must prove the changed real 2.14-to2.16 path. Earlier main-chain app/schema/client verification is preserved under its failed parent identity; the new target DB reuses the accepted 2.15 PG18.7 base and retains the 11 original 2.16 application images. No stopped-version or AMD64 rerun and no claim of a fresh execution under revised inputs."
+  }
+}

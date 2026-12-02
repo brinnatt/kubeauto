@@ -157,7 +157,7 @@ class Fixture(migration.Harbor):
                     self.version=version
                     for service in self.layout['services'].values():
                         service['image']=service['image'].split(':')[0]+':'+version
-                    if version=='v2.16.0':
+                    if version in ['v2.15.5','v2.16.0']:
                         self.layout['services']['redis']['image']='goharbor/valkey-photon:'+version
                     (self.install/'docker-compose.yml').write_text(json.dumps(self.layout))
                 return ''
@@ -324,7 +324,7 @@ class HarborMigrationContracts(unittest.TestCase):
 
     def packages(self):
         hashes={}
-        for version in [migration.BRIDGES[self.harbor.arch],'v2.16.0']:
+        for version in migration.TARGETS:
             images=io.BytesIO();manifest=[]
             with tarfile.open(fileobj=images,mode='w:gz') as archive:
                 for name in self.harbor.layout['services']:
@@ -371,6 +371,46 @@ class HarborMigrationContracts(unittest.TestCase):
         self.assertEqual((self.harbor.data/'registry/confirmed-blob').read_bytes(),b'original confirmed image bytes')
         self.assertEqual((self.harbor.data/'secret/keys/secretkey').read_text(),'private-original-encryption-key')
 
+    def test_supported_stopping_targets_start_full_service_and_bind_repeat_to_same_target(self):
+        for target in ['v2.14.6', 'v2.15.5']:
+            for architecture in ['amd64', 'arm64']:
+                with self.subTest(target=target, architecture=architecture):
+                    parent=self.root/(target+'-'+architecture);parent.mkdir()
+                    self.harbor=Fixture(parent,target_version=target);self.harbor.arch=architecture
+                    self.harbor.backup_source()
+                    with self.packages(): result=self.harbor.upgrade()
+                    self.assertEqual(result['target'],target)
+                    receipt=self.harbor.load()
+                    self.assertEqual(receipt['phase'],target+'-ready')
+                    self.assertEqual(receipt['target'],target)
+                    self.assertEqual(receipt['external_access'],'open')
+                    self.assertTrue(all(obj['State']['Running'] for obj in self.harbor.objects))
+                    prepares=[v for args in self.harbor.trace if args[1:2]==['run']
+                              for v in args if v.startswith('goharbor/prepare:')]
+                    self.assertEqual(prepares,['goharbor/prepare:'+target]*2)
+                    reindexes=[i for i,args in enumerate(self.harbor.trace) if 'reindexdb' in args]
+                    if target=='v2.15.5':
+                        self.assertEqual(len(reindexes),1)
+                        core_start=next(i for i,args in enumerate(self.harbor.trace)
+                                        if 'up' in args and 'core' in args)
+                        self.assertLess(reindexes[0],core_start)
+                    else:self.assertEqual(reindexes,[])
+                    self.assertFalse(self.harbor.upgrade()['changed'])
+                    self.harbor.target_version='v2.16.0'
+                    before=len(self.harbor.trace)
+                    with self.assertRaisesRegex(migration.Refused,'complete stopped source backup'):
+                        self.harbor.upgrade()
+                    self.assertEqual(len(self.harbor.trace),before)
+
+    def test_exact_route_windows_and_downgrade_refusal(self):
+        self.assertEqual(migration.upgrade_path('v2.13.0','v2.16.0'),['v2.14.6','v2.16.0'])
+        for source,target in [('v2.13.0','v2.14.6'),('v2.13.0','v2.15.5'),
+                              ('v2.14.6','v2.15.5'),('v2.14.6','v2.16.0'),('v2.15.5','v2.16.0')]:
+            self.assertEqual(migration.upgrade_path(source,target),[target])
+        for source,target in [('v2.16.0','v2.15.5'),('v2.15.5','v2.14.6'),
+                              ('v2.14.6','v2.14.6'),('v2.12.0','v2.15.5'),('v2.13.0','v2.15.4')]:
+            with self.assertRaises(migration.Refused):migration.upgrade_path(source,target)
+
     def test_missing_or_wrong_platform_bridge_refuses_before_source_removal(self):
         self.harbor.backup_source();before=len(self.harbor.trace)
         with self.assertRaisesRegex(migration.Refused,'missing or corrupt'):self.harbor.upgrade()
@@ -384,11 +424,11 @@ class HarborMigrationContracts(unittest.TestCase):
         path=str(self.root/'bridge.tgz')
         with patch.object(migration.platform,'machine',return_value='aarch64'):
             instance=Fixture(parent,packages={'bridge':path})
-        self.assertEqual(instance.package_paths,{'v2.14.4':Path(path)})
+        self.assertEqual(instance.package_paths,{'v2.14.6':Path(path)})
         parent=self.root/'conflicting-managed';parent.mkdir()
         with patch.object(migration.platform,'machine',return_value='aarch64'):
             with self.assertRaisesRegex(migration.Refused,'conflicting bridge'):
-                Fixture(parent,packages={'bridge':path,'v2.14.4':str(self.root/'other.tgz')})
+                Fixture(parent,packages={'bridge':path,'v2.14.6':str(self.root/'other.tgz')})
 
     def test_arm_bridge_keeps_original_data_permissions_and_full_restore_exit(self):
         self.harbor.arch='arm64'
@@ -398,7 +438,7 @@ class HarborMigrationContracts(unittest.TestCase):
         self.assertEqual(self.harbor.load()['phase'],'v2.16.0-ready')
         prepares=[v for args in self.harbor.trace if args[1:2]==['run']
                   for v in args if v.startswith('goharbor/prepare:')]
-        self.assertEqual(prepares,['goharbor/prepare:v2.14.4']*2+['goharbor/prepare:v2.16.0']*2)
+        self.assertEqual(prepares,['goharbor/prepare:v2.14.6']*2+['goharbor/prepare:v2.16.0']*2)
         self.assertTrue(all(o['State']['Running'] for o in self.harbor.objects))
         self.assertEqual(self.harbor.restore()['marker'],'HARBOR_ORIGINAL_RESTORE_PASS')
         self.assertEqual(self.harbor.version,'v2.13.0')
@@ -414,7 +454,7 @@ class HarborMigrationContracts(unittest.TestCase):
         with self.packages(),patch.object(self.harbor,'stage_release',side_effect=fail_target):
             with self.assertRaisesRegex(migration.Refused,'target prepare refused'):
                 self.harbor.upgrade()
-        self.assertEqual(self.harbor.load()['phase'],'v2.14.4-ready')
+        self.assertEqual(self.harbor.load()['phase'],'v2.14.6-ready')
         self.assertFalse(any(o['State']['Running'] for o in self.harbor.objects))
         self.assertEqual(self.harbor.restore()['marker'],'HARBOR_ORIGINAL_RESTORE_PASS')
 
@@ -476,8 +516,9 @@ class HarborMigrationContracts(unittest.TestCase):
         self.harbor.backup.mkdir(mode=0o700)
         pidfile=self.root/'child.pid'
         script=('import os,time;from pathlib import Path;'
-                'Path('+repr(str(pidfile))+').write_text(str(os.getpid()));'
-                'print("private interrupted diagnostic",flush=True);time.sleep(60)')
+                'print("private interrupted diagnostic",flush=True);'
+                'Path('+repr(str(pidfile)+'.tmp')+').write_text(str(os.getpid()));'
+                'os.replace('+repr(str(pidfile)+'.tmp')+','+repr(str(pidfile))+');time.sleep(60)')
         original=signal.getsignal(signal.SIGTERM)
         with migration.interruptible():
             # A real helper signals this process after the child has started.

@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "images": {
+    "v2.13.0": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/harbor-offline",
+      "dockerhub_image": "brinnatt/harbor-offline",
+      "tag": "v2.13.0",
+      "talkedu": {
+        "digest": "sha256:edd6275507f9f47c00b7e2c7e183d1355a7305f0996769ec1ec7fb60ec426f76",
+        "platforms": {
+          "linux/amd64": "sha256:b45a1711adcd5cf8457005f6595cf4fe6a7aceeba57a64d66b1f9f9c7f21bbde",
+          "linux/arm64": "sha256:2a5ece51eb33634ed6434aeae1c8e0f3e56d77c184ec3977eab36f48501f3691"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:edd6275507f9f47c00b7e2c7e183d1355a7305f0996769ec1ec7fb60ec426f76",
+        "platforms": {
+          "linux/amd64": "sha256:b45a1711adcd5cf8457005f6595cf4fe6a7aceeba57a64d66b1f9f9c7f21bbde",
+          "linux/arm64": "sha256:2a5ece51eb33634ed6434aeae1c8e0f3e56d77c184ec3977eab36f48501f3691"
+        }
+      }
+    },
+    "busybox": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/busybox",
+      "dockerhub_image": "brinnatt/busybox",
+      "tag": "1.37",
+      "talkedu": {
+        "digest": "sha256:bf223bcfd477154f8616aa956e1cd1b62f72dcf8d6ef426c745b9bcabbe9043a",
+        "platforms": {
+          "linux/amd64": "sha256:91f1e8e9dd461f16a9a7625de0ea9568e6054f27896961234766bf36c0399f71",
+          "linux/arm64": "sha256:78b95a36a0de69bd1ba934493fa293442a7d0d8b468e1bc85ac1d87df6207bb7"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:bf223bcfd477154f8616aa956e1cd1b62f72dcf8d6ef426c745b9bcabbe9043a",
+        "platforms": {
+          "linux/amd64": "sha256:91f1e8e9dd461f16a9a7625de0ea9568e6054f27896961234766bf36c0399f71",
+          "linux/arm64": "sha256:78b95a36a0de69bd1ba934493fa293442a7d0d8b468e1bc85ac1d87df6207bb7"
+        }
+      }
+    },
+    "v2.16.0": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/harbor-offline",
+      "dockerhub_image": "brinnatt/harbor-offline",
+      "tag": "v2.16.0-kubeauto.1",
+      "talkedu": {
+        "digest": "sha256:a1a2ddb5158f0f191b6ffa0ede262bfe9385163502b8fe1a5ba907cd41dcca0a",
+        "platforms": {
+          "linux/amd64": "sha256:77de4c0a5d5d75759687d3b74208eb1bcf432aad1caf230e184d03723091178d",
+          "linux/arm64": "sha256:4c4ec064d31ef0ee245b47537318ecd0ffa7f4255dedf27327964552f8a6937f"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:a1a2ddb5158f0f191b6ffa0ede262bfe9385163502b8fe1a5ba907cd41dcca0a",
+        "platforms": {
+          "linux/amd64": "sha256:77de4c0a5d5d75759687d3b74208eb1bcf432aad1caf230e184d03723091178d",
+          "linux/arm64": "sha256:4c4ec064d31ef0ee245b47537318ecd0ffa7f4255dedf27327964552f8a6937f"
+        }
+      }
+    },
+    "v2.14.6": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/harbor-offline",
+      "dockerhub_image": "brinnatt/harbor-offline",
+      "tag": "v2.14.6-kubeauto.2",
+      "talkedu": {
+        "digest": "sha256:a0cf3017423b0264b79c72214fc096f2fa8e6472b55faa1f8681c9fb091ac956",
+        "platforms": {
+          "linux/amd64": "sha256:c136ac22415943b1151bab3fb4a10e1ccfc7eedbbcc564c5f1423191bae19f49",
+          "linux/arm64": "sha256:0e685bb87153872d06a0554ca04aaf94d8db133c5a75c68fbee682bbddc10a90"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:a0cf3017423b0264b79c72214fc096f2fa8e6472b55faa1f8681c9fb091ac956",
+        "platforms": {
+          "linux/amd64": "sha256:c136ac22415943b1151bab3fb4a10e1ccfc7eedbbcc564c5f1423191bae19f49",
+          "linux/arm64": "sha256:0e685bb87153872d06a0554ca04aaf94d8db133c5a75c68fbee682bbddc10a90"
+        }
+      }
+    },
+    "v2.15.5": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/harbor-offline",
+      "dockerhub_image": "brinnatt/harbor-offline",
+      "tag": "v2.15.5-kubeauto.2",
+      "talkedu": {
+        "digest": "sha256:90eb9129fdf2ac1e36926c2023daf11c110bb0ac18b9495707d1897bbc91f09d",
+        "platforms": {
+          "linux/amd64": "sha256:6053f28e20356182f8b51bb230bd8233ebd3aaa4ea64c35c015d67d67f638626",
+          "linux/arm64": "sha256:3b34d6e43e2cf04437f42a0b678e16cf43bc8d6677f39c20d7bccef703dd63d9"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:90eb9129fdf2ac1e36926c2023daf11c110bb0ac18b9495707d1897bbc91f09d",
+        "platforms": {
+          "linux/amd64": "sha256:6053f28e20356182f8b51bb230bd8233ebd3aaa4ea64c35c015d67d67f638626",
+          "linux/arm64": "sha256:3b34d6e43e2cf04437f42a0b678e16cf43bc8d6677f39c20d7bccef703dd63d9"
+        }
+      }
+    }
+  },
+  "publication": {
+    "run_id": 46955727108,
+    "attempt": 2,
+    "head_sha": "096e99d29045b54cac2a9d3d0fff708d3f1fd937",
+    "readback_run_id": 46959484014,
+    "repair": "Only ARM64 queue script permissions; original compilation reused; old package retained"
+  },
+  "database_compatibility_publication": {
+    "run_id": 46979785459,
+    "head_sha": "3331a3d6d7c70ca18d16342e09c05d6edd6d8367",
+    "scope": "Only ARM216 database PG18.7/PG15.20 layer; 11 original216 runtime IDs and AMD official package reused",
+    "prior_official216": {
+      "talkedu_image": "hub.talkedu.cn/kubeauto/harbor-offline",
+      "dockerhub_image": "brinnatt/harbor-offline",
+      "tag": "v2.16.0",
+      "talkedu": {
+        "digest": "sha256:0af86c1bd10bd790282cbc7ed69df2339aa10c31a3b61c6eec9906dc30458eae",
+        "platforms": {
+          "linux/amd64": "sha256:9c22c67a6d04bf4cd59ec3376047035b58dade0dc295de0fe31917e9736b94df",
+          "linux/arm64": "sha256:3361d0386cf37f35983681f01766deda5d8205e42b3a62de8204864e906f056e"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:0af86c1bd10bd790282cbc7ed69df2339aa10c31a3b61c6eec9906dc30458eae",
+        "platforms": {
+          "linux/amd64": "sha256:9c22c67a6d04bf4cd59ec3376047035b58dade0dc295de0fe31917e9736b94df",
+          "linux/arm64": "sha256:3361d0386cf37f35983681f01766deda5d8205e42b3a62de8204864e906f056e"
+        }
+      }
+    },
+    "official_cause": "https://github.com/postgres/postgres/commit/245eb832f88631c986a2dadad2cbe94f57089fd6"
+  }
+}

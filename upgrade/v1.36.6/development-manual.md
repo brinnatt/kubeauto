@@ -1,9 +1,10 @@
-# Kubernetes 1.36 与 Harbor 2.16 开发维护手册
+# Kubernetes 1.36 与 Harbor 版本开发维护手册
 
 本文面向维护六仓源码、配置和交付流水线的开发人员。先了解Python、Ansible与
 Kubernetes API，按本手册定位版本事实、扩展升级边及验证失败恢复。客户执行入口见
 [运维手册](operations-manual.md)，请求及状态机制见[白皮书](technical-whitepaper.md)。
-适用版本是Kubernetes `1.35.10 → 1.36.6`、Harbor官方`2.16.0`，不定义自动追随latest。
+适用版本是Kubernetes `1.35.10 → 1.36.6`、Harbor `2.14.6`、`2.15.5`与`2.16.0`维护，
+各路径的交付状态分别以所属矩阵为准，不定义自动追随latest。
 
 导航：[版本与归属](#版本与归属) · [产品调用与幂等](#产品调用与幂等)
 · [Harbor维护接口](#harbor维护接口) · [验证与发布](#验证与发布)
@@ -137,7 +138,9 @@ Harbor官方提供扫描器、复制适配器及Webhook等扩展接口。扩展�
 
 ### 官方贡献与定制边界
 
-本项目封装官方完整离线发行包，不编译或替换其中的Portal、Core、Registry等服务。
+Harbor 2.16及2.14/2.15的AMD64载体封装官方完整离线发行包；2.14/2.15的ARM64载体
+从对应精确tag的官方源码原生编译。后者的架构适配、依赖构建、完整patch及provenance
+属于ext-images对应配方，不能冒称官方ARM二进制，也不能混入其它版本的业务代码。
 上游`make install`同时包含编译、镜像构建与启动，`make package_offline`则生成新的
 发行包；它们不是本项目`kubecli setup`的等价命令。官方站点的编译示例仍含旧版
 Python/Go最低要求，不能作为2.16的构建工具链依据；若以后确需维护上游补丁，应
@@ -207,7 +210,7 @@ Compose独立资格的清理不调用Kubernetes销毁入口。先停止自有容
 已证明缺失/失效的制品，完整既有tag复用。两端都有制品时不因历史记录或Git SHA变化
 重新打镜像；一端缺失按现有digest补推。完整模式不等于本次授权整仓重建。
 
-15项全部有效后，在持有原始验收证据的受控工作区导出发行policy；该文件可提交，
+首次完整升级的15项全部有效后，在持有原始验收证据的受控工作区导出发行policy；该文件可提交，
 只含接受身份与摘要，不含私有日志或凭据。示例在主仓根目录执行：
 
 ```bash
@@ -220,7 +223,34 @@ export(root, root / 'upgrade/v1.36.6/test-matrix.yaml',
 PY
 ```
 
-导出会重验15项完整证据，任一pending/stale即拒绝。干净CI和产品源码包不携带私有
+上述首次导出会核验15项完整证据，任一pending/stale即拒绝。
+后续维护不能把新源码套入旧输入摘要，也不为此重跑旧GA。使用同一`export`入口的
+增量参数，分别核验原验收checkout、本轮完整矩阵和变化文件覆盖。先将
+`KUBEAUTO_ACCEPTANCE_ROOT`设为已保留原始证据的精确验收checkout路径，并按原记录
+核对其提交身份；它不是开发分支当前目录，也不应为了导出而切换他人工作区。
+
+```bash
+test -n "${KUBEAUTO_ACCEPTANCE_ROOT:?设置原验收checkout的绝对路径}"
+.venv/bin/python -B - <<'PY'
+import os
+from pathlib import Path
+from upgrade.product.release_policy import export
+root = Path.cwd()
+export(root, root / 'upgrade/v1.36.6/test-matrix.yaml',
+       root / 'upgrade/v1.36.6/release-policy.json',
+       baseline_root=Path(os.environ['KUBEAUTO_ACCEPTANCE_ROOT']),
+       supplement=root / 'upgrade/v1.36.6/harbor-maintenance-practice.yaml',
+       carry='upgrade/v1.36.6/evidence/longhorn-practice-20261201.json')
+PY
+```
+
+这里复用原15项及前次已接受的Longhorn两处Python兼容修复；不启动其现场测试。
+本轮10项必须全部有效，包括两种CPU的清理。导出还对比前后可分发文件，要求每个
+变化都有当前接受证据绑定，未覆盖的新增依赖、删除文件、待验收或原始证据缺失均拒绝。
+policy保存原基线、增量矩阵、接受证据及变化输入摘要，保留原运行身份。
+新产品修订必须使用新tag，不能覆盖v0.1.10或把它描述为包含本轮能力。
+
+干净CI和产品源码包不携带私有
 原始证据，因此PyInstaller配方只验证已导出的policy、精确矩阵摘要、产品源码及运行
 数据摘要，不重新打开实验室资料。缺少policy、矩阵或产品输入变化均拒绝；改变代码
 后须先完成实际受影响验收再重新导出，不能手改policy。独立tools、文档和原始证据
@@ -246,7 +276,111 @@ tag发布是有外部结果的动作，不能用检查源码的成功代替Actio
 IDE看见上游隐藏文件时先检查嵌套Git/证据排除，不批量删除正式原始证据。临时clone
 放工作区外；需保存的固定源码使用无`.git`快照，运行日志和缓存不得进入提交。
 
-### Harbor原生ARM补充入口
+### Harbor停留版本维护入口
+
+本轮固定入口为`bash upgrade/lab/harbor-maintenance.sh`，矩阵为
+`harbor-maintenance-practice.yaml`。它复用原四组生产入口的真实API、Docker和Kubernetes
+业务验证，仅将服务端参数化为AMD64或ARM64；产品变更始终通过`config.yml + kubecli`
+安装或维护，SSH只用于传输、诊断及限定夹具。新CLI参数`--harbor-target-version`
+只接受2.14.6、2.15.5、2.16.0；portable import仍仅交付2.16，不扩大跨CPU目标。
+
+依赖发布走ext-images通用selected入口，名单仅两个`harbor-offline`修订。原生构建
+适配保存在该仓配方，构建产物与完整源码diff绑定指纹和文件SHA256。AMD64发行包
+不重编译，已成功的ARM构建不因另一个并行项失败而重编。读取失败先定位网络、认证
+或文件损坏，不默认转为构建。
+
+ARM源码包的`kubeauto.2`修订仅修复队列健康脚本权限。原构建来源、ELF资格及
+11个未变运行镜像ID继续复用；默认非root用户真实启动Redis／Valkey并执行官方健康
+脚本是新增门禁。更新包必须使用新tag，保留旧包、失败证据与原恢复点。
+
+`retry-upgrade-214`是上述修订的限定续跑入口：只接受尚未通过的ARM64首跳、
+实际非零退出记录和已核验的2.13原点恢复；源数据、原receipt及隔离目录必须匹配。
+它重新同步当前产品与准入输入，创建新`to-214-metadata2`停写恢复点后才升级，
+不覆盖原`to-214`，不重装或改写源数据。若旧缺陷queue tag导致精确字节保护拒绝，
+须先经原点恢复、核对原image ID且无容器消费者，仅移除自有旧tag；相同入口只在
+该拒绝与修复记录齐全时允许另建`to-214-metadata3`。所有旧检查点与隔离目录保留。
+已接受首跳、其它CPU或未知恢复边界均拒绝。
+
+每个架构依次执行inventory、prepare、upgrade-214、case-214各组、restore-214、
+upgrade-215、case-215各组、restore-215、paths、cleanup。每步退出码、finalized和
+成功marker共同控制下一步；父矩阵项必须包含四组及恢复，子步骤不能代签父项。
+首失败停止同链，不重建已接受源数据。两个架构共享Kubernetes工作节点，持原租约串行
+执行；保留Kubernetes、Longhorn、共享ARM镜像缓存及历史原始证据。
+
+只读状态：
+
+```bash
+python upgrade/validate.py upgrade/v1.36.6/harbor-maintenance-practice.yaml \
+  --status --component registry
+```
+
+启动时显式设置`HARBOR_MAINTENANCE_RUN_ID`（唯一hmp前缀）、
+`HARBOR_MAINTENANCE_EVIDENCE_DIR`（仓外0700目录）、`HARBOR_MAINTENANCE_ARCH`
+（amd64或arm64）及`HARBOR_MAINTENANCE_STAGE`。分离worktree可用
+`HARBOR_MAINTENANCE_PYTHON`指定现有虚拟环境。禁止借此改变固定主机或执行未列出的stage。
+网络测试使用临时、loopback监听的独立sshd及限定转发，在finally中回收，
+不修改客户或实验室原sshd策略。服务端恢复归档按原SHA清单移入独立私有证据目录，
+保留原receipt与用途，不能作为临时垃圾删除。
+
+两条VPN之间没有路由时，ARM产品命令经控制机回环端口的临时反向SSH通路执行，
+使用[标准inventory别名、ansible_host与ansible_port](https://docs.ansible.com/ansible-core/2.14/inventory_guide/intro_inventory.html#inventory-aliases)
+映射到已租用的原生ARM主机。夹具显式固定目标Python，先检查真实架构及本控制环境
+支持的Python版本范围，再提交产品命令。主机公钥从已认证的原ARM连接取得并固定；
+只临时加入控制机公钥，在finally中逐字节回收自己的授权行并停止转发，保留其它
+授权。进程中断留下的自有授权标记由限定cleanup回收，不能删除整个authorized_keys。
+
+inventory别名使用目标机已解析的TLS域名；`ansible_host`只决定SSH连接地址，
+不会替目标机配置域名解析。原安装任务在目标机按`inventory_hostname`检查端口，
+因此别名也必须能在目标机解析。若源安装仅在此处超时，先核对所有容器、原包SHA、
+CA与所有权，不能重新生成密码或覆盖数据。`resume-prepare`只接受该次已记录的
+别名就绪失败及尚未建立业务账本的原生ARM源，从产品的原就绪任务续验；
+其它失败、已接受源或身份不符均拒绝，原失败日志单独保留。
+
+策略组若在真实retention/GC后、冷缓存断言前失败，先保留失败日志并确认Core已恢复
+正常GC配置。仅当该版本的`identity`已通过、`governance`未通过、存在非零退出记录、
+`discard`制品确已删除且`keep`摘要未变时，才可运行
+`case-214-repair-governance`或`case-215-repair-governance`，重建本组的丢弃制品并
+清理自有冷缓存残留，再重跑对应`governance`。该入口拒绝改动已接受的策略组。
+隔离Docker将containerd的执行目录放在自有短`/run`路径，避免版本用例嵌套目录
+触发Unix socket长度限制；结束时核对所有权并回收，不改变生产Docker配置。
+
+同版恢复在停写前持久保存API快照。产品已完成恢复、仅后续业务检查失败时，使用
+`resume-restore-214`或`resume-restore-215`续验：要求原失败记录与`restored`检查点、
+完整原备份和隔离目录仍存在，复核已接受制品、机器人权限及策略后，通过产品的
+幂等restore重新验真，再完成两种CPU和Kubernetes业务检查。不得重置phase或重做
+同名备份；历史失败若未保存事前API快照，记录须明确快照采集于恢复后，不能改称
+事前快照。原生HTTP夹具通过容器内回环执行，使用`--network=none`并分开create/start，
+确保启动失败也能回收自己的容器，不依赖测试机的默认Docker网桥。
+
+迁移后的机器人权限按作用域及每条资源/动作的完整内容比较，规范化权限数组顺序，
+不删除重复项或忽略其它字段。[官方机器人控制器](https://github.com/goharbor/harbor/blob/e69b1bfab9c945cdbddf74d04d19200011108af0/src/controller/robot/controller.go#L288)
+从RBAC记录与Go map重建权限，返回顺序可能变化；
+顺序变化不能冒充授权丢失，新增/减少权限、作用域、有效期及制品摘要变化仍必须拒绝。
+若`paths`在主链已到2.16后仅业务续验失败，`resume-paths`要求实际失败记录、原
+`main-216`检查点仍为本CPU的`2.15.5 → 2.16.0-ready`、数据目录和所有权未变，且
+两条直接路径尚未开始。它经产品幂等upgrade核验原备份后续验，不重新迁移、覆盖备份
+或修改phase；若已进入后续恢复/分叉边界，该入口拒绝，须保留现场诊断。
+
+`resume-direct-paths`只处理本轮已证明的ARM数据库兼容失败：原生2.14.6包为
+PG15.20，原官方2.16包为PG18.6；其`pg_upgrade`不能恢复新属性版本选项。
+[PostgreSQL官方提交](https://github.com/postgres/postgres/commit/245eb832f88631c986a2dadad2cbe94f57089fd6)
+明确说明该限制及跨版本回退风险。隔离备份副本保留了`pg_restore`首失败；修订只以
+已验收PG18.7/PG15.20基础层重建官方2.16数据库Dockerfile，另11个镜像ID必须不变。
+续跑前要求原路径确实失败在直接迁移调用、原产品恢复成功、备份与隔离树完整、
+新包SHA/provenance及无消费者旧tag回收均已核验；使用全新的`214-direct-216-pg187`
+检查点，原失败检查点、主链结果、原始producer与失败退出码保留。之后仅补直接路径、
+对应恢复和未执行的2.13直达2.15，不重跑停留版本闭环或AMD64。
+
+清理遵守[Docker镜像引用规则](https://docs.docker.com/reference/cli/docker/image/rm/)，
+以仓库tag或digest为镜像引用，不把Docker列表中的`<none>`拼成tag，也不强制
+删除共享镜像ID。仅删除本实例新建、没有端点且标签匹配的Compose网络；共享ARM
+运行时在准备阶段记录的既有网络保持原样。若归档外置后清理失败，`resume-cleanup`
+要求非零失败记录、源实例容器已移除、自有数据目录仍可识别，并重新核对外置归档的
+所有者、完整文件清单、大小和SHA256后，只继续余下清理，不重做归档或业务测试。
+
+下节仅解释历史运行入口与证据；其第三方包准备命令已退休，不用于当前新交付。
+
+### Harbor历史原生ARM补充入口
 
 原生ARM补充沿用 `harbor-control.sh`，仅 `v1366-harbor-arm-*` run ID 路由到固定
 ARM runner；历史AMD64 run仍保留原入口和原身份。当前控制机为192.168.47.130，
@@ -309,3 +443,4 @@ bash upgrade/lab/harbor-control.sh fetch v1366-harbor-arm-YYYYMMDDa
 业务账本及备份时，才可使用`cleanup-uninstalled RUN`回收本轮夹具。该入口保留父
 运行失败，清理重试各自归档helper、日志和退出状态，不能据清理通过补签产品成功。
 完成清理及收证后使用`archive RUN`归档控制目录，再以新的run ID开始。
+

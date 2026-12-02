@@ -1,12 +1,12 @@
-# Kubernetes 1.36 升级与 Harbor 2.16 运维手册
+# Kubernetes 1.36 升级与 Harbor 版本维护手册
 
 适用范围为 `v1.35.10 → v1.36.6`，以及本项目独立 Compose Harbor 向官方
-`v2.16.0` 的迁移。面向拥有集群配置、主机管理权限及维护窗口的实施人员。
+`v2.16.0` 的迁移及 `2.14.6`、`2.15.5` 停留维护。面向拥有集群配置、主机管理权限及维护窗口的实施人员。
 使用前先核对[交付组合](release.yaml)和[验收矩阵](test-matrix.yaml)：待验收路径
 不得用于客户生产，本文中的操作定义不代表这些路径已经验收或客户已经签收。
 
-当前产品发行 [v0.1.10](https://github.com/brinnatt/kubeauto/releases/tag/v0.1.10)
-包含已验收的 ARM 2.14.4 桥接实现。运行镜像为
+历史产品发行 [v0.1.10](https://github.com/brinnatt/kubeauto/releases/tag/v0.1.10)
+包含原验收的 ARM 2.14.4 桥接实现，不含本轮停留版本和官方源码桥接变更。该旧发行镜像为
 `hub.talkedu.cn/kubeauto/kubeauto:v0.1.10`，保留 `brinnatt/kubeauto:v0.1.10`
 和 `ghcr.io/brinnatt/kubeauto:v0.1.10` 回退。选择与控制机 CPU 对应的二进制，
 按发行文件校验 SHA256；精确源码、构建和三端双架构摘要见
@@ -142,48 +142,114 @@ ingress-nginx `1.15.1`，以独立业务后端验证了以下接口。此结果�
 
 ### 选择路径与准备恢复空间
 
-Harbor独立维护，不调用Kubernetes升级或重放全部中间件。项目使用单主机Compose，
-目标必须使用官方对应CPU的完整包：
+Harbor独立维护，不调用Kubernetes升级或重放全部中间件。默认目标仍为2.16.0；
+本轮另补2.14.6、2.15.5停留生产路径，其交付状态以[停留版本矩阵](harbor-maintenance-practice.yaml)
+为准，pending项不得用于生产。原GA与历史运行记录保留原身份。
+本节新增的停留目标选择参数要求产品`v0.1.11`；`v0.1.10`不包含这些参数。
+执行前先核对正式发行与实际`kubecli version`，源码验收通过不能代替新发行包发布。
 
-| 源 | 路径 | 限制 |
-| --- | --- | --- |
-| AMD64 2.13.0 | 原点完整备份 → 官方AMD64 2.14.6 → 官方AMD64 2.16.0 | 不允许2.13直接进入2.16 |
-| 第三方ARM64 2.13.0 | 原点完整备份 → IabSDocker ARM64 2.14.4 → 官方ARM64 2.16.0 | 同CPU原地迁移；第三方仅作过渡，原生补充验收状态见本跳矩阵；不能使用AMD64 2.14.6包 |
-| 干净AMD64或ARM64 | 官方对应架构2.16.0新建 | 目录必须无旧数据库、密钥、Registry及停止的安装 |
-
-ARM过渡包来自 [IabSDocker v2.14.4发行](https://github.com/IabSDocker/harbor/releases/tag/v2.14.4)，
-固定文件 `harbor-offline-installer-v2.14.4_arm64.tgz`，SHA256：
-
-```text
-524ab0439cdb421f3226c689c5d5799f9e4dda6dd3a26dbdf0cc2311690e0626
-```
-
-该包是第三方构建，不具有官方发行签名或上游逐架构认证。公开GitHub仓只提供分发
-资料，其指向的构建源码需要认证；当前核查不能证明全部源码与官方无差异。已核对
-包内12个镜像均为ARM64、固定版本及关键迁移脚本；这些结论不等于安全认证。
-过渡结束后运行官方2.16.0，不长期维护第三方2.14.4。若组织要求全部构建源码可审计，
-应停在选型阶段，不能将本路线写成满足该要求。
-
-项目分发镜像为 `hub.talkedu.cn/kubeauto/harbor-upgrade-bridge-arm64:v2.14.4-iabs.1`，
-Docker Hub回退为 `brinnatt/harbor-upgrade-bridge-arm64:v2.14.4-iabs.1`。双架构包装内
-都是同一个ARM安装包，不能在AMD64上运行它。在Harbor主机准备独立包目录
-`/srv/packages`，先确认目录可写、目标文件不存在且容器名`harbor-arm-bridge-package`
-未占用；每条命令非零立即停止，不继续复制或删除。然后提取：
+在具有发行版Ansible的控制机上，先选择原有、包含`[harbor]`主机组的集群配置目录。
+下面的`CLUSTER`是`clusters/`下的既有目录名，包与恢复目录则位于其管理的Harbor主机：
 
 ```bash
-docker pull hub.talkedu.cn/kubeauto/harbor-upgrade-bridge-arm64:v2.14.4-iabs.1
-docker create --name harbor-arm-bridge-package \
-  hub.talkedu.cn/kubeauto/harbor-upgrade-bridge-arm64:v2.14.4-iabs.1
-docker cp harbor-arm-bridge-package:/harbor/harbor-offline-installer-v2.14.4.tgz \
-  /srv/packages/harbor-offline-installer-v2.14.4.tgz
-docker rm harbor-arm-bridge-package
-printf '%s  %s\n' \
-  524ab0439cdb421f3226c689c5d5799f9e4dda6dd3a26dbdf0cc2311690e0626 \
-  /srv/packages/harbor-offline-installer-v2.14.4.tgz | sha256sum -c -
+export KUBEAUTO_BASE_PATH=/usr/local/kubeauto
+export CLUSTER=实际已有集群目录名
+test -f "$KUBEAUTO_BASE_PATH/clusters/$CLUSTER/config.yml"
+test -f "$KUBEAUTO_BASE_PATH/clusters/$CLUSTER/hosts"
+kubecli version
 ```
 
-提取只创建未运行的包装容器，最后仅删除该容器，不覆盖既有包或容器。SHA核对失败保留首因并
-重新核查来源，不继续迁移。AMD64保持官方2.14.6路线，不下载此ARM过渡包。
+核对原`config.yml`中的`HARBOR_PATH`、库存中的单一Harbor主机、实际运行版本和CPU。
+后续`--harbor`操作使用这份管理配置；维护窗口、CA路径和恢复点必须对应该实例。
+
+| 源（AMD64或ARM64） | 可选择目标与执行路径 | 生产边界 |
+| --- | --- | --- |
+| 2.13.0 | 2.14.6；2.15.5；或经2.14.6到2.16.0 | 到2.16必须先桥接；分别取服务端本架构包 |
+| 2.14.6 | 2.15.5或2.16.0 | 停留期间写入新数据后重新备份，再继续升级 |
+| 2.15.5 | 2.16.0 | 新停写恢复点必须包含停留期间数据、身份和策略 |
+| 干净主机 | 官方对应架构2.16.0新建 | 本轮未扩展2.14/2.15全新安装承诺 |
+
+2.14.6、2.15.5的AMD64内容来自官方离线发行；ARM64由本项目从**相同精确tag的
+官方源码**在原生ARM64 runner构建，不再下载IabSDocker 2.14.4。构建仅适配架构、
+Photon依赖及队列编译，不用2.16业务或schema代码替换目标版本。ARM载体包含
+`provenance.json`和`arm64-build.patch`，供核对官方commit、完整构建差异、包SHA256
+及12个运行镜像的架构。这是项目源码构建，不能标成上游官方二进制发行。历史第三方
+过渡包与原验收记录仅用于旧状态识别和恢复追溯，不再作为新交付依赖。
+
+2.14.6、2.15.5的本轮载体修订为`kubeauto.2`：仅将ARM64 Redis／Valkey的官方健康检查脚本权限
+修正为0755，验证默认非root用户启动队列并执行检查成功。其它11个运行镜像保持
+原image ID，复用原生编译结果；AMD64安装包字节不变。旧`kubeauto.1`保留追溯，
+不作为当前生产包。每次以完整tag、服务端CPU和下表SHA256共同选择制品。
+
+| 版本 | 中国路径的双架构载体 | 包内安装包路径 |
+| --- | --- | --- |
+| 2.14.6 | `hub.talkedu.cn/kubeauto/harbor-offline:v2.14.6-kubeauto.2` | `/harbor/harbor-offline-installer-v2.14.6.tgz` |
+| 2.15.5 | `hub.talkedu.cn/kubeauto/harbor-offline:v2.15.5-kubeauto.2` | `/harbor/harbor-offline-installer-v2.15.5.tgz` |
+| 2.16.0 | `hub.talkedu.cn/kubeauto/harbor-offline:v2.16.0-kubeauto.1` | `/harbor/harbor-offline-installer-v2.16.0.tgz` |
+
+**ARM64 升到2.16的数据库兼容修订。** 本轮2.14.6源码包使用PG15.20；
+原官方2.16 ARM包为PG18.6。PostgreSQL安全修复新增属性版本后，前者不能由后者
+直接迁移，错误为`unrecognized parameter "pg_attver"`。上表是**迁移专用**载体：
+2.16的`kubeauto.1`中AMD64仍是官方原包；ARM64仅将数据库基础层更新至已核验的
+PG18.7/PG15.20，入口、升级脚本及初始化SQL仍取2.16.0官方精确源码，其余11个镜像
+保持原ID。不要用原官方ARM包替换这个迁移包，也不要删除属性元数据或降低数据库版本。
+依据为[PostgreSQL官方兼容性说明](https://github.com/postgres/postgres/commit/245eb832f88631c986a2dadad2cbe94f57089fd6)。
+若已用旧ARM包遇到上述错误，保留失败检查点和日志，先按
+[整套恢复步骤](#原点备份同cpu迁移与恢复)使用该跳的原备份恢复2.14.6；确认原凭据、
+制品和业务可用后，核对下表修订包的SHA，再使用新的独立备份目录重新开始。
+不要重做或覆盖原失败备份，也不要在失败数据库上删字段选项、换旧数据库二进制续跑。
+本修订不改写旧2.16发行、新建入口或历史证据；新建章节继续保留其原官方发行身份。
+
+Docker Hub备用前缀为`brinnatt/`，同版本两端索引及架构摘要必须一致。
+在Harbor主机拉取时自动选择本CPU子镜像；在控制机代提取时，必须显式指定服务端
+平台。不能将控制机CPU当作Harbor服务端CPU。以下以2.14.6 ARM64为例；AMD64将
+`platform`改为`linux/amd64`，并使用下表对应SHA。先确认独立的
+`/srv/packages`可写，目标包和临时容器名均不存在；每步非零立即停止：
+
+```bash
+set -euo pipefail
+image=hub.talkedu.cn/kubeauto/harbor-offline:v2.14.6-kubeauto.2
+platform=linux/arm64
+test ! -e /srv/packages/harbor-offline-installer-v2.14.6.tgz
+docker pull --platform "$platform" "$image"
+docker create --platform "$platform" --name harbor-package-214 "$image"
+docker cp harbor-package-214:/harbor/harbor-offline-installer-v2.14.6.tgz \
+  /srv/packages/harbor-offline-installer-v2.14.6.tgz
+if [ "$platform" = linux/arm64 ]; then
+  test ! -e /srv/packages/harbor-v2.14.6-provenance.json
+  test ! -e /srv/packages/harbor-v2.14.6-build.patch
+  docker cp harbor-package-214:/harbor/provenance.json /srv/packages/harbor-v2.14.6-provenance.json
+  docker cp harbor-package-214:/harbor/arm64-build.patch /srv/packages/harbor-v2.14.6-build.patch
+fi
+docker rm harbor-package-214
+```
+
+只删除本次未运行的提取容器，不覆盖已有包。下面是完整安装包的SHA256；架构指
+Harbor服务端CPU，不是控制机CPU。两个ARM包已由固定源码构建成功，当前发布与
+业务验收仍须核对[停留版本矩阵](harbor-maintenance-practice.yaml)，不能仅凭此表用于生产。
+
+| 版本 | 服务端架构 | 安装包SHA256 |
+| --- | --- | --- |
+| 2.14.6 | AMD64 | `f3adaff30c4531c58f9d6ee8c5164f95f08582651c12b698b92be9e98df55cf6` |
+| 2.14.6 | ARM64 | `ff3788d72b8a764498d07cc494ced396c84e3093cbaa6337955192d3000a7af2` |
+| 2.15.5 | AMD64 | `18f9d4c47ad603743591e814b6c32136532ba7670132a94f4d9661f0fe46882c` |
+| 2.15.5 | ARM64 | `47c108dafdc834729071d75296330a78970239afd91c58b998dc7f6491bc3028` |
+| 2.16.0迁移包 | AMD64 | `643c137d8e829c857ef0ba45c46b5d6d8553077340bbd4929ded7e92808e77ff` |
+| 2.16.0迁移包 | ARM64 | `8b7e87e1c4926992eef1fb7745fb58e6b0fe462e1f982dfd91335a667f513fda` |
+
+例如，在ARM64 Harbor主机校验刚提取的2.14.6包：
+
+```bash
+printf '%s  %s\n' \
+  ff3788d72b8a764498d07cc494ced396c84e3093cbaa6337955192d3000a7af2 \
+  /srv/packages/harbor-offline-installer-v2.14.6.tgz | sha256sum -c -
+```
+
+必须输出该文件的`OK`并返回0；其他版本或CPU使用表中对应值，非零时停止。
+双端制品身份见[本轮制品输入](harbor-maintenance-inputs.json)。ARM示例在删除提取容器前
+一并保存了来源记录和完整补丁；据此核对官方commit和构建差异。SHA或CPU不符
+必须停步；校验和不能代替原生业务及恢复验收。2.16迁移包的ARM源码修订同样核对
+载体双端digest、包SHA及provenance，不能套用原官方包的签名bundle。
 
 官方最低资源2CPU/4GB/40GB，推荐4CPU/8GB/160GB。按实际数据再预留完整数据副本、
 原镜像archive、目标解包与失败隔离空间，不能把“40GB磁盘”理解成迁移总空间足够。
@@ -191,8 +257,8 @@ printf '%s  %s\n' \
 不使用Helm升级流程。外置数据库/Redis、对象存储、internal TLS或未知定制源会被
 当前本地恢复入口拒绝，不能去掉拒绝检查硬套该路径。
 
-在Harbor主机保存官方离线包，按[制品记录](artifact-pins.json)核对SHA256。
-2.16还提供Cosign keyless签名bundle，可用固定版本cosign检查官方发行身份：
+原官方离线发行身份保留在[制品记录](artifact-pins.json)。下例只核查原官方发行，
+不用于本轮ARM数据库修订包；2.16提供Cosign keyless签名bundle：
 
 ```bash
 cosign verify-blob \
@@ -202,7 +268,8 @@ cosign verify-blob \
   harbor-offline-installer-v2.16.0-amd64.tgz
 ```
 
-ARM64使用`arm64`文件名。预期`Verified OK`，签名验证失败或结果未知时不得放宽身份
+核查原官方ARM发行时使用`arm64`文件名；本轮ARM迁移包按上表来源与SHA核查。
+预期`Verified OK`，签名验证失败或结果未知时不得放宽身份
 匹配或关闭验证继续；核对官方bundle、包和可信根来源。此处定义官方校验方式，不
 把未取得的签名执行结果写成已通过。
 
@@ -211,6 +278,87 @@ ARM64使用`arm64`文件名。预期`Verified OK`，签名验证失败或结果�
 来源，不代表ARM64迁移已经运行。固定包SHA256与原始验证记录见
 [签名证据](evidence/harbor-official-signatures.json)。上面的Cosign命令是官方提供的
 同类验证入口，本记录没有将Python验证结果表述为Cosign执行结果。
+
+### 选择停留版本与继续升级
+
+需要停在2.14或2.15生产时，使用固定补丁2.14.6或2.15.5，不将minor支持外推到任意
+patch。`--harbor-target-version`只用于`--harbor upgrade`；省略时为2.16.0。
+`config.yml`中的`HARBOR_VER`控制setup安装版本；不能修改它再运行setup迁移既有
+数据。维护入口以主机真实`harbor.yml`和检查点为准，保留原密码、路径和证书。
+
+例如已有2.13实例要停在2.15.5，先准备本CPU的完整包、停止外部写任务，确认
+`/srv/harbor-recovery/pre-215`尚不存在，且已安排独立存储保护恢复资料。下面的CA路径
+须指向Harbor主机上验证原HTTPS证书的真实CA。先建立停写备份，成功后核对并异机
+保存该目录的完整SHA256清单与内容，再执行同一恢复点的升级：
+
+```bash
+export HARBOR_BACKUP=/srv/harbor-recovery/pre-215
+export HARBOR_CA=/etc/kubernetes/ssl/ca.pem
+kubecli upgrade "$CLUSTER" --harbor backup \
+  --harbor-backup-dir "$HARBOR_BACKUP" --harbor-ca-file "$HARBOR_CA"
+```
+
+出现`HARBOR_STOPPED_BACKUP_PASS`且恢复副本校验通过后，继续：
+
+```bash
+kubecli upgrade "$CLUSTER" --harbor upgrade \
+  --harbor-backup-dir "$HARBOR_BACKUP" \
+  --harbor-target-version v2.15.5 \
+  --harbor-target-package /srv/packages/harbor-offline-installer-v2.15.5.tgz
+```
+
+停在2.14.6时，分别替换版本、包与恢复目录。2.13到2.15走官方允许的直接迁移，
+2.13到2.16才额外提供2.14.6桥接包。未知patch、同版升级、降级及备份身份不符被拒绝。
+成功后重复**同一目标**请求仅核对健康，不能借此继续升级。开放写入前，复验原制品
+与新推送、两种CPU真实拉取、用户/机器人权限、配额和生命周期策略。
+
+后续从停留版本继续到2.16，必须再次停止写入，用新目录备份，包含停留期间新增的
+制品、身份和策略，再提交2.16目标包。旧2.13恢复点只能恢复旧时间点，不能保护停留
+期间的新写入。恢复使用对应的`--harbor restore`，是整套旧状态恢复，不是数据库降级。
+多次独立升级须保留每跳的恢复点，并从当前这一跳逐层恢复；较早检查点不拥有后来
+独立升级创建的容器。已标为restored的检查点用于核验原恢复结果，不可重置其phase
+或冒充新恢复请求。前次恢复隔离目录仍存在时入口会拒绝覆盖：先完成业务复验，
+核对归属后将其独立归档或按保留期回收，再开始新的恢复周期。
+
+2.14涉及PostgreSQL14到15；2.15涉及PostgreSQL15到18和Valkey队列。本项目在
+2.15/2.16开放入口及任务进程前重建数据库索引，避免仅刷新collation元数据而未处理
+已有索引。维护窗口按客户数据量、备份副本、数据库迁移和业务复验估算，实验室耗时
+不能直接用作客户停机上限。
+
+### 停留生产的验收与恢复判断
+
+本轮在Kubernetes v1.36.6上，对2.14.6、2.15.5分别完成AMD64和ARM64服务端的
+四组生产闭环及同版恢复。逐版本、逐CPU的正式证据对应
+[HMP-03～06](harbor-maintenance-practice.yaml)；两种CPU都是真实运行，
+不是只检查manifest中的平台标签。客户上线仍需在自己的域名、CA、账户、存储和
+业务数据上完成下面的检查。详细命令沿用[私有制品使用](#私有制品使用)及
+[日常运维](#日常运维)，不要只以容器健康作为开放流量的条件。
+
+| 检查任务 | 本轮验证的行为与客户应核对的结果 | 不符时的出口 |
+| --- | --- | --- |
+| 原数据与新增写入 | 原项目、用户、机器人及制品身份保持；新push成功，按digest冷拉后内容正确 | 停止开放写入，保存原恢复点和首失败；按当前跳整套恢复 |
+| 双架构使用 | 同tag索引包含两种CPU；AMD64与ARM64各自真实选择并运行对应内容 | 核对完整镜像名、索引及子manifest摘要，不能以重新打tag掩盖选包错误 |
+| Kubernetes业务 | v1.36.6节点冷拉成功，HTTP内容匹配；滚更后可按旧digest回退 | 先检查CA、域名和imagePullSecret，再判断Registry或内容故障；不关闭TLS验证 |
+| 权限与轮换 | 用户、CI及pull-only机器人按范围允许/拒绝；跨项目拒绝；轮换后旧secret失败、新secret成功 | 修正实际scope或secret分发后复验，不提升为管理员绕过 |
+| 生命周期 | 配额拒绝、不可变规则、保留策略、GC dry run及实际回收符合预期；保留制品仍可冷拉运行 | 暂停清理任务并核对共享引用与候选范围，不直接删除blob文件 |
+| 同版恢复 | 停留期间的新旧制品、身份和策略由同一停写点恢复；原凭据和真实客户端继续可用 | 保留目标隔离目录，核对恢复点完整性、CPU、机器与配置身份，不换旧二进制挂载新数据库 |
+
+迁移与继续升级的证据见[HMP-07、08](harbor-maintenance-practice.yaml)：
+
+| 路径 | 已接受的生产判断 |
+| --- | --- |
+| 2.13→2.14.6→2.15.5→2.16 | 每个停留版本的新旧制品、身份与策略受独立恢复点保护；继续升级后可核对原账本及停留期间内容 |
+| 2.13→2.15.5 | 两种服务端CPU均实际迁移并复验原账本；不要求客户无必要地停留在2.14 |
+| 2.14.6→2.16 | 两种CPU均核对停留数据、权限、策略、原生客户端和Kubernetes HTTP；ARM使用修订包，PG15.20→18.7实迁移及整套恢复均通过 |
+
+未变的主链应用行为保留原验收身份；ARM 2.16数据库层差异由原生迁移探针和真实
+2.14→2.16路径单独补证，不把历史主链记录冒充新包全程重跑。原失败、原点恢复、
+新检查点与续跑结果分别保留。客户遇到同类问题时，应先完整恢复，再核对修订包并
+新建恢复点；不能覆盖失败现场来追求同名命令重试。
+
+这些实测证明上述固定组合和场景，不是客户容量、性能或停机时长承诺。
+后续继续升级前，要把停留期间的新数据纳入新的独立恢复点；不能拿更早的2.13备份
+保护后来的写入。每跳操作、恢复点与恢复隔离目录应一起登记，按当前跳逐层恢复。
 
 ### 原点备份、同CPU迁移与恢复
 
@@ -227,8 +375,6 @@ export HARBOR_BACKUP=/srv/harbor-recovery/pre-216
 export HARBOR_CA=/etc/kubernetes/ssl/ca.pem
 export HARBOR_BRIDGE=/srv/packages/harbor-offline-installer-v2.14.6.tgz
 export HARBOR_TARGET=/srv/packages/harbor-offline-installer-v2.16.0.tgz
-# ARM64主机使用下一行替代上面的AMD64桥接包路径：
-# export HARBOR_BRIDGE=/srv/packages/harbor-offline-installer-v2.14.4.tgz
 kubecli upgrade "$CLUSTER" --harbor backup \
   --harbor-backup-dir "$HARBOR_BACKUP" --harbor-ca-file "$HARBOR_CA"
 ```
@@ -250,7 +396,7 @@ kubecli upgrade "$CLUSTER" --harbor upgrade \
   --harbor-target-package "$HARBOR_TARGET"
 ```
 
-产品以受管Harbor主机的真实CPU选择桥接：AMD64为2.14.6，ARM64为2.14.4，控制机CPU不参与该选择。
+两种CPU统一使用2.14.6桥接，但包内容必须匹配受管主机的真实CPU，控制机CPU不参与选择。
 包路径必须位于受管主机；错误CPU或包SHA在迁移前拒绝。产品按检查点完成桥接、schema/数据迁移、目标启动与健康确认。迁移失败先停止，
 保留恢复目录中的`receipt.json`、`commands.log`及`first-failure.json`。不要另做一次
 备份取代原点，也不要在已迁移数据库上启动旧服务。成功后仍在维护窗口内用原项目、
@@ -280,7 +426,7 @@ kubecli upgrade "$CLUSTER" --harbor restore --harbor-backup-dir "$HARBOR_BACKUP"
 
 对应[AMD64迁移证据](evidence/harbor-amd64-migration-qualification.json)与
 [原点恢复证据](evidence/harbor-amd64-restore-qualification.json)仅覆盖这些操作。
-本次原生ARM补充使用openEuler 22.03 LTS-SP4、4 KiB页、约14 GiB内存，
+历史原生ARM补充使用openEuler 22.03 LTS-SP4、4 KiB页、约14 GiB内存，
 Docker26.1.3及Compose2.27.0，保持同CPU、HTTPS原CA、内部数据库与本地文件存储，
 未启用Trivy、外置服务或internal TLS。实际结果如下：
 
@@ -293,9 +439,12 @@ Docker26.1.3及Compose2.27.0，保持同CPU、HTTPS原CA、内部数据库与本
 `sha256:c66d7e9e6c569189eeba110a0bac63b3ebc260da8ca9af8d8e874190af75b90d`，
 层文件SHA256为`517aef10289ebf4fbc9de74573596fc84f03d8d668d0d7075b8a5086dcfcd1a0`。
 这些是小型实验室账本的身份与内容判据，不是性能测试或客户数据保证。
-原生补充的完整状态见[矩阵UPG-12](test-matrix.yaml)；只在该项及最终项通过后交付此路线。
+原生补充的历史状态见[矩阵UPG-12](test-matrix.yaml)。上述第三方桥接仅解释旧验收身份，
+当前迁移使用前文的官方源码ARM包，并以[停留版本矩阵](harbor-maintenance-practice.yaml)为准。
 
-上述原验收只包含x86运行与ARM来源、签名和静态检查。本次追加的同CPU ARM迁移、恢复与新建由独立原生补充范围验收；跨CPU逻辑迁移仍没有项目实测。完整父项以本跳矩阵为准。
+上述两表分别保留原AMD64与历史ARM迁移验收身份。历史ARM桥接包不再作为新交付
+依赖；当前官方源码ARM桥接及停留生产路径须以本轮独立矩阵为准。跨CPU逻辑迁移
+仍没有项目实测，不能由两种CPU分别成功推定跨CPU迁移成功。
 
 ### 逻辑迁移与目标撤回
 
@@ -312,7 +461,7 @@ kubecli new "$HARBOR_TARGET_CLUSTER"
 [干净新建](#干净新建)中的Docker库存要求编辑**目标**配置和库存，但不执行该节的
 整段安装命令，也不覆盖源集群变量。目标仅执行`setup 01`和`setup 03`，
 **此时不执行`setup 11`创建新数据库**。目标不得有旧数据、停止容器或独立生成的
-同名证书。若选择本节的逻辑迁移接口，原第三方ARM64 2.13必须先导入AMD64桥接主机；同CPU原地升级应使用前节ARM 2.14.4路线，不需要逻辑中转。源为2.16时才可直接导入
+同名证书。若选择本节的逻辑迁移接口，原第三方ARM64 2.13必须先导入AMD64桥接主机；同CPU原地升级应使用前节ARM 2.14.6官方源码构建路线，不需要逻辑中转。源为2.16时才可直接导入
 官方2.16的对应CPU目标。本次原生实测CPU为x86，跨CPU没有项目实测。
 
 源完整备份成功后，在控制机导出：

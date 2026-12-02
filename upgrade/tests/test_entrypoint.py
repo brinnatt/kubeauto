@@ -16,10 +16,26 @@ SPEC.loader.exec_module(entrypoint)
 
 
 class EntryPointContracts(unittest.TestCase):
+    def test_harbor_stopping_target_binds_the_package_and_managed_module(self):
+        for version in ['v2.14.6','v2.15.5']:
+            manager=Mock();manager.clusters_dir=Path('/fixture/clusters')
+            manager._yaml_to_dict.return_value={'HARBOR_PATH':'/var/data'}
+            with patch.object(entrypoint,'_admit',side_effect=lambda runner,required,**kwargs:runner()):
+                entrypoint.run_harbor_operation(manager,'customer',operation='upgrade',
+                    backup_directory='/recovery/original',target_package='/input/exact.tgz',target_version=version)
+            variables=manager._run_playbook.call_args.kwargs['extra_vars']
+            self.assertEqual(variables['UPGRADE_HARBOR_TARGET'],version)
+            self.assertEqual(variables['UPGRADE_HARBOR_PACKAGES'],{version:'/input/exact.tgz'})
+        manager=Mock()
+        with self.assertRaises(ValueError):
+            entrypoint.run_harbor_operation(manager,'customer',operation='upgrade',
+                backup_directory='/recovery/original',target_package='/input/exact.tgz',target_version='v2.15.4')
+        manager._run_playbook.assert_not_called()
+
     def test_harbor_bridge_is_selected_on_managed_host_not_controller(self):
         manager=Mock();manager.clusters_dir=Path('/fixture/clusters')
         manager._yaml_to_dict.return_value={'HARBOR_PATH':'/var/data'}
-        with patch.object(entrypoint,'_admit',side_effect=lambda runner,required:runner()):
+        with patch.object(entrypoint,'_admit',side_effect=lambda runner,required,**kwargs:runner()):
             entrypoint.run_harbor_operation(manager,'customer',operation='upgrade',
                 backup_directory='/recovery/original',bridge_package='/input/bridge.tgz',
                 target_package='/input/target.tgz')
@@ -62,7 +78,7 @@ class EntryPointContracts(unittest.TestCase):
                 harbor_backup_dir='/recovery/original'))
             operation.assert_called_once_with(manager.return_value,'customer',operation='restore',
                 backup_directory='/recovery/original',ca_file=None,bridge_package=None,target_package=None,
-                transfer_directory=None)
+                transfer_directory=None,target_version='v2.16.0')
 
     def test_harbor_import_requires_an_explicit_transfer_and_cleanup_remains_independent(self):
         manager=Mock();manager.clusters_dir=Path('/fixture/clusters')

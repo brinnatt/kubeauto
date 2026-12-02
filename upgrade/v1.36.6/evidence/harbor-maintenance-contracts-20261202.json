@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-02"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "100 local contracts (one existing skip): stopping targets, supported routes, PG ordering, recovery, ownership and refusal; no live production claim",
+  "input_files": {
+    "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+    "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+    "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+    "upgrade/product/library/harbor_migration.py": "2cea419115a7981d2b3842ae7d06d6cc04d25770a866eed54e900f7196f40fd8",
+    "upgrade/validate.py": "3f82a096611d9882798ab5d907c307295dd5c7160ffd3bd2720cd49e1d2de587",
+    "upgrade/lab/harbor_maintenance.py": "8b4fb1e85644f2fcda0c84d49b626f84519ec79f7f6ccc92c186379d40f48754",
+    "upgrade/lab/harbor-maintenance.sh": "fd43fceca5bf64fd6dd10943dc8de8b478380af8335f175c6e7e9724b577763c",
+    "upgrade/lab/harbor_production.py": "2f0812cf80afa1ed17694ec11e01a6b3132ec99ed9b0cfac35be194cb17f358f",
+    "upgrade/tests/test_entrypoint.py": "7b092fc61697c0507e8a188d9df3602583c4f80a501ccfb59d35941a87d704ec",
+    "upgrade/tests/test_harbor_migration.py": "145d08a02b89617459c702233efd89dd105e52e378c1259ba5bb0b303a6012dc",
+    "upgrade/tests/test_harbor_maintenance.py": "dc9a8ee102aaad50884a65f7650ebf87080c8e9bc25e3e0c8094aa12c84fdb44",
+    "upgrade/tests/test_harbor_production.py": "c25b44b21c33c1ba032dd674490bb43693d9cb07c7338e5fe2cc003cc8ea9e4b",
+    "upgrade/tests/test_validate.py": "3c4234ea12ef640fd914f77363002bd27e5208994287199c29ddda488ae35277",
+    "upgrade/tests/test_launcher.py": "d84509e4448f10cb3a4028eb8e16a0a88e85981f835763fd6992a7b7e70f50a6"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/contracts-final.log",
+      "sha256": "4816120cb5b681ef123225224ad26e6f037955d3cbfb4fde65f31dd3b51c1846",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/contracts-final",
+      "marker": "HARBOR_MAINTENANCE_CONTRACTS_PASS",
+      "exit_marker": "HARBOR_MAINTENANCE_CONTRACTS_EXIT"
+    }
+  ]
+}

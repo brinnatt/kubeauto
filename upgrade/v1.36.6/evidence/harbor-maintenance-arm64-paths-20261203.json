@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-08"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "ARM native stopping-release migration scope: preserved actual main-chain app/schema/client verification under its original failed parent identity; new PG18.7/PG15.20 database layer proven by clean native probe and real214->216 upgrade, content/authorization/native clients/Kubernetes verification and original-point restore; remaining213->215 actual migration completed. No repeat of old GA or stopping production cases.",
+  "input_files": {
+    "common/constants.py": "edd39267becf6ae4817ae6ac4def055a20828d0c6843ce96186e9827acf21563",
+    "conf/config.yml": "0a9c205e7a3bb950db6935e07e0dab1ad4ffc6fe98e7bbe5221c3d3c07c4dc7a",
+    "controller/cluster/cli.py": "238b7845dec8b0d4a22cc038585839845694cee53a465dfa4f5be92b090f6429",
+    "playbooks/11.harbor.yml": "75bb47c2ef0c29e590da0b28344df691ca21a368f8499590ca00b05351c5964d",
+    "roles/harbor/tasks/main.yml": "61a9da72850e38e19fc3534e0061e06a94023929e52bdd0120486854eaa5df02",
+    "roles/harbor/templates/harbor-csr.json.j2": "d1d20c8a717ca73a8e517e7ecac226e87941e12b1add677621cc9679681ea9bf",
+    "roles/harbor/templates/harbor-v1.10.yml.j2": "01f907078709f0c555eeab125be0f92f41ed5d0ffc6c7efe55eb8882e3ea97ab",
+    "roles/harbor/templates/harbor-v2.10.yml.j2": "1b4e20dd3027f9cca16571ca6a52d0e22ecdc19a057d512f702d8ee31520e620",
+    "roles/harbor/templates/harbor-v2.11.yml.j2": "11bd0289cdd207b475780f62ef475c992048d57aa235a5b00239ba5b3b1be4bc",
+    "roles/harbor/templates/harbor-v2.12.yml.j2": "1af025f3085b48b8b35b05d167c99073606ee8e239cb7306b1fd390d62e6a64d",
+    "roles/harbor/templates/harbor-v2.13.yml.j2": "3c8b405264743417b9c6bb5625df671478c97db447adbfd64191a33d40988c41",
+    "roles/harbor/templates/harbor-v2.16.yml.j2": "e060c8ad2f94b1d609293aa3924d706c5846596a72d806c5424b96423fbdb6a8",
+    "roles/harbor/vars/main.yml": "eb194ec12e18332deaa53800cfd0cdd523f4440ae9b8fbc6d9e9fb0e306e2238",
+    "upgrade/lab/harbor-maintenance.sh": "791f15d0884424d8d1dcc0dda4f9cd3871aff731c27bffd95f0f2af9780db43c",
+    "upgrade/lab/harbor_fixture.py": "c315bcff7debf567e5d284305cee84eae566ef701fde7fa8cba56e403e6cdfab",
+    "upgrade/lab/harbor_maintenance.py": "227952257de91171e55473f72196a3c69c6e5a575c980ed29b871bddcaa22e97",
+    "upgrade/lab/harbor_production.py": "a5789a0503a3b9716a264cddc4ae156f5e334a2d9d5d86eef0bec6e08d52e48f",
+    "upgrade/product/entrypoint.py": "545466d39e96eae558782c25c968b92e5b024ac25d82f7e229f3e889e1922233",
+    "upgrade/product/harbor.yml": "2bcb5eb5437490cc484171036141bdeecd2a297e8b482fd97b13686621167609",
+    "upgrade/product/launcher.py": "cbda6ee44ddaa5987bdb0eecb4433e8c8cea37f69bf8d11a794de22fc1641c06",
+    "upgrade/product/library/harbor_migration.py": "24b7aa205a7b3773f5c265a7bf310c968e3960cc4ab5fe048654833ce2cbd655",
+    "upgrade/product/release_policy.py": "e5faa79e064e4ca2d289fbbd1afee64318403f5d5d677dd1c5ad5417ab5485d5",
+    "upgrade/tests/test_entrypoint.py": "7b092fc61697c0507e8a188d9df3602583c4f80a501ccfb59d35941a87d704ec",
+    "upgrade/tests/test_harbor_maintenance.py": "2251ca9cefd58c5d48b8655ffdc3c2142804f370313cd4339cbfed3b90836271",
+    "upgrade/tests/test_harbor_migration.py": "0287b29fc46e0c06b73373e28c0b878b5134300b85d02d0ebbfcee2dee28a2b2",
+    "upgrade/tests/test_harbor_production.py": "c25b44b21c33c1ba032dd674490bb43693d9cb07c7338e5fe2cc003cc8ea9e4b",
+    "upgrade/tests/test_launcher.py": "d84509e4448f10cb3a4028eb8e16a0a88e85981f835763fd6992a7b7e70f50a6",
+    "upgrade/tests/test_release_policy.py": "21a7284cd64b9b0b24bf6fccacbc5d50dfea8f377fc3913310d824059e26bae9",
+    "upgrade/tests/test_validate.py": "3c4234ea12ef640fd914f77363002bd27e5208994287199c29ddda488ae35277",
+    "upgrade/v1.36.6/harbor-maintenance-inputs.json": "32bc42369ed533f3decad199f99dfa35b26789af348ef0f2bd1b3a3e467179bf",
+    "upgrade/validate.py": "3f82a096611d9882798ab5d907c307295dd5c7160ffd3bd2720cd49e1d2de587"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/paths-20261203-061755-140687.log",
+      "sha256": "a79c347c3a8b3393dd7bcbabd2efc54f02f5958989ab6c78e1bcc790fbf7a1ad",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/paths-20261203-061755-140687",
+      "marker": "HARBOR_MAINTENANCE_PATHS_PASS",
+      "exit_marker": "HARBOR_PRODUCTION_EXIT"
+    }
+  ],
+  "result_records": {
+    "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/paths.json": {
+      "sha256": "0ffd28e6d235219f073c3592bbc7e64be88683f1dd50f08ac8296cf5323d3597",
+      "stage": "paths"
+    }
+  },
+  "server_architecture": "arm64",
+  "run_id": "hmp-20261202a",
+  "resumed_execution_history": {
+    "original_failed_parent": {
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/paths-20261203-051117-135569",
+      "exit": 1,
+      "producer_sha256": "6c03a8bfb05529d1b9307939e754b6549f476defd99d0f19bd3d0751bcd78ada",
+      "log_sha256": "712bcbd618c4e19dbb20d66a4ab4258cb1c9b90a62c5be3850cc4c55c42da38f"
+    },
+    "main_chain_reuse": "Main app/schema and clients unchanged; new DB uses the accepted 2.15 PG18.7 base. The direct path below exercises the changed PG15-to-18 migration and 2.16 schema/content/authorization.",
+    "source_recovery": {
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/direct-pg-source-recovery",
+      "log_sha256": "c30a6f4793a553815d9e1e028e71238ee89cc7c8b510fdfd5fb25d4a642df8ee"
+    },
+    "official_cause_path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/postgresql-attribute-versioning-official.json",
+    "official_cause_sha256": "425f2cf0441bfcf9981bbe44c6c959c9d1d69afcd35ac71e08768f92b13d67ca",
+    "new_checkpoint": "214-direct-216-pg187",
+    "original_checkpoint_retained": "214-direct-216",
+    "new_installer_admission": {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/hmp-20261202a/arm64/pg187-package-admission.json",
+      "sha256": "d59ebe22d2b520e3aca9a1f3f7668c3a43a3fd2f3521f2e60a18c6ac638f4e6d"
+    }
+  }
+}
