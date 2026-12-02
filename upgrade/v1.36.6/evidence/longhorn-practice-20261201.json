@@ -613,6 +613,18 @@
           {
             "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/maintenance-v2.json",
             "sha256": "e8154f413a9900f6d0abd7b43a2adad2e7f29242bcabf5a0920b976aab0f3d0e"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.146.json",
+            "sha256": "70d2ed818c2ad6dab49357e53e08757057cffbfd5ad0ed99b9be175b573abc9e"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.147.json",
+            "sha256": "791a2cacf952444c6c0bbe7cb11a78634ad3c42cf7b8b821329df8e83b7c3ac7"
+          },
+          {
+            "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/engines/v2/attempts/maintenance-1796171682788673944/multipath-readback-192.168.47.148.json",
+            "sha256": "8712e0817eb9d91f4e84da843437ec779f4bfd1ab793d2a547820a6232e1f4d9"
           }
         ]
       },
@@ -960,16 +972,26 @@
   "documentation": {
     "document": {
       "path": "docs/storage/longhorn/longhorn-example.md",
-      "sha256": "d2b4c37b11b22b9f0c5815a6f4e9da896eba32043b053229f10ae6377dc64b45"
+      "sha256": "900ea83fa3134b7cc95247135fb9f51e982edd67b0d2df1f8f6e4e68906ea90d"
     },
     "author_boundary": "Author content and reader-path review; no independent reviewer/customer signature claimed.",
     "author_content_reader_review": {
       "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/example-review/content-reader-path.json",
-      "sha256": "ec1284ac06c71877dfa80db2f2961afb88d849b3ed3353a043f04d4701a00417"
+      "sha256": "8ddebc3b7f0fc920a6644572446a513be43cd0996679750346296590f86e79c3"
     },
+    "render_supplement": {
+      "path": "tests/evidence/documentation-mermaid-longhorn-example-20261202.json",
+      "sha256": "a3aaffa0b6cc50aabe28c2a588cad2436cd474425bf4ca32e3f5a53cf62b0857"
+    },
+    "shared_gate": {
+      "path": "tests/unit/test_documentation_contract.py",
+      "sha256": "77d3aa439f38aa6186f02b5e535bf01864491378cda595da6f1adb3a692b22b2"
+    },
+    "content_review_status": "pass",
+    "final_text_boundary": "Final text/result/format review and rendering followed accepted scoped cleanup; no new product operation or changed acceptance claims. Original final receipts keep their original document identity.",
     "verification_receipt": {
       "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/longhorn-example-check.json",
-      "sha256": "7632ef04d2818437918a617957e4a028677cb17e93ffb43d266d20819ba75033"
+      "sha256": "3d9f35d538c61c2249ef7f8e6c270adbbf853163834bb0a31c0a3e64f22258d1"
     },
     "reused_reading_inventory": {
       "path": "tests/evidence/longhorn-documentation-current-content-review-20261024.json",
@@ -977,7 +999,7 @@
     },
     "static_and_render": {
       "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/example-review/static-and-render.json",
-      "sha256": "38e33f2cb8201b6eae80c92470ad7e58afe5a9acb8551a8a31ae6c92e37d7302"
+      "sha256": "463da6708e984e0f365ec6f54bb081bb569d601ed1a570084ec3f42050696274"
     }
   },
   "cleanup": {
@@ -1041,5 +1063,25 @@
       "sha256": "ccb7d5ac18647ad9b856c245bdace3d9c298a1cf647ae7804cb69d6fa0c704e3"
     }
   },
-  "preparation_boundary": "Historical failed shared prepare is retained with its original topology; current admission uses root v1install for V1 and engine v2 prepare for the independent V2 cluster. V2 prepare accepted after owner reboot and scoped continuation; historical failed attempts retain their original identities."
+  "preparation_boundary": "Historical failed shared prepare is retained with its original topology; current admission uses root v1install for V1 and engine v2 prepare for the independent V2 cluster. V2 prepare accepted after owner reboot and scoped continuation; historical failed attempts retain their original identities.",
+  "final_scoped_contracts": {
+    "tests": 59,
+    "rc": 0,
+    "evidence": {
+      ".log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/final-scoped-contracts.log",
+        "sha256": "7d4d0a17ae8e96a4f36932f83afa51489727eaab7ec0166f0943bdaf4143bda1"
+      },
+      ".exit": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/final-scoped-contracts.exit",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      ".finalized": {
+        "path": "/home/brinnatt/.local/share/kubeauto/longhorn-evidence/longhorn-v1366-20261201a/final-scoped-contracts.finalized",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      }
+    },
+    "scope": "30 target-runner + 2 Python compatibility + 6 Longhorn documentation + 12 middleware documentation + 9 general documentation contracts; separately compare both Longhorn diagram sources to actual browser render receipts.",
+    "unchanged_baseline_exclusion": "The global all-document Mermaid equality still lacks the pre-existing Ceph example. Ceph document, frozen global render report and exact-directory test are byte-identical to task base 900f0a4. Ceph inventory count and Ceph render index are not changed or signed by this Longhorn task."
+  }
 }
