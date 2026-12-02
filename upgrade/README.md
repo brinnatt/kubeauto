@@ -16,6 +16,11 @@
 [ARM 补充记录](v1.36.6/evidence/harbor-arm64-supplement.json)，不扩展其它组件回归。
 后续 minor 不因候选路线已列出而自动执行，客户生产签收独立于项目验收。
 
+Harbor 2.16.0 的生产使用增量单独登记在[四组专项矩阵](v1.36.6/harbor-production-practice.yaml)
+和[证据摘要](v1.36.6/evidence/harbor-production-practice-20261202.json)：私有镜像进入 Kubernetes、
+原生双架构选择、机器人权限与轮换、配额及制品生命周期。它补充生产使用证据，保留原 GA
+和升级矩阵的运行身份；专项状态与限定清理按矩阵内的固定入口核验。
+
 后续维护源码以 [1.36.6 维护基线](v1.36.6/maintenance-baseline.yaml) 为准：
 六仓已将适用的 dev 增量合入正式版本并对齐，记录固定六仓提交和复用证据。
 下一跳从该已接受组合出发；既有发布仍保持原 tag 与源码身份，新增工具功能
