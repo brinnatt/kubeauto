@@ -5,15 +5,17 @@
 使用前先核对[交付组合](release.yaml)和[验收矩阵](test-matrix.yaml)：待验收路径
 不得用于客户生产，本文中的操作定义不代表这些路径已经验收或客户已经签收。
 
-历史产品发行 [v0.1.10](https://github.com/brinnatt/kubeauto/releases/tag/v0.1.10)
-包含原验收的 ARM 2.14.4 桥接实现，不含本轮停留版本和官方源码桥接变更。该旧发行镜像为
-`hub.talkedu.cn/kubeauto/kubeauto:v0.1.10`，保留 `brinnatt/kubeauto:v0.1.10`
-和 `ghcr.io/brinnatt/kubeauto:v0.1.10` 回退。选择与控制机 CPU 对应的二进制，
-按发行文件校验 SHA256；精确源码、构建和三端双架构摘要见
-[当前发布记录](evidence/product-arm-publication.json)。原
-[v0.1.9 发布记录](evidence/product-publication.json)保留历史范围，该旧发行不含新增 ARM 桥接。
-本次原生 ARM 已完成迁移、原点恢复、干净新建与幂等验收；镜像和二进制发布成功
-仍不能替代客户现场的源状态、恢复点及维护窗口检查。
+当前产品发行 [v0.1.11](https://github.com/brinnatt/kubeauto/releases/tag/v0.1.11)
+包含本轮已验收的停留版本选择与官方源码桥接。运行镜像优先使用
+`hub.talkedu.cn/kubeauto/kubeauto:v0.1.11`，保留 `brinnatt/kubeauto:v0.1.11`
+和 `ghcr.io/brinnatt/kubeauto:v0.1.11` 回退。选择与控制机 CPU 对应的二进制并核对
+发行 SHA256；双架构二进制、原生命令入口和三端镜像 manifest 已实际核验，精确
+源码、构建与摘要见[当前发布记录](evidence/harbor-maintenance-product-publication-20261203.json)。
+
+原 [v0.1.10 发布记录](evidence/product-arm-publication.json)保留历史 ARM 2.14.4
+桥接身份，不包含本轮停留版本与官方源码桥接；[v0.1.9 发布记录](evidence/product-publication.json)
+仍保留其原始范围。原 ARM 干净新建及幂等验收继续复用原身份，本轮不重测该路径。
+版本和发行验收不能代替客户现场的源状态、恢复点及维护窗口检查。
 
 任务导航：[准备Kubernetes升级](#准备kubernetes升级) · [执行与续跑](#执行与续跑)
 · [Harbor](#harbor) · [私有制品使用](#私有制品使用) · [日常运维](#日常运维)
@@ -146,7 +148,7 @@ Harbor独立维护，不调用Kubernetes升级或重放全部中间件。默认�
 本轮另补2.14.6、2.15.5停留生产路径，其交付状态以[停留版本矩阵](harbor-maintenance-practice.yaml)
 为准，pending项不得用于生产。原GA与历史运行记录保留原身份。
 本节新增的停留目标选择参数要求产品`v0.1.11`；`v0.1.10`不包含这些参数。
-执行前先核对正式发行与实际`kubecli version`，源码验收通过不能代替新发行包发布。
+`v0.1.11`已正式发行；执行前仍须核对下载文件SHA256与实际`kubecli version`，避免误用旧包。
 
 在具有发行版Ansible的控制机上，先选择原有、包含`[harbor]`主机组的集群配置目录。
 下面的`CLUSTER`是`clusters/`下的既有目录名，包与恢复目录则位于其管理的Harbor主机：

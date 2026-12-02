@@ -99,12 +99,12 @@ cases:
 - id: HMP-09
   group: documentation
   status: pass
-  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-documents-20261203.json
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-documents-release-20261203.json
   desc: 停留版本、官方源码制品、升级恢复客户文档
 - id: HMP-10
   group: final
   status: pass
-  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-final-20261203.json
+  evidence: upgrade/v1.36.6/evidence/harbor-maintenance-final-release-20261203.json
   desc: 本次范围证据聚合与清理复验
 meta:
   kind: harbor-maintenance

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "case_ids": [
+    "HMP-09"
+  ],
+  "target": {
+    "kubernetes": "v1.36.6",
+    "harbor": [
+      "v2.14.6",
+      "v2.15.5"
+    ]
+  },
+  "claim": "Authored reader-path review and static/render acceptance for the bounded stopping-production, official-source supply chain, exact migration/restore and ARM database compatibility correction; no external reader acceptance or customer signoff claimed.",
+  "input_files": {
+    "upgrade/AGENTS.md": "ea7796219219cef583fa285743c3187ee012d5ac1f284adb7802b228bf3cec03",
+    "upgrade/README.md": "4a32ed192a622bda64e65cee92465d78d7502e0d2145d712399a1ffcb079f03b",
+    "upgrade/v1.36.6/operations-manual.md": "205936e6a6fbbff8dd9ef45a3a2c48f5f96d484b4acd84d18eb362776713a24a",
+    "upgrade/v1.36.6/technical-whitepaper.md": "fa787402e737e413a00e00a300eb7167dbe2ad3d9288792618ef09acb19dc007",
+    "upgrade/v1.36.6/development-manual.md": "a7b76630ca4b50ef056be70d664fd397670630b90f48984d7fa359e9bba8a0a2",
+    "upgrade/v1.36.6/research.yaml": "ecc2b3334f22c498243fde30d9e201b3c7c9df82b6db3a23c8232fb2e0f13b1f",
+    "upgrade/v1.36.6/evidence/harbor-maintenance-product-publication-20261203.json": "7fdd37e3a38ea7431396aeee494dc12854fbb5aee16e59d3a3ac00d616b20206"
+  },
+  "raw_records": [
+    {
+      "kind": "durable",
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/documents-release.log",
+      "sha256": "250b1b0e7b8c55da279f75311dad880f7dc0a859cf966d1b7ede38d96656be01",
+      "prefix": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/documents-release",
+      "marker": "HARBOR_MAINTENANCE_DOCUMENT_PASS",
+      "exit_marker": "HARBOR_MAINTENANCE_DOCUMENT_EXIT"
+    }
+  ],
+  "result_record": {
+    "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/publication-document-review/final-acceptance.json",
+    "sha256": "a8dae67985c6dde1a4d0a2b8839908aaa9b756d29af581e13fc3a0899a219332"
+  }
+}

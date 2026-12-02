@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "accepted": true,
+  "product_version": "v0.1.11",
+  "kubernetes": "v1.36.6",
+  "source_sha": "b661e6156e5fb5262c8d31e7ae6a67fcf117e727",
+  "claim": "Approved Harbor stopping-release maintenance delivered as a new product revision; prior full GA and history retained. No unrelated component regression or artifact rebuild.",
+  "binary_release": {
+    "run_id": 46988718400,
+    "run_url": "https://github.com/brinnatt/kubeauto/actions/runs/46988718400",
+    "release_url": "https://github.com/brinnatt/kubeauto/releases/tag/v0.1.11",
+    "conclusion": "success",
+    "scope": "kubecli-only",
+    "native_verification": {
+      "amd64": {
+        "tar_sha256": "9f3e27537de62fe746ae7ec23c386b4c952c1f565af1c940c334b146ba37f173",
+        "elf_sha256": "8071944816082cc8790457f42dcad2f9cad78df987fba86a28ee0982c2280e0c",
+        "elf_machine": 62,
+        "size": 35480872,
+        "native_entrypoints": {
+          "version": {
+            "rc": 0,
+            "sha256": "5bc3b97b647acb7a0cd84b3ac811fa3e73c52e5f2d02d8ddd30374d1fd0c7f2b"
+          },
+          "upgrade_help": {
+            "rc": 0,
+            "sha256": "10ab75cf6502d972fd7a334567d2d856291a33c8b4e6a6480d774b041b77ad26"
+          }
+        }
+      },
+      "arm64": {
+        "tar_sha256": "510af018a9f55704528dcef63b10fa5b3f5e6be284a265daa72eeb331f6d7283",
+        "elf_sha256": "f6709f46a5752dd5d95c47cab9bce0ea141828e75960de9161fadb00539ad4c4",
+        "elf_machine": 183,
+        "size": 34766848,
+        "native_entrypoints": {
+          "version": {
+            "rc": 0,
+            "sha256": "5bc3b97b647acb7a0cd84b3ac811fa3e73c52e5f2d02d8ddd30374d1fd0c7f2b"
+          },
+          "upgrade_help": {
+            "rc": 0,
+            "sha256": "93eb198e8b01c11c0c7eef69eaff1a59a2fd6ce89c0ce459c1c2352dcc41c5bd"
+          }
+        }
+      },
+      "scope": "Published checksum and ELF identities; AMD64 local and native ARM64 version/upgrade --help only; temporary roots removed; no cluster or daemon mutation."
+    }
+  },
+  "product_image": {
+    "run_id": 46989470150,
+    "run_url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/46989470150",
+    "source_sha": "caea8ce287a352134df4b6c411a4a822687abcbb",
+    "conclusion": "success",
+    "mode": "selected",
+    "images": [
+      "brinnatt/kubeauto:v0.1.11"
+    ],
+    "image_count": 1,
+    "durable_job_rc": 0,
+    "durable_release_rc": 0,
+    "failure_markers": 0,
+    "input_digest": "sha256:b23309d2193ea81801957bffd52d807e519423401c94ebb0bf94fe94f9d56728",
+    "action": "build",
+    "source_archive": {
+      "source_tag": "v0.1.11",
+      "source_sha": "b661e6156e5fb5262c8d31e7ae6a67fcf117e727",
+      "archive_sha256": "6ac0f1276009693424cb9a5e59549a988ba22c321c4858ec23631a722a329a63"
+    },
+    "registry_references": [
+      "hub.talkedu.cn/kubeauto/kubeauto:v0.1.11",
+      "docker.io/brinnatt/kubeauto:v0.1.11",
+      "ghcr.io/brinnatt/kubeauto:v0.1.11"
+    ],
+    "identity": {
+      "digest": "sha256:9f19a10b6ba3356afe84e732be433d7b4ac5ae9c6a0c90a9f3831c2dd654759c",
+      "platforms": {
+        "linux/amd64": "sha256:e24ab26da6863acde6badc293dfc2fbf62da4912d8c528491265bcbf876a2a17",
+        "linux/arm64": "sha256:0d02f8b771257e3f680054b1e7b16bd42d5212859eb2549b1fa7e9d9c4abd914"
+      }
+    },
+    "verification": "Generic publisher reread and compared all three registries and both native manifests after the selected build."
+  },
+  "six_repository_sources": {
+    "kubeauto": {
+      "version_branch": "v1.36.6",
+      "sha": "b661e6156e5fb5262c8d31e7ae6a67fcf117e727"
+    },
+    "kubeauto-dockerfile": {
+      "version_branch": "v1.36.6",
+      "sha": "caea8ce287a352134df4b6c411a4a822687abcbb"
+    },
+    "kubeauto-k8s-bin-dockerfile": {
+      "version_branch": "v1.36.6",
+      "sha": "2db7849588470745ff739c230740a77cb250b3a7"
+    },
+    "kubeauto-ext-bin-dockerfile": {
+      "version_branch": "v1.36.6",
+      "sha": "57658b3668b47ea56566dd52aaa2cce9cbef476e"
+    },
+    "kubeauto-ext-bin-sp1-dockerfile": {
+      "version_branch": "v1.36.6",
+      "sha": "ad88cb0ab914181b167f34e79b30e1bbf648e556"
+    },
+    "kubeauto-ext-images-dockerfile": {
+      "version_branch": "v1.36.6",
+      "sha": "e1edaf812c09908d0ac04c50675868c5524be868"
+    }
+  },
+  "source_acceptance": {
+    "source_tag": "v0.1.11",
+    "source_sha": "b661e6156e5fb5262c8d31e7ae6a67fcf117e727",
+    "matrix": "upgrade/v1.36.6/harbor-maintenance-practice.yaml",
+    "sha256_at_source_freeze": "b87fcc45dc59356617fb9c3f413e4d2deaa66328ce691e725d70dfb11009faf1",
+    "accepted_ids": [
+      "HMP-01",
+      "HMP-02",
+      "HMP-03",
+      "HMP-04",
+      "HMP-05",
+      "HMP-06",
+      "HMP-07",
+      "HMP-08",
+      "HMP-09",
+      "HMP-10"
+    ],
+    "scope": "2.14.6 and2.15.5 stopping-production/restore on both CPUs and three migration routes; 2.16ARM database-only compatibility correction; unchanged original GA reused under its own run identity"
+  },
+  "references": [
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/binary-verification.json",
+      "sha256": "4ef1c45a623d8c32e69e55cbd8a95386dd12c755537a752f8605e2d6aa08e837"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/glibc-verification.json",
+      "sha256": "0ee00f107b5e56c805f011d45ee9c8bc857a9a985bbe4f8ac4dcbfb813c35579"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/evidence/job.rc",
+      "sha256": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/evidence/job.status",
+      "sha256": "81b2bd4ea98c8db66554fbc8d7637a1a69a130f331feb732b75caab4c4868fd5"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/evidence/release.log",
+      "sha256": "b203fc21adac23dc2da76b26a91980fec4187ebe04edb3d0d402c4d7554419cb"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/evidence/release.rc",
+      "sha256": "93ff7811a209e2a8479230bbb9b6bc19f7f311d3af383ec350c1db2a7e7d5494"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/upgrade/output/0/source.json",
+      "sha256": "a50da6bd9792370aa2581a6cc8609cef79196c822144655c6bcfbabe0946c1ff"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact/upgrade/output/plan.json",
+      "sha256": "1b63bab2bcc8a40ac6eec02178f845a2ccd9ec8373d922461052936e964ecb8f"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifact.zip",
+      "sha256": "84524832ed7ad3dcc3a7f0b070f17a0f23fb56904397e508274a0817aa8bb5d5"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-artifacts.json",
+      "sha256": "a063ebf6d74df5461bfb19c0e228fb684ec580658881caca8145f04873f8e32c"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-jobs.json",
+      "sha256": "fc3301d9a63b2ee268ba046705aa1d314c2871d6c57f3f861aaffcd8073e3339"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/image-run.json",
+      "sha256": "772421caefe6dcc460a7e09b93167005f60fe271cb46fb6d9c91c61db0fa07c0"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/product-v011/release.json",
+      "sha256": "d346981aef7b5e8233469604c77e66a7b9a9b3ff77afab85b44ee4bace9f336a"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/v011-jobs.json",
+      "sha256": "631468a2d9f5447cf97e07bb3b5387f1a4bec0bbdf67409b8751fc53c89b34be"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/v011-native.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/v011-native.finalized",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/v011-native.log",
+      "sha256": "e89cac099db21d3a5abf687ca659f7d1a0f93296b67b54610b898b8d46b22e23"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/harbor-maintenance-practice/qualification/v011-run.json",
+      "sha256": "1d30cbfb6c4de5629ae92aceea821ec7612d7b32c44110b7169d7e3f51858a59"
+    }
+  ],
+  "customer_signoff": false,
+  "external_reader_acceptance": false
+}
