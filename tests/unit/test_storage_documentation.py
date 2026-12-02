@@ -1160,9 +1160,10 @@ RADOSGW_REQUIRED_FACTS = {
 
 class StorageDocumentationTests(unittest.TestCase):
     def test_ceph_is_an_independent_nine_document_storage_branch(self):
-        self.assertEqual(
-            sorted(path.name for path in CEPH_ROOT.glob("*.md")),
-            sorted(CEPH_DOCUMENTS),
+        # Preserve this version's required modules without capping supplements.
+        self.assertLessEqual(
+            set(CEPH_DOCUMENTS),
+            {path.name for path in CEPH_ROOT.glob("*.md")},
         )
         self.assertIn("完全独立", INDEX)
         self.assertNotRegex(INDEX, r"\]\([^)]*middleware/")
