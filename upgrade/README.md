@@ -10,7 +10,9 @@
 最近完成的升级验收为 `v1.35.10 → v1.36.6`，Harbor 已按官方支持路径升至
 `v2.16.0`，使用官方 AMD64/ARM64 制品。进入 [固定组合](v1.36.6/release.yaml)、
 [验收范围](v1.36.6/acceptance-plan.yaml)、[矩阵](v1.36.6/test-matrix.yaml) 与
-[正式产品发布证据](v1.36.6/evidence/product-arm-publication.json)核对当前状态和制品身份。
+[正式产品发布证据](v1.36.6/evidence/harbor-maintenance-product-publication-20261203.json)核对当前状态和制品身份。
+当前产品修订为 `v0.1.11`；原 [v0.1.10 发布记录](v1.36.6/evidence/product-arm-publication.json)
+保留其原 ARM 桥接、发行和验收身份。
 原运行验收使用x86；随后原生ARM64历史补充曾使用IabSDocker 2.14.4过渡，
 最终为官方2.16.0。该次已完成验收，保留历史身份，见
 [ARM 补充记录](v1.36.6/evidence/harbor-arm64-supplement.json)，不扩展其它组件回归。
@@ -29,7 +31,8 @@ Harbor2.14.6、2.15.5的停留生产增量见[独立矩阵](v1.36.6/harbor-maint
 后续维护源码以 [1.36.6 维护基线](v1.36.6/maintenance-baseline.yaml) 为准：
 六仓已将适用的 dev 增量合入正式版本并对齐，记录固定六仓提交和复用证据。
 下一跳从该已接受组合出发；既有发布仍保持原 tag 与源码身份，新增工具功能
-不因分支合并而自动进入旧镜像。本次未启动下一 minor 或新制品发布。
+不因分支合并而自动进入旧镜像。本轮 Harbor 维护另以 `v0.1.11` 记录六仓源码、
+双架构二进制和唯一产品运行镜像的实际发布，不改签上述历史冻结，不启动下一 minor。
 
 本跳客户文档入口：[升级与Harbor运维手册](v1.36.6/operations-manual.md)、
 [技术白皮书](v1.36.6/technical-whitepaper.md)、

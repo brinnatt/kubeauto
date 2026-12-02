@@ -443,4 +443,3 @@ bash upgrade/lab/harbor-control.sh fetch v1366-harbor-arm-YYYYMMDDa
 业务账本及备份时，才可使用`cleanup-uninstalled RUN`回收本轮夹具。该入口保留父
 运行失败，清理重试各自归档helper、日志和退出状态，不能据清理通过补签产品成功。
 完成清理及收证后使用`archive RUN`归档控制目录，再以新的run ID开始。
-
