@@ -336,7 +336,7 @@ timeout() { shift 3; "$@"; }
     def test_starcli_live_fixture_keeps_product_entrypoint_and_negative_cleanup(self):
         fixture = (ROOT / "tests/helpers/starcli-live-regression.sh").read_text(encoding="utf-8")
         self.assertIn('STARCLI_ARCHIVE_SHA256', fixture)
-        self.assertIn('run python3 - "$ARCHIVE" "$ROOT"', fixture)
+        self.assertIn('run "$PY_FIXTURE" - "$ARCHIVE" "$ROOT"', fixture)
         self.assertIn("import tarfile", fixture)
         self.assertIn("os.path.commonpath((destination, target)) != destination", fixture)
         self.assertIn("absolute archive link has no sibling target", fixture)
@@ -365,7 +365,7 @@ timeout() { shift 3; "$@"; }
         fixture = (ROOT / "tests/helpers/starcli-live-regression.sh").read_text(
             encoding="utf-8"
         )
-        marker = 'run python3 - "$ARCHIVE" "$ROOT" <<\'PY\'\n'
+        marker = 'run "$PY_FIXTURE" - "$ARCHIVE" "$ROOT" <<\'PY\'\n'
         start = fixture.index(marker) + len(marker)
         extractor = fixture[start:fixture.index("\nPY\n", start)]
 

@@ -53,6 +53,83 @@ KubePublishCli --config publish.json --local-runtime docker \
 
 > CRL 生成失败或中断时，CA 可能已经记录吊销，但服务端仍使用原 CRL。重试同一 `revoke` 命令，工具会核验 CA 记录及归档证书的 CN、serial 后继续生成 CRL；归档身份不一致则拒绝。不要继续分发此用户的配置，也不要把 CA 的 `R` 状态单独当作服务端已拒绝连接的证明。
 
+## StarCli：FE 日志容量与审计留存
+
+本节适用于 StarCli 二进制部署入口；Compose 和 StarMigrtCli 分别按各自手册使用。日志参数依据 StarRocks 3.5.12、3.5.14 的官方源码核对；实际运行验证的版本和边界见交付证据，不据此推定所有旧版本都适用。日志机制见[白皮书 9.4.2](starrocks/starrocks_mechanism.md#942-日志轮转策略)。
+
+### 新部署先确定路径和留存
+
+`fe.audit.log` 记录接收 SQL 的 FE 上的查询审计。大批量 `INSERT VALUES` 会把 VALUES 随完整 SQL 写入 `Stmt`，单条语句可以占数 MiB；三台 FE 的增长量可能相差很大。先按日志类别确定来源，再规划空间。降低普通运行日志级别不能解决这一类审计增长。
+
+StarCli 对新安装推荐 `audit_log_enable_compress=true`、`audit_log_delete_age=7d`，客户在 `extra_config` 中的显式值优先。上游 3.5.12/3.5.14 默认是 **不压缩、30d**。审计期限由客户的安全、合规和追溯要求决定；需要 30 天时显式配置 30d 并提供相应容量或归档。工具识别到已有部署时，运行中的服务保持幂等跳过；停止后重新生成配置也保留已有显式审计策略，不能靠重复部署或 `--force` 给生产更新日志配置。
+
+以下是单个 FE 的生产配置示例。`starrocks_home`、`meta_dir`、预期挂载点及空间预算必须替换为该节点的已审核值；`/data` 是示例，目录名本身不证明存在数据盘。
+
+```json
+{
+  "deploy": "fe",
+  "starrocks_home": "/usr/local/starrocks",
+  "meta_dir": "/data/starrocks-fe-meta",
+  "fe_log_min_free_mb": 20480,
+  "fe_audit_expected_mount": "/data",
+  "extra_config": {
+    "audit_log_dir": "/data/starrocks-fe-audit",
+    "audit_log_enable_compress": true,
+    "audit_log_delete_age": "7d"
+  }
+}
+```
+
+在目标主机准备经校验的 StarRocks 安装包、JDK 17+ 及服务用户后，新安装通过本工具执行：
+
+```bash
+StarCli --config /etc/starrocks/fe-deploy.json --verify
+```
+
+部署检查最终配置指定的实际目录，报告挂载点、设备号、可用字节及 inode，并验证服务用户能够创建并移除小型探测文件。新目录设置服务用户所有权；已有外部目录不递归改属主。目录检查在发布 `fe.conf`、启动 FE 之前完成；挂载不匹配、空间不足或服务用户不可写时退出非零，先修正环境再重试。
+
+`fe_audit_expected_mount` 是 StarCli 的可选 JSON 字段，用于要求审计目录确实位于该挂载点；不是原生 FE 参数。数据盘没有挂载时检查拒绝，不会把一个同名根盘目录当成数据盘。`fe_log_min_free_mb` 同样属于工具预检，默认 1024 MiB，示例为 20 GiB；它只检查当时最低剩余空间，不预留空间，也不是日志总量限制。未指定外部审计路径时保留安装路径下的 `fe/log`，若与根文件系统共用空间会提示风险。不同目录可以位于同一文件系统，多个 FE 应各用自己的日志目录。
+
+配置文件采用同目录临时文件和原子替换，已有文件先生成唯一的 `fe.conf.<随机标识>.backup`，失败写入保留原配置。BE/CN 使用同一写入保护。备份属于恢复材料，须纳入客户自身的备份留存安排。
+
+### 只读检查运行值和真实磁盘
+
+以具有 FE 配置查看权限的数据库账号执行，凭据可放入权限为 `0600` 的 JSON 配置；避免在共享终端命令行填写密码。本机检查示例：
+
+```bash
+StarCli --config /etc/starrocks/fe-deploy.json --check-fe-logs \
+  --fe-host 127.0.0.1 --fe-query-port 9030
+```
+
+远程执行使用现有 SSH 交接，路径属于目标主机；源码交接需要远端 Python 和 `distro==1.9.0`，冻结程序直接执行：
+
+```bash
+StarCli --config /etc/starrocks/fe-deploy.json --check-fe-logs \
+  --target-host fe-01.example.internal --ssh-user root \
+  --ssh-key /home/operator/.ssh/id_ed25519 \
+  --fe-host 127.0.0.1 --fe-query-port 9030
+```
+
+JSON 中的部署类型不会在检查模式触发部署；不能同时显式指定 `--deploy`、`--clean`、`--force`、`--setup` 或 `--status`。`--status` 原有节点查询行为保持不变。检查必须在 FE 所在主机执行，不能拿开发机磁盘代表远端磁盘。SQL 查询只代表所选 FE 端点，三台 FE 需分别检查；应确认端口对应当前安装实例。
+
+输出中的 `FE_LOG_CHECK` 是 JSON 报告，包含运行版本、配置文件值与运行值的 `drift`、实际目录和文件系统，以及按日志类别/日期汇总的逻辑字节与已分配字节。检查不读取审计 SQL 正文，不递归扫描 `proc_profile`，单目录最多处理 10000 个条目。配置漂移、SQL 无权限/不可达、目录不可读或汇总截断均返回非零；完整检查成功才输出 `FE_LOG_CHECK_PASS`。遇到漂移先确认连对 FE、配置文件和当前进程，不能直接删除日志或重启整个集群。
+
+`rotation_verified=false` 明确表示这次只读检查没有制造轮转；运行值正确不等于已观察到实际压缩和删除。没有足够增长量观测时容量估算报告为数据不足，不能用一次检查承诺磁盘永不满。`fe.out` 是标准输出/错误输出，上游默认不自动轮转；本工具会把它计入目录占用，但不会给它套用审计轮转参数。
+
+### 容量判断、告警和已有集群变更
+
+按单节点日峰值 × 保留天数，加活动文件、轮转临时空间和运维余量预算；与 BE 数据、元数据共用文件系统时还要扣除其它用途的预算。例如每天约 10.8 GiB，7 天未压缩审计约 75.6 GiB，在约 83 GiB 的系统盘上无法留下安全余量。压缩可能显著减少文本体积，但在实际测量前不能假定压缩比。监控实际文件系统剩余量、日增长量及预计耗尽时间；时间留存和 `audit_log_roll_num` 均不是目录硬容量配额。
+
+已有集群迁移日志是独立生产变更，本期 StarCli 不自动迁移或滚动应用。执行前保留原 `fe.conf`、服务定义和集群健康结果，核对新目录挂载、服务用户权限、容量及审计保留要求。历史转存仅处理已关闭归档，限速复制到独立历史目录，逐文件校验 SHA256、同步落盘并再次确认源文件未变化且未被打开后，才移除源；活动 `fe.audit.log` 不直接删除或截断。历史目录放在新活动日志目录之外，避免被新保留策略纳入清理。
+
+新目录、压缩和留存配置属于启动配置。三 FE 按现有变更流程逐台处理 FOLLOWER，最后处理当时的 LEADER；每台恢复 Alive、日志追平且业务读回正常后才继续。官方优雅退出对多数派有前提，不能把 `stop_fe.sh --graceful` 无条件用于单 FE；本次没有修改通用 systemd 停止行为。变更后用上述检查命令逐节点读回，另核对进程打开的审计文件路径，保留历史归档与配置备份。
+
+任何节点未恢复健康就停止后续节点的操作。恢复配置前先确认原目录容量仍足够；按逐节点流程恢复备份并验证业务。已经转存的历史保留在归档目录，不必为了回滚把几十 GiB 再复制回系统盘。`--clean`/`--force` 仍是破坏性生命周期命令，不作为日志维护入口；安装日志目录之外的审计归档不会被扩展纳入自动清理。
+
+业务长期大量使用 `INSERT VALUES` 时，可评估官方 [Stream Load](https://docs.starrocks.io/docs/loading/StreamLoad/) 等导入方式，把数据放在导入负载而非超长 SQL 中；需要同时验证业务一致性、错误处理和重试，不由日志修复自动改造客户端。
+
+本次[日志专项验收证据](../tests/evidence/tools-starcli-logs-20261205.json)使用 StarRocks 3.5.14、Linux amd64，覆盖真实 FE/BE/CN 部署、存储读写和冻结程序兼容性。轮转场景使用合成 SQL、1 MiB 文件阈值和 120s 留存验证压缩、过期删除及跨日期保留；它不是生产吞吐测试，也不代表已经持续运行七天。3.5.12 原生命周期证据保留原执行身份，日志参数适用性另由固定版本官方源码核对。
+
 ## 宿主机、工具容器与远程节点
 
 | 执行方式 | 路径和权限由谁提供 | 结果如何判断 |

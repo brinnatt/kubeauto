@@ -100,12 +100,12 @@ class ParameterAuditContracts(unittest.TestCase):
         for path,boundary in sources:
             prefix=path.read_text().split(boundary,1)[0]
             for value,rc in ((selected,0),(selected+',MyBackupCli',2),
-                             (selected+',NetCheckCli',2),('StarCli',2)):
+                             (selected+',NetCheckCli',2),('StarCli',0)):
                 result=subprocess.run(['bash','-c',prefix+'\nprintf "%s\\n" "${TOOLS[@]}"',
                     str(path),'--build-only'],env=dict(os.environ,TOOLS_SELECTED=value),
                     capture_output=True,text=True,timeout=5)
                 self.assertEqual(result.returncode,rc,result.stderr)
-                if rc==0:self.assertEqual(result.stdout.splitlines(),selected.split(','))
+                if rc==0:self.assertEqual(result.stdout.splitlines(),value.split(','))
             result=subprocess.run(['bash','-c',prefix+'\nprintf "%s\\n" "${TOOLS[@]}"',str(path),'--build-only'],
                 env=dict(os.environ,TOOLS_SELECTED='CalicoPolicyCli'),capture_output=True,text=True,timeout=5)
             self.assertEqual(result.returncode,0,result.stderr)

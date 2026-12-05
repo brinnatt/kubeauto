@@ -27,11 +27,19 @@ cleanup() {
 }
 trap cleanup EXIT
 
-bash "$SOURCE/roles/prepare/files/huawei-mirror-debian.sh"
-apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv ca-certificates
+# Restore only the runner-owned control prerequisite, through the product downloader.
+if [[ -f /etc/rocky-release ]]; then
+  bash "$SOURCE/roles/prepare/files/huawei-mirror-rhel.sh"
+  dnf install -y python3.12 python3.12-pip ca-certificates
+  PY_BOOTSTRAP=python3.12
+else
+  bash "$SOURCE/roles/prepare/files/huawei-mirror-debian.sh"
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv ca-certificates
+  PY_BOOTSTRAP=python3
+fi
 rm -rf "$VENV"
-python3 -m venv "$VENV"
+"$PY_BOOTSTRAP" -m venv "$VENV"
 "$VENV/bin/pip" install \
   --index-url https://repo.huaweicloud.com/repository/pypi/simple \
   --trusted-host repo.huaweicloud.com \

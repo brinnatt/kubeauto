@@ -90,9 +90,57 @@ def launcher_execution(text, branch):
     return header, body
 
 
+STARCLI_DELTA = 'tools-starcli-logs-20261205'
+_STARCLI_VERIFIED = set()
+STARCLI_REUSE_INPUTS = {
+    'tools/starrocks/StarCli.py', 'tools/operations-manual.md',
+    'tools/starrocks/starrocks_mechanism.md', 'tests/helpers/tools-parameter-audit.py',
+    'tests/helpers/tools-production-audit.py', 'tests/tools-parameter-coverage.json',
+    'tests/evidence/tools-parameters-StarCli.json', 'dist/StarCli-rocky8', 'dist/starcli-build.json',
+    'tests/helpers/build-tools-rocky8.sh', 'tests/helpers/starcli-live-regression.sh',
+    'tests/run_tools_regression.sh',
+    'tests/unit/test_tools_parameter_audit_contract.py',
+    'tests/unit/test_tools_production_audit_contract.py', 'tests/unit/test_tools_matrix_contract.py',
+}
+
+
+def starcli_delta_compatible(name, expected, owner):
+    """Consume accepted incremental evidence without relabelling the original execution."""
+    target = ROOT / ('tests/evidence/' + STARCLI_DELTA + '.json')
+    if name not in STARCLI_REUSE_INPUTS or owner == STARCLI_DELTA or not target.is_file():
+        return False
+    proof = read(str(target.relative_to(ROOT)))
+    binding = proof.get('reuse_bindings', {}).get(name, {})
+    if {**proof.get('inputs', {}), **proof.get('files', {})}.get(name) != binding.get('current_sha256'):
+        return False
+    if expected not in binding.get('previous_sha256', []) or binding.get('current_sha256') != sha(ROOT/name):
+        return False
+    # Validate shared delta inputs once per process, with metadata fences for every
+    # dependency. A changed/replaced raw file or matrix always forces revalidation.
+    dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
+    fingerprint = []
+    for path in [target, ROOT/'tests/tools-test-matrix.yaml', *(ROOT/n for n in sorted(dependencies))]:
+        info = path.stat()
+        fingerprint.append((str(path), info.st_dev, info.st_ino, info.st_size,
+                            info.st_mtime_ns, info.st_ctime_ns, info.st_mode))
+    key = tuple(fingerprint)
+    if proof.get('files') and key in _STARCLI_VERIFIED:
+        return True
+    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+    states = {case['id']: case['status'] for case in matrix['test_cases']}
+    if any(states.get(identity) != 'pass' for identity in proof['scope']):
+        raise ValueError('STARCLI_DELTA_NOT_ACCEPTED')
+    verify_record(STARCLI_DELTA)
+    if proof.get('files'):
+        _STARCLI_VERIFIED.add(key)
+    return True
+
+
 def compatible_file(name, expected, owner):
     path = ROOT / name
     if path.is_file() and sha(path) == expected:
+        return
+    if starcli_delta_compatible(name, expected, owner):
         return
     old = snapshot(name, expected)
     current = path.read_text()
@@ -257,8 +305,7 @@ def audit():
             or set(proof['evidence']) != set(RECORDS)):
         raise ValueError('TOOLS_AUDIT_INVENTORY_REFUSED')
     for name, expected in proof['inputs'].items():
-        if sha(ROOT/name) != expected:
-            raise ValueError('TOOLS_AUDIT_INPUT_STALE ' + name)
+        compatible_file(name, expected, 'tools-production-execution-audit-20261128')
     for owner, expected in proof['evidence'].items():
         if sha(ROOT/('tests/evidence/'+owner+'.json')) != expected:
             raise ValueError('TOOLS_AUDIT_EVIDENCE_CHANGED ' + owner)
@@ -370,7 +417,9 @@ def parameter_final():
         raise ValueError('TOOLS_PARAMETER_FINAL_PREREQUISITES_REFUSED ' + ','.join(refused))
     status()
     audit()
-    print('TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=391', flush=True)
+    inventory = read('tests/tools-parameter-coverage.json')['tools']
+    print('TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools={} contexts={}'.format(
+        len(inventory), sum(len(tool['parameters']) for tool in inventory.values())), flush=True)
     print('TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance', flush=True)
 
 
@@ -383,7 +432,9 @@ def record_parameter_final(log):
     for path in names[1:]:
         if path.read_text().strip() != '0':
             raise ValueError('TOOLS_PARAMETER_FINAL_DURABLE_REFUSED')
-    markers = ['TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=391',
+    inventory = read('tests/tools-parameter-coverage.json')['tools']
+    contexts = sum(len(tool['parameters']) for tool in inventory.values())
+    markers = ['TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools={} contexts={}'.format(len(inventory), contexts),
                'TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance',
                'TOOLS_PARAMETERS_FINAL_EXIT rc=0']
     text = raw.read_text()

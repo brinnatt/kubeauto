@@ -2114,19 +2114,15 @@ Recovery Time = (Data Size / Network Bandwidth) / Parallelism + Overhead
 
 #### 9.4.2 日志轮转策略
 
-**配置参数：**
-```
-Log Rotation:
-  - Max File Size: 100MB
-  - Max Files: 20
-  - Retention Days: 7
-  - Compression: gzip (after rotation)
-```
+FE 审计由接收 SQL 的 FE 经审计模块写入 `fe.audit.log`。普通 `INSERT VALUES` 的完整 SQL 会进入 `Stmt` 字段，VALUES 很大时一条审计记录即可占数 MiB；digest 字段不替代原始 SQL。因此普通运行日志很小、某台 FE 审计很大可以同时出现，调低 `sys_log_level` 不能消除审计增长。
 
-**日志清理：**
-- 自动清理超过保留期的日志
-- 定期归档重要日志
-- 监控日志磁盘使用率
+依据官方 3.5.12/3.5.14 的 `Config.java` 与 `Log4jConfig.java`，审计单文件大小使用 `log_roll_size_mb`，默认 1024 MiB；按 `audit_log_roll_interval=DAY` 使用日期后缀，同一天内再按索引轮转。`audit_log_roll_num=90` 控制一个日期周期内的索引数量，不能解释为跨所有日期最多 90 个文件。跨日期过期归档由 `audit_log_delete_age` 处理，上述版本源码默认 30d；官方通用日志页面与固定版本源码不一致时，应以该版本源码和现场运行值为准。
+
+删除动作属于 Log4j 轮转策略，在发生轮转时执行，筛选 `fe.audit.log.*` 且修改时间达到期限的文件；不是每秒独立运行的清理任务。启用 `audit_log_enable_compress=true` 后，新归档以 gzip 保存，当前活动文件仍是文本，已有历史不会追溯压缩。轮转数量、时间期限及压缩均不是硬空间配额，突发流量、活动文件和轮转临时空间仍需容量预算。
+
+StarCli 新装推荐压缩和 7d 留存，客户显式配置优先；这是项目部署策略，上游默认仍是 30d、不压缩。实际目录、已有集群维护、容量计算和只读验证统一见[运维手册](../operations-manual.md#starclife-日志容量与审计留存)。BE/CN 使用各自日志机制；GC 日志由 JVM 控制，`fe.out` 默认没有自动轮转，不能共用一组 FE 审计参数解决所有类型。
+
+固定来源：[Config.java 3.5.14](https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/Config.java)、[Log4jConfig.java 3.5.14](https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/Log4jConfig.java)、[ConnectProcessor.java 3.5.14](https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/qe/ConnectProcessor.java)、[官方日志说明](https://docs.starrocks.io/docs/administration/management/logs/)。
 
 #### 9.4.3 日志分析
 

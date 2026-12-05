@@ -9678,6 +9678,32 @@
           "grammar": {
             "command": [],
             "options": [
+              "--check-fe-logs"
+            ],
+            "dest": "check_fe_logs",
+            "action": "_StoreTrueAction",
+            "default": false,
+            "required": false,
+            "nargs": 0,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_logs.StarCliLogs.test_readonly_cli_runtime_drift_and_no_payload_reads",
+              "kind": "behavior",
+              "assertion": "真实CLI运行值、元数据和磁盘读回；漂移/非法组合非0；无正文读取、无配置变更"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
               "--target-host"
             ],
             "dest": "target_host",

@@ -11,7 +11,7 @@ BUILD_GATE="/tmp/kubeauto-tools-build-gate"
 BUILD_LOG="/tmp/kubeauto-tools-build-live.log"
 TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
 if [[ -n "${TOOLS_SELECTED:-}" ]]; then
-  [[ ( "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ) && "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+  [[ ( "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == StarCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ) && "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
   IFS=, read -r -a TOOLS <<<"$TOOLS_SELECTED"
 fi
 BUILD_SUDO="sudo"
@@ -41,7 +41,7 @@ usage() {
   --parameter-contracts  运行 TOOLS_PARAMETER_TOOL 指定工具的隔离参数合同
   --publish-load-live  仅KubePublish源码/冻结程序的Docker及nerdctl真实SSH加载故障与重试
   --build-only 在固定 Rocky 8.10/glibc 2.28 环境构建并校验十个冻结工具
-  --star-artifact-prepare 从官方固定 URL 原子准备并校验 StarRocks 3.5.12 归档
+  --star-artifact-prepare 从官方固定 URL 原子准备并校验 StarRocks 3.5.12/3.5.14 归档
   --cross-live 在 131 的 Rocky 8.10 宿主及固定 Debian/Ubuntu 容器验证兼容性与隔离性
   --calico-live 在授权 Calico 集群运行 CalicoPolicyCli 完整 host/pod/both 回归
   --kafka-live 在授权 122.2 控制机运行 KafkaCli 独立 Kafka 发行版全功能回归
@@ -50,7 +50,8 @@ usage() {
   --migration-live 在授权 122.2 控制机运行 MigrationCli MySQL 逻辑迁移回归
   --mybackup-live 在授权 122.2 控制机运行 MyBackupCli XtraBackup 全功能回归
   --mylogi-backup-live 在 131-134 并行运行 MySQL 8.0.46/8.4.4/9.2.0 逻辑备份回归
-  --star-live    在授权 122.2 控制机使用已登记 StarRocks 固定归档运行 StarCli 全功能回归
+  --star-preflight  运行 StarCli 日志防护与原参数的隔离合同
+  --star-live    在授权 122.2/47.137 主机使用已登记固定归档运行 StarCli 受影响范围回归
   --mysql-backup-live  备份聚焦/最终回归；binary80-preflight 为新增本地合同，binary80-plan/prepare 为国内制品准入；新增现场分支待资格通过
   --full       显式批准后依次执行构建、cross-tool 和全部工具 live 门禁
 EOF
@@ -147,6 +148,15 @@ PY_STATUS
     LOCK="${TMPDIR:-/tmp}/kubeauto-tools-run.lock"
     exec 9>"$LOCK"
     flock -n 9 || { echo "TOOLS_BUILD_BLOCKED: another tools run owns $LOCK" >&2; exit 2; }
+    # Hold the same host/shared-resource leases as the fixed middleware runners.
+    acquire_tools_host_lease() {
+      coproc TOOLS_HOST_LEASE { ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" \
+        "flock -n /run/lock/kubeauto-core-pool.lock flock -n /var/lock/kubeauto-redis-core-pool.lock flock -n /var/lock/kubeauto-ceph-compute.lock sh -c 'echo TOOLS_HOST_LEASE_READY; cat >/dev/null'"; }
+      local lease_marker
+      read -r lease_marker <&"${TOOLS_HOST_LEASE[0]}"
+      [[ "$lease_marker" == TOOLS_HOST_LEASE_READY ]] || { echo TOOLS_HOST_LEASE_REFUSED >&2; exit 2; }
+    }
+    acquire_tools_host_lease "$BUILD_HOST"
     stage="$(mktemp -d /tmp/kubeauto-tools-artifacts.XXXXXX)"
     mkdir "$stage/provenance"
     "$PY" -B - "$ROOT" "$stage/provenance/inputs.json" "${TOOLS[@]}" <<'PY_BUILD_INPUTS'
@@ -164,7 +174,7 @@ PY_BUILD_INPUTS
     cleanup() (
       set +e
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$BUILD_HOST" \
-        "$BUILD_SUDO docker rm -f kubeauto-rocky8-tools-build >/dev/null 2>&1 || true; $BUILD_SUDO rm -rf '$BUILD_SOURCE' '$BUILD_OUTPUT' '$BUILD_LOG' '${BUILD_GATE}.pid' '${BUILD_GATE}.exit' '${BUILD_GATE}.finalized' /tmp/build-tools-rocky8.sh /tmp/run-durable-gate.sh" >/dev/null 2>&1
+        "$BUILD_SUDO docker rm -f kubeauto-rocky8-tools-build >/dev/null 2>&1 || true; $BUILD_SUDO rm -rf '$BUILD_SOURCE' '$BUILD_OUTPUT' '$BUILD_LOG' '${BUILD_GATE}.pid' '${BUILD_GATE}.exit' '${BUILD_GATE}.finalized' /tmp/build-tools-rocky8.sh /tmp/lab-docker-bootstrap.sh /tmp/run-durable-gate.sh" >/dev/null 2>&1
       rm -rf "$stage"
     )
     trap cleanup EXIT INT TERM
@@ -174,7 +184,11 @@ PY_BUILD_INPUTS
       --exclude logs --exclude .cache --exclude __pycache__ --exclude '*.pyc' -e "ssh -o BatchMode=yes -o StrictHostKeyChecking=no" \
       "$ROOT/" "$BUILD_HOST:$BUILD_SOURCE/"
     scp -o BatchMode=yes -o StrictHostKeyChecking=no "$ROOT/tests/helpers/build-tools-rocky8.sh" \
-      "$ROOT/tests/helpers/run-durable-gate.sh" "$BUILD_HOST:/tmp/"
+      "$ROOT/tests/helpers/run-durable-gate.sh" "$ROOT/tests/helpers/lab-docker-bootstrap.sh" "$BUILD_HOST:/tmp/"
+    if [[ "${TOOLS_BOOTSTRAP_DOCKER:-no}" == yes ]]; then
+      [[ "$BUILD_HOST" == root@192.168.47.137 ]] || { echo TOOLS_BOOTSTRAP_SCOPE_REFUSED >&2; exit 2; }
+      ssh -o BatchMode=yes -o ConnectTimeout=8 "$BUILD_HOST" "bash /tmp/lab-docker-bootstrap.sh '$BUILD_SOURCE'"
+    fi
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$BUILD_HOST" \
       "$BUILD_SUDO chmod 0755 /tmp/build-tools-rocky8.sh /tmp/run-durable-gate.sh; $BUILD_SUDO rm -f '$BUILD_LOG' '${BUILD_GATE}.pid' '${BUILD_GATE}.exit' '${BUILD_GATE}.finalized'; $BUILD_SUDO nohup bash /tmp/run-durable-gate.sh '$BUILD_GATE' TOOLS_BUILD_EXIT env TOOLS_SELECTED='${TOOLS_SELECTED:-}' bash /tmp/build-tools-rocky8.sh '$BUILD_SOURCE' '$BUILD_OUTPUT' >'$BUILD_LOG' 2>&1 </dev/null &"
     build_deadline=$((SECONDS + 1800))
@@ -226,7 +240,9 @@ for tool, proof_name in (('NetCheckCli', 'netcheck-build.json'), ('KubeBackupCli
                  'artifacts': {tool: hashlib.sha256((root/'dist'/(tool+'-rocky8')).read_bytes()).hexdigest()},
                  'runtime': 'Rocky 8.10; glibc 2.28; Python 3.12; PyInstaller 6.16.0',
                  'dependencies': ['kubernetes==35.0.0', 'PyYAML==6.0.3', 'tenacity==9.1.2'] if tool == 'KubeBackupCli' else ['distro==1.9.0'] if tool == 'StarCli' else []}
-        (root/'dist'/proof_name).write_text(json.dumps(proof, indent=2)+'\n')
+        target = root/'dist'/proof_name
+        if target.is_symlink(): target.unlink()
+        target.write_text(json.dumps(proof, indent=2)+'\n')
 if 'MigrationCli' in selected:
     files = ['tools/mysqltools/MigrationCli.py', 'tools-onefile.spec', 'tests/helpers/build-tools-rocky8.sh']
     proof = {'inputs': {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
@@ -365,7 +381,19 @@ PY_ARTIFACT_PROOF
     fi
     ;;
   --star-artifact-prepare)
-    star_host=root@192.168.122.2
+    star_host="${STARCLI_TEST_HOST:-root@192.168.122.2}"
+    [[ "$star_host" == root@192.168.122.2 || "$star_host" == root@192.168.47.137 ]] || exit 2
+    version="${STARCLI_FIXTURE_VERSION:-3.5.12}"
+    [[ "$version" == 3.5.12 || "$version" == 3.5.14 ]] || exit 2
+    # Hold the same host/shared-resource leases as the fixed middleware runners.
+    acquire_tools_host_lease() {
+      coproc TOOLS_HOST_LEASE { ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" \
+        "flock -n /run/lock/kubeauto-core-pool.lock flock -n /var/lock/kubeauto-redis-core-pool.lock flock -n /var/lock/kubeauto-ceph-compute.lock sh -c 'echo TOOLS_HOST_LEASE_READY; cat >/dev/null'"; }
+      local lease_marker
+      read -r lease_marker <&"${TOOLS_HOST_LEASE[0]}"
+      [[ "$lease_marker" == TOOLS_HOST_LEASE_READY ]] || { echo TOOLS_HOST_LEASE_REFUSED >&2; exit 2; }
+    }
+    acquire_tools_host_lease "$star_host"
     state=/tmp/kubeauto-tools-star-artifact
     remote_log=/tmp/kubeauto-tools-star-artifact.log
     gate_log="$ROOT/logs/tools-star-artifact-$(date +%Y%m%d-%H%M%S).log"
@@ -376,7 +404,7 @@ PY_ARTIFACT_PROOF
     scp -q -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 \
       "$ROOT/tests/helpers/prepare-starrocks-fixture.sh" "$ROOT/tests/helpers/run-durable-gate.sh" "$star_host:/tmp/"
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$star_host" \
-      "chmod 0755 /tmp/prepare-starrocks-fixture.sh /tmp/run-durable-gate.sh; rm -f '$remote_log' '$state'.pid '$state'.exit '$state'.finalized; nohup bash /tmp/run-durable-gate.sh '$state' TOOLS_STAR_ARTIFACT_EXIT bash /tmp/prepare-starrocks-fixture.sh >'$remote_log' 2>&1 </dev/null &"
+      "chmod 0755 /tmp/prepare-starrocks-fixture.sh /tmp/run-durable-gate.sh; rm -f '$remote_log' '$state'.pid '$state'.exit '$state'.finalized; nohup bash /tmp/run-durable-gate.sh '$state' TOOLS_STAR_ARTIFACT_EXIT env STARCLI_FIXTURE_VERSION='$version' STARCLI_PARALLEL_DOWNLOADS='${STARCLI_PARALLEL_DOWNLOADS:-1}' bash /tmp/prepare-starrocks-fixture.sh >'$remote_log' 2>&1 </dev/null &"
     while ! ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$star_host" "test -s '$state'.exit" >/dev/null 2>&1; do
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$star_host" "tail -n 3 '$remote_log'" || true
       sleep 15
@@ -386,8 +414,8 @@ PY_ARTIFACT_PROOF
     test "$(ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$star_host" "cat '$state'.finalized")" = 0
     grep -q '^STARROCKS_FIXTURE_PASS ' "$gate_log"
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$star_host" \
-      "printf '%s  %s\n' ec385951242bb3943141633bd73395a6668d23d6c64373bd546d9a2950fd76f9 /root/StarRocks-3.5.12-centos-amd64.tar.gz | sha256sum -c - >/dev/null; rm -f /tmp/prepare-starrocks-fixture.sh /tmp/run-durable-gate.sh '$remote_log' '$state'.pid '$state'.exit '$state'.finalized"
-    echo "TOOLS_STAR_ARTIFACT_PASS host=122.2 sha256=ec385951242bb3943141633bd73395a6668d23d6c64373bd546d9a2950fd76f9"
+      "sha256sum -c '/root/StarRocks-${version}-centos-amd64.tar.gz.sha256' >/dev/null; rm -f /tmp/prepare-starrocks-fixture.sh /tmp/run-durable-gate.sh '$remote_log' '$state'.pid '$state'.exit '$state'.finalized"
+    echo "TOOLS_STAR_ARTIFACT_PASS host=$star_host version=$version"
     ;;
   --cross-live)
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
@@ -830,16 +858,27 @@ PYMIGBUILD
     echo "MYLOGI_BACKUP_LIVE_REGRESSION_PASS hosts=131,132,133,134 versions=8.0.46,8.4.4,9.2.0 replay=8.4.4@134" | tee -a "$gate_log"
     echo "TOOLS_CLEAN_VERIFY_PASS scope=mylogi-backup hosts=131,132,133,134" | tee -a "$gate_log"
     ;;
+  --star-preflight)
+    "$PY" -B "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
+    star_test_tmp="$(mktemp -d /tmp/starcli-preflight.XXXXXX)"
+    trap 'rm -rf "$star_test_tmp"' EXIT
+    KUBEAUTO_LOG_DIR="$star_test_tmp" STARROCKS_LOG_DIR="$star_test_tmp" PYTHONDONTWRITEBYTECODE=1 \
+      "$PY" -B -m unittest tests.unit.test_starcli_logs tests.unit.test_starcli_parameters tests.unit.test_starcli_log_gate -v
+    KUBEAUTO_LOG_DIR="$star_test_tmp" STARROCKS_LOG_DIR="$star_test_tmp" PYTHONDONTWRITEBYTECODE=1 \
+      "$PY" -B "$ROOT/tests/helpers/starcli-contract-test.py"
+    echo STARCLI_LOG_PREFLIGHT_PASS
+    ;;
   --star-live)
     STAR_HOST="${STARCLI_TEST_HOST:-root@192.168.122.2}"
     STAR_ARCHIVE="${STARCLI_ARCHIVE:-}"
     STAR_ARCHIVE_REMOTE="${STARCLI_ARCHIVE_REMOTE-/root/StarRocks-3.5.12-centos-amd64.tar.gz}"
     STAR_ARCHIVE_SHA256="${STARCLI_ARCHIVE_SHA256-ec385951242bb3943141633bd73395a6668d23d6c64373bd546d9a2950fd76f9}"
     STARCLI_BINARY="${STARCLI_BINARY:-$ROOT/dist/StarCli-rocky8}"
-    [[ "$STAR_HOST" == root@192.168.122.2 ]] || { echo "STARCLI_LIVE_BLOCKED_UNAUTHORIZED_HOST" >&2; exit 2; }
+    [[ "$STAR_HOST" == root@192.168.122.2 || "$STAR_HOST" == root@192.168.47.137 ]] || { echo "STARCLI_LIVE_BLOCKED_UNAUTHORIZED_HOST" >&2; exit 2; }
+    [[ "${STARCLI_CLIENT_MODE:-docker}" == docker || "${STARCLI_CLIENT_MODE:-docker}" == native ]] || { echo STARCLI_CLIENT_MODE_REFUSED >&2; exit 2; }
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
     bash -n "$ROOT/tests/helpers/starcli-live-regression.sh"
-    "$PY" "$ROOT/tests/helpers/starcli-contract-test.py"
+    bash "$ROOT/tests/run_tools_regression.sh" --star-preflight
     [[ -n "$STAR_ARCHIVE_SHA256" ]] || {
       echo "STARCLI_LIVE_BLOCKED_ARTIFACT: provide the fixed, dual-pushed StarRocks archive SHA256" >&2
       exit 2
@@ -848,7 +887,7 @@ PYMIGBUILD
     forbidden_host="${forbidden_prefix}1"
     [[ "$STAR_ARCHIVE" != *"$forbidden_host"* ]] || { echo "STARCLI_LIVE_BLOCKED_FORBIDDEN_ADDRESS" >&2; exit 2; }
     if [[ -n "$STAR_ARCHIVE_REMOTE" ]]; then
-      [[ "$STAR_ARCHIVE_REMOTE" == /root/StarRocks-3.5.12-centos-amd64.tar.gz ]] || { echo "STARCLI_LIVE_BLOCKED_ARTIFACT_PATH" >&2; exit 2; }
+      [[ "$STAR_ARCHIVE_REMOTE" == /root/StarRocks-3.5.12-centos-amd64.tar.gz || "$STAR_ARCHIVE_REMOTE" == /root/StarRocks-3.5.14-centos-amd64.tar.gz ]] || { echo "STARCLI_LIVE_BLOCKED_ARTIFACT_PATH" >&2; exit 2; }
       remote_archive="$STAR_ARCHIVE_REMOTE"
     else
       [[ -n "$STAR_ARCHIVE" && -f "$STAR_ARCHIVE" ]] || { echo "STARCLI_LIVE_BLOCKED_ARTIFACT_MISSING: $STAR_ARCHIVE" >&2; exit 2; }
@@ -869,10 +908,19 @@ PYMIGBUILD
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$STAR_HOST" \
         "for unit in starrocks-cn starrocks-be starrocks-fe; do systemctl disable --now \$unit >/dev/null 2>&1 || true; systemctl kill --kill-who=all \$unit >/dev/null 2>&1 || true; rm -f /etc/systemd/system/\$unit.service; done; docker ps -aq --filter 'name=^/starcli-mysql-client-' | xargs -r docker rm -f >/dev/null 2>&1 || true; systemctl daemon-reload >/dev/null 2>&1 || true; rm -rf /tmp/starcli-live /tmp/StarCli.py /tmp/StarCli-tools-live.py /tmp/starcli-live-regression.sh /tmp/run-durable-gate.sh '$remote_log' '${state}.pid' '${state}.exit' '${state}.finalized'" >/dev/null 2>&1 || true
     )
-    trap cleanup_star_live EXIT INT TERM
+    # Hold the same host/shared-resource leases as the fixed middleware runners.
+    acquire_tools_host_lease() {
+      coproc TOOLS_HOST_LEASE { ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" \
+        "flock -n /run/lock/kubeauto-core-pool.lock flock -n /var/lock/kubeauto-redis-core-pool.lock flock -n /var/lock/kubeauto-ceph-compute.lock sh -c 'echo TOOLS_HOST_LEASE_READY; cat >/dev/null'"; }
+      local lease_marker
+      read -r lease_marker <&"${TOOLS_HOST_LEASE[0]}"
+      [[ "$lease_marker" == TOOLS_HOST_LEASE_READY ]] || { echo TOOLS_HOST_LEASE_REFUSED >&2; exit 2; }
+    }
+    acquire_tools_host_lease "$STAR_HOST"
     echo "STARCLI_LIVE_STAGE pre-clean"
     verify_star_live_clean
     echo "STARCLI_LIVE_STAGE pre-clean-verified"
+    trap cleanup_star_live EXIT INT TERM
     scp -q -o BatchMode=yes -o StrictHostKeyChecking=no "$STARCLI_BINARY" "$STAR_HOST:/tmp/StarCli"
     scp -q -o BatchMode=yes -o StrictHostKeyChecking=no "$ROOT/tests/helpers/starcli-live-regression.sh" "$ROOT/tests/helpers/run-durable-gate.sh" "$STAR_HOST:/tmp/"
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$STAR_HOST" "mv /tmp/StarCli /tmp/StarCli.py; rm -f '$remote_log' '${state}.pid' '${state}.exit' '${state}.finalized'; chmod 0755 /tmp/StarCli.py /tmp/starcli-live-regression.sh /tmp/run-durable-gate.sh"
@@ -882,7 +930,7 @@ PYMIGBUILD
     set +e
     bash "$ROOT/tests/helpers/run-durable-gate.sh" "$state" TOOLS_STARCLI_EXIT \
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$STAR_HOST" \
-      "STARCLI_TOOL=/tmp/StarCli.py STARCLI_ARCHIVE='$remote_archive' STARCLI_ARCHIVE_SHA256='$STAR_ARCHIVE_SHA256' bash /tmp/starcli-live-regression.sh" \
+      "STARCLI_TOOL=/tmp/StarCli.py STARCLI_ARCHIVE='$remote_archive' STARCLI_ARCHIVE_SHA256='$STAR_ARCHIVE_SHA256' STARCLI_CLIENT_MODE='${STARCLI_CLIENT_MODE:-docker}' STARCLI_BIND_IP='${STAR_HOST#*@}' bash /tmp/starcli-live-regression.sh" \
       2>&1 | tee "$gate_log"
     gate_rc=${PIPESTATUS[0]}
     set -e

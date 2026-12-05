@@ -1,8 +1,9 @@
 {
   "tool": "StarCli",
-  "run_id": "ed180e44bda343ee898a8e6bad0a42cb",
+  "run_id": "14a14d18335b4f4bae3eb7e2864283d7",
   "rc": 0,
   "tests": [
+    "tests.unit.test_starcli_logs.StarCliLogs.test_readonly_cli_runtime_drift_and_no_payload_reads",
     "tests.unit.test_starcli_parameters.StarCliParameters.test_all_deployment_parameters_reach_owning_operation",
     "tests.unit.test_starcli_parameters.StarCliParameters.test_deployment_identity_cli_values_override_config",
     "tests.unit.test_starcli_parameters.StarCliParameters.test_setup_status_and_clean_use_selected_endpoint_and_failures_propagate",
@@ -12,12 +13,12 @@
     "tests.unit.test_tools_remote_parameters.RemoteParameterContracts.test_remote_config_scope_explicit_ssh_options_and_secrets"
   ],
   "inputs": {
-    "tools/starrocks/StarCli.py": "30f4cab4d42afa251310ef0dd59aca6dd77afaabdd2ec36bdd9edc10d79507c0",
-    "tests/helpers/tools-parameter-audit.py": "cca791f5a16efb363ecef5e2be2c2aff3c93dd8e7d4b6364fb9e6b2c6bd33b21",
+    "tools/starrocks/StarCli.py": "b4e8033e1738db2886e51bca5ccb07c5c68f7236234a932f71304a1124a278e1",
+    "tests/helpers/tools-parameter-audit.py": "2b626547b331ea09dad86a1fc9a2af79a11defcdf8e4fba6da1456aea010bb51",
     "tools/NetCheckCli.py": "61424b22f0c019eb6fd9b3745fd5e908b9467ad9ac757fe1391f90e66e050b5d",
-    "tools/operations-manual.md": "d47254519b488c929b263fe36f6e34be31b5db5af187e68df72a141b57051571",
+    "tools/operations-manual.md": "756185227a54f20d7c37873171f99a8be1a33394848de7962699ba710ca68767",
     "tools/OvpnUserCli.py": "84e83fde697b18f6590a422891c644c6303da9b65d87ef6215dab6a9e23138b0",
-    "tools/starrocks/starrocks_mechanism.md": "bdb04c6b58351423d4f32a9ccd3f8cc5b039cbf470aacf8652ee2d00446c3367",
+    "tools/starrocks/starrocks_mechanism.md": "b762ad57c202d6752ecd8da076c0fd23a2fc71aa367ba27384d27e17d3c1e192",
     "tools/mysqltools/MigrationCli.py": "0c00135233ff14f747e4ab03ff4a9dd43f3613417d3b7ebc39b2a8f2de827f66",
     "tools/mysqltools/operations-manual.md": "bb5ac2752e41a70044c38c72681877dd2c45490e6958235c303113d4cb9f8323",
     "tools/mysqltools/mybackup.conf.example": "07836fde22223f81e95529a94226fbba8392359e80f46ca0b2740d4fff3474a7",
@@ -50,13 +51,14 @@
     "tests/unit/test_tools_remote_parameters.py": "086052a26faac8236db3a0e4bba925431007aeba6f3a978974f18ca8273638c7",
     "tests/unit/test_tools_help_contract.py": "31ebcc100216758f018deb221c693b6126bf626d6342cf2d6fc12acaeb6b70f6",
     "tests/unit/test_starcli_parameters.py": "baf3ab56bfb236509ee33e3497191e6387fcd15fc4975c339e79a384ed0e5574",
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/plan.json": "054c87dc23e557595b627b776e27ec610207d10252e7dfab1ee773ffacb1a404"
+    "tests/unit/test_starcli_logs.py": "2794686e30c772b7157de87b363659344423e1d65a2740f538be620f2065ae29",
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/plan.json": "f52c223ac2cd34f1725452a9a01ebda47d68ee7699e9488fc1632fe6b7ea992b"
   },
   "files": {
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/cleanup.log": "fdd13e49fd2b3c723c125abe1cfe3076cdad2ce12cd0ee3046c5bfcbedf9aed1",
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/plan.json": "054c87dc23e557595b627b776e27ec610207d10252e7dfab1ee773ffacb1a404",
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/contracts.log": "77252f8b6a6cfc6f30815342735edf60fbdadfbc17401479dcdf85b4cc738d66",
-    "logs/tools-parameters-StarCli-ed180e44bda343ee898a8e6bad0a42cb/result.json": "45e0f4e60097b022e1a8687de86823d67e835fbb993151d87b4111a2d0142c50"
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/cleanup.log": "fdd13e49fd2b3c723c125abe1cfe3076cdad2ce12cd0ee3046c5bfcbedf9aed1",
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/plan.json": "f52c223ac2cd34f1725452a9a01ebda47d68ee7699e9488fc1632fe6b7ea992b",
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/contracts.log": "cd6d6cc91444bcb64ad36c7a31faa3a740b26a7b49c40244806666800f9e0c32",
+    "logs/tools-parameters-StarCli-14a14d18335b4f4bae3eb7e2864283d7/result.json": "78710379496434ac3cbf1e7346eb229c22260ce89bd697531df708b5b13bf6a4"
   }
 }

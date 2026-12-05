@@ -190,7 +190,7 @@ def compatible_inputs(recorded):
         elif name == 'tests/helpers/build-tools-rocky8.sh':
             # These selections do not rebuild or execute MyBackupCli.
             def unchanged_builder(source):
-                for selection in ('OvpnUserCli', 'NetCheckCli', 'CalicoPolicyCli',
+                for selection in ('OvpnUserCli', 'NetCheckCli', 'CalicoPolicyCli', 'StarCli',
                         'NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli'):
                     source = source.replace(' || "$TOOLS_SELECTED" == '+selection+' ||', ' ||')
                 return source

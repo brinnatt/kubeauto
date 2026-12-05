@@ -46,6 +46,8 @@ class ProductionAuditContracts(unittest.TestCase):
         cases=parents+[dict(id='TL-X-10',status='pending'),dict(id='TL-PAR-12',status='pending')]
         with tempfile.TemporaryDirectory() as directory,mock.patch.object(GATE,'ROOT',Path(directory)):
             path=Path(directory)/'tests/tools-test-matrix.yaml';path.parent.mkdir()
+            (path.parent/'tools-parameter-coverage.json').write_text(json.dumps(
+                dict(tools={p['parameter_tool']: dict(parameters=[{}]) for p in parents})))
             def save():path.write_text(json.dumps(dict(test_cases=cases)))
             save()
             with mock.patch.object(GATE,'status') as status,mock.patch.object(GATE,'audit') as audit:
@@ -121,7 +123,7 @@ class ProductionAuditContracts(unittest.TestCase):
             recorded={}
             for name in names:
                 before=(ROOT/name).read_text()
-                for selection in ('OvpnUserCli', 'NetCheckCli', 'CalicoPolicyCli',
+                for selection in ('OvpnUserCli', 'NetCheckCli', 'CalicoPolicyCli', 'StarCli',
                         'NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli'):
                     before=before.replace(' || "$TOOLS_SELECTED" == '+selection+' ||',' ||')
                 if name.endswith('run_tools_regression.sh'):

@@ -6,9 +6,11 @@ Python 3.9+ 兼容
 """
 
 import argparse
+import grp
 import json
 import logging
 import os
+import pwd
 import re
 import shlex
 import shutil
@@ -30,6 +32,42 @@ DEFAULT_LOG_FILE = os.path.join(LOG_DIR, "starrocks_deploy.log")
 DEFAULT_LOG_LEVEL = logging.INFO
 DEFAULT_FORMAT = "[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s"
 DEFAULT_DATEFMT = "%Y-%m-%d %H:%M:%S"
+
+# Native FE settings; these are StarCli new-install recommendations, not upstream defaults.
+FE_AUDIT_DEFAULTS = {"audit_log_enable_compress": "true", "audit_log_delete_age": "7d"}
+FE_LOG_DIR_KEYS = ("sys_log_dir", "audit_log_dir", "dump_log_dir", "big_query_log_dir",
+                   "profile_log_dir", "feature_log_dir", "internal_log_dir")
+
+
+def read_fe_config(path: Path) -> Dict[str, str]:
+    """Read assignments without executing shell syntax or exposing SQL/log payloads."""
+    values = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.lstrip().startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+def fe_log_directory(home: Path, value: str) -> Path:
+    value = str(value).replace("${STARROCKS_HOME}", str(home / "fe"))
+    path = Path(value)
+    if not path.is_absolute() or ".." in path.parts or any(c in value for c in "\n\r\x00$"):
+        raise ValueError("FE日志目录必须是明确的绝对路径，不接受未解析变量或目录穿越")
+    return path.resolve()
+
+
+def filesystem_info(path: Path) -> Dict[str, Any]:
+    """Report the filesystem actually backing the path, not a guessed data disk."""
+    mount = path.resolve()
+    while not mount.is_mount() and mount != mount.parent:
+        mount = mount.parent
+    usage = os.statvfs(path)
+    return {"mount": str(mount), "device": path.stat().st_dev,
+            "free_bytes": usage.f_bavail * usage.f_frsize,
+            "free_inodes": usage.f_favail, "total_bytes": usage.f_blocks * usage.f_frsize,
+            "on_root_filesystem": path.stat().st_dev == Path("/").stat().st_dev}
 
 
 def _env_for_system_subprocess():
@@ -736,10 +774,23 @@ class ConfigGenerator:
             config_lines.append(f"default_replication_num = {default_replication_num}")
             config_lines.append("")
 
-        if extra_config:
+        # Merge before rendering: native FE properties must occur exactly once.
+        merged = dict(FE_AUDIT_DEFAULTS)
+        merged.update(extra_config or {})
+        if merged:
             config_lines.append("# Extra Configuration")
-            for key, value in extra_config.items():
-                config_lines.append(f"{key} = {value}")
+            for key, value in merged.items():
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", key) or any(
+                        c in str(value) for c in "\n\r\x00"):
+                    raise ValueError("FE extra_config 包含非法配置键或换行")
+                # Existing generated keys are overridden in place, never appended twice.
+                rendered = str(value).lower() if isinstance(value, bool) else str(value)
+                prefix = key + " = "
+                matches = [i for i, line in enumerate(config_lines) if line.startswith(prefix)]
+                if matches:
+                    config_lines[matches[0]] = prefix + rendered
+                else:
+                    config_lines.append(prefix + rendered)
             config_lines.append("")
 
         return "\n".join(config_lines)
@@ -2086,30 +2137,47 @@ class StarRocksDeployer:
         return conflict, details, warnings
 
     def _write_config_file(self, config_path: Path, config_content: str, node_type: str) -> bool:
-        """写入配置文件（带备份和权限设置）"""
-        # 备份原配置文件
-        if config_path.exists():
-            backup_path = config_path.with_suffix('.conf.backup')
-            try:
-                shutil.copy2(config_path, backup_path)
-                logger.info(f"备份原配置文件到: {backup_path}", extra={"to_stdout": True})
-            except Exception as e:
-                logger.error(f"备份配置文件失败: {e}", extra={"to_stdout": True})
-                return False
-
-        # 写入配置文件
+        """Publish complete configurations atomically; failed writes leave the original intact."""
+        temporary = None
+        backup = None
+        backup_complete = False
         try:
-            config_path.write_text(config_content, encoding='utf-8')
-            # 设置配置文件权限（644）
-            try:
-                os.chmod(config_path, 0o644)
-            except Exception as e:
-                logger.warning(f"设置配置文件权限失败: {e}", extra={"to_stdout": True})
+            if config_path.is_symlink():
+                raise ValueError("拒绝替换符号链接配置文件")
+            previous = config_path.stat() if config_path.exists() else None
+            if previous:
+                fd, name = tempfile.mkstemp(prefix=config_path.name + ".", suffix=".backup",
+                                            dir=str(config_path.parent))
+                backup = Path(name)
+                with os.fdopen(fd, "wb") as output, config_path.open("rb") as source:
+                    shutil.copyfileobj(source, output)
+                    os.fchmod(output.fileno(), stat.S_IMODE(previous.st_mode))
+                    if os.geteuid() == 0:
+                        os.fchown(output.fileno(), previous.st_uid, previous.st_gid)
+                    output.flush()
+                    os.fsync(output.fileno())
+                backup_complete = True
+                logger.info(f"配置备份: {backup}", extra={"to_stdout": True})
+            fd, name = tempfile.mkstemp(prefix="." + config_path.name + ".", dir=str(config_path.parent))
+            temporary = Path(name)
+            with os.fdopen(fd, "w", encoding="utf-8") as output:
+                output.write(config_content)
+                os.fchmod(output.fileno(), stat.S_IMODE(previous.st_mode) if previous else 0o644)
+                if previous and os.geteuid() == 0:
+                    os.fchown(output.fileno(), previous.st_uid, previous.st_gid)
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(temporary, config_path)
             logger.info(f"✓ {node_type}配置文件已生成: {config_path}", extra={"to_stdout": True})
             return True
-        except Exception as e:
-            logger.error(f"写入{node_type}配置文件失败: {e}", extra={"to_stdout": True})
+        except (OSError, ValueError) as exc:
+            logger.error(f"写入{node_type}配置文件失败，原配置保留: {exc}", extra={"to_stdout": True})
             return False
+        finally:
+            if backup and not backup_complete and backup.exists():
+                backup.unlink()
+            if temporary and temporary.exists():
+                temporary.unlink()
 
     def _create_systemd_service(self, service_content: str, service_path: Path) -> None:
         """创建systemd服务文件"""
@@ -2595,6 +2663,154 @@ class StarRocksDeployer:
             logger.error(f"设置目录所有者异常: {e}", extra={"to_stdout": True})
             return False
 
+    def _prepare_fe_log_directories(self, meta_dir: str, settings: Dict[str, Any],
+                                    min_free_mb: int, expected_mount: Optional[str]) -> bool:
+        """Validate real log filesystems and write access before publishing fe.conf."""
+        created = []
+        try:
+            if isinstance(min_free_mb, bool) or not isinstance(min_free_mb, int) or min_free_mb < 0:
+                raise ValueError("fe_log_min_free_mb 必须是非负整数")
+            compression = str(settings.get("audit_log_enable_compress", "true")).lower()
+            if compression not in ("true", "false"):
+                raise ValueError("audit_log_enable_compress 必须是 true/false")
+            if not re.fullmatch(r"[1-9][0-9]*[dhms]", str(settings.get("audit_log_delete_age", "7d"))):
+                raise ValueError("audit_log_delete_age 必须是正整数加 d/h/m/s")
+            for key in ("log_roll_size_mb", "audit_log_roll_num"):
+                if key in settings and not re.fullmatch(r"[1-9][0-9]*", str(settings[key])):
+                    raise ValueError(key + " 必须是正整数")
+            if settings.get("audit_log_roll_interval", "DAY") not in ("DAY", "HOUR"):
+                raise ValueError("audit_log_roll_interval 必须是 DAY/HOUR")
+            default = str(self.starrocks_home / "fe/log")
+            paths = {key: fe_log_directory(self.starrocks_home, settings.get(key, default))
+                     for key in FE_LOG_DIR_KEYS}
+            meta = Path(meta_dir).resolve()
+            for path in set(paths.values()):
+                if (path == self.starrocks_home or path in self.starrocks_home.parents
+                        or path in (Path("/etc"), Path("/usr"), Path("/var"), Path("/root"), Path("/home"))
+                        or path == meta or path in meta.parents or meta in path.parents):
+                    raise ValueError("FE日志目录过于宽泛或与元数据目录重叠: " + str(path))
+                parent = path
+                while not parent.exists():
+                    parent = parent.parent
+                info = filesystem_info(parent)
+                if path == paths["audit_log_dir"] and expected_mount:
+                    mount = Path(expected_mount)
+                    if not mount.is_absolute() or not mount.is_mount() or str(mount.resolve()) != info["mount"]:
+                        raise ValueError("审计目录预期挂载未满足: " + str(expected_mount))
+                if info["free_bytes"] < min_free_mb * 1024 * 1024 or info["free_inodes"] == 0:
+                    raise ValueError("FE日志文件系统可用空间/inode不足: " + info["mount"])
+                missing = []
+                cursor = path
+                while not cursor.exists():
+                    missing.append(cursor)
+                    cursor = cursor.parent
+                for directory in reversed(missing):
+                    directory.mkdir(mode=0o755)
+                    created.append(directory)
+                if missing and not self._ensure_directory_permissions(path, recursive=False):
+                    raise ValueError("无法设置新日志目录所有者")
+                # Existing external directories are never recursively chowned.
+                account = pwd.getpwnam(self.user)
+                probe = ['sh', '-c', 'f=$(mktemp "$1/.starcli-write.XXXXXX") && rm -- "$f"',
+                         'starcli-write-check', str(path)]
+                service_gid = grp.getgrnam(self.group).gr_gid
+                if os.geteuid() != account.pw_uid or os.getegid() != service_gid:
+                    probe = ['runuser', '-u', self.user, '-g', self.group, '--', *probe]
+                if run_command(probe, check=False, timeout=15).returncode != 0:
+                    raise ValueError("FE服务用户无法写入日志目录: " + str(path))
+                logger.info("FE_LOG_FILESYSTEM " + json.dumps(dict(path=str(path), **filesystem_info(path))),
+                            extra={"to_stdout": True})
+                if info["on_root_filesystem"]:
+                    logger.warning("FE日志与根文件系统共用空间，请审核峰值增长、留存和容量余量",
+                                   extra={"to_stdout": True})
+            return True
+        except (OSError, ValueError, KeyError, CommandExecutionError) as exc:
+            logger.error(f"FE日志预检失败: {exc}", extra={"to_stdout": True})
+            for directory in reversed(created):
+                try:
+                    directory.rmdir()  # Only this attempt's empty directories.
+                except OSError:
+                    pass
+            return False
+
+    def check_fe_logs(self, fe_host: str, fe_query_port: int,
+                      password: Optional[str] = None) -> bool:
+        """Read native FE settings and file metadata; never read audit SQL payloads."""
+        report = {"scope": "local-filesystem-and-selected-fe-endpoint", "settings": {},
+                  "directories": [], "errors": [], "rotation_verified": False,
+                  "capacity_estimate": "insufficient measured growth; no assumed compression ratio"}
+        try:
+            if not _is_local_host(fe_host):
+                raise ValueError("磁盘检查必须在FE所在主机执行，远程主机请使用 --target-host")
+            configured = read_fe_config(self.starrocks_home / "fe/conf/fe.conf")
+            if not configured:
+                raise ValueError("未找到有效的 fe.conf")
+            ok, version = self._execute_sql(fe_host, fe_query_port, "SELECT current_version();", password=password)
+            report["version"] = version.strip() if ok else "unavailable"
+            if not ok:
+                report["errors"].append("FE版本查询失败")
+            runtime = {}
+            for pattern in ("audit_log_%", "log_roll_size_mb"):
+                ok, output = self._execute_sql(fe_host, fe_query_port,
+                    "ADMIN SHOW FRONTEND CONFIG LIKE '" + pattern + "';", password=password)
+                if not ok:
+                    report["errors"].append("FE运行配置查询失败: " + pattern)
+                    continue
+                lines = [line.split('\t') for line in output.strip().splitlines()]
+                if not lines or "Key" not in lines[0] or "Value" not in lines[0]:
+                    report["errors"].append("FE运行配置响应缺少Key/Value列")
+                    continue
+                ki, vi = lines[0].index("Key"), lines[0].index("Value")
+                for row in lines[1:]:
+                    if len(row) > max(ki, vi):
+                        runtime[row[ki]] = row[vi]
+            keys = ("audit_log_dir", "audit_log_enable_compress", "audit_log_delete_age",
+                    "audit_log_roll_num", "audit_log_roll_interval", "log_roll_size_mb")
+            defaults = dict(audit_log_dir=str(self.starrocks_home / "fe/log"),
+                            audit_log_enable_compress="false", audit_log_delete_age="30d",
+                            audit_log_roll_num="90", audit_log_roll_interval="DAY", log_roll_size_mb="1024")
+            for key in keys:
+                value = configured.get(key, defaults[key])
+                current = runtime.get(key)
+                drift = current is not None and str(value).lower() != current.lower()
+                if key == "audit_log_dir" and current:
+                    drift = fe_log_directory(self.starrocks_home, value) != fe_log_directory(self.starrocks_home, current)
+                report["settings"][key] = dict(configured=value, runtime=current, drift=drift)
+                if current is None or drift:
+                    report["errors"].append("运行配置缺失或与文件不同: " + key)
+            paths = {fe_log_directory(self.starrocks_home, configured.get(key, str(self.starrocks_home / "fe/log")))
+                     for key in FE_LOG_DIR_KEYS}
+            if runtime.get("audit_log_dir"):
+                paths.add(fe_log_directory(self.starrocks_home, runtime["audit_log_dir"]))
+            for path in sorted(paths):
+                groups = {}
+                files = 0
+                with os.scandir(path) as entries:
+                    for entry in entries:
+                        # Bounded metadata only; no recursive proc_profile traversal or SQL reads.
+                        files += 1
+                        if files > 10000:
+                            report["errors"].append("目录条目超过10000，汇总已截断: " + str(path))
+                            break
+                        if not entry.is_file(follow_symlinks=False):
+                            continue
+                        match = re.fullmatch(r"(fe(?:\.[a-z_]+)?\.log)(?:\.(\d{8,10})-\d+(?:\.gz)?)?", entry.name)
+                        kind = match.group(1) if match else ("fe.out" if entry.name == "fe.out" else "other")
+                        date = match.group(2) if match and match.group(2) else "active-or-other"
+                        group = groups.setdefault(kind + ":" + date, {"bytes": 0, "allocated_bytes": 0, "files": 0})
+                        info = entry.stat(follow_symlinks=False)
+                        group["bytes"] += info.st_size
+                        group["allocated_bytes"] += info.st_blocks * 512
+                        group["files"] += 1
+                report["directories"].append(dict(path=str(path), filesystem=filesystem_info(path), groups=groups))
+        except (OSError, ValueError, CommandExecutionError) as exc:
+            report["errors"].append(str(exc))
+        print("FE_LOG_CHECK " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+        if report["errors"]:
+            return False
+        print("FE_LOG_CHECK_PASS")
+        return True
+
     def deploy_fe(
             self,
             meta_dir: str,
@@ -2613,7 +2829,9 @@ class StarRocksDeployer:
             force: bool = False,
             password: Optional[str] = None,
             fe_host: Optional[str] = None,
-            fe_query_port: int = 9030
+            fe_query_port: int = 9030,
+            log_min_free_mb: int = 1024,
+            audit_expected_mount: Optional[str] = None
     ) -> bool:
         """部署FE节点（幂等操作）"""
         logger.info("=== 开始部署FE节点 ===", extra={"to_stdout": True})
@@ -2626,6 +2844,16 @@ class StarRocksDeployer:
 
         # 检查是否已存在部署
         exists, details = self.check_existing_deployment('fe')
+        previous_config = read_fe_config(self.starrocks_home / "fe/conf/fe.conf")
+        log_config = {k: v for k, v in previous_config.items()
+                      if k in FE_LOG_DIR_KEYS or k.startswith(("audit_log_", "sys_log_"))
+                      or k == "log_roll_size_mb"}
+        if exists:
+            # Omitted settings in an existing deployment keep their upstream behavior.
+            log_config.setdefault("audit_log_enable_compress", "false")
+            log_config.setdefault("audit_log_delete_age", "30d")
+        log_config.update(extra_config or {})
+        extra_config = log_config
         service_name = 'starrocks-fe'
         skip_deployment = False  # 默认不跳过部署
 
@@ -2690,6 +2918,10 @@ class StarRocksDeployer:
 
         is_valid, java_home = self._validate_java_home_complete(java_home)
         if not is_valid:
+            return False
+
+        if not self._prepare_fe_log_directories(str(extra_config.get("meta_dir", meta_dir)), extra_config, log_min_free_mb,
+                                                 audit_expected_mount):
             return False
 
         # 生成配置文件
@@ -4500,6 +4732,11 @@ def main():
         help="显示集群状态（FE/BE/CN节点）"
     )
 
+    parser.add_argument(
+        "--check-fe-logs", action="store_true",
+        help="只读检查目标主机FE日志配置、实际目录与磁盘；需 --starrocks-home，可经 --target-host 执行"
+    )
+
     # 远程部署参数
     parser.add_argument(
         "--target-host",
@@ -4567,6 +4804,25 @@ def main():
         if not _is_local_host(target_host):
             _run_remote_deploy(target_host, args, config, sys.argv)
             return
+
+    if config.get("check_fe_logs") or args.check_fe_logs:
+        if args.deploy or args.clean or args.force or args.setup or args.status:
+            logger.error("--check-fe-logs 不能与部署、清理、setup、status 或 force 同时使用", extra={"to_stdout": True})
+            sys.exit(1)
+        try:
+            home = config.get("starrocks_home")
+            host = config.get("fe_host") or "127.0.0.1"
+            port = config.get("fe_query_port") or config.get("query_port") or 9030
+            if not home or not InputValidator.validate_hostname(host) or not InputValidator.validate_port(port):
+                raise ValueError("日志检查需要 --starrocks-home 和有效的 FE host/port")
+            owner = StarRocksDeployer(home, user=config.get("user") or args.user,
+                                      group=config.get("group") or args.group)
+            if not owner.check_fe_logs(host, port, config.get("root_password")):
+                sys.exit(1)
+        except (OSError, ValueError) as exc:
+            logger.error(f"FE日志检查失败: {exc}", extra={"to_stdout": True})
+            sys.exit(1)
+        return
 
     # 处理status命令（如果只查看状态，不部署）
     # 如果同时指定了 --status 和 --deploy，则在部署后显示状态
@@ -4759,6 +5015,8 @@ def main():
             enable_systemd=enable_systemd,
             java_opts=java_opts,
             extra_config=config.get("extra_config"),
+            log_min_free_mb=config.get("fe_log_min_free_mb", 1024),
+            audit_expected_mount=config.get("fe_audit_expected_mount"),
             force=args.force,
             password=password_fe,
             fe_host=fe_host,

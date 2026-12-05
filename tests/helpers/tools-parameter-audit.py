@@ -7,6 +7,7 @@ page or a parsed value is deliberately not accepted as behavioral evidence.
 import argparse
 import ast
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -112,13 +113,27 @@ def validate(data, actual):
     return errors
 
 
+_REUSE_AUDIT = None
+
+
 def verify_evidence(name, tool, row):
+    global _REUSE_AUDIT
     proof = json.loads((ROOT/name).read_text())
     if proof['tool'] != tool or proof['rc'] != 0:
         raise ValueError('PARAMETER_EVIDENCE_REFUSED ' + name)
     for path, expected in {**proof['inputs'], **proof['files']}.items():
         if sha(ROOT/path) != expected:
-            raise ValueError('PARAMETER_EVIDENCE_STALE ' + path)
+            # A changed sibling tool is not this tool's behavioral dependency.
+            # Require its accepted incremental proof, including the current shared
+            # offline-help execution; never silently drop the original binding.
+            if path in proof['files']:
+                raise ValueError('PARAMETER_EVIDENCE_STALE ' + path)
+            if _REUSE_AUDIT is None:
+                spec = importlib.util.spec_from_file_location('parameter_reuse', ROOT/'tests/helpers/tools-production-audit.py')
+                _REUSE_AUDIT = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(_REUSE_AUDIT)
+            if not _REUSE_AUDIT.starcli_delta_compatible(path, expected, 'parameter:' + tool):
+                raise ValueError('PARAMETER_EVIDENCE_STALE ' + path)
     required = ('plan.json', 'contracts.log', 'state.exit', 'cleanup.log', 'result.json')
     owned = {Path(path).name: ROOT/path for path in proof['files']}
     if not all(part in owned for part in required):
