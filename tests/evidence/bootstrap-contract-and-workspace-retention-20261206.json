@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-06",
+  "scope": "Repair the proven bootstrap test assertion and close daily-workspace runtime/evidence residue; no product/runtime/bootstrap implementation, component pin, workflow, release tag or historical GA record changed.",
+  "baseline": "c2c7357ff10f585c08ce614e01fc8a09562198be",
+  "bootstrap_contract": {
+    "failure": "A literal python3 -m venv assertion did not accept the existing Rocky python3.12 / Debian-family python3 interpreter selection.",
+    "introduced_by": "9dd4f589864c1533d6af960d9e578827e3523ee3",
+    "owning_test": "tests.unit.test_delivery_process_contract.TestDeliveryProcessContract.test_lab_docker_bootstrap_uses_product_huawei_path_without_global_pip",
+    "official_reference": "https://docs.python.org/3.12/library/venv.html",
+    "repair": "Run the actual dependency-setup shell block against temporary release/venv paths with package/mirror/interpreter commands stubbed; assert the selected interpreter, OS packages and venv-scoped Huawei pip arguments.",
+    "pre_fix_rc": 1,
+    "focused_rc": 0,
+    "complete_delivery_contract_tests": 44,
+    "complete_delivery_contract_rc": 0,
+    "negative_checks": {
+      "wrong_rocky_interpreter_rejected": true,
+      "global_pip_rejected": true
+    },
+    "helper_sha256_unchanged": "41c101e38d505d501985a6817d272c7a97bd539c15de6e95ae905f45774a57ea",
+    "test_sha256": "5d556a3497e656b8fed0ae84c55a0bc55fb183d86ed07f4049a2e58f7cf4c162",
+    "applicable_branches": [
+      "dev",
+      "v1.36.6"
+    ],
+    "excluded_branches": "master/v1.34.13/v1.35.10 retain fixed python3 bootstrap and do not have this mismatch; no test-code backport or new product regression required there.",
+    "raw_evidence_directory": "/home/brinnatt/.local/share/kubeauto/bootstrap-contract-20261206",
+    "logs": {
+      "before": {
+        "sha256": "b5a8837983d1358f964d3292adac6985c8083aece264af0b0b3a2762795aefcd",
+        "rc": 1
+      },
+      "focused": {
+        "sha256": "1e168a3907816d6d6ee2304270a7cf12bf837687acc9a7d19bb8b86bdb9f88a5",
+        "rc": 0
+      },
+      "delivery": {
+        "sha256": "f9d29783c12cba153d5625a2c45797accc85178b38a436d65da8b14d6b2eb88a",
+        "rc": 0
+      },
+      "mutation-check": {
+        "sha256": "436c4ad51fdefa06ddc562b4b5180289a3d99b53752a11447eea66c060edf763",
+        "rc": 0
+      }
+    }
+  },
+  "workspace_retention": {
+    "source": "/home/brinnatt/projects/kubeauto",
+    "evidence_checkout": "/home/brinnatt/.local/share/kubeauto/retained-evidence-workspaces/daily-20261206",
+    "catalog_commit": "c2c7357ff10f585c08ce614e01fc8a09562198be",
+    "detached": true,
+    "entries": 260481,
+    "files": 241159,
+    "bytes": 7617277631,
+    "symlinks": 1861,
+    "manifest_sha256": "bbe93aa12efda81618527f0829d72469ea060e2afbf957b0fbd9a1f1683ef8f3",
+    "before_equals_after": true,
+    "raw_file_contents_modes_and_symlink_targets_unchanged": true,
+    "old_run_identities_unchanged": true,
+    "release_condition": "Only remove after an approved evidence-retention replacement has passed original acceptance readback; this checkout is an evidence catalog, not a new GA run."
+  },
+  "manifest_directory": "/home/brinnatt/.local/share/kubeauto/workspace-retention-20261206",
+  "manifest_files": [
+    "before-manifest.json",
+    "after-manifest.json",
+    "moves.json"
+  ],
+  "historical_freeze_readback": {
+    "source": "tests/evidence/dev-production-static-20261103.json",
+    "frozen_input_count": 46,
+    "all_input_hashes_match": true,
+    "original_unit_log_hash_matches": true
+  },
+  "status_readback": {
+    "tools": {
+      "rc": 0,
+      "accepted": 104,
+      "applicable": 104,
+      "complete_groups": 12,
+      "groups": 12,
+      "log_sha256": "84b27811fec03014950f7b5fb6b8eefb4387d1882ad8432ee384c293492cb253"
+    },
+    "upgrade_test_infrastructure": {
+      "rc": 0,
+      "original_evidence_root": "/home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6",
+      "log_sha256": "681be35cc3b512163b9bd161ca83d4f739244605484ced29adc0b0b7f4015ef6"
+    },
+    "commands": [
+      "cd /home/brinnatt/.local/share/kubeauto/retained-evidence-workspaces/daily-20261206 && PYTHON=/home/brinnatt/projects/kubeauto/.venv/bin/python PYTHONDONTWRITEBYTECODE=1 bash tests/run_tools_regression.sh --status",
+      ".venv/bin/python -B upgrade/validate.py /home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6/upgrade/v1.36.6/test-matrix.yaml --evidence-root /home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6 --status --component test-infrastructure"
+    ],
+    "boundary": "Use the archived fixed checkout for historical tools status; the daily checkout no longer contains its raw logs/artifacts. Location changes do not resign or rerun GA evidence."
+  },
+  "ide_diagnosis": {
+    "application": "VS Code 1.130.0",
+    "extension_source": "installed Microsoft Git extension extensions/git/dist/main.js",
+    "displayed_limit": 10000,
+    "stale_displayed_head": "31607d5",
+    "mechanism": "Old checkout ignore rules exposed retained .cache/dist/logs files; statusLimit marked the repository huge and onFileChange skipped automatic status. Git: Refresh restored actual dev state.",
+    "confirmed_after_refresh": "Old untracked list disappeared; only the real bootstrap test edit remained before this evidence file was added."
+  },
+  "generated_cache_cleanup": {
+    "kubeauto": 36,
+    "kubeauto-dockerfile": 0,
+    "kubeauto-ext-bin-dockerfile": 0,
+    "kubeauto-ext-bin-sp1-dockerfile": 0,
+    "kubeauto-ext-images-dockerfile": 15,
+    "kubeauto-k8s-bin-dockerfile": 0
+  },
+  "retained_developer_files": ".venv and .idea are the installed development environment and user IDE settings, not delivery output; preserved.",
+  "limits": [
+    "No customer production or lab mutation.",
+    "No build, image publication or product GA rerun.",
+    "Evidence retention checkout is a catalog at the exact baseline; individual original runs keep their own recorded source/input identity."
+  ]
+}

@@ -607,11 +607,64 @@ fi
         helper = (ROOT / "tests" / "helpers" / "lab-docker-bootstrap.sh").read_text()
         self.assertIn("huawei-mirror-debian.sh", helper)
         self.assertIn("repo.huaweicloud.com/repository/pypi/simple", helper)
-        self.assertIn("python3 -m venv", helper)
         self.assertIn("kubecli.py\" download -d", helper)
         self.assertIn("groupadd -r docker", helper)
         self.assertIn("/usr/sbin", helper)
         self.assertIn("LAB_DOCKER_BOOTSTRAP_PASS", helper)
+
+        # Execute the dependency setup, with host/package commands stubbed and
+        # every filesystem write confined to a temporary directory.
+        setup = helper[helper.index('if [[ -f /etc/rocky-release ]]'):
+                       helper.index('\nenv PYTHONPATH=')]
+        for rocky in (False, True):
+            with self.subTest(rocky=rocky), tempfile.TemporaryDirectory(
+                prefix="kubeauto-bootstrap-contract-"
+            ) as temporary:
+                directory = Path(temporary)
+                release = directory / "rocky-release"
+                if rocky:
+                    release.touch()
+                venv = directory / "venv"
+                script = r'''
+set -euo pipefail
+SOURCE="$1/source"
+VENV="$1/venv"
+bash() { printf 'mirror %s\n' "$*"; }
+apt-get() { printf 'apt-get %s\n' "$*"; }
+dnf() { printf 'dnf %s\n' "$*"; }
+pip() { echo GLOBAL_PIP_FORBIDDEN; return 99; }
+make_venv() {
+  printf 'venv %s\n' "$*"
+  [[ "$2" == -m && "$3" == venv && "$4" == "$VENV" ]]
+  mkdir -p "$VENV/bin"
+  printf '#!/bin/bash\nprintf "venv-pip %%s\\n" "$*"\n' >"$VENV/bin/pip"
+  chmod +x "$VENV/bin/pip"
+}
+python3() { make_venv python3 "$@"; }
+python3.12() { make_venv python3.12 "$@"; }
+'''
+                result = subprocess.run(
+                    ["bash", "-c", script + setup.replace(
+                        "/etc/rocky-release", str(release)
+                    ), "bootstrap-contract", temporary],
+                    text=True, capture_output=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                interpreter = "python3.12" if rocky else "python3"
+                mirror = "rhel" if rocky else "debian"
+                self.assertIn(f"venv {interpreter} -m venv {venv}\n", result.stdout)
+                self.assertIn(f"huawei-mirror-{mirror}.sh\n", result.stdout)
+                packages = ("dnf install -y python3.12 python3.12-pip ca-certificates"
+                            if rocky else "apt-get install -y python3-venv ca-certificates")
+                self.assertIn(packages + "\n", result.stdout)
+                self.assertIn(
+                    "venv-pip install --index-url "
+                    "https://repo.huaweicloud.com/repository/pypi/simple "
+                    "--trusted-host repo.huaweicloud.com "
+                    f"-r {directory}/source/requirements-control.txt\n",
+                    result.stdout,
+                )
+                self.assertNotIn("GLOBAL_PIP_FORBIDDEN", result.stdout)
 
     def test_source_sync_isolates_control_dependencies_from_system_ansible(self):
         self.assertIn('VENV=/usr/local/kubeauto/.venv', SOURCE_SYNC)
