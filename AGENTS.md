@@ -10,6 +10,8 @@
 
 本次任务首次进入六仓时，完成一次六仓信息审计：读取以下六份 AGENTS.md，检查各仓 `git status --short`、当前分支及 HEAD、本地独有提交和真实远端 ref，并阅读本次依赖所涉及的 Dockerfile、有效 workflow 和版本定义；按配对分支读取，后续仅按输入变化补查。审计时逐项确认未提交、未跟踪及未推送内容的归属、验收状态、目标分支和处置；不能把“原有改动已保留”当作交付关闭。属于已授权交付的有效变更须验证、明确暂存文件、提交并推送；其它活动任务的内容不得混入本次提交，须说明负责人或任务、存放入口及未纳入原因。归属不明时先查提交历史、矩阵、证据及实际消费者，不擅自删除、提交或宣称六仓已收尾；读取不等于授权修改。
 
+上述六仓均位于 `/home/brinnatt/projects`：`kubeauto`、`kubeauto-dockerfile`、`kubeauto-k8s-bin-dockerfile`、`kubeauto-ext-bin-dockerfile`、`kubeauto-ext-bin-sp1-dockerfile`、`kubeauto-ext-images-dockerfile`；逐仓读取其根目录 `AGENTS.md`，核对实际分支上下文。
+
 ### 版本分支与交付收尾
 
 本节是六仓分支、目录与收尾的单一规则，升级策略和兄弟仓入口引用本节，不另设副本。
