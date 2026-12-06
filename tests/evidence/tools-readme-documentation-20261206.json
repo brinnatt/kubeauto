@@ -1,0 +1,531 @@
+{
+  "date": "2026-12-06",
+  "scope": "仅新增11独立工具专属客户README、tools总导航及本文档检查记录；不改变产品实现或既有矩阵。",
+  "baseline_head": "9dd4f589864c1533d6af960d9e578827e3523ee3",
+  "review_type": "author content and reader-path review; not independent/customer sign-off",
+  "inputs": {
+    "tools/README.md": "048ee70b51c67afa9818f9a94c96144581efc881a3131c5f5b56f5a3101277af",
+    "tools/docs/CalicoPolicyCli/README.md": "47f14a703fa1961e67357b677efb3b2e421dfde0c2b4dd7d3c7da6c17bb926e9",
+    "tools/docs/KafkaCli/README.md": "a9e2d63eebb157e2810ea7c9321f1452eee165c583ac4c249a08b10c19fbd2f1",
+    "tools/docs/KubeBackupCli/README.md": "d11bd827c24f25383e479af76bc82312c6b8b72850741ce535ac43b68670cacc",
+    "tools/docs/KubePublishCli/README.md": "3cc911392a2c42ccadd5c1d26b896fe0995e1923021848e256bbf0d9ed02a440",
+    "tools/docs/MigrationCli/README.md": "78887416f3a217cc28fb450f41b02555e87cdcb1fb47323d4c6327c8b0746663",
+    "tools/docs/MyBackupCli/README.md": "8c2e5ac604f3d877cc0d44f61076c36234d625438cf944a2c2d3791f1ae69856",
+    "tools/docs/MyLogiBackupCli/README.md": "c5da8a2cbc0b550bb577a928c85591d4bee051b9b00b2c09dd880cbd013bbb9b",
+    "tools/docs/NetCheckCli/README.md": "e7be80416d24b2526d43806428c4f9891434dc2430b69cf777f28594e65b7daf",
+    "tools/docs/OvpnUserCli/README.md": "272b6c7f2693fcf259ea8d5580c6a05d335ff0b6c76eb5891667befb1120ef67",
+    "tools/docs/StarCli/README.md": "07a17d1ddaa9094305f28006abe768d703b6c991814df932cf290d4ca972f5e8",
+    "tools/docs/StarMigrtCli/README.md": "903ba00df0b02a7857c8698867dafdc071f8669289f3a69510be1826b01c3bf6"
+  },
+  "implementation_inputs": {
+    "tools/NetCheckCli.py": "61424b22f0c019eb6fd9b3745fd5e908b9467ad9ac757fe1391f90e66e050b5d",
+    "tools/OvpnUserCli.py": "84e83fde697b18f6590a422891c644c6303da9b65d87ef6215dab6a9e23138b0",
+    "tools/k8stools/CalicoPolicyCli.py": "7acaa79eb525499674849aa0fd59cbb27691990bd218c4ce105c07546f8d3da7",
+    "tools/k8stools/KubeBackupCli.py": "1156f4efb24eadd8306c978e4a35e5361cbe2e6f7a871d2107d0b1c6e4022f9d",
+    "tools/k8stools/KubePublishCli.py": "7cc43658604505a24bb5aa9e95ad15c3d35d4ec73b27dd042adb311c64d7d109",
+    "tools/kafka/KafkaCli.py": "781010899313d5fa6210881aaa56aac2d0784026078e4b7d3feb54b222b00b42",
+    "tools/mysqltools/MigrationCli.py": "0c00135233ff14f747e4ab03ff4a9dd43f3613417d3b7ebc39b2a8f2de827f66",
+    "tools/mysqltools/MyBackupCli.py": "7ae02eb9ddc4d54462f0dc88018db18faaffad0220e9b455aa2a75fe8e0fed21",
+    "tools/mysqltools/MyLogiBackupCli.py": "3c2d7c22c6c832db3d31a845ea4983191e7396fa6da82c42c4fe598f2dbc0a18",
+    "tools/starrocks/StarCli.py": "b4e8033e1738db2886e51bca5ccb07c5c68f7236234a932f71304a1124a278e1",
+    "tools/starrocks/starmigration/StarMigrtCli.py": "adfcfcd7f06d82fa4c999dbf7867cd9000316dcb189c1d3ff75759e3f37227de"
+  },
+  "acceptance_inputs": {
+    "tests/tools-parameter-coverage.json": "2cbdb4fb37189231f900f31b141a9cedc34d01bd6b797e95435e915f71c8b48b",
+    "tests/tools-test-matrix.yaml": "ce053c9661867a19d0cc9793e21b4bb5518abd16c5b869a18341ca6ddeb56927",
+    "tests/run_tools_regression.sh": "299fa19609ab0e1af70e2089c52e8e2c767e776fb892353d81f99e6900635e86",
+    "tests/evidence/tools-starcli-logs-20261205.json": "a026e44efa386c0ef60ca8db5fc4056544c4bcc2bc6ba0c8bcdd7663512badbe"
+  },
+  "official_research": {
+    "scope_rule": "按文档标准1.2的依赖实际配置/API/CLI接口确定目录范围；本次未引入新上游产品。四类为等价主题目录，未声称通读各上游全产品四套手册。未变专题复用既有证据；失败抓取保留在原始manifest，成功替代入口按id关联。",
+    "accessed": "2026-12-06",
+    "catalogs": [
+      {
+        "tools": [
+          "NetCheckCli"
+        ],
+        "version": "CPython 3.12 reference; tool 1.3.1",
+        "user": [
+          "subprocess run/Popen arguments; socket TCP endpoint"
+        ],
+        "operations": [
+          "child timeout/exit and execution host permissions"
+        ],
+        "design": [
+          "TCP connect versus application health; child process ownership"
+        ],
+        "development": [
+          "argv without shell, process errors and signal handling"
+        ],
+        "sources": [
+          "python-subprocess"
+        ],
+        "mapped_to": "tools/docs/NetCheckCli/README.md#间歇故障同时观察网络和端口",
+        "boundary": "系统 ping 与 socket 是调用接口；不将 Python 或网络协议栈作为本次新增交付产品。"
+      },
+      {
+        "tools": [
+          "OvpnUserCli"
+        ],
+        "version": "Easy-RSA v3.0.7; OpenVPN v2.6.12 reference",
+        "user": [
+          "PKI terms, issue/revoke and client configuration"
+        ],
+        "operations": [
+          "CA index, revoked serial, CRL generation/read permission, path configuration"
+        ],
+        "design": [
+          "CA trust, private keys, revocation versus active session"
+        ],
+        "development": [
+          "EasyRSA CLI/environment precedence and OpenVPN TLS options"
+        ],
+        "sources": [
+          "easyrsa",
+          "easyrsa-pki",
+          "easyrsa-advanced",
+          "easyrsa-source",
+          "openvpn-manual",
+          "openvpn-tls"
+        ],
+        "mapped_to": "tools/docs/OvpnUserCli/README.md#吊销离职或私钥泄露",
+        "boundary": "不提供服务部署、CA重建、tls-crypt-v2签发、在线会话管理；README明确界面与责任。"
+      },
+      {
+        "tools": [
+          "CalicoPolicyCli"
+        ],
+        "version": "existing Calico/Kubernetes delivery identities; rolling official website accessed 2026-12-06; Calico v3.30.3 GNP schema used only for unchanged mechanism reference",
+        "user": [
+          "NetworkPolicy selectors/namespace; GNP/HEP objects and profiles"
+        ],
+        "operations": [
+          "data store executor, interfaces, additive allows, staged partial failure, restoration"
+        ],
+        "design": [
+          "host versus pod traffic; GNP order/tier/pass and HEP profile relationship"
+        ],
+        "development": [
+          "GNP API fields, expectedIPs, performance hints, kubectl versus calicoctl execution"
+        ],
+        "sources": [
+          "k8s-networkpolicy",
+          "calico-gnp"
+        ],
+        "mapped_to": "tools/docs/CalicoPolicyCli/README.md#已有-hostendpoint只生成策略不接管端点",
+        "boundary": "未将旧schema或latest网站冒充当前3.32.4现场版本证据；版本/数据存储按既有矩阵和参数验收复用。"
+      },
+      {
+        "tools": [
+          "KubeBackupCli"
+        ],
+        "version": "kubernetes Python 35.0.0/PyYAML6.0.3/tenacity9.1.2; existing delivery server identities",
+        "user": [
+          "Kubernetes API resources and object selection; SSA"
+        ],
+        "operations": [
+          "API-only backup, dependencies, namespace/image/env remap, partial apply and recovery"
+        ],
+        "design": [
+          "declarative field ownership, forced conflicts, merge-patch list replacement; API metadata versus volume data"
+        ],
+        "development": [
+          "List/apply resource contracts, CRDs/CR lifecycle, namespace and configuration loading"
+        ],
+        "sources": [
+          "k8s-ssa",
+          "k8s-networkpolicy"
+        ],
+        "mapped_to": "tools/docs/KubeBackupCli/README.md#主线恢复到隔离的新命名空间",
+        "boundary": "复用既有API/参数证据；不承诺卷数据备份、etcd恢复或任意CRD控制器兼容。"
+      },
+      {
+        "tools": [
+          "KubePublishCli"
+        ],
+        "version": "Docker CLI v28.0.4 and nerdctl v2.1.2 command reference for unchanged save/load interfaces; current delivered versions stay defined by release/evidence",
+        "user": [
+          "image save/load archive and runtime namespace"
+        ],
+        "operations": [
+          "architecture/digest, SSH distribution, per-host load, archive versus image deletion"
+        ],
+        "design": [
+          "archive transfer versus registry/workload publication; partial node completion"
+        ],
+        "development": [
+          "official save/load argv and runtime namespace contracts"
+        ],
+        "sources": [
+          "docker-save",
+          "docker-load",
+          "nerdctl"
+        ],
+        "mapped_to": "tools/docs/KubePublishCli/README.md#主线分发到-containerd-kubernetes-节点",
+        "boundary": "旧参考版本不重签当前运行时兼容；不支持镜像架构转换和镜像仓库发布。"
+      },
+      {
+        "tools": [
+          "KafkaCli"
+        ],
+        "version": "Kafka 4.3.1",
+        "user": [
+          "CLI topics, groups, produce/consume, configs; role configuration"
+        ],
+        "operations": [
+          "KRaft provision/join, broker reassignment/throttle/verify, SASL_SSL and certificate paths"
+        ],
+        "design": [
+          "cluster.id versus directory.id, observer versus voter, listener protocols versus advertised addresses"
+        ],
+        "development": [
+          "StorageTool format flags, command-config, SASL PLAIN/SCRAM client versus server template"
+        ],
+        "sources": [
+          "kafka-kraft",
+          "kafka-storage",
+          "kafka-basic-kafka-operations",
+          "kafka-listener-configuration",
+          "kafka-authentication-using-sasl",
+          "kafka-encryption-and-authentication-using-ssl"
+        ],
+        "mapped_to": "tools/docs/KafkaCli/README.md#新-broker-使用-sasl_ssl",
+        "directory_inventory": [
+          "kafka-doc-index",
+          "kafka-operations-index",
+          "kafka-security-index"
+        ],
+        "boundary": "按既有工具实际接口限定研究。Streams/Connect/跨集群镜像和应用SDK不被本CLI封装，不将其作为新增产品；移除Controller、全链路仲裁TLS、业务ACL配置明确由官方专项流程管理。"
+      },
+      {
+        "tools": [
+          "MigrationCli",
+          "MyBackupCli",
+          "MyLogiBackupCli"
+        ],
+        "version": "MySQL8.0.33/8.0.46 physical paths; 8.0.46/8.4.4/9.2.0 logical paths per existing evidence; PXB8.0.35-36; PyMySQL1.1.2; systemd252 reference",
+        "user": [
+          "mysqldump options, mysql client and login-path; XtraBackup full/incremental"
+        ],
+        "operations": [
+          "prepare/copy-back/PITR, defaults-file and container ownership, replication isolation, SQL archive timer and recovery"
+        ],
+        "design": [
+          "LSN chain and binlog coordinates, GTID purged, single-transaction limits, per-table versus cross-table consistency"
+        ],
+        "development": [
+          "native argv routing, client/PyMySQL TLS paths, systemd Persistent environment and retry/partial import"
+        ],
+        "sources": [
+          "mysql-dump",
+          "mysql-login",
+          "pxb-restore",
+          "pxb-incremental",
+          "pymysql",
+          "systemd-timer"
+        ],
+        "reused_evidence": [
+          "tests/evidence/mysql80-physical-documentation-20261125.json",
+          "tests/evidence/mysql-backup-final-20261125.json",
+          "tests/evidence/tools-parameters-MigrationCli.json",
+          "tests/evidence/tools-parameters-MyBackupCli.json",
+          "tests/evidence/tools-parameters-MyLogiBackupCli.json"
+        ],
+        "mapped_to": [
+          "tools/docs/MigrationCli/README.md#仅结构gtid-与深度校验",
+          "tools/docs/MyBackupCli/README.md#复制拓扑停机目标与性能参数",
+          "tools/docs/MyLogiBackupCli/README.md#每天备份安装观察修改与移除"
+        ],
+        "boundary": "不新增数据库发行或升级资格；物理恢复不外推到MySQL8.4/9.2；Migration TLS不承诺两个路径都验证服务器身份。"
+      },
+      {
+        "tools": [
+          "StarCli",
+          "StarMigrtCli"
+        ],
+        "version": "StarCli logs3.5.12/3.5.14, latest lifecycle3.5.14 Linuxamd64; StarMigrt3.5.7 ordinary internal tables",
+        "user": [
+          "FE/BE/CN deployment configuration and SQL INSERT/SHOW CREATE TABLE"
+        ],
+        "operations": [
+          "FE audit retention/compress/mount and per-FE checks, helper/join, stopped-write SQL migration"
+        ],
+        "design": [
+          "quorum/identity, SQL statement audit volume, size rolling versus age retention, independent INSERT commits/content verification"
+        ],
+        "development": [
+          "Config.java/Log4jConfig.java defaults/deletion policy, PyMySQL streaming/SSL, dump/load file validation"
+        ],
+        "sources": [
+          "starrocks-config",
+          "starrocks-log4j",
+          "starrocks-insert",
+          "pymysql"
+        ],
+        "reused_evidence": [
+          "tests/evidence/tools-starcli-logs-20261205.json",
+          "tests/evidence/starmigrt-sources.json",
+          "tests/evidence/starmigrt-full.json"
+        ],
+        "mapped_to": [
+          "tools/docs/StarCli/README.md#fe-日志容量部署策略与只读诊断",
+          "tools/docs/StarMigrtCli/README.md#主线停写导出传输导入切换"
+        ],
+        "boundary": "不提供CN到shared-data全流程、任意表特性迁移或增量同步。保留原专项手册，当前README给出任务主线并精确引用。"
+      }
+    ],
+    "snapshot_manifest": "manifest.json",
+    "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/tools-evidence/tools-readme-20261206"
+  },
+  "reviews": [
+    {
+      "requirement": "全部参数进入场景",
+      "section": "11份README的主线、细化场景及样例下的可选列表",
+      "basis": "实际parser与392上下文清单；参数名称核对排除速查表",
+      "defect": "首稿存在参数只进速查表，缺少值与联用",
+      "fix_and_recheck": "补齐完整命令或样例下参数用法、别名、各级帮助；392个上下文具备场景定位，人工核对语义；不据关键词命中宣称文字质量",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "首次实施路径",
+      "section": "各手册准备→主线→判断→恢复",
+      "basis": "源码与既有参数/业务矩阵",
+      "defect": "原索引无可点击章节导航；部分示例变量/执行端不够明确",
+      "fix_and_recheck": "11份手册加入可点击导航、来源端点、执行端路径及退出/业务判据；作者沿首次实施路径检查，未操作现场",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "熟练运维定位",
+      "section": "tools/README.md#维护与新增工具入口；各任务表与恢复段",
+      "basis": "tools矩阵及fixed runner",
+      "defect": "原目录缺少每工具README和参数到场景用法",
+      "fix_and_recheck": "新增总导航/11专属手册，登记源码、业务ID/参数ID、维护及新增工具单一归属；未另建测试工程",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "Kafka配置和仲裁",
+      "section": "KafkaCli#主线一逐台建立-controller-仲裁；#新-broker-使用-sasl_ssl",
+      "basis": "Kafka4.3.1 StorageTool/KRaft/security与本工具源码",
+      "defect": "首稿Controller配置文件名错误；SASL模板可能被外推为全链路TLS",
+      "fix_and_recheck": "改controller-2/3.properties；明确observer后add-controller、仲裁仍PLAINTEXT，客户端SCRAM与PLAIN部署模板区分",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "StarCli优先级及动作",
+      "section": "StarCli#幂等失败与退役；#非默认-fe-端口与-fqdn新节点完整命令",
+      "basis": "StarCli main/_run_remote_deploy/setup/status实际分支",
+      "defect": "首稿泛称CLI优先；status复用deploy配置可能触发部署",
+      "fix_and_recheck": "按字段说明JSON/CLI差异；独立status/auth配置，不把force当重试",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "恢复保护与部分完成",
+      "section": "MyBackupCli离线/复制恢复；MigrationCli专用可销毁目标；StarMigrtCli异常停止与恢复",
+      "basis": "旧mysql80/starmigrt业务证据和参数专项；工具源码",
+      "defect": "可选保护绕过参数缺少适用场景；部分失败可能被当自动回滚",
+      "fix_and_recheck": "只在专用可销毁目标说明force/skip/drop；复制确认不是自动隔离，offline三步一致；明确独立提交与保持隔离恢复",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "筛选、timer与TLS",
+      "section": "KubeBackupCli精确筛选；MyLogiBackupCli每天备份；MigrationCli准备",
+      "basis": "API/SSA、MySQL客户端、systemd.timer、PyMySQL源码",
+      "defect": "部分字段、定时环境继承与两类TLS路径边界易误读",
+      "fix_and_recheck": "精确名称与字段过滤样例、timer service/journal和全部选项复用；不把REQUIRED说成全通路身份验证",
+      "status": "closed",
+      "reviewer": "Codex author review"
+    }
+  ],
+  "parameter_scenarios": {
+    "contexts": 392,
+    "missing": [],
+    "method": "Actual parser parameter contexts -> scenario prose or command; table-only mentions excluded. Locator check supports, but does not replace, author semantic review.",
+    "locators": "parameter-scenarios.json",
+    "sha256": "bf91435f3ff3744253986c2595db01826b18362c8a501bcfb6c7f505b677ffb4",
+    "per_tool": {
+      "NetCheckCli": {
+        "contexts": 14,
+        "sections": [
+          "tools/docs/NetCheckCli/README.md#准备与首次测量",
+          "tools/docs/NetCheckCli/README.md#网段探测与资源控制",
+          "tools/docs/NetCheckCli/README.md#自动化只收集-json不留本地重复文件",
+          "tools/docs/NetCheckCli/README.md#间歇故障同时观察网络和端口"
+        ]
+      },
+      "OvpnUserCli": {
+        "contexts": 12,
+        "sections": [
+          "tools/docs/OvpnUserCli/README.md#开通并交付用户"
+        ]
+      },
+      "CalicoPolicyCli": {
+        "contexts": 81,
+        "sections": [
+          "tools/docs/CalicoPolicyCli/README.md#etcd-模式与两层联动",
+          "tools/docs/CalicoPolicyCli/README.md#主线限制节点监控端口",
+          "tools/docs/CalicoPolicyCli/README.md#先选数据路径和执行器",
+          "tools/docs/CalicoPolicyCli/README.md#已有-hostendpoint只生成策略不接管端点",
+          "tools/docs/CalicoPolicyCli/README.md#撤回或处理部分完成",
+          "tools/docs/CalicoPolicyCli/README.md#整命名空间隔离与端点退役",
+          "tools/docs/CalicoPolicyCli/README.md#普通-pod仅保护选中的业务",
+          "tools/docs/CalicoPolicyCli/README.md#自建-hep-的网卡策略顺序与转发流量",
+          "tools/docs/CalicoPolicyCli/README.md#调用端与预演方式变化"
+        ]
+      },
+      "KubeBackupCli": {
+        "contexts": 35,
+        "sections": [
+          "tools/docs/KubeBackupCli/README.md#主线恢复到隔离的新命名空间",
+          "tools/docs/KubeBackupCli/README.md#其它恢复组合",
+          "tools/docs/KubeBackupCli/README.md#准备与目标核对",
+          "tools/docs/KubeBackupCli/README.md#平台备份与精确筛选"
+        ]
+      },
+      "KubePublishCli": {
+        "contexts": 17,
+        "sections": [
+          "tools/docs/KubePublishCli/README.md#主线分发到-containerd-kubernetes-节点",
+          "tools/docs/KubePublishCli/README.md#保存可审计的一次性任务-json",
+          "tools/docs/KubePublishCli/README.md#准备与输入核对",
+          "tools/docs/KubePublishCli/README.md#失败重试清理与删除",
+          "tools/docs/KubePublishCli/README.md#离线现场只分发已交付-tar"
+        ]
+      },
+      "KafkaCli": {
+        "contexts": 82,
+        "sections": [
+          "tools/docs/KafkaCli/README.md#broker-下线先迁分区再停服务",
+          "tools/docs/KafkaCli/README.md#专用节点卸载再装或明确销毁数据",
+          "tools/docs/KafkaCli/README.md#主线一逐台建立-controller-仲裁",
+          "tools/docs/KafkaCli/README.md#主线二部署-broker-并验证消息",
+          "tools/docs/KafkaCli/README.md#同阶段批量扩-broker",
+          "tools/docs/KafkaCli/README.md#安全接入日常巡检和批量操作",
+          "tools/docs/KafkaCli/README.md#已有元数据首次选民与自定义监听",
+          "tools/docs/KafkaCli/README.md#幂等失败和卸载",
+          "tools/docs/KafkaCli/README.md#新-broker-使用-sasl_ssl",
+          "tools/docs/KafkaCli/README.md#清点对象读配置和批量消息验证",
+          "tools/docs/KafkaCli/README.md#生产规划与执行前提"
+        ]
+      },
+      "MigrationCli": {
+        "contexts": 29,
+        "sections": [
+          "tools/docs/MigrationCli/README.md#专用可销毁目标有意覆盖或失败后自动删库",
+          "tools/docs/MigrationCli/README.md#主线一个库从预检到切换",
+          "tools/docs/MigrationCli/README.md#仅结构gtid-与深度校验",
+          "tools/docs/MigrationCli/README.md#复制目标tls-策略与已知版本例外",
+          "tools/docs/MigrationCli/README.md#多库与资源控制",
+          "tools/docs/MigrationCli/README.md#大库窗口归档可读性与内容验证",
+          "tools/docs/MigrationCli/README.md#失败处理与高风险组合",
+          "tools/docs/MigrationCli/README.md#小型单库仅验证结构不用-json-的入口"
+        ]
+      },
+      "MyBackupCli": {
+        "contexts": 14,
+        "sections": [
+          "tools/docs/MyBackupCli/README.md#主线建立全备增量和日志保护",
+          "tools/docs/MyBackupCli/README.md#主线指定恢复点并生成计划",
+          "tools/docs/MyBackupCli/README.md#准备同时核对实例文件与启停对象",
+          "tools/docs/MyBackupCli/README.md#参数与深入依据",
+          "tools/docs/MyBackupCli/README.md#复制拓扑停机目标与性能参数",
+          "tools/docs/MyBackupCli/README.md#已停机实例的完整调用",
+          "tools/docs/MyBackupCli/README.md#异常恢复与归档回收"
+        ]
+      },
+      "MyLogiBackupCli": {
+        "contexts": 34,
+        "sections": [
+          "tools/docs/MyLogiBackupCli/README.md#主线选库预检和一次成功备份",
+          "tools/docs/MyLogiBackupCli/README.md#准备并设置登录路径",
+          "tools/docs/MyLogiBackupCli/README.md#复用已验证参数到计划任务",
+          "tools/docs/MyLogiBackupCli/README.md#排除库压缩与原生参数",
+          "tools/docs/MyLogiBackupCli/README.md#每天备份安装观察修改与移除"
+        ]
+      },
+      "StarCli": {
+        "contexts": 38,
+        "sections": [
+          "tools/docs/StarCli/README.md#cn-与-fqdn-的专项边界",
+          "tools/docs/StarCli/README.md#fe-日志容量部署策略与只读诊断",
+          "tools/docs/StarCli/README.md#主线一首台-fe-与初始认证",
+          "tools/docs/StarCli/README.md#主线二两台-follower-与三台-be",
+          "tools/docs/StarCli/README.md#幂等失败与退役",
+          "tools/docs/StarCli/README.md#非默认-be-端口与独立进程监管",
+          "tools/docs/StarCli/README.md#非默认-fe-端口与-fqdn新节点完整命令"
+        ]
+      },
+      "StarMigrtCli": {
+        "contexts": 36,
+        "sections": [
+          "tools/docs/StarMigrtCli/README.md#主线停写导出传输导入切换",
+          "tools/docs/StarMigrtCli/README.md#其它常用组合",
+          "tools/docs/StarMigrtCli/README.md#准备并检查范围",
+          "tools/docs/StarMigrtCli/README.md#自定义连接秘密变量和慢查询窗口",
+          "tools/docs/StarMigrtCli/README.md#选择一个业务子集或全部可见业务库"
+        ]
+      }
+    }
+  },
+  "validation": {
+    "static": {
+      "documents": 12,
+      "local_links": 159,
+      "bash_blocks": 79,
+      "json_blocks": 6,
+      "tool_commands": 105,
+      "errors": [],
+      "result": "pass"
+    },
+    "existing_documentation_and_help_contracts": {
+      "command": ".venv/bin/python -B -m unittest tests.unit.test_documentation_contract tests.unit.test_tools_help_contract -q",
+      "tests": 18,
+      "rc": 0,
+      "actual_help_pages": 32,
+      "actual_parameter_contexts": 392,
+      "output": "contract-results.txt"
+    },
+    "new_tools_prose": {
+      "method": "既有两个prose规则的CUSTOMER_MARKDOWN临时指向本轮12份README，不修改正式测试",
+      "tests": 2,
+      "rc": 0,
+      "output": "tools-prose-results.txt"
+    },
+    "matrix_read_only": {
+      "command": "bash tests/run_tools_regression.sh --status",
+      "rc": 0,
+      "accepted_items": 104,
+      "total_items": 104,
+      "capability_groups": "12/12",
+      "meaning": "只读复用旧证据，不是本轮新跑业务回归或重签GA"
+    },
+    "upgrade_context_read_only": {
+      "command": ".venv/bin/python -B upgrade/validate.py /home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6/upgrade/v1.36.6/test-matrix.yaml --status --component tools --evidence-root /home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6",
+      "rc": 0,
+      "decision": "keep",
+      "unclosed_case_ids": [],
+      "boundary": "使用原验收checkout读取原输入及raw证据；当前dev误用旧升级矩阵报stale已定位为证据根身份问题，不是产品失败。"
+    },
+    "whitespace": "pass: 12 new README files checked directly; staged git diff --cached --check rc=0"
+  },
+  "boundaries": {
+    "production_connected": false,
+    "example_business_commands_executed": false,
+    "new_live_regression": false,
+    "product_code_changed": false,
+    "build_publish_or_push": false,
+    "original_frozen_evidence_modified": false,
+    "customer_signoff": false
+  },
+  "closeout": {
+    "six_repository_snapshot": "six-repository-closeout.json",
+    "protected_changes": "ext-images 原有 catalog.json 与 middleware/rustfs/ 保持不动；既有缓存/正式证据worktree不回收。",
+    "temporary_resources": "本轮官方快照与检查结果迁入仓库外专用证据目录，核对摘要；临时目录随后回收。",
+    "branch_switching": "本轮没有切换六仓分支或既有验收worktree；不声称检查其它分支的实际物理目录。"
+  }
+}
