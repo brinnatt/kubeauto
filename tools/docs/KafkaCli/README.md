@@ -13,6 +13,7 @@ KafkaCli 调用 Kafka 发行包中的官方脚本，生成角色配置并可创�
 - [主线二：部署 Broker 并验证消息](#主线二部署-broker-并验证消息)
 - [单机隔离预演](#单机隔离预演)
 - [安全接入、日常巡检和批量操作](#安全接入日常巡检和批量操作)
+- [准备客户端认证文件，读懂巡检 JSON](#准备客户端认证文件读懂巡检-json)
 - [Broker 下线：先迁分区再停服务](#broker-下线先迁分区再停服务)
 - [幂等、失败和卸载](#幂等失败和卸载)
 - [参数组合索引](#参数组合索引)
@@ -163,13 +164,52 @@ KafkaCli --kafka-home /opt/kafka --bootstrap-server "$BROKERS" \
   --command-config /etc/kafka/admin-client.properties \
   --group-describe --consumer-group orders-worker
 KafkaCli --kafka-home /opt/kafka --bootstrap-server "$BROKERS" \
-  --bootstrap-controller "$QUORUM" \
   --command-config /etc/kafka/admin-client.properties --metrics-json
 ```
 
 文本/JSON 指标保留各段结果；任何段失败返回 1，不能丢弃失败段只引用成功字段。纯 Controller 阶段 Broker 相关指标失败可能符合拓扑现状，应先检查 Quorum，待 Broker 完成再验全部指标。没有 kafka-home 的 status 仅 TCP 检查，且 bootstrap 多地址仅对首项做 TCP 前置，不证明完整集群健康。
 
 JSON 中的显式 CLI 值优先于同名配置，再到默认。`--batch --config cluster.json` 按 nodes 顺序串行执行，预检全部目标，任一节点失败即停，已完成节点不回滚。附带模板含待替换 cluster ID，也没有替客户完成逐台 add-controller；**不能复制后直接整份执行**。先完成首台、登记 cluster ID，再组织各阶段节点集合，按本主线检查仲裁出口后推进 Broker。
+
+## 准备客户端认证文件，读懂巡检 JSON
+
+`--command-config` 指向客户准备的 **Java properties 输入文件**，不是 JSON，也不是 KafkaCli 自动生成的巡检报告。已有集群应向平台管理员领取与监听协议、SASL 机制和证书匹配的文件。下面仅适用于已启用 SASL_SSL、PLAIN 用户认证、服务端不要求客户端证书的 Broker；其它机制不能直接套用：
+
+```properties
+security.protocol=SASL_SSL
+sasl.mechanism=PLAIN
+sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="monitor" password="REPLACE_WITH_REAL_PASSWORD";
+ssl.truststore.type=JKS
+ssl.truststore.location=/etc/kafka/client.truststore.jks
+ssl.truststore.password=REPLACE_WITH_TRUSTSTORE_PASSWORD
+ssl.endpoint.identification.algorithm=https
+```
+
+将它保存为 `/etc/kafka/admin-client.properties`，通过受控编辑器替换口令，文件只允许执行账号读取（通常 `0600`）。truststore 文件也必须实际存在于执行端，且包含受信任 CA。properties 不会像 shell 一样自动展开 `$KAFKA_SASL_PASSWORD`；口令中的引号、反斜杠按 JAAS/properties 语法转义。不要把示例占位值留到正式调用，也不要把文件内容或口令放入工单。
+
+先用上一节 `--group-list` 核对 Broker 客户端接入，再执行指标采集。`--metrics-json` 是**输出到控制台的 JSON**，没有要求客户先写 JSON 文件。程序可能同时输出日志，尤其经 SSH 交接时；不要直接将整个标准输出重定向成文件后当纯 JSON 解析。以下为实际字段的节选示意：
+
+```json
+{
+  "partition_health": {
+    "ok": true,
+    "under_replicated_partitions": 1,
+    "topics": {}
+  }
+}
+```
+
+这里 `ok=true` 仅表示副本指标**采集成功**，仍有 1 个副本不足分区，不能判健康。完整结果应逐项核对：
+
+| 结果段 | 判断与下一步 |
+| --- | --- |
+| `bootstrap_server`、`bootstrap_controller`、`timestamp` | 与本轮对象一致；时间为 UTC，避免误用旧记录 |
+| `broker_connect`、`quorum` | 各段 `ok=true`；核对仲裁 leader、voters 与已登记成员，而非只验证端口 |
+| `partition_health` | `ok=true` 后再检查 `under_replicated_partitions=0`；非零用 Topic describe 定位并跟踪 ISR |
+| `topic_inventory`、`consumer_group_inventory` | `ok=true` 后与业务清单比较，零对象不一定符合客户预期 |
+| `consumer_lag` | `ok=true` 后按业务消费延迟预算判断，采集命令不会替客户定义 lag 告警阈值 |
+
+任一段 `ok=false`，保存该段 `error`，先排查其认证、权限、端点和官方脚本，不把采集失败当“指标为零”。命令退出 0 只代表各段采集完成；业务健康还需上表判据及生产/消费验证。本节指标示例不传 `--bootstrap-controller`，仲裁查询也经已认证的 Broker 入口发起。对本工具默认的明文 Controller 监听，不要把 Broker 的 SASL_SSL 文件直接用于直连 Controller；只有监听协议与认证配置匹配时才另行指定 Controller 查询入口。
 
 ## Broker 下线：先迁分区再停服务
 

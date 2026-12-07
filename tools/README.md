@@ -49,6 +49,26 @@ sha256sum /usr/local/bin/StarCli
 
 密码、私钥、SQL 备份和 Secret 清单使用受控目录及权限，按客户保留周期归档。优先使用各工具已支持的交互、受限文件或秘密注入方式。退出 shell、`sudo`、systemd 和 SSH 都可能改变环境变量，不能假定调用端的凭据和路径自动传递到下一执行环境。
 
+## 文件怎么准备，结果怎么接入值班流程
+
+先分清参数指向的是**输入**还是**输出**。输入要按手册准备内容并核对权限；输出由工具生成，准备父目录即可，不要预先手写“成功报告”。同为 JSON，配置、补丁、迁移计划和巡检结果也不能互换。以下入口给出具体文件、命令和判据：
+
+| 客户疑问 | 直接查看 |
+| --- | --- |
+| 网络巡检的 JSON 怎么写、怎么告警？ | [NetCheck：输出格式、通过/失败示例与采集脚本](docs/NetCheckCli/README.md#生成-json-并接入自动巡检)，JSON 由工具写入 |
+| VPN 给员工交付哪些文件？吊销后能否立即断线？ | [OvpnUser：证书、配置与真实连接验收](docs/OvpnUserCli/README.md#客户拿到哪些文件如何验收) |
+| 策略 apply 成功，怎样证明真的拦住了？ | [Calico：变更前基线和允许/拒绝两端验证](docs/CalicoPolicyCli/README.md#怎样验证真正允许和拒绝了流量) |
+| 恢复时的调度 JSON 谁来写，怎样确认已生效？ | [KubeBackup：补丁文件与 Deployment 读回](docs/KubeBackupCli/README.md#把调度补丁保存成文件并核对恢复结果) |
+| 镜像 tar、文件摘要和节点上的镜像如何对应？ | [KubePublish：交付清单与各节点读回](docs/KubePublishCli/README.md#从交付包到节点读回的交接清单) |
+| Kafka 的 properties 和指标 JSON 有什么区别？ | [Kafka：认证输入与采集结果判据](docs/KafkaCli/README.md#准备客户端认证文件读懂巡检-json) |
+| MySQL 迁移报告成功，是否可以直接切流？ | [Migration：本轮报告与业务切换条件](docs/MigrationCli/README.md#读取迁移报告决定能否切换) |
+| 物理恢复计划为 READY，是否已恢复？ | [MyBackup：计划输出与正式恢复读回](docs/MyBackupCli/README.md#恢复计划是输出不是客户手写配置) |
+| 手工逻辑备份成功，如何保证每日计划沿用同一范围？ | [MyLogiBackup：预检、备份、timer 安装与读回](docs/MyLogiBackupCli/README.md#把一次成功备份完整带入每日计划) |
+| StarRocks 值班查状态，需要哪些配置？ | [StarCli：最小状态配置与结果含义](docs/StarCli/README.md#值班只查状态配置文件和结果怎么读) |
+| StarRocks 结构和数据分开迁，如何衔接？ | [StarMigrt：四步文件交接与最终内容验证](docs/StarMigrtCli/README.md#分两次交付结构与数据) |
+
+“命令执行成功”“检查通过”“可以切业务”是不同阶段：保存本轮命令和真实退出码，确认输出属于本轮、对象和范围正确，再完成各 README 要求的业务复验。文件缺失、报告损坏或中断不能按成功处理；含部分提交的迁移/部署先核实状态，再决定恢复或重试。
+
 ## 版本和验证边界
 
 参数回归覆盖的是已登记的命令上下文、默认/非默认行为和拒绝边界，生产能力还受对应版本、系统、拓扑和依赖限制。各专属 README 列出适用边界；不能由全部参数已回归推导出任意参数组合或任意上游版本都适用。使用已交付清单与其配套手册，不把开发分支当成新发行包。

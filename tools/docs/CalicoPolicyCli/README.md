@@ -9,6 +9,7 @@
 
 - [先选数据路径和执行器](#先选数据路径和执行器)
 - [主线：限制节点监控端口](#主线限制节点监控端口)
+- [怎样验证真正允许和拒绝了流量](#怎样验证真正允许和拒绝了流量)
 - [普通 Pod：仅保护选中的业务](#普通-pod仅保护选中的业务)
 - [etcd 模式与两层联动](#etcd-模式与两层联动)
 - [撤回或处理部分完成](#撤回或处理部分完成)
@@ -65,6 +66,29 @@ CalicoPolicyCli --context prod-cluster --executor kubectl apply \
 
 默认 HEP 使用 `projectcalico-default-allow` Profile；GNP 先允许目标来源、拒绝同端口其它来源，末尾 Pass 交给 Profile 处理其余流量。最终效果还受其它 GNP/Tier/Profile、failsafe 和路由影响。Pod 的标准 NetworkPolicy 是叠加允许模型，其它策略可能扩大允许范围，不能只看本工具对象就断言已经封闭端口。
 
+## 怎样验证真正允许和拒绝了流量
+
+以主线节点 9100 上的 HTTP `/metrics` 为例，变更前准备两台受控测试端：一台经实际路由/NAT 后属于允许网段，另一台不属于允许清单。两端都需要 curl；先确认监听服务正常，在**两台测试端分别**设置同一个真实节点 IP 并执行：
+
+```bash
+NODE_IP=192.0.2.11
+curl --noproxy '*' --connect-timeout 3 --max-time 5 \
+  --silent --show-error --output /dev/null --write-out 'HTTP=%{http_code}\n' \
+  "http://$NODE_IP:9100/metrics"
+```
+
+这是连通性诊断，不是 CalicoPolicyCli 的替代入口。`--noproxy '*'` 避免误测代理路径。变更前两端应都能成功访问并返回预期 HTTP 状态（常见为 200）；若原来就不通，先排查路由、监听和既有策略，不能据此验证新规则。对无 HTTP 的服务，应替换为该协议的实际客户端，不能把 curl 超时直接视作成功拒绝。
+
+正式 apply 后，用原两端、相同节点和命令再测；多节点逐一登记结果：
+
+| 测试对象 | 预期结果 | 不符合时 |
+| --- | --- | --- |
+| 允许端 → 受保护节点 9100 | curl 退出 0，HTTP 状态及响应符合变更前基线；监控继续抓取 | 停止后续变更，经带外入口核对源地址、HEP、网卡和策略，必要时按撤回章节恢复 |
+| 非允许端 → 同一节点 9100 | TCP 建连失败或超时，无 HTTP 响应；结合服务仍监听和策略读回确认拦截 | 若还能访问，检查其它 Tier/failsafe/端点选择与真实流量路径，不能宣布已封闭 |
+| 原有 SSH、API→kubelet 与业务路径 | 与基线一致 | 恢复原配置并复测，不能只保住监控而损坏管理链路 |
+
+HTTP 401/403 是应用返回的响应，证明连接仍然到达服务，不能当作网络策略成功拒绝。连接拒绝也可能源于服务停止；应结合允许端成功、实际监听和同窗口记录判断。`--post-verify`、对象存在和服务端 dry-run 都不能代替这组数据面验证。
+
 ## 普通 Pod：仅保护选中的业务
 
 示例保护 `orders` 中 `app=orders-api` 的 8080；先确认标签确实命中预期 Pod，以及业务是否还需要其它入站端口。
@@ -80,6 +104,20 @@ CalicoPolicyCli --context prod-cluster apply \
 ```
 
 审阅通过后用相同参数将 `--dry-run server` 替换为 `--confirm --backup --post-verify`。标准 NetworkPolicy 选中 Pod 后会影响其入站隔离，不只是“不碰其它端口”；已有业务端口必须纳入整体策略设计。不要为了省事使用 `--pod-selector-all`，它会选择该命名空间全部 Pod，且同时指定时覆盖 `--pod-label`。
+
+确认策略覆盖的所有业务端口和恢复材料后，正式调用与读回为：
+
+```bash
+CalicoPolicyCli --context prod-cluster apply \
+  --traffic-layer pod -n orders --pod-label app=orders-api \
+  --port 8080 -a 192.0.2.0/24 --k8s-np-name orders-api-8080 \
+  --confirm --backup --backup-dir /srv/calico-backups/change-orders-8080 \
+  --post-verify
+kubectl --context prod-cluster -n orders get networkpolicy orders-api-8080 -o yaml
+kubectl --context prod-cluster -n orders get pods -l app=orders-api -o wide
+```
+
+核对 selector 和实际命中的 Pod；按上节方法从允许/非允许测试端访问这些 Pod 的真实 8080 服务，并测客户实际使用的 Service/Ingress 路径。若经过节点或代理发生源地址转换，应以策略实际看到的源地址为准。其它 NetworkPolicy 会叠加放行，不能只查本工具生成的一条策略。
 
 ## etcd 模式与两层联动
 

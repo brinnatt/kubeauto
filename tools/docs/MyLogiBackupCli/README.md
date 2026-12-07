@@ -12,6 +12,7 @@
 - [主线：选库、预检和一次成功备份](#主线选库预检和一次成功备份)
 - [排除库、压缩与原生参数](#排除库压缩与原生参数)
 - [每天备份：安装、观察、修改与移除](#每天备份安装观察修改与移除)
+- [把一次成功备份完整带入每日计划](#把一次成功备份完整带入每日计划)
 - [隔离恢复演练](#隔离恢复演练)
 - [环境覆盖、失败与参数速查](#环境覆盖失败与参数速查)
 - [官方依据与维护](#官方依据与维护)
@@ -106,6 +107,32 @@ sudo MyLogiBackupCli timer remove
 
 出现 `MYSQL_BACKUP_TIMER_REMOVED` 后确认定时器已移除；正在运行的备份状态须另查，历史归档保留。普通工具容器内无 systemd 时不使用 timer。
 
+## 把一次成功备份完整带入每日计划
+
+例如只备份 orders、排除 audit、使用 gz 和两个明确原生参数，不要仅记住“安装 timer”，却漏掉手工命令的选项。以下承接前面的 mysql-backup 登录路径，在同一真实 systemd 宿主机逐条执行，每条成功后再继续：
+
+```bash
+sudo MyLogiBackupCli preflight --login-path mysql-backup \
+  --database orders audit --exclude-database audit --compression gz \
+  --native-option mysql=--connect-timeout=30 \
+  --native-option mysqldump=--net-buffer-length=32768
+sudo MyLogiBackupCli backup --login-path mysql-backup \
+  --database orders audit --exclude-database audit --compression gz \
+  --native-option mysql=--connect-timeout=30 \
+  --native-option mysqldump=--net-buffer-length=32768
+sudo MyLogiBackupCli timer install --at 02:30 \
+  --exec-path /usr/local/bin/MyLogiBackupCli --login-path mysql-backup \
+  --database orders audit --exclude-database audit --compression gz \
+  --native-option mysql=--connect-timeout=30 \
+  --native-option mysqldump=--net-buffer-length=32768
+sudo systemctl cat mysql-logi-backup.service mysql-logi-backup.timer
+sudo MyLogiBackupCli timer status
+```
+
+预检最终清单应只有 orders。查看 unit 的 ExecStart 必须保留同一登录路径、范围、压缩和原生参数，timer 的时刻应为宿主机本地 02:30；同时核对程序和凭据路径属于实际 root 执行环境。时刻可更换，但不要把正在进行的备份窗口与补跑任务重叠。
+
+计划还没触发时，“已安装”只能证明调度配置完成。先按下一节校验刚才手工生成的归档并做隔离恢复；首次计划触发后，再查 journal、实际成功归档及摘要。若计划失败而手工成功，优先比较 unit 环境、路径、账号、挂载及命令选项，不通过删锁或换 LOCK_FILE 强行并发运行。
+
 ## 隔离恢复演练
 
 选择实际成功归档，复制到专用恢复目录并核对传输前后归档摘要。先 `tar -tf` 检查可信内容仅为 SQL 和摘要，确认无绝对路径/越界成员，再解压到空目录；以下输入是上面生成并确认的归档路径：
@@ -118,7 +145,15 @@ tar -tf "$ARCHIVE"
 tar -xf "$ARCHIVE" -C /srv/mysql-restore-check
 ```
 
-在该目录检查归档实际 SQL 文件名，将 SQL 与 SHA 文件设为后续输入，执行 `sha256sum -c <实际SQL名>.sha256`。只有摘要一致才继续；不要用通配符同时选择多个恢复点。
+在该目录检查归档实际 SQL 文件名，随后把**单个 SQL 的文件名**填到 SQL_NAME，例如从清单复制而不是猜时间戳。以下仍在恢复执行机的同一 shell 操作：
+
+```bash
+: "${SQL_NAME:?请设置刚才tar清单中的单个SQL文件名不含目录}"
+cd /srv/mysql-restore-check
+sha256sum -c "$SQL_NAME.sha256"
+```
+
+输出应为对应 SQL 的 `OK` 且退出 0，才可继续。这里 `.sha256` 是工具随 SQL 生成的**校验输出**，不是要客户编写的配置；不要用通配符同时选择多个恢复点。每轮用新的空恢复目录，若目录里已有旧 SQL，先保留并另选目录，不把不同归档混解到一起。
 
 预先准备并隔离可接受被该 SQL 修改的 MySQL 目标，客户端版本匹配，配置专用 `mysql-restore-check` 登录路径指向目标。SQL 含库级定义，默认范围可能还含账号库；DBA 先审查 SQL 与库名，不能直接导入现网或凭借客户端位置参数假定改成新库。以下由原生客户端承担恢复：
 

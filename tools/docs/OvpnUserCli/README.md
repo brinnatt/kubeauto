@@ -10,6 +10,7 @@
 - [选择场景](#选择场景)
 - [准备：操作的是哪一个 CA](#准备操作的是哪一个-ca)
 - [开通并交付用户](#开通并交付用户)
+- [客户拿到哪些文件如何验收](#客户拿到哪些文件如何验收)
 - [吊销：离职或私钥泄露](#吊销离职或私钥泄露)
 - [重新开通及自定义路径](#重新开通及自定义路径)
 - [参数、日志与失败判断](#参数日志与失败判断)
@@ -62,6 +63,26 @@ OvpnUserCli status --user alice
 - `--user` 可短写为 `-u`，create/revoke/status 都适用；check 没有用户参数。查看某一步语法可分别执行 `OvpnUserCli check --help`、`OvpnUserCli create --help`、`OvpnUserCli revoke --help`、`OvpnUserCli status --help`；根命令 `OvpnUserCli --help` 用于选任务，各级 `-h` 与 `--help` 同义。
 
 用户导入配置后，从实际办公网络连接并验证被授权的业务路径。证书文件存在、`status` 能定位证书，只代表本地材料状态；连接仍依赖服务端配置、路由、时间、DNS 和权限。连接失败先保留客户端/服务端时间与日志，不通过反复重签证书排查网络问题。
+
+## 客户拿到哪些文件，如何验收
+
+`--rhost`、`--rport`、`--proto` 和 `--dev` 是**写进客户端配置的连接参数**；填写成功不证明该入口已经开放。默认目录下本次交付的是 `/etc/openvpn/client/alice/`，`client.ovpn` 是客户端导入入口，配套文件必须保持工具生成的相对位置。用自定义 `GENOVPN_CLIENT_DIR` 时，以实际输出为准，不把默认目录的旧包交给用户。
+
+在 CA 管理机、签发成功后核对：
+
+```bash
+OvpnUserCli status --user alice
+openssl x509 -in /etc/openvpn/3.0.7/pki/issued/alice.crt \
+  -noout -subject -serial -dates
+grep -E '^(remote|proto|dev|ca|cert|key|tls-auth|tls-crypt|key-direction) ' \
+  /etc/openvpn/client/alice/client.ovpn
+```
+
+应看到 CN 为 alice、有效期正确，remote 是本次指定域名/端口，proto/dev 与服务一致；TLS 参数与服务端模式相配。只查看配置引用，不打印私钥或共享 TLS key 正文。通过受控渠道交付整个 alice 目录，客户按其 OpenVPN 客户端的配置导入方式使用，不能只复制 client.ovpn 而漏掉引用文件。
+
+交接按两步验收：先由用户在真实办公网络完成 VPN 连接，再访问获准业务。连接成功但业务不通，查路由、DNS、网络权限及服务端策略；不先重签证书。签发结果先留给管理员检查，不能把 CA 私钥、其它用户目录或全量 PKI 一起打包。
+
+撤销也有两层结果：工具更新 CA/CRL 后，由服务负责人确认服务端读取新 CRL，再用已撤销身份验证**新连接被拒绝**；已在线会话另行处置。记录用户名、serial、时间和连接结果即可，工单不附私钥。工具的 status 是本地证书状态，不是客户已经连通或已经下线的证明。
 
 ## 吊销：离职或私钥泄露
 

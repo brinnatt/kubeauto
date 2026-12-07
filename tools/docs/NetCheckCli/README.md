@@ -11,6 +11,7 @@
 - [准备与首次测量](#准备与首次测量)
 - [间歇故障：同时观察网络和端口](#间歇故障同时观察网络和端口)
 - [网段探测与资源控制](#网段探测与资源控制)
+- [生成 JSON 并接入自动巡检](#生成-json-并接入自动巡检)
 - [结果如何判断](#结果如何判断)
 - [参数组合速查](#参数组合速查)
 - [依据与支持边界](#依据与支持边界)
@@ -70,6 +71,119 @@ NetCheckCli --no-default-nodes --duration 900 \
 
 审阅展开数量后去掉 `--dry-run`。CIDR 按 IPv4 `hosts()` 展开并去重；末段区间仅用于 IPv4。展开上限默认 1024，限制命令行 ICMP 地址总数，不含内置节点；更大的范围应分批执行。ICMP 工作线程默认 64，少量线程会分片轮询多个目标，时长不足可能没有完整样本。TCP 仅接受 IPv4/域名的 `host:port`，不支持 IPv6 TCP 或网段端口组合；IPv6 可作为单个 ICMP 目标。
 
+## 生成 JSON 并接入自动巡检
+
+`--json-summary FILE` 的 `FILE` 是**本轮结果的输出文件路径**，不是输入配置。客户不用预先编写 JSON，也不用先创建空文件；创建可写父目录即可，工具在测量结束时生成摘要。文件已存在会被覆盖，所以每轮使用独立目录。`--dry-run` 只做预检，不生成测量摘要；不要拿上次留下的 JSON 判断本轮。
+
+### 第一步：测量两个业务端口并保留退出码
+
+以下在运维执行机的 Bash 中执行。将两个端点替换为客户批准的业务地址；示例观察 60 秒，适合短巡检，间歇故障仍使用前面的长窗口。`python3` 只用于后续读取结果，不是冻结程序的运行依赖。
+
+```bash
+umask 077
+mkdir -p /srv/netcheck
+NETCHECK_RUN_DIR=$(mktemp -d /srv/netcheck/run-XXXXXXXX) || exit 1
+if NetCheckCli --no-default-nodes --duration 60 \
+  --no-log-file --no-report-file \
+  --json-summary "$NETCHECK_RUN_DIR/summary.json" \
+  app.example.internal:443 db.example.internal:3306 \
+  >"$NETCHECK_RUN_DIR/console.log" 2>&1; then
+  NETCHECK_RC=0
+else
+  NETCHECK_RC=$?
+fi
+printf '退出码=%s，结果目录=%s\n' "$NETCHECK_RC" "$NETCHECK_RUN_DIR"
+cat "$NETCHECK_RUN_DIR/console.log"
+```
+
+这里关闭工具自己的滚动日志和 txt 报告，但通过 shell 留下本轮控制台记录，便于调查前置失败。`if` 能在启用了 `set -e` 的脚本中保留非零退出码；不要在命令后先执行 `cat` 再用 `$?`，那会得到 cat 的状态。不要用 `|| true` 把失败变成成功，也不要直接把工具标准输出重定向为 `summary.json`：标准输出还包含日志和文字报告。
+
+### 第二步：读取文件，理解通过与失败
+
+在同一 shell 查看生成结果：
+
+```bash
+python3 -m json.tool "$NETCHECK_RUN_DIR/summary.json"
+```
+
+下面是**通过时的格式示意**，时间和结果须以本轮输出为准：
+
+```json
+{
+  "version": "1.3.1",
+  "overall_ok": true,
+  "target_count": 2,
+  "failed_targets": [],
+  "notes": [],
+  "generated_at": "2026-12-07T10:01:00.123456"
+}
+```
+
+| 字段 | 客户如何使用 |
+| --- | --- |
+| `version` | 生成摘要的工具版本，便于核对采集端升级前后的格式 |
+| `overall_ok` | 布尔值；本程序所有目标的质量判据是否通过，不代表 HTTP/SQL 业务正常 |
+| `target_count` | 去重后的目标数，包含无样本目标；本例应为 2，多测或漏测均需调查 |
+| `failed_targets` | 未通过的目标列表，用来定位告警对象 |
+| `notes` | 失败原因，包括无数据、成功率、延迟或抖动；不是原始逐次采样记录 |
+| `generated_at` | 执行机本地时间，字符串不带时区偏移；跨时区汇总另记录执行机时区 |
+
+例如其中一个端口完全不可达时，摘要可能是：
+
+```json
+{
+  "version": "1.3.1",
+  "overall_ok": false,
+  "target_count": 2,
+  "failed_targets": ["db.example.internal:3306"],
+  "notes": ["db.example.internal:3306: TCP 成功率 0.0% (阈值 ≥95.0%)"],
+  "generated_at": "2026-12-07T10:01:00.123456"
+}
+```
+
+这是格式与含义示意，不是客户现场实测。摘要只含结论，没有每个目标的延迟、成功次数或原始样本；要分析这些细节，保留 txt 报告和日志，不能从这个 JSON 还原时间曲线。文件不存在/损坏时先看控制台记录，按采集失败处理，不能当作“没有失败目标”。
+
+### 第三步：让巡检系统同时判断进程和摘要
+
+下例承接第一步的同一轮变量。它检查退出码、JSON 类型、预期目标数 2 与通过结论，避免仅凭 `overall_ok=true` 掩盖中断、报告写入失败或目标数量错误。摘要没有全部目标名称，目标身份还须通过本轮命令和控制台记录核对：
+
+```bash
+python3 - "$NETCHECK_RUN_DIR/summary.json" "$NETCHECK_RC" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+try:
+    result = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    rc = int(sys.argv[2])
+    valid = (
+        isinstance(result, dict)
+        and type(result.get("overall_ok")) is bool
+        and type(result.get("target_count")) is int
+        and isinstance(result.get("failed_targets"), list)
+        and isinstance(result.get("notes"), list)
+    )
+    if not valid:
+        raise ValueError("摘要字段缺失或类型不正确")
+except (OSError, ValueError) as error:
+    print("采集失败:", error, file=sys.stderr)
+    sys.exit(1)
+
+if result["target_count"] != 2:
+    print("目标数不符合计划:", result["target_count"], file=sys.stderr)
+    sys.exit(1)
+for note in result["notes"]:
+    print(note)
+if rc == 0 and result["overall_ok"] and not result["failed_targets"]:
+    print("网络巡检通过；继续使用业务探针验证应用")
+    sys.exit(0)
+print("巡检未通过或执行未完成，工具退出码:", rc, file=sys.stderr)
+sys.exit(2 if rc == 2 and not result["overall_ok"] else 1)
+PY
+```
+
+采集系统保存工具原始退出码、摘要和控制台文件，避免把上述后处理状态冒充原始状态。退出 2 还可能来自参数解析错误，须同时有合法本轮摘要和失败说明才能认定质量不合格。Ctrl-C/SIGTERM 返回 1，即使已生成的部分摘要为 true，也不能签完整 60 秒窗口。定时执行使用绝对程序路径、明确 DNS/路由与权限，并防止同一批目标的任务重叠；按客户策略归档和清理每轮目录。
+
 ## 结果如何判断
 
 | 结果 | 含义与行动 |
@@ -112,4 +226,4 @@ NetCheckCli --no-default-nodes --duration 60 \
 
 ## 依据与支持边界
 
-实现使用 [Python subprocess](https://docs.python.org/3.12/library/subprocess.html)、系统 ping 与 socket TCP 建连。当前源码版本 1.3.1；不同系统 ping 输出、执行权限和网络位置会影响结果。开发/回归归属见[统一维护入口](../../README.md#维护与新增工具入口)，不要把网络测量通过当作上层业务验收。
+实现使用 [Python subprocess](https://docs.python.org/3.12/library/subprocess.html)、系统 ping 与 socket TCP 建连；摘要查看示例使用 [Python json.tool](https://docs.python.org/3.12/library/json.html#module-json.tool)。当前源码版本 1.3.1；不同系统 ping 输出、执行权限和网络位置会影响结果。开发/回归归属见[统一维护入口](../../README.md#维护与新增工具入口)，不要把网络测量通过当作上层业务验收。

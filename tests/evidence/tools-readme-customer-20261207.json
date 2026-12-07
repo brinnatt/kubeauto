@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-07",
+  "scope": "现有11工具专属README及总导航的客户操作闭环增量维护；仅文档和文档证据，不改变实现/矩阵/runner，不补现场测试。",
+  "baseline_head": "b7621efb078186abd24d25be4957a7c2046c440a",
+  "review_type": "作者内容与两类读者路径检查，不是独立评审或客户签收",
+  "inputs": {
+    "tools/README.md": "e9b323fc6428e1307c306687682ad9202b493dd7524e7e431fb7eb65f900eed5",
+    "tools/docs/CalicoPolicyCli/README.md": "f430652d74f152ae46a8202687c9dfba8c0fe3778bed470c25d9d3a2947b93e2",
+    "tools/docs/KafkaCli/README.md": "e2f11b406d6672a6644bad719d41f0586b9205df756801cf9e4b32767aabb28c",
+    "tools/docs/KubeBackupCli/README.md": "eae0f611eaa70299a1175d3664e0b907e2ec3e012bce9e01e9980e254f705892",
+    "tools/docs/KubePublishCli/README.md": "9902918debb4fca59ed142be1786746af8284a547698cff6e0822a177d06f9be",
+    "tools/docs/MigrationCli/README.md": "63bdcf1af5a98250ec07f59102e8e08f8243242e199fd74b2a9bfb034c20615a",
+    "tools/docs/MyBackupCli/README.md": "4029e927d2a0e8795234d310663ebfe20ee729e295f9d2381c15f9961ce9e187",
+    "tools/docs/MyLogiBackupCli/README.md": "fd57a0616a79da65267b09ec6d43cd366659975d13356bc1b6e3c5f37072677a",
+    "tools/docs/NetCheckCli/README.md": "56f25f43a0867d8b74e330a1900e269a78be6a826ba8a82a7899942cceda3bb1",
+    "tools/docs/OvpnUserCli/README.md": "de890e08f9b4e2aa35f85e30cd22ade140d930b8d386b8f8846be329712fa104",
+    "tools/docs/StarCli/README.md": "aa1b57534e3cfdbec491c2476f010aff5bb0aff82ef35d57174399db9322052f",
+    "tools/docs/StarMigrtCli/README.md": "abc99556dba928ab3ba16b2a91051574a455abae3728611596313bc42d366e09"
+  },
+  "implementation_inputs": {
+    "tools/NetCheckCli.py": "61424b22f0c019eb6fd9b3745fd5e908b9467ad9ac757fe1391f90e66e050b5d",
+    "tools/OvpnUserCli.py": "84e83fde697b18f6590a422891c644c6303da9b65d87ef6215dab6a9e23138b0",
+    "tools/k8stools/CalicoPolicyCli.py": "7acaa79eb525499674849aa0fd59cbb27691990bd218c4ce105c07546f8d3da7",
+    "tools/k8stools/KubeBackupCli.py": "1156f4efb24eadd8306c978e4a35e5361cbe2e6f7a871d2107d0b1c6e4022f9d",
+    "tools/k8stools/KubePublishCli.py": "7cc43658604505a24bb5aa9e95ad15c3d35d4ec73b27dd042adb311c64d7d109",
+    "tools/kafka/KafkaCli.py": "781010899313d5fa6210881aaa56aac2d0784026078e4b7d3feb54b222b00b42",
+    "tools/mysqltools/MigrationCli.py": "f5aa4ba7d47b912cf7231beb7116bda31ba7374e52a8366dc557d139f091c68f",
+    "tools/mysqltools/MyBackupCli.py": "7ae02eb9ddc4d54462f0dc88018db18faaffad0220e9b455aa2a75fe8e0fed21",
+    "tools/mysqltools/MyLogiBackupCli.py": "3c2d7c22c6c832db3d31a845ea4983191e7396fa6da82c42c4fe598f2dbc0a18",
+    "tools/starrocks/StarCli.py": "b4e8033e1738db2886e51bca5ccb07c5c68f7236234a932f71304a1124a278e1",
+    "tools/starrocks/starmigration/StarMigrtCli.py": "adfcfcd7f06d82fa4c999dbf7867cd9000316dcb189c1d3ff75759e3f37227de"
+  },
+  "acceptance_inputs": {
+    "tests/tools-parameter-coverage.json": "faed65d133998431553b4882ddb7b2685dddbae1d08745d2644e02975c542fc5",
+    "tests/tools-test-matrix.yaml": "854bef92fa16565f0680cecf632f4bacdfaf532223c2da32903880a5e2d9e74e",
+    "tests/run_tools_regression.sh": "d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817"
+  },
+  "official_research": {
+    "method": "增量沿用既有接口依赖研究与快照；本轮未引入或升级上游产品。复核新增文档主题所依赖的配置、CLI和源码，不宣称通读上游全产品四套手册。",
+    "reused_record": "tests/evidence/tools-readme-documentation-20261206.json",
+    "reused_snapshots": "/home/brinnatt/.local/share/kubeauto/tools-evidence/tools-readme-20261206",
+    "added_source": [
+      {
+        "url": "https://raw.githubusercontent.com/python/cpython/v3.12.0/Doc/library/json.rst",
+        "accessed": "2026-12-07",
+        "sha256": "946daf6cd30b6ddbfad7ba58a81021c6beef4e6b79b302b5eda8ed4bd6e23e0f",
+        "file": "python-json.rst"
+      }
+    ],
+    "source_mapping": {
+      "NetCheckCli": "QualitySummary.to_json/evaluate_quality/main; CPython 3.12 json.tool",
+      "OvpnUserCli": "create/status and Easy-RSA3.0.7/OpenVPN2.6 reference",
+      "CalicoPolicyCli": "plan/apply/post_verify and Calico GNP/Kubernetes NetworkPolicy",
+      "KubeBackupCli": "merge-patch implementation and Kubernetes SSA reference",
+      "KubePublishCli": "save/load and Docker/nerdctl official command reference",
+      "KafkaCli": "KafkaMetricsCollector.collect_all/collect_topic_partition_health; Kafka4.3.1 SASL/SSL reference",
+      "MigrationCli": "AuditReportWriter/execute_migration current accepted source; PyMySQL1.1.2 interface",
+      "MyBackupCli": "restore_audit/restore/checksum and PXB official restore/incremental reference",
+      "MyLogiBackupCli": "preflight/backup/timer handlers; MySQL dump/login and systemd.timer reference",
+      "StarCli": "main/status/_check_fe_logs and StarRocks FE config/log4j reference",
+      "StarMigrtCli": "build_plan/preflight_target/load_sql; StarRocks3.5.7 INSERT/PyMySQL1.1.2"
+    },
+    "historical_input_delta_check": "historical-input-deltas.json；旧记录之后已提交TLS维护与验收更新保持原身份，本轮输入绑定当前baseline；不重签旧证据。"
+  },
+  "content_review": [
+    {
+      "requirement": "NetCheckCli客户操作闭环",
+      "section": "tools/docs/NetCheckCli/README.md#生成-json-并接入自动巡检",
+      "basis": "QualitySummary.to_json/evaluate_quality/main; CPython 3.12 json.tool",
+      "defect": "开关样例没有解释FILE是输出，缺少JSON字段、通过/失败例和自动化判据",
+      "fix_and_recheck": "补唯一轮次目录、真实rc、六字段JSON、字段解释和后处理；中断/缺失/损坏不能算成功；十组合成输入验证后处理",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "OvpnUserCli客户操作闭环",
+      "section": "tools/docs/OvpnUserCli/README.md#客户拿到哪些文件如何验收",
+      "basis": "create/status and Easy-RSA3.0.7/OpenVPN2.6 reference",
+      "defect": "签发成功与客户交付、真实连接、吊销新连接的关系不够直接",
+      "fix_and_recheck": "明确交付整个用户目录、证书与配置读回、VPN及业务两层验收；CRL不自动终止在线会话",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "CalicoPolicyCli客户操作闭环",
+      "section": "tools/docs/CalicoPolicyCli/README.md#怎样验证真正允许和拒绝了流量",
+      "basis": "plan/apply/post_verify and Calico GNP/Kubernetes NetworkPolicy",
+      "defect": "数据面验证只提要求，没有两端基线命令与失败判据；Pod正式命令需自行拼接",
+      "fix_and_recheck": "补允许/非允许两端curl基线与变更后对照、401/403不是网络拦截、正式Pod调用与对象/标签读回",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "KubeBackupCli客户操作闭环",
+      "section": "tools/docs/KubeBackupCli/README.md#把调度补丁保存成文件并核对恢复结果",
+      "basis": "merge-patch implementation and Kubernetes SSA reference",
+      "defect": "复杂补丁文件只有文件名，客户需猜内容与生效范围",
+      "fix_and_recheck": "补完整JSON输入、真实CLI预演、全部Deployment作用范围、jsonpath/rollout/节点读回与失败隔离",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "KubePublishCli客户操作闭环",
+      "section": "tools/docs/KubePublishCli/README.md#从交付包到节点读回的交接清单",
+      "basis": "save/load and Docker/nerdctl official command reference",
+      "defect": "操作JSON、tar、输出目录及摘要交接容易混淆",
+      "fix_and_recheck": "明确输入/输出、交付摘要生成及离线校验、逐节点运行时镜像身份读回；区分归档SHA/镜像ID/manifest digest",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "KafkaCli客户操作闭环",
+      "section": "tools/docs/KafkaCli/README.md#准备客户端认证文件读懂巡检-json",
+      "basis": "KafkaMetricsCollector.collect_all/collect_topic_partition_health; Kafka4.3.1 SASL/SSL reference",
+      "defect": "认证文件无完整格式；指标ok容易被当成健康；安全Broker配置不适合直连默认明文Controller",
+      "fix_and_recheck": "补PLAIN+SASL_SSL properties示例与秘密保护、指标摘录和六段判据；认证指标经Broker入口；采集成功与副本/lag健康分别判断",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "MigrationCli客户操作闭环",
+      "section": "tools/docs/MigrationCli/README.md#读取迁移报告决定能否切换",
+      "basis": "AuditReportWriter/execute_migration current accepted source; PyMySQL1.1.2 interface",
+      "defect": "客户缺少输入配置与输出报告的关系及逐任务切换判据",
+      "fix_and_recheck": "补真实报告名、JSON判断字段、rc/范围/dry_run/validation/业务验收；报告无port，从配置与预检核对；保留现有TLS边界",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "MyBackupCli客户操作闭环",
+      "section": "tools/docs/MyBackupCli/README.md#恢复计划是输出不是客户手写配置",
+      "basis": "restore_audit/restore/checksum and PXB official restore/incremental reference",
+      "defect": "恢复计划与客户配置、真正恢复的阶段易混淆",
+      "fix_and_recheck": "明确restore-dry-run只做链/日志审计与输出，未解压/prepare/停库；READY含义、计划字段、PITR与正式恢复读回",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "MyLogiBackupCli客户操作闭环",
+      "section": "tools/docs/MyLogiBackupCli/README.md#把一次成功备份完整带入每日计划",
+      "basis": "preflight/backup/timer handlers; MySQL dump/login and systemd.timer reference",
+      "defect": "参数分别出现，客户易把成功手工备份的范围或native参数漏出timer；SQL摘要调用需猜文件",
+      "fix_and_recheck": "补同一参数集合的预检→备份→timer→unit读回；实际触发后验归档；从tar清单选择单SQL并核对其摘要",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "StarCli客户操作闭环",
+      "section": "tools/docs/StarCli/README.md#值班只查状态配置文件和结果怎么读",
+      "basis": "main/status/_check_fe_logs and StarRocks FE config/log4j reference",
+      "defect": "值班需要在部署大配置中猜状态参数，诊断JSON与运行结论关系不直观",
+      "fix_and_recheck": "补最小status输入JSON与完整调用、运维机连接上下文、FE/BE/CN读回表；FE_LOG_CHECK的drift及rotation_verified含义",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    },
+    {
+      "requirement": "StarMigrtCli客户操作闭环",
+      "section": "tools/docs/StarMigrtCli/README.md#分两次交付结构与数据",
+      "basis": "build_plan/preflight_target/load_sql; StarRocks3.5.7 INSERT/PyMySQL1.1.2",
+      "defect": "结构/数据分开仅有选项提示，衔接与最终判据需自行拼接",
+      "fix_and_recheck": "补四步完整命令、同一范围和映射、空目标/停写、columns与content判据、自动分区/TTL条件、文件与表内容摘要及部分提交处置",
+      "status": "本轮对应文档缺陷已修正并完成作者复核",
+      "reviewer": "Codex author review"
+    }
+  ],
+  "reader_paths": {
+    "first_time_operator": "逐工具从导航检查执行机/依赖与权限、输入文件内容、主线参数、输出与真实rc、业务复验、失败隔离和恢复材料。总导航新增11个问题直达入口。未在客户现场操作。",
+    "experienced_operator": "复核专属导航和旧参数场景入口仍存在，文件类型/字段/判据可直接定位；392上下文定位只证明入口保留，不冒充语义质量或实测。",
+    "remaining_customer_feedback": "本轮为作者复核，客户尚未签收；如有新反馈，按具体缺陷继续增量修订。"
+  },
+  "validation": {
+    "static": {
+      "documents": 12,
+      "local_links": 183,
+      "bash_blocks": 98,
+      "json_blocks": 11,
+      "python_blocks": 1,
+      "heredoc_json_blocks": 1,
+      "tool_commands": 118,
+      "errors": [],
+      "result": "pass"
+    },
+    "documentation_and_help_contracts": {
+      "tests": 18,
+      "rc": 0,
+      "actual_help_pages": 32,
+      "actual_parameter_contexts": 392,
+      "output": "contract-results.txt"
+    },
+    "tools_prose_contracts": {
+      "tests": 2,
+      "rc": 0,
+      "method": "复用既有两条prose规则，临时定向12份工具README；未修改测试实现",
+      "output": "tools-prose-results.txt"
+    },
+    "offline_examples": {
+      "result": "pass",
+      "parameter_context_locators": 392,
+      "implementation_and_acceptance_inputs_unchanged": true,
+      "netcheck_postprocessing_synthetic_cases": [
+        {
+          "case": "pass",
+          "expected_rc": 0,
+          "actual_rc": 0
+        },
+        {
+          "case": "quality-failure",
+          "expected_rc": 2,
+          "actual_rc": 2
+        },
+        {
+          "case": "interrupted-even-if-summary-pass",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "target-count-mismatch",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "wrong-field-type",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "missing-field",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "invalid-json",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "missing-file",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "not-object",
+          "expected_rc": 1,
+          "actual_rc": 1
+        },
+        {
+          "case": "contradictory-exit-code",
+          "expected_rc": 1,
+          "actual_rc": 1
+        }
+      ],
+      "boundary": "Offline documentation examples only; NetCheckCli probes and other business commands were not executed."
+    },
+    "parameter_scenarios": {
+      "contexts": 392,
+      "missing": [],
+      "record": "parameter-scenarios.json",
+      "meaning": "保留和更新已有场景定位；不是重新执行参数功能回归"
+    },
+    "diagrams": {
+      "changed": 0,
+      "existing_mermaid_blocks": 0,
+      "meaning": "本轮12份README无Mermaid，不新增图形渲染签收"
+    },
+    "whitespace": "git diff --check rc=0"
+  },
+  "raw_evidence": {
+    "root": "/home/brinnatt/.local/share/kubeauto/tools-evidence/tools-readme-customer-20261207",
+    "manifest": "manifest.json",
+    "closeout": "six-repository-closeout.json"
+  },
+  "boundaries": {
+    "product_code_changed": false,
+    "matrix_changed": false,
+    "production_connected": false,
+    "business_examples_executed": false,
+    "new_live_regression": false,
+    "new_build_or_release": false,
+    "historical_evidence_resigned": false,
+    "customer_signoff": false
+  },
+  "delivery_path": "dev文档维护；仅将相同实现适用的文档增量快进到v1.36.6。其余版本不在本轮同步范围。兄弟五仓无修改，不制造空提交。源码分支提交推送不发布制品。"
+}

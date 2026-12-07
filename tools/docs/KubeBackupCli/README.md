@@ -12,6 +12,7 @@
 - [平台备份与精确筛选](#平台备份与精确筛选)
 - [主线：恢复到隔离的新命名空间](#主线恢复到隔离的新命名空间)
 - [其它恢复组合](#其它恢复组合)
+- [把调度补丁保存成文件并核对恢复结果](#把调度补丁保存成文件并核对恢复结果)
 - [失败、恢复和清理](#失败恢复和清理)
 - [参数速查与机制依据](#参数速查与机制依据)
 
@@ -124,6 +125,49 @@ patch 在映射后执行，仅作用于指定 Kind；复杂 affinity/volumes 使
 - 从备份父目录选一轮：用 `--backup-dir /srv/k8s-backups --backup-name orders-before-change` 替换直接指向单轮的目录。
 - 排查恢复失败：给 restore 命令增加 `--debug`，结合对象名定位；`--max-workers 1` 可以表达保守设置，但恢复仍串行，不因改成 8 就加速。
 - `--create-namespace` 是 `--create-namespaces` 的别名；backup 中 `-n/-r/-o` 分别是 namespace/resources/output-dir 的短写。查任务语法执行 `KubeBackupCli backup --help` 或 `KubeBackupCli restore --help`，选任务执行 `KubeBackupCli --help`；各级 `-h` 同义。
+
+## 把调度补丁保存成文件并核对恢复结果
+
+要把恢复后的 orders-api 放到 `pool=business` 节点，不需要阅读源码拼 JSON。以下在运维执行机创建**输入补丁文件**；它与工具生成的备份 YAML、metadata 输出不同。先确认目标确有这个节点标签、镜像已就绪、所需数据已恢复，再准备：
+
+```bash
+umask 077
+mkdir -p /srv/k8s-change
+cat > /srv/k8s-change/scheduling.json <<'JSON'
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "nodeSelector": {"pool": "business"}
+      }
+    }
+  }
+}
+JSON
+kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
+  get nodes -l pool=business
+KubeBackupCli restore --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
+  --backup-dir /srv/k8s-backups/orders-before-change \
+  --namespace-mapping orders=orders-dr --skip-crds --skip-cluster-scoped \
+  --create-namespaces --merge-patch /srv/k8s-change/scheduling.json \
+  --merge-patch-kind Deployment --dry-run
+```
+
+`nodeSelector` 是目标 Pod 的调度条件，匹配不到节点会 Pending；预演只展示改写，不替客户验证调度容量。这个补丁会用于备份内**所有 Deployment**，不是只匹配 orders-api；如需不同配置，先把备份范围拆成明确任务。不要向该 JSON 添加 shell 注释或写成整份 Deployment：这里仅需合并片段。
+
+审阅预演中的对象范围与补丁后，完整复用上一条 restore 命令去掉 `--dry-run`，每条命令单独检查退出码。正式成功后，用目标 context 做两层核对（将对象名替换为备份内实际名称）：
+
+```bash
+kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
+  -n orders-dr get deployment orders-api \
+  -o jsonpath='{.spec.template.spec.nodeSelector}{"\n"}'
+kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
+  -n orders-dr rollout status deployment/orders-api --timeout=300s
+kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
+  -n orders-dr get pods -o wide
+```
+
+第一项应含 `"pool":"business"`，第二项应就绪，第三项用于核对实际节点；仍需独立业务查询。rollout 超时先查 Pod 事件与资源/镜像/卷，不在源环境继续修改或切流。restore 部分失败保持 `orders-dr` 隔离，按下节恢复流程处理；原始备份保持不变，补丁和本轮日志一起归档。
 
 ## 失败、恢复和清理
 

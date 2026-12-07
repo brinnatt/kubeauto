@@ -10,6 +10,7 @@
 - [按迁移目标选组合](#按迁移目标选组合)
 - [准备：迁移窗口、凭据与客户端](#准备迁移窗口凭据与客户端)
 - [主线：一个库从预检到切换](#主线一个库从预检到切换)
+- [读取迁移报告决定能否切换](#读取迁移报告决定能否切换)
 - [多库与资源控制](#多库与资源控制)
 - [仅结构、GTID 与深度校验](#仅结构gtid-与深度校验)
 - [失败处理与高风险组合](#失败处理与高风险组合)
@@ -94,6 +95,46 @@ MigrationCli -c orders-migration.json --keep-dump-files --exact-row-count
 等待导出、导入和验证完成，逐阶段观察日志与报告。退出 0、审计 JSON `summary.failed=0`、每任务 `status=completed`，数据任务 `validation.passed=true` 才算工具流程成功。随后核对业务总额/关联、视图/程序对象、权限和应用查询，确认字符集/DEFINER 处理符合预期，再切换流量。
 
 目标未接受新写入前，失败可保持目标隔离并恢复源业务入口。切换后目标已经有新事务时，不直接切回旧源，应按业务增量处理/回退方案保全这些数据。完成后 `unset MYSQL_SOURCE_PASSWORD MYSQL_TARGET_PASSWORD`，按保留策略回收含业务数据的 dump；keep-dump-files 保留的文件不会因退出 shell 消失。
+
+## 读取迁移报告，决定能否切换
+
+`-c orders-migration.json` 是前面由客户准备的**输入配置**；`--report-dir` 是工具写结果的目录。完成后生成 `migration_report_YYYYMMDD_HHMMSS.json`，客户不需要手写报告。记录本轮日志给出的实际文件，不用“目录中最新文件”代替本轮身份；多任务或多轮共用目录时容易误读。
+
+例如本轮日志登记的文件为下面路径时，在运维执行端读取（时间戳替换为实值；查看工具需 python3）：
+
+```bash
+python3 -m json.tool \
+  /srv/mysql-migration/orders-reports/migration_report_20261207_100000.json
+```
+
+下面仅摘出**正式单任务成功报告的判断字段，数值为示意**；真实报告还含端点、版本、兼容策略及验证细节：
+
+```json
+{
+  "summary": {
+    "dry_run": false,
+    "total": 1,
+    "success": 1,
+    "failed": 0,
+    "exit_code": 0
+  },
+  "tasks": [
+    {
+      "status": "completed",
+      "validation": {"passed": true}
+    }
+  ]
+}
+```
+
+切换前按顺序核对：
+
+1. 保存 MigrationCli **自身退出码**，必须为 0；再看报告，不能用查看文件命令的 `$?` 代替。
+2. 报告源/目标的 `host`、`database` 与变更单相符；报告不包含端口，端口应从本轮配置和预检记录核对。确认 `summary.dry_run=false`、任务总数与本轮计划一致。预检报告即使成功也不证明迁移完成。
+3. 每个预期任务都 completed，数据迁移任务 validation.passed 为 true；不是只看汇总 success。仅结构任务仍须核对 DDL，不以空表行数证明数据已迁。
+4. 独立比较关键业务查询、关联关系和应用只读验证，明确切流后的写入归属，再切换入口。
+
+任务失败时先看该任务的 `error`；若出现 `rollback`，核对是否已删除目标库或回收失败，不推测现场仍完整。报告缺失、任务数不符或进程被中断均按结果未知处理，保持目标隔离。报告可能包含端点、库表和错误信息，按受限运维材料归档；`--keep-dump-files` 留下的 SQL 另按业务数据保护。
 
 ## 多库与资源控制
 

@@ -12,6 +12,7 @@
 - [主线：分发到 containerd Kubernetes 节点](#主线分发到-containerd-kubernetes-节点)
 - [离线现场：只分发已交付 tar](#离线现场只分发已交付-tar)
 - [保存可审计的一次性任务 JSON](#保存可审计的一次性任务-json)
+- [从交付包到节点读回的交接清单](#从交付包到节点读回的交接清单)
 - [失败重试、清理与删除](#失败重试清理与删除)
 - [参数组合与依据](#参数组合与依据)
 
@@ -97,6 +98,30 @@ KubePublishCli --config orders-publish.json \
 ```
 
 JSON 只读取 `download/pack/distribute/delete`，其它配置放 CLI。非空 CLI 列表覆盖 JSON 同名列表；空 `--pack` 等开关可复用 JSON 列表，**不取消 JSON 中的其它操作**。为了只打包，使用只含 pack 的文件，不在多操作配置后加空开关猜测范围。
+
+## 从交付包到节点读回的交接清单
+
+`--config orders-publish.json` 是客户准备的**操作输入**，`--tar` 也是输入归档；`--output-dir` 是打包结果目录。三者不能互换。前节 JSON 只有操作列表，不把 SSH 凭据、namespace 或运行时放进它等待工具读取；这些仍通过完整 CLI 指定。
+
+联网端完成打包后，从日志登记单个实际 tar 文件名，将它连同摘要交付。例如已登记文件确为 `images-reviewed.tar` 时，在包所在目录执行：
+
+```bash
+cd /srv/image-packages/orders-1.4.2
+sha256sum images-reviewed.tar > images-reviewed.tar.sha256
+```
+
+将两份文件经批准通道传到离线运维机的同一目录后，先在该目录运行 `sha256sum -c images-reviewed.tar.sha256`，必须为 OK 且退出 0，再执行前面的 `--distribute ... --tar ...`。这里的文件名是交付登记值；工具自动包名不固定叫 images-reviewed.tar，不要创建空 tar 来满足命令。
+
+目标加载后，在**每台目标节点**以具备运行时权限的账号核对。containerd 节点使用：
+
+```bash
+nerdctl --namespace k8s.io images --digests
+nerdctl --namespace k8s.io image inspect registry.example.internal/team/orders:1.4.2
+```
+
+Docker 目标改用 `docker image inspect registry.example.internal/team/orders:1.4.2`。核对仓库/tag、镜像 ID、可用 RepoDigests、OS/Architecture 与打包端登记值一致。某些 save/load 路径不保留 RepoDigests，不能把归档 SHA256、镜像 ID 和 manifest digest 当成同一个值；归档摘要保证文件传输一致，镜像身份与架构另行核对。
+
+工单按主机记录“SSH 到达 / load 成功 / 镜像身份正确 / 应用验证”四项。某主机失败只重试那台；镜像存在但 Pod 拉取失败时先查 namespace、镜像名称、拉取策略和节点架构。节点加载不涉及修改 Deployment，应用上线/回退继续走原发布流程。
 
 ## 失败重试、清理与删除
 

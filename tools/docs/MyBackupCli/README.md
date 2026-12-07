@@ -11,6 +11,7 @@
 - [准备：同时核对实例、文件与启停对象](#准备同时核对实例文件与启停对象)
 - [主线：建立全备、增量和日志保护](#主线建立全备增量和日志保护)
 - [主线：指定恢复点并生成计划](#主线指定恢复点并生成计划)
+- [恢复计划是输出不是客户手写配置](#恢复计划是输出不是客户手写配置)
 - [复制拓扑、停机目标与性能参数](#复制拓扑停机目标与性能参数)
 - [异常恢复与归档回收](#异常恢复与归档回收)
 - [参数与深入依据](#参数与深入依据)
@@ -113,6 +114,26 @@ sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE"
 起止时间是执行端 mysqlbinlog 解释的时间，须与事件记录对齐；省略 stop 会重放到归档末尾，不用于有明确事故截止的恢复。工具先复制原始备份到工作副本解压/prepare，随后停实例、确认 SQL 不可用、保存原目录并 copy-back、启库和 PITR。
 
 退出 0 且显示 `MYSQL RESTORE COMPLETED SUCCESSFULLY!` 后，用业务查询检查截止前记录存在、截止后记录不存在、关键表摘要/总额和应用只读查询。未通过读回前不开放写入。恢复后必须新做一次 full，才可继续 incr/binlog；`lock/restore-needs-full` 是新历史保护，不能删除它续旧链。
+
+## 恢复计划是输出，不是客户手写配置
+
+`-c /etc/mysql/backup-restore.conf` 是客户维护的实例配置，`--date` 选择实际全备日期；`restore-dry-run` 校验备份链与所需日志并生成**恢复计划输出**，可能创建审计目录、日志和锁，不是无副作用的参数打印。它不解压或 prepare 备份，也不停库、覆盖数据目录；工作副本的解压和 prepare 在正式恢复阶段执行。不要创建空计划或手改 `status` 绕过校验，也不要将计划当作 `-c` 的输入。
+
+主线 backup_base 为 `/backup/mysql-orders`，所选日期已在同一 shell 设置为 BACKUP_DATE 时，计划路径为：
+
+```bash
+: "${BACKUP_DATE:?请设置已选全备的实际YYYY-MM-DD日期}"
+sudo python3 -m json.tool \
+  "/backup/mysql-orders/restore_audit/$BACKUP_DATE/restore.plan.json"
+```
+
+python3 仅用于查看 JSON。计划包含 `date`、`generated`、`full`、`incr`、`binlog_root`、`binlog`、`status`；full 是实际全备目录，incr 是有序增量目录列表，binlog 指已归档日志序列，status=READY 表示计划阶段完成，**不是数据库已经恢复**。应核对：
+
+- date 与选择一致，generated 对应本轮；full/incr 属正确实例和同一条完整链，不能拼其它实例的同日备份。
+- 所需 binlog 覆盖计划恢复时间，不能以序号连续推定包含尚未关闭/尚未归档日志。起止时间还须按前节 PITR 规程核对时区与业务边界。
+- 计划绑定的配置、备份链和目标身份没有变化。更改目录、目标或恢复点后重新走 checksum/restore-dry-run，不编辑旧计划继续 restore。
+
+正式 restore 完成后，在目标实例分别核对 `@@server_uuid`、业务表和时间点前后标记，按原拓扑决定是否以及如何恢复复制。READY、`.backup_ok` 或一次 checksum 通过，都不能替代这些恢复读回。失败保留计划、审计、原目录和原始备份，按下节处理；不能为了腾空间先删除唯一恢复材料。
 
 ## 复制拓扑、停机目标与性能参数
 

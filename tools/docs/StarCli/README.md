@@ -11,6 +11,7 @@
 - [准备主机、路径和端口](#准备主机路径和端口)
 - [主线一：首台 FE 与初始认证](#主线一首台-fe-与初始认证)
 - [主线二：两台 Follower 与三台 BE](#主线二两台-follower-与三台-be)
+- [值班只查状态配置文件和结果怎么读](#值班只查状态配置文件和结果怎么读)
 - [CN 与 FQDN 的专项边界](#cn-与-fqdn-的专项边界)
 - [FE 日志容量：部署策略与只读诊断](#fe-日志容量部署策略与只读诊断)
 - [幂等、失败与退役](#幂等失败与退役)
@@ -129,6 +130,38 @@ StarCli --config /etc/starrocks/status.json --status
 ```
 
 核对三个 BE Alive、磁盘容量和 tablet 状态，再通过专用验证库表完成写入、读取和副本核对。状态能查询不等于业务已恢复；示例数据/库表由 DBA 在确认专用后回收。新 BE 扩容沿相同配置主线，先查原集群健康、预留迁移空间，再等待数据分布并验证负载。
+
+## 值班只查状态：配置文件和结果怎么读
+
+值班人员只想确认成员，不应借用部署配置后猜哪些动作会运行。通过受控编辑器创建执行端 `/etc/starrocks/status.json`，权限 `0600`，内容完整示例如下；将占位口令替换为该集群已有受控密码，**不要原样使用占位值**：
+
+```json
+{
+  "fe_host": "sr-01.example.internal",
+  "fe_query_port": 9030,
+  "root_password": "REPLACE_WITH_EXISTING_CONTROLLED_SECRET"
+}
+```
+
+这是客户维护的输入配置，不是工具生成的报告。文件不含 deploy、setup、force 或 clean；在具有 mysql 客户端及 SQL 网络权限的运维机执行：
+
+```bash
+StarCli --config /etc/starrocks/status.json --status
+```
+
+此处不加 target-host，查询从运维机发起；fe_host 必须是运维机可达地址，不能照抄远程部署时代表目标本机的 `127.0.0.1`。通过 SSH 在节点执行时，连接与文件路径则属于那个目标节点，不能混用两种上下文。
+
+status 依次展示 FRONTENDS、BACKENDS、COMPUTE NODES。按主线 shared-nothing 三节点布局核对：
+
+| 输出 | 应核对什么 | 异常时停在哪里 |
+| --- | --- | --- |
+| FRONTENDS | 3 个预期 FE；Alive、角色及 Leader 信息正确，地址/端口与资产清单一致 | 缺成员或不存活先查该节点日志、磁盘和复制状态，不批量重启 |
+| BACKENDS | 3 个预期 BE；Alive、磁盘容量与 tablet 分布符合部署和恢复状态 | 节点虽 Alive 但副本/容量异常时，不做退役或切流 |
+| COMPUTE NODES | 本方案不部署 CN，空列表本身不算故障；shared-data 按其实际 CN 清单核对 | 不用增加 CN 来“消除空列表” |
+
+这些是读回判断条件，不是工具保证所有部署都必须有三台。退出 0 只证明状态命令执行成功，仍须人工核对成员并用业务探针验证读写。不要向工单粘贴 status.json 中的密码。
+
+同理，`--check-fe-logs` 的 `FE_LOG_CHECK` 是工具输出的诊断 JSON，客户无需提前编写。它检查的是指定 FE 本机目录和 SQL 运行值；`settings` 下各配置项的 `drift` 用于发现文件值与运行值不一致，`rotation_verified=false` 表示本轮只读检查没有制造轮转，不是“必须立刻重启”。需与退出码、异常说明及 `FE_LOG_CHECK_PASS` 一起判断，详见 [FE 日志容量与只读诊断](#fe-日志容量部署策略与只读诊断)。
 
 ## CN 与 FQDN 的专项边界
 

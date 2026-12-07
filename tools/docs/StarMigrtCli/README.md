@@ -11,6 +11,7 @@
 - [准备并检查范围](#准备并检查范围)
 - [主线：停写、导出、传输、导入、切换](#主线停写导出传输导入切换)
 - [其它常用组合](#其它常用组合)
+- [分两次交付结构与数据](#分两次交付结构与数据)
 - [细化迁移范围与连接方式](#细化迁移范围与连接方式)
 - [异常停止与恢复](#异常停止与恢复)
 - [参数参考与官方依据](#参数参考与官方依据)
@@ -81,6 +82,50 @@ StarMigrtCli dump --host source-fe.example.internal --user migration_reader \
 模式为 shell 通配符，不是 SQL LIKE；加引号防止 shell 先展开。多个源库不能映到同一目标，映射不改业务字符串。副本默认保持源值，需要适配目标节点数时在含结构导出中显式 `--replication-num N`，单副本不是生产推荐。
 
 结构/数据分两次时，将同一范围导出为 `--schema-only` 和 `--data-only` 两个独立文件，先 load 结构再 load 数据；两个模式互斥，数据模式只接受已有**空且结构一致**的目标表，不能拿来追加/同步现有业务表。源仍须维持一致窗口，完整命令见[专项步骤](../../starrocks/starmigration/README.md#四结构数据和压缩)。
+
+## 分两次交付结构与数据
+
+当客户要求先审阅建表结构、再搬运数据时，使用两份工具生成的文件。客户不需要手写 SQL 或 JSON 元数据。下面仍将 `sales` 迁到隔离的新库 `sales_new`，以没有动态分区和活跃 TTL/retention 的普通内表为例；全过程保持源停写、目标不接业务，每一步确认成功才执行下一步：
+
+1. 导出结构，审阅库映射、表、分区和副本配置。目标不能已有同名表。
+
+```bash
+StarMigrtCli dump --host source-fe.example.internal --user migration_reader \
+  --password-file /etc/starmigrt/source.password \
+  --database sales --target-database sales_new --schema-only \
+  --output /srv/starmigrt/sales-new-schema.sql
+```
+
+2. 将文件交给目标执行端，核对导出时的 SHA256，再加载结构。
+
+```bash
+StarMigrtCli load --host target-fe.example.internal --user migration_writer \
+  --password-file /etc/starmigrt/target.password \
+  --input /srv/starmigrt/sales-new-schema.sql
+```
+
+本步预期 `STARMIGRT_LOAD_OK ... verification=columns`：结构检查通过，**还没有业务数据**。不要据此切流。`--schema-only` 保留自动分区/保留策略定义，不会替客户暂停它们；若实际表含这些配置，DBA 须先按[结构与数据的专项边界](../../starrocks/starmigration/README.md#四结构数据和压缩)核对并暂停目标动态分区及其它自动删分区策略。`--data-only` 不会自动暂停已有目标的调度，活跃 TTL/retention 会被拒绝，不能带着这些配置直接执行下一步。
+
+3. 用完全相同的库映射和表范围导出数据。不要在两次导出间修改源结构。
+
+```bash
+StarMigrtCli dump --host source-fe.example.internal --user migration_reader \
+  --password-file /etc/starmigrt/source.password \
+  --database sales --target-database sales_new --data-only \
+  --output /srv/starmigrt/sales-new-data.sql.gz
+```
+
+4. 核对传输后的文件摘要，确认目标仍为空表且结构未变，再加载数据。
+
+```bash
+StarMigrtCli load --host target-fe.example.internal --user migration_writer \
+  --password-file /etc/starmigrt/target.password \
+  --input /srv/starmigrt/sales-new-data.sql.gz
+```
+
+两次 dump 各须退出 0 并有 `STARMIGRT_DUMP_OK`，两次 load 各须退出 0；最终必须有 `verification=content`，再按主线做业务读回。`--schema-only` 与 `--data-only` 互斥；`--data-only` 不生成结构，也不接受 `--replication-num`，副本配置应在结构阶段决定。文件末尾元数据用于校验，不得手改文件来绕过目标非空或摘要失败；确需改结构时重新评估并生成匹配的导出。
+
+`sha256sum /srv/starmigrt/sales-new-data.sql.gz` 校验的是整个 gzip 文件，与 dump 输出的文件 SHA256 比较；load 的内容验证则针对表内容，两者不能互相替代。任一步失败都保持目标隔离，先查已经提交的对象和数据，按异常章节处理后重做，不能盲目重复第 4 步。
 
 ## 细化迁移范围与连接方式
 
