@@ -243,7 +243,7 @@ test_cases:
     parameter_tool: MigrationCli
     category: functional
     scenario: MigrationCli 全部参数上下文的默认值、非默认行为与拒绝边界
-    status: pass
+    status: pending
     command: TOOLS_PARAMETER_TOOL=MigrationCli bash tests/run_tools_regression.sh --parameter-contracts
     expected: TOOLS_PARAMETER_CONTRACTS_PASS tool=MigrationCli；当前逐参数断言、durable rc=0、原始日志与源码SHA绑定
     evidence: tests/evidence/tools-parameters-MigrationCli.json
@@ -287,7 +287,7 @@ test_cases:
     tool: cross-tool
     category: recovery
     scenario: 全参数覆盖与所属业务证据最终验收
-    status: pass
+    status: pending
     command: bash tests/run_tools_regression.sh --parameter-final
     expected: 全部参数上下文当前证据有效；所属工具业务证据及限定清理通过；不存在参数覆盖缺口
     evidence: tests/evidence/tools-parameters-final-20261128.json；tests/evidence/tools-starcli-logs-20261205.json
@@ -334,11 +334,11 @@ test_cases:
   - {id: TL-KAF-04, tool: KafkaCli, category: security, scenario: "TLS/SASL 凭据保护、命令注入和错误 broker 隔离", command: "fake broker + 恶意 config/用户名/密码执行", expected: "凭据不进日志；拒绝注入；连接失败快速明确", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
   - {id: TL-KAF-05, tool: KafkaCli, category: recovery, scenario: "超时、重试、消费中断和临时文件清理", command: "在 produce/consume 各阶段断开 broker", expected: "退出码稳定；无孤儿进程/临时凭据；重试不重复错误副作用", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
 
-  - {id: TL-MIG-01, tool: MigrationCli, category: build, scenario: "MySQL 迁移工具独立构建与 pymysql 版本锁定", command: "python3 -m compileall -q tools/mysqltools/MigrationCli.py && build tools-only", expected: "产物可执行，构建 provenance/SHA256 完整", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-02, tool: MigrationCli, category: cli, scenario: "源/目标连接、版本探测、升级路径和配置合同", command: "python3 tools/mysqltools/MigrationCli.py --help", expected: "密码不回显；非法版本/连接参数非 0", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-03, tool: MigrationCli, category: functional, scenario: "MySQL 8.0.46/8.4.x/9.x 隔离实例 schema/data 迁移核验", command: "使用 ext-images 双推且 digest 固定的镜像，按官方 upgrade path 执行 dry-run -> migrate -> checksum/readback", expected: "对象/行数/checksum 一致，官方不支持路径明确阻断", status: pass, evidence: "tests/evidence/tools-migration-full-parameters-20261128.json"}
-  - {id: TL-MIG-04, tool: MigrationCli, category: security, scenario: "SQL/主机参数注入、最小权限和 destructive 操作确认", command: "恶意 schema/table/host 与无确认 destructive 参数", expected: "参数化/白名单生效；无确认不写目标；凭据不落盘", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-05, tool: MigrationCli, category: recovery, scenario: "迁移中断、回滚标记、临时 dump/gzip 回收和重试", command: "在 dump/import/verify 阶段注入断连", expected: "首错可诊断；目标不被伪装为成功；临时文件与锁清理", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
+  - {id: TL-MIG-01, tool: MigrationCli, category: build, scenario: "MySQL 迁移工具独立构建与 pymysql 版本锁定", command: "python3 -m compileall -q tools/mysqltools/MigrationCli.py && build tools-only", expected: "产物可执行，构建 provenance/SHA256 完整", status: pending, evidence: "tests/evidence/tools-migration-native-20261128.json"}
+  - {id: TL-MIG-02, tool: MigrationCli, category: cli, scenario: "源/目标连接、版本探测、升级路径和配置合同", command: "python3 tools/mysqltools/MigrationCli.py --help", expected: "密码不回显；非法版本/连接参数非 0", status: pending, evidence: "tests/evidence/tools-migration-native-20261128.json"}
+  - {id: TL-MIG-03, tool: MigrationCli, category: functional, scenario: "MySQL 8.0.46/8.4.x/9.x 隔离实例 schema/data 迁移核验", command: "使用 ext-images 双推且 digest 固定的镜像，按官方 upgrade path 执行 dry-run -> migrate -> checksum/readback", expected: "对象/行数/checksum 一致，官方不支持路径明确阻断", status: pending, evidence: "tests/evidence/tools-migration-full-parameters-20261128.json"}
+  - {id: TL-MIG-04, tool: MigrationCli, category: security, scenario: "SQL/主机参数注入、最小权限和 destructive 操作确认", command: "恶意 schema/table/host 与无确认 destructive 参数", expected: "参数化/白名单生效；无确认不写目标；凭据不落盘", status: pending, evidence: "tests/evidence/tools-migration-native-20261128.json"}
+  - {id: TL-MIG-05, tool: MigrationCli, category: recovery, scenario: "迁移中断、回滚标记、临时 dump/gzip 回收和重试", command: "在 dump/import/verify 阶段注入断连", expected: "首错可诊断；目标不被伪装为成功；临时文件与锁清理", status: pending, evidence: "tests/evidence/tools-migration-native-20261128.json"}
 
   - {id: TL-MBK-01, tool: MyBackupCli, category: build, scenario: "XtraBackup 兼容环境 onefile 构建", command: "python3 -m compileall -q tools/mysqltools/MyBackupCli.py && build tools-only", expected: "产物可执行，XtraBackup 官方版本/ SHA256 已记录", status: pass, evidence: "tests/evidence/mysql-backup-portability-20261125.json；当前MyBackupCli native onefile构建、SHA256及依赖、durable双0、三环境实际启动与scoped clean"}
   - {id: TL-MBK-02, tool: MyBackupCli, category: cli, scenario: "全量/增量/压缩/恢复参数和配置权限合同", command: "python3 tools/mysqltools/MyBackupCli.py --help", expected: "非法目录/配置/选项非 0；密码文件权限受控", status: pass, evidence: "tests/evidence/mybackup-native-contract-20261125.json；当前源码合同与冻结8.4物理聚焦raw、durable双0及scoped clean；8.0/拓扑父项独立验收"}
@@ -396,7 +396,7 @@ test_cases:
   - {id: TL-SD-06, tool: "StarMigrtCli", category: "functional", scenario: "自动导入校验和普通MySQL客户端兼容", command: "bash tests/run_tools_regression.sh --starmigrt-qualify", expected: "STARMIGRT_LOAD_OK；自动行数与内容校验；同数异值拒绝；mysql直接消费SQL", status: pass, official: "StarRocks 3.5.7 INSERT/SHOW CREATE TABLE；PyMySQL v1.1.2 connections/cursors；starmigrt_review.official", fixture: "私有Docker28.5.2；双allin1 3.5.7固定digest；65536行流式表、多类型/主键/聚合/分区表；TLS协议代理；仅产品dump/load签业务", cleanup: "只回收本轮label容器、网络、daemon、文件和挂载；防火墙前后相同；失败保留本轮诊断", disproof: "bash tests/run_tools_regression.sh --starmigrt-preflight", evidence: tests/evidence/starmigrt-full.json}
   - {id: TL-SD-07, tool: "StarMigrtCli", category: "delivery", scenario: "最终干净导出导入、冻结制品与限定清理", command: "bash tests/run_tools_regression.sh --starmigrt-full", expected: "当前前置全部PASS；真实全场景；durable双0、零非预期失败与TOOLS_CLEAN_VERIFY_PASS scope=starmigrt", status: pass, official: "StarRocks 3.5.7 INSERT/SHOW CREATE TABLE；PyMySQL v1.1.2 connections/cursors；starmigrt_review.official", fixture: "私有Docker28.5.2；双allin1 3.5.7固定digest；65536行流式表、多类型/主键/聚合/分区表；TLS协议代理；仅产品dump/load签业务", cleanup: "只回收本轮label容器、网络、daemon、文件和挂载；防火墙前后相同；失败保留本轮诊断", disproof: "bash tests/run_tools_regression.sh --starmigrt-preflight", evidence: tests/evidence/starmigrt-full.json}
 
-  - {id: TL-X-10, tool: cross-tool, category: security, scenario: "全部 tools 的配置消费与宿主机/容器执行边界审计", command: "bash tests/run_tools_regression.sh --production-audit", expected: "11 个 Python CLI 及随附 shell 的输入到命令追踪；声明执行命名空间、路径/端点/身份/启停边界；逐项核验已有 raw evidence；缺口精确补测；夹具不得补产品参数或掩盖默认路径；真实业务读回与 scoped cleanup", status: pass, official: "各 tool_catalog.official 固定版本文档/源码；Python subprocess；Docker bind mounts/stop/start/exec；MySQL8.0.33/8.0.46/PXB8.0.35-36", fixture: "先本地静态和确定性合同；现场仅所属固定 runner 的租约资源；不得连接生产，不继承其它工具 PASS", cleanup: "本轮临时配置/子进程/容器/端口/挂载/文件；保留原始证据；不动用户或其它任务资源", disproof: "bash tests/run_tools_regression.sh --preflight", evidence: "tests/evidence/tools-production-execution-audit-20261128.json"}
+  - {id: TL-X-10, tool: cross-tool, category: security, scenario: "全部 tools 的配置消费与宿主机/容器执行边界审计", command: "bash tests/run_tools_regression.sh --production-audit", expected: "11 个 Python CLI 及随附 shell 的输入到命令追踪；声明执行命名空间、路径/端点/身份/启停边界；逐项核验已有 raw evidence；缺口精确补测；夹具不得补产品参数或掩盖默认路径；真实业务读回与 scoped cleanup", status: pending, official: "各 tool_catalog.official 固定版本文档/源码；Python subprocess；Docker bind mounts/stop/start/exec；MySQL8.0.33/8.0.46/PXB8.0.35-36", fixture: "先本地静态和确定性合同；现场仅所属固定 runner 的租约资源；不得连接生产，不继承其它工具 PASS", cleanup: "本轮临时配置/子进程/容器/端口/挂载/文件；保留原始证据；不动用户或其它任务资源", disproof: "bash tests/run_tools_regression.sh --preflight", evidence: "tests/evidence/tools-production-execution-audit-20261128.json"}
 
   - {"id": "TL-KAF-06", "tool": "KafkaCli", "category": "functional", "scenario": "冻结工具经SSH远程bootstrap的二进制/源码交接与路径隔离", "command": "bash tests/run_tools_regression.sh --remote-bootstrap-live", "expected": "执行工具自身入口；冻结产物直接执行、源码由Python执行；真实远程交接和首错拒绝、SHA256、scoped clean；本地合同不签现场PASS", "status": "pass", "official": "PyInstaller v6.16.0 runtime-information sys.executable; Python subprocess", "fixture": "本地确定性合同先行；现场仅固定授权主机的runner专属目录，不部署或重启用户服务", "cleanup": "本轮上传文件与专属工作目录，保留外来文件和服务", "disproof": "KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_tools_execution_boundary_contract", "evidence": "tests/evidence/tools-kafka-parameters-20261128.json"}
 
@@ -540,8 +540,8 @@ functional_inventory:
 
 coverage_summary:
   total: 104
-  pass: 104
-  pending: 0
+  pass: 96
+  pending: 8
   fail: 0
   skip: 0
   na: 0
@@ -942,3 +942,16 @@ parameter_acceptance:
   cleanup: "本地临时文件/子进程由合同回收；现场资源由所属runner租约及前后限定清理负责；保留正式原始证据"
   smallest_disproof: "bash tests/run_tools_regression.sh --parameter-status"
   official: [python_subprocess, openvpn_easyrsa, calico, kubernetes_api, docker_save_load, kafka_source, mysql80, percona_xtrabackup80, starrocks, pymysql]
+
+parameter_tls_maintenance:
+  review_status: approved
+  local_checkpoint: tests/evidence/tools-tls-local-20261207.json
+  authorization: "2026-12-07 用户批准关闭KubeBackupCli debug断言与MigrationCli TLS模式缺口；沿既有固定runner回归，不连接生产。"
+  classification: "MigrationCli产品连接修复；KubeBackupCli仅测试断言；共享验收只补精确增量证据。"
+  affected: [TL-PAR-04, TL-MIG-01, TL-MIG-02, TL-MIG-03, TL-MIG-04, TL-MIG-05, TL-PAR-07, TL-X-10, TL-PAR-12]
+  commands: ["KubeBackupCli backup/restore --dry-run [--debug]", "MigrationCli --source <fixture> --target <fixture> --ssl-mode DISABLED/PREFERRED/REQUIRED --dry-run", "MIGRATION_STAGE=native/full bash tests/run_tools_regression.sh --migration-live"]
+  expected: ["INFO/DEBUG实际日志级别断言", "MIGRATION_TLS_MODES_PASS", "MIGRATION_TLS_REFUSAL_PASS auth_sent=0", "MIGRATION_CLI_LIVE_REGRESSION_PASS", "TOOLS_CLEAN_VERIFY_PASS scope=migration", "TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=392"]
+  official: ["MySQL8.4 connection-options ssl-mode", "PyMySQL v1.1.2 connections.Connection._request_authentication CLIENT.SSL"]
+  fixture: "本地真实PyMySQL与临时socketpair/TLS证书先反证；固定migration runner租约与既有MySQL8.0.46/8.4.4/9.2.0不可变镜像；仅MigrationCli重新冻结。"
+  cleanup: "临时socket/线程/证书/凭据/报告；现场沿原runner所属容器、进程、目录及端口限定回收；历史raw保持原身份。"
+  disproof: "PYTHON=<project-venv-python> bash tests/run_tools_regression.sh --preflight；任一模式不匹配、无TLS先认证或损坏TLS重试即失败。"

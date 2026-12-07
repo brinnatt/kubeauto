@@ -18,6 +18,9 @@ class MigrationEvidenceContracts(unittest.TestCase):
         runner = (ROOT/'tests/run_tools_regression.sh').read_text()
         code = runner.split("<<'PYMIGFINAL'\n", 1)[1].split('\nPYMIGFINAL', 1)[0]
         proof = json.loads((ROOT/'tests/evidence/tools-migration-native-20261128.json').read_text())
+        proof['inputs']['tests/helpers/migration-tls-refusal.py'] = ''
+        proof['runs']['native']['required_markers'] += [
+            'MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0']
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             def write(name, value):
