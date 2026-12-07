@@ -3633,6 +3633,11 @@
               "test": "tests.unit.test_kubebackup_parameters.KubeBackupParameters.test_backup_filters_selectors_workers_metadata_archive_and_dry_run",
               "kind": "behavior",
               "assertion": "实际CLI执行，备份文件/metadata/归档或恢复API对象读回；dry-run不写；backup真线程池，restore按依赖串行"
+            },
+            {
+              "test": "tests.unit.test_kubebackup_parameters.KubeBackupParameters.test_debug_changes_log_level_for_backup_and_restore",
+              "kind": "behavior",
+              "assertion": "分别经backup/restore真实CLI断言未指定时INFO、--debug时DEBUG；取消日志级别效果必须失败"
             }
           ],
           "evidence": [
@@ -4115,6 +4120,11 @@
               "test": "tests.unit.test_kubebackup_parameters.KubeBackupParameters.test_restore_scope_skip_create_namespace_dry_run_and_serial_workers",
               "kind": "behavior",
               "assertion": "实际CLI执行，备份文件/metadata/归档或恢复API对象读回；dry-run不写；backup真线程池，restore按依赖串行"
+            },
+            {
+              "test": "tests.unit.test_kubebackup_parameters.KubeBackupParameters.test_debug_changes_log_level_for_backup_and_restore",
+              "kind": "behavior",
+              "assertion": "分别经backup/restore真实CLI断言未指定时INFO、--debug时DEBUG；取消日志级别效果必须失败"
             }
           ],
           "evidence": [
@@ -7253,6 +7263,16 @@
               "test": "tests.unit.test_migration_parameters.MigrationParameters.test_all_cli_options_reach_tasks_and_real_dump_command",
               "kind": "behavior",
               "assertion": "真实main合成任务及原生dump argv、报告文件读回；未将外部数据库执行替代为参数解析PASS"
+            },
+            {
+              "test": "tests.unit.test_migration_parameters.MigrationParameters.test_ssl_modes_control_real_driver_and_native_option_file",
+              "kind": "behavior",
+              "assertion": "真实CLI/options与PyMySQL协议/TLS：三模式×服务端TLS开关、握手损坏不降级重试；REQUIRED在认证前拒绝无TLS；同次原生option文件模式一致"
+            },
+            {
+              "test": "tests.unit.test_migration_parameters.MigrationParameters.test_tls_refusal_through_real_cli_subprocess",
+              "assertion": "真实CLI子进程：无TLS能力或损坏TLS时拒绝认证，不降级重试，不泄露密码",
+              "kind": "behavior"
             }
           ],
           "evidence": [

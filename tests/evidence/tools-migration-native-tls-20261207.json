@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-07",
+  "scope": [
+    "TL-MIG-01",
+    "TL-MIG-02",
+    "TL-MIG-04",
+    "TL-MIG-05"
+  ],
+  "result": "pass",
+  "rc": 0,
+  "inputs": {
+    "tools/mysqltools/MigrationCli.py": "f5aa4ba7d47b912cf7231beb7116bda31ba7374e52a8366dc557d139f091c68f",
+    "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
+    "tests/helpers/migration-live-regression.sh": "4d555bcd327e998ec0616a580f56049c739336382fb3089a4ec85f1f2bbb3b0a",
+    "tests/helpers/migration-tls-refusal.py": "a3190f713d5fb0b10df6778404e09bea3ea69a0a7a72d71adc8ff53bb8a59e21",
+    "tests/helpers/supervise-migration.py": "bfddf47bd597cd0996330d87a16441ac47da324f9415ab6c094622ed0f841ab9",
+    "tests/helpers/run-durable-gate.sh": "352244f3c876f5f9626c0c21f574de3aecb61642e0be10324623b15b6b9b1843",
+    "dist/mysql-migration-build.json": "cf8245e5a0a073a86e6b02c83f5748ccd986d31501563ad375529a793e37b165",
+    "dist/MigrationCli-rocky8": "3f6a2a54496df0928e8ef003646ae8938dc75fb6b994ea868e0b1052d62fff61",
+    "dist/MyBackupCli-rocky8": "e74f5fbc61ff9ad0dd74bbd9121697f864acf09d5450fbb41a16ad604fc83d58",
+    "dist/MyLogiBackupCli-rocky8": "ee58b73608f84325cc3eb0d0f667c6c510f167075cc95473ae13aecc2bd2caf3"
+  },
+  "launcher": {
+    "snapshot": "logs/tools-execution-inputs/d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817.sh",
+    "sha256": "d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817",
+    "boundary": "Current owning migration execution and global header preserved."
+  },
+  "runs": {
+    "native": {
+      "log": "logs/tools-migration-native-20261207-130226.log",
+      "sha256": "f116689508f4955079589e3d0f3c6fe2a640f44bc4e601407ed064b10da786dc",
+      "archive": "logs/tools-migration-native-20261207-130226.evidence.tar.gz",
+      "archive_sha256": "23c39da53e1de5efe261dbe63b6a285b43070aa3bd75cd1db08bab00f8459f07",
+      "remote_status": "logs/tools-migration-native-20261207-130226.remote-status",
+      "status": [
+        0,
+        0
+      ],
+      "required_markers": [
+        "MIGRATION_NATIVE_ARGV_READBACK_PASS",
+        "MIGRATION_NATIVE_FAILURE_RECOVERY_PASS",
+        "MIGRATION_NATIVE_IMPORT_ROLLBACK_RETRY_PASS",
+        "MIGRATION_NATIVE_CONCURRENT_ISOLATION_PASS",
+        "MIGRATION_TLS_MODES_PASS",
+        "MIGRATION_TLS_REFUSAL_PASS auth_sent=0",
+        "MIGRATION_CLI_LIVE_REGRESSION_PASS stage=native",
+        "TOOLS_CLEAN_VERIFY_PASS scope=migration stage=native",
+        "TOOLS_MIGRATION_EXIT rc=0"
+      ]
+    }
+  },
+  "markers": [
+    "MIGRATION_NATIVE_ARGV_READBACK_PASS",
+    "MIGRATION_NATIVE_FAILURE_RECOVERY_PASS",
+    "MIGRATION_NATIVE_IMPORT_ROLLBACK_RETRY_PASS",
+    "MIGRATION_NATIVE_CONCURRENT_ISOLATION_PASS",
+    "MIGRATION_TLS_MODES_PASS",
+    "MIGRATION_TLS_REFUSAL_PASS auth_sent=0",
+    "MIGRATION_CLI_LIVE_REGRESSION_PASS stage=native",
+    "TOOLS_CLEAN_VERIFY_PASS scope=migration stage=native",
+    "TOOLS_MIGRATION_EXIT rc=0"
+  ],
+  "files": {
+    "logs/tools-migration-native-20261207-130226.log": "f116689508f4955079589e3d0f3c6fe2a640f44bc4e601407ed064b10da786dc",
+    "logs/tools-migration-native-20261207-130226.remote-status": "0ccdb5a77ba5bf7687f2565a8ed97dfb9c1af45503c496fb646312239fab5101",
+    "logs/tools-migration-native-20261207-130226.evidence.tar.gz": "23c39da53e1de5efe261dbe63b6a285b43070aa3bd75cd1db08bab00f8459f07",
+    "logs/tools-execution-inputs/d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817.sh": "d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817",
+    "logs/tls-native-20261207.log": "18461d39706a007cd5ed8b8ec5764b68a4af4aa691b9543c47c6117bd73529c3",
+    "logs/tls-native-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-native-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "boundary": "Current frozen CLI, unchanged fixed MySQL fixtures; native behavior, TLS modes, authentication-before-encryption refusal, real readback and owned cleanup. Focused prerequisite qualification."
+}

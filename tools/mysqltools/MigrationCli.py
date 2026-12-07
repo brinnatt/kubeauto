@@ -1113,11 +1113,26 @@ class DatabaseConnector:
         # not require selecting the mysql system schema. Avoiding that default
         # schema keeps the CLI usable with least-privilege accounts.
         connect_db = None if db == "mysql" else db
-        ssl_args = {}
+        connection_factory = pymysql.connect
+        ssl_args = {"ssl_disabled": True}
+        if self.options.ssl_mode != SslMode.DISABLED:
+            # Match native PREFERRED/REQUIRED: request encryption without
+            # certificate/hostname verification. Only PREFERRED permits a
+            # server that does not advertise TLS to use plaintext.
+            ssl_args = {"ssl": {"check_hostname": False}}
         if self.options.ssl_mode == SslMode.REQUIRED:
-            ssl_args["ssl"] = {"check_hostname": False}
+            class RequiredTLSConnection(pymysql.connections.Connection):
+                def _request_authentication(self):
+                    # PyMySQL 1.1.2 otherwise sends authentication in plaintext
+                    # when CLIENT.SSL is absent. Check before sending credentials.
+                    if not self.server_capabilities & CLIENT.SSL:
+                        raise pymysql.err.OperationalError(
+                            2026, "服务端不支持 TLS，ssl_mode=REQUIRED 拒绝明文认证"
+                        )
+                    return super()._request_authentication()
+            connection_factory = RequiredTLSConnection
         try:
-            conn = pymysql.connect(
+            conn = connection_factory(
                 host=self.config.host,
                 port=self.config.port,
                 user=self.config.user,

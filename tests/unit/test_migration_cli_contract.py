@@ -97,7 +97,7 @@ class MigrationCliContractTests(unittest.TestCase):
         self.assertIn("selected == {'MigrationCli'}", runner)
         self.assertIn("PyMySQL==1.1.2 cryptography==45.0.5", helper)
         # Guard checks happen before a remote build can run.
-        for value in ("MigrationCli,StarCli", "StarCli", "MigrationCli,MigrationCli"):
+        for value in ("MigrationCli,StarCli", "UnknownCli", "MigrationCli,MigrationCli"):
             env = dict(os.environ, TOOLS_SELECTED=value)
             result = subprocess.run(["bash", str(ROOT / "tests/run_tools_regression.sh"), "--build-only"], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)

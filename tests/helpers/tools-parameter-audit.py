@@ -171,6 +171,9 @@ def run_contracts(tool):
     # including shipped configuration and documentation, to the same run.
     inputs.update({str(p.relative_to(ROOT)): sha(p) for p in (ROOT/'tools').rglob('*')
                    if p.is_file() and '__pycache__' not in p.parts})
+    if tool == 'MigrationCli':
+        dependency = 'tests/helpers/migration-tls-refusal.py'
+        inputs[dependency] = sha(ROOT/dependency)
     pending = []
     for test in tests:
         path = test.rsplit('.', 2)[0].replace('.', '/')+'.py'

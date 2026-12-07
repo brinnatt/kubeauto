@@ -668,12 +668,13 @@ required = {'TL-MIG-01', 'TL-MIG-02', 'TL-MIG-04', 'TL-MIG-05'} | {'TL-X-0'+str(
 refused = [c['id'] for c in matrix['test_cases'] if c['id'] in required and c['status'] != 'pass']
 if refused:
     raise SystemExit('MIGRATION_FINAL_PREREQUISITES_REFUSED '+','.join(refused))
-proof = json.loads((root/'tests/evidence/tools-migration-native-20261128.json').read_text())
+native_case = next(c for c in matrix['test_cases'] if c['id'] == 'TL-MIG-01')
+proof = json.loads((root/native_case['evidence'].split('；')[-1]).read_text())
 for name, digest in proof['inputs'].items():
     if hashlib.sha256((root/name).read_bytes()).hexdigest() != digest:
         raise SystemExit('MIGRATION_FINAL_STALE_INPUT '+name)
 required_inputs = {'tools/mysqltools/MigrationCli.py', 'tools-onefile.spec',
-    'tests/helpers/migration-live-regression.sh', 'tests/helpers/supervise-migration.py',
+    'tests/helpers/migration-live-regression.sh', 'tests/helpers/migration-tls-refusal.py', 'tests/helpers/supervise-migration.py',
     'tests/helpers/run-durable-gate.sh', 'dist/mysql-migration-build.json',
     'dist/MigrationCli-rocky8', 'dist/MyBackupCli-rocky8', 'dist/MyLogiBackupCli-rocky8'}
 if not required_inputs <= proof['inputs'].keys():
@@ -698,6 +699,7 @@ for field, digest_field in (('log','sha256'), ('archive','archive_sha256')):
 raw = (root/record['log']).read_text()
 for marker in ('MIGRATION_NATIVE_ARGV_READBACK_PASS','MIGRATION_NATIVE_FAILURE_RECOVERY_PASS',
                'MIGRATION_NATIVE_IMPORT_ROLLBACK_RETRY_PASS','MIGRATION_NATIVE_CONCURRENT_ISOLATION_PASS',
+               'MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0',
                'TOOLS_CLEAN_VERIFY_PASS scope=migration','TOOLS_MIGRATION_EXIT rc=0'):
     if marker not in raw:
         raise SystemExit('MIGRATION_FINAL_MARKER_MISSING '+marker)
@@ -725,13 +727,15 @@ PYMIGBUILD
     gate_log="$ROOT/logs/tools-migration-$stage-$(date +%Y%m%d-%H%M%S).log"
     mig_sudo=""; [[ "$MIGRATION_HOST" == root@* ]] || mig_sudo="sudo -n"
     ssh -o BatchMode=yes -o ConnectTimeout=8 "$MIGRATION_HOST" "mkdir '$remote'"
-    scp -q -o BatchMode=yes "$ROOT/dist/MigrationCli-rocky8" "$ROOT/dist/MyBackupCli-rocky8" "$ROOT/dist/MyLogiBackupCli-rocky8" "$ROOT/tests/helpers/migration-live-regression.sh" "$ROOT/tests/helpers/run-durable-gate.sh" "$MIGRATION_HOST:$remote/"
+    scp -q -o BatchMode=yes "$ROOT/dist/MigrationCli-rocky8" "$ROOT/dist/MyBackupCli-rocky8" "$ROOT/dist/MyLogiBackupCli-rocky8" "$ROOT/tests/helpers/migration-live-regression.sh" "$ROOT/tests/helpers/migration-tls-refusal.py" "$ROOT/tests/helpers/run-durable-gate.sh" "$MIGRATION_HOST:$remote/"
     # Frozen artifact contains pinned PyMySQL; no live pip installation needed.
     # Previous source fixture used PyMySQL==1.1.2 cryptography==44.0.2.
     ssh -o BatchMode=yes -o ConnectTimeout=8 "$MIGRATION_HOST" \
       "$mig_sudo sh -c 'cd $remote && nohup bash ./run-durable-gate.sh $remote/state TOOLS_MIGRATION_EXIT env MIGRATION_STAGE=$stage MIGRATION_TOOL=$remote/MigrationCli-rocky8 bash ./migration-live-regression.sh >console.log 2>&1 </dev/null &'"
     "$PY" "$ROOT/tests/helpers/supervise-migration.py" "$MIGRATION_HOST" "$remote" "$gate_log"
     grep -q '^MIGRATION_NATIVE_ARGV_READBACK_PASS$' "$gate_log"
+    grep -q '^MIGRATION_TLS_MODES_PASS$' "$gate_log"
+    grep -q '^MIGRATION_TLS_REFUSAL_PASS auth_sent=0$' "$gate_log"
     grep -q '^MIGRATION_CLI_LIVE_REGRESSION_PASS ' "$gate_log"
     grep -q '^TOOLS_CLEAN_VERIFY_PASS scope=migration ' "$gate_log"
     ;;

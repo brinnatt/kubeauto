@@ -301,6 +301,36 @@ for target, expected, other in [('mignative_a',41,42),('mignative_b',42,41)]:
     assert imports and all('--connect-timeout='+str(expected) in r and '--connect-timeout='+str(other) not in r for r in imports)
 print('MIGRATION_NATIVE_CONCURRENT_ISOLATION_PASS')
 PYCONCURRENTCHECK
+# Check both Python preflight and native transfer using the same CLI mode.
+# Diagnostics explicitly disable TLS so only product connections change the
+# server's completed TLS handshake count.
+tls_accepts() {
+  mysql_cli --ssl-mode=DISABLED -h127.0.0.1 -P13306 -uroot -pToolPass_8_0 -Nse \
+    "SHOW GLOBAL STATUS LIKE 'Ssl_finished_accepts'" | awk '{print $2}'
+}
+for mode in DISABLED PREFERRED REQUIRED; do
+  before="$(tls_accepts)"
+  python3 - "$mode" <<'PY_TLS_CONFIG'
+import json, sys
+mode = sys.argv[1]
+task = dict(source=dict(host='127.0.0.1',port=13306,user='mig',password='MigPass!',database='migsrc'),
+            target=dict(host='127.0.0.1',port=13307,user='mig',password='MigPass!',database='migtls_'+mode.lower()))
+with open('/tmp/migration-live.json','w') as output:
+    json.dump(dict(migrations=[task],options=dict(gtid_mode='off',exact_row_count=True)),output)
+PY_TLS_CONFIG
+  run_cli /tmp/migration-live.json --ssl-mode "$mode" --dry-run > "$RELEASE/evidence/tls-$mode-dry.log" 2>&1
+  after="$(tls_accepts)"
+  if [[ "$mode" == DISABLED ]]; then test "$after" -eq "$before"; else test "$after" -gt "$before"; fi
+  before="$after"
+  run_cli /tmp/migration-live.json --ssl-mode "$mode" > "$RELEASE/evidence/tls-$mode-transfer.log" 2>&1
+  after="$(tls_accepts)"
+  if [[ "$mode" == DISABLED ]]; then test "$after" -eq "$before"; else test "$after" -gt "$before"; fi
+  mysql_cli --ssl-mode=DISABLED -h127.0.0.1 -P13307 -uroot -pToolPass_8_4 -Nse \
+    "SELECT COUNT(*) FROM migtls_${mode,,}.items" | grep -Fxq 2
+  echo "MIGRATION_TLS_MODE_PASS mode=$mode dry_run=1 transfer=1 readback=2"
+done
+echo MIGRATION_TLS_MODES_PASS
+python3 "$RELEASE/migration-tls-refusal.py" --tool "$TOOL" --python "$PYTHON_BIN"
 if [[ "$STAGE" == native ]]; then
   echo 'MIGRATION_CLI_LIVE_REGRESSION_PASS stage=native'
   exit 0

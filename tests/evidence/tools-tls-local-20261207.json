@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-07",
+  "result": "local-qualified-live-blocked",
+  "delivery_accepted": false,
+  "source_base": "6f82aa642c87c7bccefcc4086f15fbec97cf9b10",
+  "scope": {
+    "accepted": [
+      "TL-PAR-04"
+    ],
+    "pending": [
+      "TL-MIG-01",
+      "TL-MIG-02",
+      "TL-MIG-03",
+      "TL-MIG-04",
+      "TL-MIG-05",
+      "TL-PAR-07",
+      "TL-X-10",
+      "TL-PAR-12"
+    ]
+  },
+  "inputs": {
+    "tests/helpers/migration-live-regression.sh": "4d555bcd327e998ec0616a580f56049c739336382fb3089a4ec85f1f2bbb3b0a",
+    "tests/helpers/migration-tls-refusal.py": "a3190f713d5fb0b10df6778404e09bea3ea69a0a7a72d71adc8ff53bb8a59e21",
+    "tests/helpers/tools-parameter-audit.py": "d3ff5a2da7a8071ab14b46d4d80bdc8581edc39a79ab44caf46db0cacb2f162e",
+    "tests/helpers/tools-production-audit.py": "62fe2914f96e6644590c54e4dc09eae69f2482cacf2a6245aacb4184c3e2eb8d",
+    "tests/run_tools_regression.sh": "d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817",
+    "tests/tools-parameter-coverage.json": "faed65d133998431553b4882ddb7b2685dddbae1d08745d2644e02975c542fc5",
+    "tests/unit/test_kubebackup_parameters.py": "dbc64ac9fd66dfcc4eda47eda35db9166aefad83134cbe3b915e7935f7cea940",
+    "tests/unit/test_migration_cli_contract.py": "8a1240dfe2d7262f19a68f7bec1c9d0deab17a10c9ee838da1674e30e0a2959c",
+    "tests/unit/test_migration_parameters.py": "5b47f74e774d31840c6e76192b113a58121eca01f8e74a740727557d2f298ec5",
+    "tests/unit/test_tools_evidence_dependency_contract.py": "345ee8f2c0e39c12d841158aadca5fa07b9fbd5d513893bb0541743539b1235f",
+    "tests/unit/test_tools_parameter_audit_contract.py": "80239b19f0cd45e44490d476c731c90e568edac1f3ab7e307eadf78acf37882d",
+    "tests/unit/test_tools_production_audit_contract.py": "aea30c9c28a3542731083e210d72bbfa144ce236557a621f633e906e26b27ef2",
+    "tools/docs/MigrationCli/README.md": "f2b7e82ad645dbd305803dea46199d9cd89c52164f28e2f1108c8454a15272d7",
+    "tools/mysqltools/MigrationCli.py": "f5aa4ba7d47b912cf7231beb7116bda31ba7374e52a8366dc557d139f091c68f"
+  },
+  "current_acceptance_metadata": {
+    "tests/evidence/tools-parameters-KubeBackupCli.json": "eba436f0cbb274184ee908931d38ada5b3ddc85804f8cbffadafcb02532ac8a5",
+    "tests/evidence/tools-parameters-MigrationCli.json": "42e1c8fb62446d1de98cd0e4ba818ee51452f89ca8fcbe60055dd4c2b39234ac",
+    "tests/tools-test-matrix.yaml": "51aee4d122f576c47e87694bfa52076287702260941bfbf31fda8ce65b6d14c9"
+  },
+  "files": {
+    "logs/tls-checkpoint-preflight-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-checkpoint-preflight-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-checkpoint-preflight-20261207.log": "c1a9255543a442b0f25eace88c43836eb217b3f29a40dbc8c9bb1eb67bc026ae",
+    "logs/tls-kubebackup-checkpoint-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-kubebackup-checkpoint-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-kubebackup-checkpoint-20261207.log": "26dd80c80aa78c5ea4d450c57d666480f235794cf6dcd0dbaef9d7a69d596033",
+    "logs/tls-migration-checkpoint-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-migration-checkpoint-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-migration-checkpoint-20261207.log": "c47aa3c0d400477f3116068fc6e1fa9264e3faec47d37a5b3f1f3475d4026b10",
+    "logs/tools-parameters-KubeBackupCli-9e7f51c517d9477bb5707d83fec9df76/cleanup.log": "fdd13e49fd2b3c723c125abe1cfe3076cdad2ce12cd0ee3046c5bfcbedf9aed1",
+    "logs/tools-parameters-KubeBackupCli-9e7f51c517d9477bb5707d83fec9df76/contracts.log": "1811e51e03c129a637a9731382d01db4d1700f69fe7538035830477f27583884",
+    "logs/tools-parameters-KubeBackupCli-9e7f51c517d9477bb5707d83fec9df76/plan.json": "c326480f43cdc3e084eac541f541d12e5a3d9591dc8aaea4c58c42c4a0ecd16e",
+    "logs/tools-parameters-KubeBackupCli-9e7f51c517d9477bb5707d83fec9df76/result.json": "0d36f3faad7526dee67dbd617d689533831a195f3a65b4aa852eb0d6ad5108f9",
+    "logs/tools-parameters-KubeBackupCli-9e7f51c517d9477bb5707d83fec9df76/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-parameters-MigrationCli-8f72bec1b4274d0d81278b8c46ea0051/cleanup.log": "fdd13e49fd2b3c723c125abe1cfe3076cdad2ce12cd0ee3046c5bfcbedf9aed1",
+    "logs/tools-parameters-MigrationCli-8f72bec1b4274d0d81278b8c46ea0051/contracts.log": "5732bc9af313899387e6e5ef032760be83c080eeebadc7a2d80b6f7853813b68",
+    "logs/tools-parameters-MigrationCli-8f72bec1b4274d0d81278b8c46ea0051/plan.json": "37bd829e6cdf66b72f40e86fe31c981a5133616ae1313310b30d0e1a62208b35",
+    "logs/tools-parameters-MigrationCli-8f72bec1b4274d0d81278b8c46ea0051/result.json": "726aa8f465d2586f8f6e5122be1048ed401b8481d4054e5755b526d77e3ad3a7",
+    "logs/tools-parameters-MigrationCli-8f72bec1b4274d0d81278b8c46ea0051/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "local_results": {
+    "preflight": {
+      "tests": 304,
+      "failures": 0,
+      "errors": 0,
+      "rc": 0
+    },
+    "KubeBackupCli": {
+      "tests": 8,
+      "contexts": 35,
+      "rc": 0
+    },
+    "MigrationCli": {
+      "tests": 6,
+      "rc": 0
+    },
+    "negative_controls": {
+      "debug_defect_detected": true,
+      "tls_defect_detected": true,
+      "temporary_copies_removed": true
+    }
+  },
+  "diagnostics": {
+    "logs/tls-before-fix-20261207.log": "967fa929c2750647c662d5e387d45aaef62c3d602847dbc25ed44ce4b673b320",
+    "logs/tls-build-20261207.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "logs/tls-build-20261207.finalized": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "logs/tls-build-20261207.log": "0f371db89ed73479d151db0c063f623a0cf99ebea3b6fb6110e3ba35d2edf584",
+    "logs/tls-checkpoint-20261207/connectivity.json": "54fa37296aa6a5e56ff9324255c93fabb2f839bf661ec05b998428e721af943e",
+    "logs/tls-checkpoint-20261207/six-repositories.json": "4ea1be7909f3b03b65c3e181725b573b7fb52dfed558f572ef6bdcb225540580",
+    "logs/tls-negative-controls-20261207.log": "0d09f6d4062b09579850fc57d85a6e048df01efafa8470b491f83e7f7509cc2c",
+    "logs/tls-preflight-20261207.log": "fb53eb73e751a2f9d4636ad8e4a25c6b4434a8c3a4445bab7a425c84857320f0",
+    "logs/tls-preflight-diagnostic-20261207.log": "8926fff4178929de8f64e8e405b41aa7e344205abef6636aff4d94c8c3117266"
+  },
+  "official": {
+    "files": {
+      "logs/tls-checkpoint-20261207/official/mysql-encrypted-connections.html": "bc99370006a5258dc980cdf1f776a135d0dcc920f2f75566533d9a080ccfad8f",
+      "logs/tls-checkpoint-20261207/official/official-source.json": "818f6edb7f677865d02a9eb567767757daafae12b380f3a1469d85fbba658e22",
+      "logs/tls-checkpoint-20261207/official/pymysql-connections-1.1.2.py": "06cf0f1b651a732405e21ac9ecdebc99da627e6eede40b74bd31ef6451d91bc9"
+    },
+    "references": [
+      "https://dev.mysql.com/doc/refman/8.4/en/connection-options.html#option_general_ssl-mode",
+      "https://github.com/PyMySQL/PyMySQL/blob/v1.1.2/pymysql/connections.py"
+    ]
+  },
+  "observations": [
+    {
+      "run": "logs/tls-preflight-20261207.log",
+      "rc": 139,
+      "classification": "single interpreter crash without a core or stack; subsequent faulthandler suites completed; no speculative product fix made"
+    },
+    {
+      "run": "logs/tls-preflight-diagnostic-20261207.log",
+      "rc": 1,
+      "classification": "parser/schema contract incorrectly consumed stale execution acceptance before new qualification; contract responsibility separated, final evidence checks retained"
+    }
+  ],
+  "environment": {
+    "build_attempt_rc": 1,
+    "mutation_reached": false,
+    "reason": "SSH failed before the build host lease; 137/131/138 unreachable and 122.2 timed out",
+    "production_contacted": false
+  },
+  "continuation": [
+    "Restore authorized build host 192.168.47.137 and migration host 192.168.122.2 or 192.168.47.138; recheck fixed host leases.",
+    "Validate unchanged dual-registry fixture manifests; freeze only MigrationCli via TOOLS_SELECTED=MigrationCli --build-only.",
+    "Run fixed --migration-live stage native; record new native inputs, launcher snapshot and durable raw proof without overwriting historical records; add its evidence as the last semicolon-separated TL-MIG-01 reference.",
+    "Run fixed --migration-live stage full; accept each affected business item only after current raw, frozen SHA, markers and cleanup verify.",
+    "Create tools-tls-maintenance-20261207.json exact reuse bindings and clean current inputs/raw; preserve historical evidence; accept TL-PAR-07/TL-X-10 only when applicable checks succeed.",
+    "Run durable --parameter-final; create new final record and set parameter_tls_maintenance.final_evidence; verify status before declaring GA.",
+    "Merge accepted temporary increment to dev and applicable formal versions using branch diff/ancestry rules; verify remote refs; remove temporary branch after acceptance."
+  ],
+  "retention": {
+    "workspace": "/home/brinnatt/.local/share/kubeauto/retained-evidence-workspaces/tools-tls-20261207",
+    "purpose": "isolated pending tools qualification; raw historical symlinks remain untouched",
+    "cleanup_condition": "remove temporary Git branch after accepted merge; retain precise detached evidence checkout and bound raw for accepted records"
+  }
+}

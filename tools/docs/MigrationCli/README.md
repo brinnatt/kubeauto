@@ -71,7 +71,7 @@
 }
 ```
 
-环境凭据由秘密系统注入或在当前受控 shell 交互读取；不要启用 shell trace。这里 REQUIRED 为原生客户端指定加密模式，Python 预检另行配置 SSL 且未启用主机名校验；不能由这个参数推定两条连接路径都已验证服务器身份。本文主线在受控专网使用；需要跨不可信网络时，先单独验证两条连接的 TLS、CA、身份及拒绝降级条件，当前 CLI 没有统一的 CA/身份校验参数组合。
+环境凭据由秘密系统注入或在当前受控 shell 交互读取；不要启用 shell trace。`ssl_mode` 同时控制 Python 预检与原生客户端：REQUIRED 必须使用 TLS，服务端不支持时在发送认证前拒绝；PREFERRED 优先使用 TLS，服务端未声明支持时允许明文；DISABLED 使用明文。这三种模式均不提供统一的 CA/主机身份验证，不能把加密等同于已验证服务器身份。本文主线在受控专网使用；需要跨不可信网络时，先单独验证两条连接的 TLS、CA、身份及拒绝降级条件，当前 CLI 没有统一的 CA/身份校验参数组合。
 
 ```bash
 umask 077
@@ -171,7 +171,7 @@ MigrationCli --source "mysql-source.example.internal:3306:orders:migration_reade
 这些设置同样放在 `-c <已审阅任务>.json` 后，不直接修改源/目标身份：
 
 - 为 DBA 准备复制数据材料：`--replication-target --gtid-mode commented`；保留 GTID 注释供审阅，工具不接复制。`--gtid-mode auto` 会按是否 replication-target 自动选择；普通迁库可显式 `--gtid-mode off`，目标 GTID 集合已核实可接纳时才用 `--gtid-mode on`。
-- 专网中要求原生客户端使用加密：`--ssl-mode REQUIRED`；`PREFERRED` 允许协商回退，只有明确无需 TLS 的隔离环境才用 `DISABLED`。这三项都不能补齐前述 Python 路径的主机身份验证缺口。
+- 专网中要求 Python 预检及原生客户端均使用加密：`--ssl-mode REQUIRED`。`PREFERRED` 在服务端不支持 TLS 时允许明文；Python 连接已开始 TLS 握手后若失败，会停止，不重试明文。只有明确无需 TLS 的隔离环境才用 `DISABLED`；这些选项不能代替 CA 与主机身份校验。
 - 已在匹配版本的隔离目标证明路径可用，但服务端特殊 VERSION 后缀触发版本检查时，先记录真实版本和兼容依据，才考虑 `--skip-version-check --dry-run`。这个开关只跳过版本门禁，其它保护仍生效；预检成功不新增该版本 GA。
 
 ### 专用可销毁目标：有意覆盖或失败后自动删库
