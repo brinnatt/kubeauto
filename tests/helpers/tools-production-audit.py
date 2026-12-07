@@ -104,6 +104,7 @@ STARCLI_REUSE_INPUTS = {
     'tests/unit/test_tools_production_audit_contract.py', 'tests/unit/test_tools_matrix_contract.py',
 }
 TLS_REUSE_INPUTS = {
+    'tests/tools-test-matrix.yaml',
     'tools/mysqltools/MigrationCli.py', 'tools/docs/MigrationCli/README.md',
     'tests/helpers/tools-parameter-audit.py', 'tests/helpers/tools-production-audit.py',
     'tests/helpers/migration-live-regression.sh', 'tests/run_tools_regression.sh',

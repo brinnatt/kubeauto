@@ -36,12 +36,14 @@ class MigrationEvidenceContracts(unittest.TestCase):
             for case in matrix['test_cases']:
                 if case['id'].startswith(('TL-MIG-', 'TL-X-')):
                     case['status'] = 'pass'
+                if case['id'] == 'TL-MIG-01':
+                    case['evidence'] = 'historical.json；tests/evidence/native-fixture.json'
             write('tests/tools-test-matrix.yaml', yaml.safe_dump(matrix))
             record = proof['runs']['native']
             record['sha256'] = write(record['log'], '\n'.join(record['required_markers']))
             record['archive_sha256'] = write(record['archive'], 'archive')
             write(record['remote_status'], '0 0\n')
-            write('tests/evidence/tools-migration-native-20261128.json', json.dumps(proof))
+            write('tests/evidence/native-fixture.json', json.dumps(proof))
             def admit():
                 return subprocess.run([sys.executable, '-B', '-c', code, str(root)], capture_output=True, text=True)
             result = admit(); self.assertEqual(result.returncode, 0, result.stderr)

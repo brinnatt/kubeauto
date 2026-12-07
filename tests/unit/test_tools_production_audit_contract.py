@@ -86,6 +86,17 @@ class ProductionAuditContracts(unittest.TestCase):
             self.assertTrue(GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other'))
             self.assertFalse(GATE.tls_delta_compatible(source, 'unknown', 'parameter:Other'))
             self.assertFalse(GATE.tls_delta_compatible(source, 'accepted', GATE.TLS_DELTA))
+            matrix_name = 'tests/tools-test-matrix.yaml'
+            matrix_bytes = matrix.read_bytes()
+            proof['inputs'][matrix_name] = GATE.sha(matrix)
+            proof['reuse_bindings'][matrix_name] = dict(
+                previous_sha256=['accepted-matrix'], current_sha256=GATE.sha(matrix))
+            save()
+            self.assertTrue(GATE.tls_delta_compatible(matrix_name, 'accepted-matrix', GATE.STARCLI_DELTA))
+            self.assertFalse(GATE.tls_delta_compatible(matrix_name, 'unknown-matrix', GATE.STARCLI_DELTA))
+            matrix.write_bytes(matrix_bytes+b'\n')
+            self.assertFalse(GATE.tls_delta_compatible(matrix_name, 'accepted-matrix', GATE.STARCLI_DELTA))
+            matrix.write_bytes(matrix_bytes)
             raw.write_text('tampered')
             with self.assertRaisesRegex(ValueError, 'TLS_DELTA_STALE'):
                 GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other')
