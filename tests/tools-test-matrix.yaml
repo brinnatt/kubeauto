@@ -290,7 +290,7 @@ test_cases:
     status: pass
     command: bash tests/run_tools_regression.sh --parameter-final
     expected: 全部参数上下文当前证据有效；所属工具业务证据及限定清理通过；不存在参数覆盖缺口
-    evidence: tests/evidence/tools-parameters-final-20261128.json；tests/evidence/tools-starcli-logs-20261205.json
+    evidence: tests/evidence/tools-parameters-final-20261128.json；tests/evidence/tools-starcli-logs-20261205.json；tests/evidence/tools-tls-final-20261207.json
   # 每个工具均覆盖构建、CLI、成功、失败安全和恢复/清理五类证据。
   - {id: TL-OVPN-06, tool: OvpnUserCli, category: security, scenario: "服务端实际 TLS 密钥、方向与不支持模式的签发前拒绝", command: "bash tests/run_tools_regression.sh --ovpn-config-live", expected: "真实Easy-RSA3.0.7/OpenSSL1.1.1隔离PKI；自定义tls-auth/tls-crypt密钥正确打包；tls-crypt-v2在PKI及旧包变更前拒绝；缺密钥/不明确相对路径拒绝；durable双0及scoped clean", status: pass, official: "OpenVPN v2.6.12 tls-options.rst；Easy-RSA v3.0.7 easyrsa", fixture: "临时PKI/server.conf/client目录；不接触生产CA或VPN服务", cleanup: "本轮临时PKI、证书、日志及子进程", disproof: "python3 -B -m unittest tests.unit.test_tools_config_failure_contract.OvpnConfigContracts", evidence: "tests/evidence/tools-ovpn-parameters-20261128.json"}
   - {"id": "TL-CAL-09", "tool": "CalicoPolicyCli", "category": "recovery", "scenario": "delete 的 host/pod/both 执行失败传播与枚举失败拒绝", "command": "bash tests/run_tools_regression.sh --calico-delete-live", "expected": "真实CLI依次删除自有策略；执行器失败非0且停止后续删除；HEP枚举失败不伪装为空；缺失对象幂等；durable双0与scoped clean", "status": "pass", "official": "Calico v3.32.4 calicoctl commands/delete.go（逐blob核对）；Kubernetes v1.36.6 API及delete ignore-not-found仅豁免NotFound", "fixture": "243独占租约；两个loopback真实API及独立etcd前缀，固定官方CRD；kubectl/calicoctl故障包装器仅注入指定首错，其余委托真实客户端；不签CNI数据面", "cleanup": "仅本轮API/etcd进程组、临时PKI/数据目录、GNP/HEP/NetworkPolicy及包装器；保留诊断", "disproof": "python3 -B -m unittest tests.unit.test_tools_config_failure_contract.CalicoDeleteContracts", "evidence": "tests/evidence/tools-calico-api-parameters-20261128.json"}
@@ -334,11 +334,11 @@ test_cases:
   - {id: TL-KAF-04, tool: KafkaCli, category: security, scenario: "TLS/SASL 凭据保护、命令注入和错误 broker 隔离", command: "fake broker + 恶意 config/用户名/密码执行", expected: "凭据不进日志；拒绝注入；连接失败快速明确", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
   - {id: TL-KAF-05, tool: KafkaCli, category: recovery, scenario: "超时、重试、消费中断和临时文件清理", command: "在 produce/consume 各阶段断开 broker", expected: "退出码稳定；无孤儿进程/临时凭据；重试不重复错误副作用", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
 
-  - {id: TL-MIG-01, tool: MigrationCli, category: build, scenario: "MySQL 迁移工具独立构建与 pymysql 版本锁定", command: "python3 -m compileall -q tools/mysqltools/MigrationCli.py && build tools-only", expected: "产物可执行，构建 provenance/SHA256 完整", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-02, tool: MigrationCli, category: cli, scenario: "源/目标连接、版本探测、升级路径和配置合同", command: "python3 tools/mysqltools/MigrationCli.py --help", expected: "密码不回显；非法版本/连接参数非 0", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-03, tool: MigrationCli, category: functional, scenario: "MySQL 8.0.46/8.4.x/9.x 隔离实例 schema/data 迁移核验", command: "使用 ext-images 双推且 digest 固定的镜像，按官方 upgrade path 执行 dry-run -> migrate -> checksum/readback", expected: "对象/行数/checksum 一致，官方不支持路径明确阻断", status: pass, evidence: "tests/evidence/tools-migration-full-parameters-20261128.json"}
-  - {id: TL-MIG-04, tool: MigrationCli, category: security, scenario: "SQL/主机参数注入、最小权限和 destructive 操作确认", command: "恶意 schema/table/host 与无确认 destructive 参数", expected: "参数化/白名单生效；无确认不写目标；凭据不落盘", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
-  - {id: TL-MIG-05, tool: MigrationCli, category: recovery, scenario: "迁移中断、回滚标记、临时 dump/gzip 回收和重试", command: "在 dump/import/verify 阶段注入断连", expected: "首错可诊断；目标不被伪装为成功；临时文件与锁清理", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json"}
+  - {id: TL-MIG-01, tool: MigrationCli, category: build, scenario: "MySQL 迁移工具独立构建与 pymysql 版本锁定", command: "python3 -m compileall -q tools/mysqltools/MigrationCli.py && build tools-only", expected: "产物可执行，构建 provenance/SHA256 完整", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
+  - {id: TL-MIG-02, tool: MigrationCli, category: cli, scenario: "源/目标连接、版本探测、升级路径和配置合同", command: "python3 tools/mysqltools/MigrationCli.py --help", expected: "密码不回显；非法版本/连接参数非 0", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
+  - {id: TL-MIG-03, tool: MigrationCli, category: functional, scenario: "MySQL 8.0.46/8.4.x/9.x 隔离实例 schema/data 迁移核验", command: "使用 ext-images 双推且 digest 固定的镜像，按官方 upgrade path 执行 dry-run -> migrate -> checksum/readback", expected: "对象/行数/checksum 一致，官方不支持路径明确阻断", status: pass, evidence: "tests/evidence/tools-migration-full-parameters-20261128.json；tests/evidence/tools-migration-full-tls-20261207.json"}
+  - {id: TL-MIG-04, tool: MigrationCli, category: security, scenario: "SQL/主机参数注入、最小权限和 destructive 操作确认", command: "恶意 schema/table/host 与无确认 destructive 参数", expected: "参数化/白名单生效；无确认不写目标；凭据不落盘", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
+  - {id: TL-MIG-05, tool: MigrationCli, category: recovery, scenario: "迁移中断、回滚标记、临时 dump/gzip 回收和重试", command: "在 dump/import/verify 阶段注入断连", expected: "首错可诊断；目标不被伪装为成功；临时文件与锁清理", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
 
   - {id: TL-MBK-01, tool: MyBackupCli, category: build, scenario: "XtraBackup 兼容环境 onefile 构建", command: "python3 -m compileall -q tools/mysqltools/MyBackupCli.py && build tools-only", expected: "产物可执行，XtraBackup 官方版本/ SHA256 已记录", status: pass, evidence: "tests/evidence/mysql-backup-portability-20261125.json；当前MyBackupCli native onefile构建、SHA256及依赖、durable双0、三环境实际启动与scoped clean"}
   - {id: TL-MBK-02, tool: MyBackupCli, category: cli, scenario: "全量/增量/压缩/恢复参数和配置权限合同", command: "python3 tools/mysqltools/MyBackupCli.py --help", expected: "非法目录/配置/选项非 0；密码文件权限受控", status: pass, evidence: "tests/evidence/mybackup-native-contract-20261125.json；当前源码合同与冻结8.4物理聚焦raw、durable双0及scoped clean；8.0/拓扑父项独立验收"}
@@ -942,3 +942,18 @@ parameter_acceptance:
   cleanup: "本地临时文件/子进程由合同回收；现场资源由所属runner租约及前后限定清理负责；保留正式原始证据"
   smallest_disproof: "bash tests/run_tools_regression.sh --parameter-status"
   official: [python_subprocess, openvpn_easyrsa, calico, kubernetes_api, docker_save_load, kafka_source, mysql80, percona_xtrabackup80, starrocks, pymysql]
+
+parameter_tls_maintenance:
+  review_status: approved
+  local_checkpoint: tests/evidence/tools-tls-local-20261207.json
+  accepted_delta: tests/evidence/tools-tls-maintenance-20261207.json
+  final_evidence: tests/evidence/tools-tls-final-20261207.json
+  authorization: "2026-12-07 用户批准关闭KubeBackupCli debug断言与MigrationCli TLS模式缺口；沿既有固定runner回归，不连接生产。"
+  classification: "MigrationCli产品连接修复；KubeBackupCli仅测试断言；共享验收只补精确增量证据。"
+  affected: [TL-PAR-04, TL-MIG-01, TL-MIG-02, TL-MIG-03, TL-MIG-04, TL-MIG-05, TL-PAR-07, TL-X-10, TL-PAR-12]
+  commands: ["KubeBackupCli backup/restore --dry-run [--debug]", "MigrationCli --source <fixture> --target <fixture> --ssl-mode DISABLED/PREFERRED/REQUIRED --dry-run", "MIGRATION_STAGE=native/full bash tests/run_tools_regression.sh --migration-live"]
+  expected: ["INFO/DEBUG实际日志级别断言", "MIGRATION_TLS_MODES_PASS", "MIGRATION_TLS_REFUSAL_PASS auth_sent=0", "MIGRATION_CLI_LIVE_REGRESSION_PASS", "TOOLS_CLEAN_VERIFY_PASS scope=migration", "TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=392"]
+  official: ["MySQL8.4 connection-options ssl-mode", "PyMySQL v1.1.2 connections.Connection._request_authentication CLIENT.SSL"]
+  fixture: "本地真实PyMySQL与临时socketpair/TLS证书先反证；固定migration runner租约与既有MySQL8.0.46/8.4.4/9.2.0不可变镜像；仅MigrationCli重新冻结。"
+  cleanup: "临时socket/线程/证书/凭据/报告；现场沿原runner所属容器、进程、目录及端口限定回收；历史raw保持原身份。"
+  disproof: "PYTHON=<project-venv-python> bash tests/run_tools_regression.sh --preflight；任一模式不匹配、无TLS先认证或损坏TLS重试即失败。"

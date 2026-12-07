@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -108,6 +109,22 @@ class KubeBackupParameters(unittest.TestCase):
                 ['--include-names','keep','--exclude-names','omit'],['--backup-name','../escape']):
             factory=self.invoke('backup','-n','fixture-ns','--output-dir',self.base/'output',*flags,expected=1)
             factory.assert_not_called()
+
+    def test_debug_changes_log_level_for_backup_and_restore(self):
+        logger = self.m.logger.logger
+        previous = logger.level
+        self.addCleanup(logger.setLevel, previous)
+        restore = self.restore_fixture()
+        for command, flags in (
+                ('backup', ['-n', 'fixture-ns', '-r', 'configmaps',
+                            '--output-dir', self.base/'debug-backup']),
+                ('restore', ['--backup-dir', restore])):
+            for debug in (False, True):
+                with self.subTest(command=command, debug=debug):
+                    logger.setLevel(logging.INFO)
+                    self.invoke(command, *flags, '--dry-run',
+                                *(['--debug'] if debug else []), api=self.api())
+                    self.assertEqual(logger.level, logging.DEBUG if debug else logging.INFO)
 
     def test_restore_namespace_text_modes_and_merge_patch_have_readback(self):
         from tests.unit.test_kube_backup_cli import KubeBackupCliTests

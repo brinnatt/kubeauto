@@ -22,7 +22,10 @@ class ParameterAuditContracts(unittest.TestCase):
         cls.actual = AUDIT.discover()
         cls.inventory = json.loads(AUDIT.INVENTORY.read_text())
 
-    def test_inventory_matches_actual_parser_including_subcommands_and_aliases(self):
+    @mock.patch.object(AUDIT, 'verify_evidence')
+    def test_inventory_matches_actual_parser_including_subcommands_and_aliases(self, _evidence):
+        # Parser/schema qualification precedes current execution acceptance.
+        # Evidence admission is tested separately below and by parameter-final.
         self.assertEqual(AUDIT.validate(self.inventory, self.actual), [])
         changed = copy.deepcopy(self.inventory)
         changed['tools']['CalicoPolicyCli']['parameters'].pop()
@@ -31,7 +34,8 @@ class ParameterAuditContracts(unittest.TestCase):
         changed['tools']['NetCheckCli']['parameters'][2]['grammar']['default'] = -1
         self.assertTrue(AUDIT.validate(changed, self.actual))
 
-    def test_help_or_parsing_cannot_sign_a_functional_parameter(self):
+    @mock.patch.object(AUDIT, 'verify_evidence')
+    def test_help_or_parsing_cannot_sign_a_functional_parameter(self, _evidence):
         changed = copy.deepcopy(self.inventory)
         row = changed['tools']['NetCheckCli']['parameters'][2]
         row.update(status='pass', checks=[dict(test='help-test', assertion='option visible', kind='offline-help')],

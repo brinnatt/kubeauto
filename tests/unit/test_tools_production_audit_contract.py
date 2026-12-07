@@ -14,6 +14,105 @@ spec.loader.exec_module(GATE)
 
 
 class ProductionAuditContracts(unittest.TestCase):
+    def test_reopened_aggregate_preserves_old_delta_but_not_pending_product_or_changed_raw(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE,'ROOT',Path(directory)):
+            root=Path(directory)
+            source=root/'tools/starrocks/StarCli.py';source.parent.mkdir(parents=True);source.write_text('current')
+            raw=root/'logs/accepted.log';raw.parent.mkdir();raw.write_text('original result')
+            durable=root/'logs/accepted.exit';durable.write_text('0\n')
+            path=root/('tests/evidence/'+GATE.STARCLI_DELTA+'.json');path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(dict(rc=0,scope=['TL-SR-01','TL-PAR-12'],
+                inputs={'tools/starrocks/StarCli.py':GATE.sha(source)},
+                files={'logs/accepted.log':GATE.sha(raw),'logs/accepted.exit':GATE.sha(durable)},
+                reuse_bindings={'tools/starrocks/StarCli.py':dict(previous_sha256=['old'],current_sha256=GATE.sha(source))})))
+            matrix=root/'tests/tools-test-matrix.yaml'
+            def save(state):matrix.write_text(json.dumps(dict(test_cases=[
+                dict(id='TL-SR-01',status=state),dict(id='TL-PAR-12',status='pending')])))
+            save('pass')
+            self.assertTrue(GATE.starcli_delta_compatible('tools/starrocks/StarCli.py','old','other'))
+            save('pending')
+            with self.assertRaisesRegex(ValueError,'STARCLI_DELTA_NOT_ACCEPTED'):
+                GATE.starcli_delta_compatible('tools/starrocks/StarCli.py','old','other')
+            save('pass');raw.write_text('changed')
+            with self.assertRaises(ValueError):
+                GATE.starcli_delta_compatible('tools/starrocks/StarCli.py','old','other')
+
+    def test_tls_maintenance_cannot_reuse_only_the_old_aggregate_final(self):
+        cases = [dict(id='TL-MBK-%02d'%n,status='pending') for n in range(1,7)]
+        cases += [dict(id=i,status='pending') for i in ('TL-X-09','TL-X-10')]
+        cases.append(dict(id='TL-PAR-12',status='pass'))
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE,'ROOT',Path(directory)):
+            matrix = Path(directory)/'tests/tools-test-matrix.yaml'
+            matrix.parent.mkdir()
+            data = dict(test_cases=cases, parameter_tls_maintenance=dict(review_status='approved'))
+            matrix.write_text(json.dumps(data))
+            with mock.patch.object(GATE, 'verify_record', return_value=dict(scope=['TL-PAR-12'])):
+                with self.assertRaisesRegex(ValueError, 'MAINTENANCE_FINAL_MISSING'):
+                    GATE.status()
+                data['parameter_tls_maintenance']['final_evidence']='tests/evidence/new-final.json'
+                matrix.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, 'MAINTENANCE_FINAL_REFUSED'):
+                    GATE.status()
+
+    def test_tls_delta_requires_exact_binding_clean_raw_and_accepted_scope(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            source = 'tools/mysqltools/MigrationCli.py'
+            path = root/source
+            path.parent.mkdir(parents=True)
+            path.write_text('current')
+            raw = root/'logs/tls.log'
+            raw.parent.mkdir()
+            markers = ['MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0',
+                       'TOOLS_CLEAN_VERIFY_PASS scope=migration stage=full',
+                       'TOOLS_MIGRATION_EXIT rc=0', 'TOOLS_HELP_OPTIONS_PASS tools=11 pages=32 options=392']
+            raw.write_text('\n'.join(markers))
+            durable = root/'logs/tls.exit'
+            durable.write_text('0\n')
+            scope = ['TL-MIG-%02d'%n for n in range(1, 6)]+['TL-PAR-04','TL-PAR-07','TL-X-10']
+            matrix = root/'tests/tools-test-matrix.yaml'
+            matrix.parent.mkdir()
+            cases = [dict(id=i,status='pass') for i in scope]
+            def save_matrix(): matrix.write_text(json.dumps(dict(test_cases=cases)))
+            save_matrix()
+            proof = dict(rc=0, scope=scope, markers=markers,
+                         inputs={source:GATE.sha(path)},
+                         files={'logs/tls.log':GATE.sha(raw),'logs/tls.exit':GATE.sha(durable)},
+                         reuse_bindings={source:dict(previous_sha256=['accepted'],current_sha256=GATE.sha(path))})
+            record = root/('tests/evidence/'+GATE.TLS_DELTA+'.json')
+            record.parent.mkdir()
+            def save(): record.write_text(json.dumps(proof))
+            save()
+            self.assertTrue(GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other'))
+            self.assertFalse(GATE.tls_delta_compatible(source, 'unknown', 'parameter:Other'))
+            self.assertFalse(GATE.tls_delta_compatible(source, 'accepted', GATE.TLS_DELTA))
+            matrix_name = 'tests/tools-test-matrix.yaml'
+            matrix_bytes = matrix.read_bytes()
+            proof['inputs'][matrix_name] = GATE.sha(matrix)
+            proof['reuse_bindings'][matrix_name] = dict(
+                previous_sha256=['accepted-matrix'], current_sha256=GATE.sha(matrix))
+            save()
+            self.assertTrue(GATE.tls_delta_compatible(matrix_name, 'accepted-matrix', GATE.STARCLI_DELTA))
+            self.assertFalse(GATE.tls_delta_compatible(matrix_name, 'unknown-matrix', GATE.STARCLI_DELTA))
+            matrix.write_bytes(matrix_bytes+b'\n')
+            self.assertFalse(GATE.tls_delta_compatible(matrix_name, 'accepted-matrix', GATE.STARCLI_DELTA))
+            matrix.write_bytes(matrix_bytes)
+            raw.write_text('tampered')
+            with self.assertRaisesRegex(ValueError, 'TLS_DELTA_STALE'):
+                GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other')
+            raw.write_text('\n'.join(markers))
+            cases[0]['status']='pending'; save_matrix()
+            with self.assertRaisesRegex(ValueError, 'TLS_DELTA_NOT_ACCEPTED'):
+                GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other')
+            cases[0]['status']='pass'; save_matrix()
+            proof['markers']=markers[:-1]; save()
+            with self.assertRaisesRegex(ValueError, 'TLS_DELTA_MARKERS_INCOMPLETE'):
+                GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other')
+            proof['markers']=markers; save(); durable.write_text('1\n')
+            proof['files']['logs/tls.exit']=GATE.sha(durable); save()
+            with self.assertRaisesRegex(ValueError, 'DURABLE_REFUSED'):
+                GATE.tls_delta_compatible(source, 'accepted', 'parameter:Other')
+
     def test_final_launcher_calls_the_real_read_only_admission(self):
         launcher = (ROOT/'tests/run_tools_regression.sh').read_text()
         header, branch = GATE.launcher_execution(launcher, '--parameter-final')

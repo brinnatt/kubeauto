@@ -4,9 +4,14 @@ import importlib.util
 import io
 import json
 import os
+import socket
+import ssl
+import struct
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -99,6 +104,143 @@ class MigrationParameters(unittest.TestCase):
                     self.m.main()
                 self.assertNotEqual(error.exception.code,0)
                 dependency.assert_not_called()
+
+    def tls_case(self, mode, advertise_tls, broken=False):
+        """Real CLI/options and pinned driver; only the MySQL peer is a fixture."""
+        m = self.m
+        raw, peer = socket.socketpair()
+        raw.settimeout(3)
+        peer.settimeout(3)
+        self.addCleanup(raw.close)
+        self.addCleanup(peer.close)
+        events, errors = [], []
+
+        class Transport:
+            def __getattr__(self, name):
+                return getattr(raw, name)
+
+            def setsockopt(self, level, *args):
+                # A Unix socketpair has no TCP_NODELAY; all I/O/TLS stays real.
+                if level != socket.IPPROTO_TCP:
+                    raw.setsockopt(level, *args)
+
+        def packet(conn):
+            def read(size):
+                data = b''
+                while len(data) < size:
+                    chunk = conn.recv(size-len(data))
+                    if not chunk:
+                        raise EOFError()
+                    data += chunk
+                return data
+            header = read(4)
+            return read(int.from_bytes(header[:3], 'little'))
+
+        def send(conn, sequence, data):
+            conn.sendall(len(data).to_bytes(3, 'little') + bytes([sequence]) + data)
+
+        def serve():
+            conn = peer
+            try:
+                client = m.pymysql.constants.CLIENT
+                caps = client.PROTOCOL_41 | client.SECURE_CONNECTION | client.PLUGIN_AUTH
+                if advertise_tls:
+                    caps |= client.SSL
+                greeting = (b'\x0a8.0.46-fixture\0' + struct.pack('<I', 1) + b'12345678\0'
+                            + struct.pack('<H', caps & 65535) + b'\x2d\x02\x00'
+                            + struct.pack('<H', caps >> 16) + b'\x15' + b'\0'*10
+                            + b'abcdefghijkl\0mysql_native_password\0')
+                send(conn, 0, greeting)
+                response = packet(conn)
+                if len(response) == 32:
+                    events.append('ssl-request')
+                    if broken:
+                        conn.sendall(b'invalid TLS handshake')
+                        return
+                    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                    context.load_cert_chain(self.base/'cert.pem', self.base/'key.pem')
+                    conn = context.wrap_socket(conn, server_side=True)
+                    response = packet(conn)
+                    events.append('encrypted-auth')
+                    sequence = 3
+                else:
+                    events.append('plaintext-auth')
+                    sequence = 2
+                self.assertIn(b'fixture-user\0', response)
+                send(conn, sequence, b'\x00\x00\x00\x02\x00\x00\x00')
+                while True:
+                    request = packet(conn)
+                    if request[0] == 1:
+                        break
+                    send(conn, 1, b'\x00\x00\x00\x02\x00\x00\x00')
+            except (EOFError, ConnectionResetError):
+                pass
+            except Exception as error:
+                errors.append(error)
+            finally:
+                conn.close()
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        seen = []
+        def execute(manager, task):
+            with m.CredentialManager.defaults_extra_file(task.source, task.options) as path:
+                self.assertIn('ssl-mode="'+mode+'"', Path(path).read_text())
+            with m.DatabaseConnector(task.source, task.options).get_connection() as connection:
+                seen.append(connection._secure)
+            return dict(status='completed')
+        expected = 1 if broken or (mode == 'REQUIRED' and not advertise_tls) else 0
+        try:
+            with mock.patch.object(sys, 'argv', ['MigrationCli', '--source',
+                    'fixture.invalid:3306:fixture:fixture-user:fixture-secret', '--target',
+                    'target.invalid:3306:target:fixture-user:fixture-secret',
+                    '--ssl-mode', mode, '--report-dir', str(self.base)]), \
+                    mock.patch.object(m, 'check_dependencies'), \
+                    mock.patch.object(m, 'setup_signal_handlers'), \
+                    mock.patch.object(m.MigrationManager, 'execute_migration', execute), \
+                    mock.patch.object(socket, 'create_connection', return_value=Transport()) as dial, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    m.main()
+                    code = 0
+                except SystemExit as error:
+                    code = error.code
+            self.assertEqual(code, expected)
+            dial.assert_called_once()  # Failed TLS must never retry in plaintext.
+        finally:
+            raw.close()
+            thread.join(5)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(errors, [])
+        if expected:
+            self.assertEqual(seen, [])
+            self.assertNotIn('plaintext-auth', events)
+            self.assertNotIn('encrypted-auth', events)
+        else:
+            encrypted = advertise_tls and mode != 'DISABLED'
+            self.assertEqual(seen, [encrypted])
+            self.assertIn('encrypted-auth' if encrypted else 'plaintext-auth', events)
+
+    def test_ssl_modes_control_real_driver_and_native_option_file(self):
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+                        '-keyout', str(self.base/'key.pem'), '-out', str(self.base/'cert.pem'),
+                        '-days', '1', '-subj', '/CN=fixture.invalid'],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for mode in ('DISABLED', 'PREFERRED', 'REQUIRED'):
+            for tls in (False, True):
+                with self.subTest(mode=mode, server_tls=tls):
+                    self.tls_case(mode, tls)
+        for mode in ('PREFERRED', 'REQUIRED'):
+            with self.subTest(mode=mode, broken_tls=True):
+                self.tls_case(mode, True, broken=True)
+
+    def test_tls_refusal_through_real_cli_subprocess(self):
+        result = subprocess.run([sys.executable, '-B',
+            str(ROOT/'tests/helpers/migration-tls-refusal.py'),
+            '--tool', str(ROOT/'tools/mysqltools/MigrationCli.py'), '--python', sys.executable],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertIn('MIGRATION_TLS_REFUSAL_PASS auth_sent=0', result.stdout)
 
 
 if __name__=='__main__':

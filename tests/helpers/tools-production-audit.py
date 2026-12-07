@@ -91,6 +91,7 @@ def launcher_execution(text, branch):
 
 
 STARCLI_DELTA = 'tools-starcli-logs-20261205'
+TLS_DELTA = 'tools-tls-maintenance-20261207'
 _STARCLI_VERIFIED = set()
 STARCLI_REUSE_INPUTS = {
     'tools/starrocks/StarCli.py', 'tools/operations-manual.md',
@@ -102,10 +103,65 @@ STARCLI_REUSE_INPUTS = {
     'tests/unit/test_tools_parameter_audit_contract.py',
     'tests/unit/test_tools_production_audit_contract.py', 'tests/unit/test_tools_matrix_contract.py',
 }
+TLS_REUSE_INPUTS = {
+    'tests/tools-test-matrix.yaml',
+    'tools/mysqltools/MigrationCli.py', 'tools/docs/MigrationCli/README.md',
+    'tests/helpers/tools-parameter-audit.py', 'tests/helpers/tools-production-audit.py',
+    'tests/helpers/migration-live-regression.sh', 'tests/run_tools_regression.sh',
+    'tests/tools-parameter-coverage.json', 'tests/unit/test_migration_cli_contract.py',
+    'tests/unit/test_migration_parameters.py', 'tests/unit/test_kubebackup_parameters.py',
+    'tests/unit/test_tools_production_audit_contract.py',
+    'tests/unit/test_tools_parameter_audit_contract.py',
+    'tests/unit/test_tools_evidence_dependency_contract.py',
+    'tests/evidence/tools-parameters-KubeBackupCli.json',
+    'tests/evidence/tools-parameters-MigrationCli.json',
+    'dist/MigrationCli-rocky8', 'dist/mysql-migration-build.json',
+}
+
+
+def tls_delta_compatible(name, expected, owner):
+    """Reuse only exact old/current bindings backed by the affected clean run."""
+    target = ROOT/('tests/evidence/'+TLS_DELTA+'.json')
+    if name not in TLS_REUSE_INPUTS or owner == TLS_DELTA or not target.is_file():
+        return False
+    proof = read(str(target.relative_to(ROOT)))
+    binding = proof.get('reuse_bindings', {}).get(name, {})
+    if (expected not in binding.get('previous_sha256', [])
+            or binding.get('current_sha256') != sha(ROOT/name)
+            or proof.get('inputs', {}).get(name) != binding.get('current_sha256')):
+        return False
+    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+    states = {case['id']: case['status'] for case in matrix['test_cases']}
+    required = {'TL-MIG-01', 'TL-MIG-02', 'TL-MIG-03', 'TL-MIG-04', 'TL-MIG-05',
+                'TL-PAR-04', 'TL-PAR-07', 'TL-X-10'}
+    if set(proof.get('scope', [])) != required or any(states.get(i) != 'pass' for i in required):
+        raise ValueError('TLS_DELTA_NOT_ACCEPTED')
+    dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
+    fingerprint = []
+    for path in [target, ROOT/'tests/tools-test-matrix.yaml', *(ROOT/n for n in sorted(dependencies))]:
+        info = path.stat()
+        fingerprint.append((str(path), info.st_dev, info.st_ino, info.st_size,
+                            info.st_mtime_ns, info.st_ctime_ns, info.st_mode))
+    key = tuple(fingerprint)
+    if key not in _STARCLI_VERIFIED:
+        # No compatibility recursion for this supplement: every byte is current.
+        for path, digest in dependencies.items():
+            if sha(ROOT/path) != digest:
+                raise ValueError('TLS_DELTA_STALE '+path)
+        markers = {'MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0',
+                   'TOOLS_CLEAN_VERIFY_PASS scope=migration stage=full',
+                   'TOOLS_MIGRATION_EXIT rc=0', 'TOOLS_HELP_OPTIONS_PASS tools=11 pages=32 options=392'}
+        if not markers <= set(proof.get('markers', [])):
+            raise ValueError('TLS_DELTA_MARKERS_INCOMPLETE')
+        verify_record(TLS_DELTA)
+        _STARCLI_VERIFIED.add(key)
+    return True
 
 
 def starcli_delta_compatible(name, expected, owner):
     """Consume accepted incremental evidence without relabelling the original execution."""
+    if tls_delta_compatible(name, expected, owner):
+        return True
     target = ROOT / ('tests/evidence/' + STARCLI_DELTA + '.json')
     if name not in STARCLI_REUSE_INPUTS or owner == STARCLI_DELTA or not target.is_file():
         return False
@@ -128,7 +184,9 @@ def starcli_delta_compatible(name, expected, owner):
         return True
     matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
     states = {case['id']: case['status'] for case in matrix['test_cases']}
-    if any(states.get(identity) != 'pass' for identity in proof['scope']):
+    # Reopening the aggregate final gate for later maintenance does not undo
+    # this run's immutable final evidence; owning product cases still must pass.
+    if any(states.get(identity) != 'pass' for identity in proof['scope'] if identity != 'TL-PAR-12'):
         raise ValueError('STARCLI_DELTA_NOT_ACCEPTED')
     verify_record(STARCLI_DELTA)
     if proof.get('files'):
@@ -380,6 +438,14 @@ def status():
         proof = verify_record('tools-parameters-final-20261128')
         if proof.get('scope') != ['TL-PAR-12']:
             raise ValueError('TOOLS_PARAMETER_FINAL_SCOPE_REFUSED')
+        maintenance = matrix.get('parameter_tls_maintenance', {})
+        if maintenance:
+            if not maintenance.get('final_evidence'):
+                raise ValueError('TOOLS_PARAMETER_MAINTENANCE_FINAL_MISSING')
+            final = verify_record(Path(maintenance['final_evidence']).stem)
+            if (final.get('scope') != ['TL-PAR-12'] or
+                    'TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=392' not in final.get('markers', [])):
+                raise ValueError('TOOLS_PARAMETER_MAINTENANCE_FINAL_REFUSED')
     if cases['TL-X-09'] == 'pass':
         verify_record(FINAL)
         logical_evidence()

@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-07",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-PAR-12"
+  ],
+  "markers": [
+    "TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=392",
+    "TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance",
+    "TOOLS_PARAMETERS_FINAL_EXIT rc=0",
+    "矩阵验收 104/104 PASS，待验收 0 项（失败 0 项）；能力阶段 12/12",
+    "TLS_STATUS_EXIT rc=0"
+  ],
+  "inputs": {
+    "tests/helpers/tools-production-audit.py": "e1ec98aa87918426930760c16773e4b6692075bfa95b05dd5434872cb5d30c99",
+    "tests/run_tools_regression.sh": "d0646583feb32258ea642747299604c6bda5493a0c9a35294d4040f46b802817",
+    "tests/tools-parameter-coverage.json": "faed65d133998431553b4882ddb7b2685dddbae1d08745d2644e02975c542fc5"
+  },
+  "files": {
+    "logs/tls-parameter-status-qualified-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-parameter-status-qualified-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-parameter-status-qualified-20261207.log": "f6fc074bf4f59ed9875c4d1ca225e32921eb49aeec2c10c7436e8d33fad1d8c4",
+    "logs/tls-parameters-final-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-parameters-final-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-parameters-final-20261207.log": "91b506386913a020e9d180fcf3226601d3936bb00a67d230956f3f98a69a32ce",
+    "logs/tls-production-audit-qualified-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-production-audit-qualified-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-production-audit-qualified-20261207.log": "62e3c0c92424cc3284cece38b54dfe816aa91b1ecdaf0744eea8b9a3fb742b07",
+    "tests/evidence/tools-migration-full-tls-20261207.json": "1deffc32253ea5b1c3340e75612d59b90d493d465f34fc7c64ac96a31dc3673a",
+    "tests/evidence/tools-migration-native-tls-20261207.json": "a307186f66a1ad40ea23a4b31b386ba0bab5379f4471c2e215df566d34dee0e7",
+    "tests/evidence/tools-parameters-CalicoPolicyCli.json": "bc861333b6251ea33cb61a41530371234806c97567ea69dbbcce44e3fb8a3ad7",
+    "tests/evidence/tools-parameters-KafkaCli.json": "0a174d2c94b867a3e6b706f3687ff086b9d935eeaa904bc8b7f9d4f8589194ba",
+    "tests/evidence/tools-parameters-KubeBackupCli.json": "eba436f0cbb274184ee908931d38ada5b3ddc85804f8cbffadafcb02532ac8a5",
+    "tests/evidence/tools-parameters-KubePublishCli.json": "30e489196c196868acebeef1d3e217a22127b8623d55b79d48d7f2d4a16ca4bf",
+    "tests/evidence/tools-parameters-MigrationCli.json": "42e1c8fb62446d1de98cd0e4ba818ee51452f89ca8fcbe60055dd4c2b39234ac",
+    "tests/evidence/tools-parameters-MyBackupCli.json": "cdafcf9134ac0067c15cb2648c122c60b443ee660f4c3c364a2604b16ac6e89d",
+    "tests/evidence/tools-parameters-MyLogiBackupCli.json": "aac19f0064568fbb1eb668d5475c93bb76d2a995ff750b05574dfc0254c3db47",
+    "tests/evidence/tools-parameters-NetCheckCli.json": "c961f576f69cf2ba106bd857eb11fcab07b18cce8d023c4327e17420f25bc541",
+    "tests/evidence/tools-parameters-OvpnUserCli.json": "31d6daa0196c3a39ff4c93c0b82dbe68c9f33c1542523fbf898ee51d45bb0da8",
+    "tests/evidence/tools-parameters-StarCli.json": "3634a05a490953228ceabf0852a36371f7510f68a4b6db25d3103800c5665c2c",
+    "tests/evidence/tools-parameters-StarMigrtCli.json": "e60e10f32744ffc2000e1d7274a38c3bdc3f700ca51242e7a22af85848f27c17",
+    "tests/evidence/tools-parameters-final-20261128.json": "0d3f9e1702da4753bb36ca6158c7caada3e714ca1120cc2b283defb869bfea76",
+    "tests/evidence/tools-production-execution-audit-20261128.json": "7165bcb144fdcbd26731af85eaa2c07697fb9491cb73e980ef73f89279442a0e",
+    "tests/evidence/tools-tls-maintenance-20261207.json": "181531803dc5909e6b90f6e06fe5b8b15d0ad7f3aab1136308722c498586b5ae",
+    "logs/tls-status-final-20261207.log": "699dfba95ba3177ca4a46b76f7521de0a7f9264fee93406c77efdd4161c30b48",
+    "logs/tls-status-final-20261207.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tls-status-final-20261207.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "build": {
+    "inputs": {
+      "tools/mysqltools/MigrationCli.py": "f5aa4ba7d47b912cf7231beb7116bda31ba7374e52a8366dc557d139f091c68f",
+      "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
+      "tests/helpers/build-tools-rocky8.sh": "ba0eed3718eeb79104958d06688b00e17a5f915099108d0e74ea7a4b3b4bfde3"
+    },
+    "artifacts": {
+      "MigrationCli": "3f6a2a54496df0928e8ef003646ae8938dc75fb6b994ea868e0b1052d62fff61"
+    },
+    "runtime": "Rocky 8.10; glibc 2.28; Python 3.12; PyInstaller 6.16.0; PyMySQL 1.1.2; cryptography 45.0.5"
+  },
+  "parameter_contexts": {
+    "tools": 11,
+    "total": 392,
+    "help": 44,
+    "behavioral": 348
+  },
+  "boundary": "Final current acceptance of all declared parser contexts and owning business evidence, after exact KubeBackup debug assertion and MigrationCli TLS repair. This is a bounded maintenance qualification of dev/v1.36.6 tools, with unchanged accepted evidence reused under exact SHA bindings; no production access or assertion about unlimited parameter values/combinations.",
+  "retained_evidence_workspace": "/home/brinnatt/.local/share/kubeauto/retained-evidence-workspaces/tools-tls-20261207",
+  "official": [
+    "https://github.com/PyMySQL/PyMySQL/blob/v1.1.2/pymysql/connections.py",
+    "https://dev.mysql.com/doc/refman/8.4/en/connection-options.html#option_general_ssl-mode"
+  ]
+}
