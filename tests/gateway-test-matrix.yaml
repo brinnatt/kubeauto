@@ -63,8 +63,8 @@ cases:
   module: artifacts
   group: supply
   desc: Three runtime images and reused fixture have dual-registry amd64/arm64 identity
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-artifacts.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_ARTIFACTS_PASS
