@@ -1,0 +1,51 @@
+{
+  "status": "pending",
+  "documents": {
+    "docs/networking/gateway/development-manual.md": "1b14fe66ad21e5a163c6ca7745793dc1941b840fa8328e87499c0bde1b9c386a",
+    "docs/networking/gateway/operations-manual.md": "005ba04538d52a16399488153f0ee210473de46f6c2d05a998fcd92ced074e2b",
+    "docs/networking/gateway/technical-whitepaper.md": "4eec6b2f12a563e53a49c5bdb00a4938f6f93c4d9fb313ad9a8150954841a68f"
+  },
+  "reader_paths": {
+    "novice": "pending",
+    "experienced": "pending"
+  },
+  "checks": [
+    {
+      "requirement": "从新手部署到业务返回",
+      "location": "operations-manual.md#配置入口、#独立安装、#接入一个业务",
+      "result": "形成现有集群→专属 namespace/Secret→download/setup→Route/Grant→CA和域名校验路径；候选操作尚缺现场证据。"
+    },
+    {
+      "requirement": "熟练运维独立诊断与恢复",
+      "location": "operations-manual.md#巡检与排障、#证书与副本维护、#备份与恢复、#卸载",
+      "result": "以症状分叉，限制单组件动作；证书初次写入和轮换统一 field-manager，修复可能的 SSA 所有权冲突；仍待现场映射。"
+    },
+    {
+      "requirement": "官方机制与项目边界",
+      "location": "technical-whitepaper.md#控制与请求路径、#声明和状态、#安全边界、#生命周期与扩展",
+      "result": "区分标准和控制器、控制/转发路径、当前代条件、授权、连接中断及支持周期；完整来源覆盖仍未完成。"
+    },
+    {
+      "requirement": "图形与可机械验证的格式",
+      "location": "tests/evidence/documentation-mermaid-gateway-20261208.json",
+      "result": "Mermaid 11.12.0 / Chrome 131 实际渲染 1 图，查看完整 PNG 后布局可读；文档合同 10/10 通过，YAML 示例经固定官方 schema 校验。"
+    }
+  ],
+  "open_defects": [
+    {
+      "id": "GD-01",
+      "detail": "完整官方来源目录仍有 pending 项，发布说明/安全/依赖研究须完整绑定。",
+      "exit": "在 gateway-sources.json 逐项消化或有依据排除，映射正式正文。"
+    },
+    {
+      "id": "GD-02",
+      "detail": "候选安装、协议、授权、轮换、恢复与卸载尚未获得现场证据；不签读者操作路径。",
+      "exit": "所属网关聚焦模块通过后提取实际判据和边界。"
+    },
+    {
+      "id": "GD-03",
+      "detail": "未完成全文最终内容及两类读者路径复核。",
+      "exit": "源覆盖和现场输入稳定后闭合具体章节缺口，不以静态检查代替。"
+    }
+  ]
+}

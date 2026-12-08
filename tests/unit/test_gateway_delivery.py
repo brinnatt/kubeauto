@@ -1,0 +1,288 @@
+"""Offline contracts for the added gateway surface; no live cluster access."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import shutil
+import select
+import urllib.request
+import unittest
+from unittest.mock import patch
+
+import yaml
+from jsonschema import Draft7Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+ROLE = ROOT / 'roles/cluster-addon'
+spec = importlib.util.spec_from_file_location('gateway_product', ROLE / 'files/gateway.py')
+product = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(product)
+ARTIFACTS = ROLE / 'files/gateway'
+live_spec = importlib.util.spec_from_file_location('gateway_live', ROOT / 'tests/helpers/gateway-live.py')
+live = importlib.util.module_from_spec(live_spec)
+live_spec.loader.exec_module(live)
+
+
+def raw_config():
+    raw = yaml.safe_load((ROOT / 'conf/config.yml').read_text())
+    for name, version in product.VERSIONS.items():
+        raw[name.replace('-', '_') + '_ver'] = version
+    return raw
+
+
+def config(component):
+    raw = raw_config()
+    raw[component.replace('-', '_') + '_install'] = 'yes'
+    return product.configuration(raw, component)
+
+
+class Static(unittest.TestCase):
+    def test_protocol_fixture_exercises_http_websocket_and_grpc_locally(self):
+        node = os.environ.get('GATEWAY_NODE') or shutil.which('node')
+        self.assertTrue(node, 'set runtime GATEWAY_NODE to a verified Node 20 binary')
+        fixture = ROOT / 'tests/fixtures/gateway/server.js'
+        subprocess.run([node, '--check', str(fixture)], check=True, capture_output=True)
+        env = dict(os.environ, GATEWAY_FIXTURE_BIND='127.0.0.1', GATEWAY_FIXTURE_HTTP_PORT='0',
+                   GATEWAY_FIXTURE_GRPC_PORT='0')
+        server = subprocess.Popen([node, str(fixture)], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            self.assertTrue(select.select([server.stdout], [], [], 10)[0], 'fixture did not start')
+            ready = server.stdout.readline(); self.assertTrue(ready.startswith('GATEWAY_FIXTURE_READY '), ready)
+            ports = json.loads(ready.split(' ', 1)[1])
+            with urllib.request.urlopen('http://127.0.0.1:' + str(ports['http']) + '/contract', timeout=5) as response:
+                self.assertEqual(json.load(response)['path'], '/contract')
+            for mode, endpoint, marker in [('ws', ['127.0.0.1', str(ports['http'])], 'WEBSOCKET'),
+                ('grpc', ['http://127.0.0.1:' + str(ports['grpc']), '/dev/null'], 'GRPC')]:
+                result = subprocess.run([node, str(fixture), mode, *endpoint], capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('GATEWAY_' + marker + '_ROUNDTRIP_PASS', result.stdout)
+        finally:
+            server.terminate()
+            try: server.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                server.kill(); server.communicate()
+
+    def test_image_preparation_uses_only_two_real_component_downloads_and_fixture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); (root / 'tests/evidence').mkdir(parents=True)
+            (root / 'tests/evidence/gateway-images.json').write_text('{"verified":true}')
+            lab = live.Lab.__new__(live.Lab)
+            lab.root, lab.python, lab.output, lab.owner = root, Path('/fixed/python'), root, {}
+            lab.save = lambda: None
+            with patch.object(live, 'run', return_value=subprocess.CompletedProcess([], 0, 'ok', '')) as execute:
+                lab.prepare_images(); lab.prepare_images()
+            self.assertEqual(execute.call_count, 3)
+            self.assertEqual([list(x.args[0][3:]) for x in execute.call_args_list[:2]],
+                             [['download', '-E', 'envoy-gateway'], ['download', '-E', 'traefik']])
+            self.assertIn('upload_to_registry(["brinnatt/json-mock:v1.3.1"])', execute.call_args_list[2].args[0][3])
+
+    def test_cleanup_refuses_replaced_shared_uid_before_deleting_any_api(self):
+        lab = live.Lab.__new__(live.Lab)
+        lab.owner = {'namespaces': {}, 'node_labels': {}, 'created_shared': {
+            'ValidatingAdmissionPolicy/policy': 'original'}, 'initial_shared': {}}
+        lab.get = lambda kind, name, **kw: None if kind == 'namespace' else {'metadata': {'uid': 'replacement'}}
+        lab.kubectl = lambda *a, **kw: self.fail('must refuse before deleting a shared API')
+        with self.assertRaisesRegex(ValueError, 'shared API UID changed'):
+            lab.cleanup()
+
+    def test_cleanup_attach_verifies_cluster_without_preparing_images_or_fixtures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / 'source'; root.mkdir()
+            state = Path(temp) / 'state'; cluster = state / 'clusters/gateway-gate'; cluster.mkdir(parents=True)
+            (root / 'clusters').symlink_to(state / 'clusters')
+            journal = state / 'owner.json'
+            journal.write_text(json.dumps({'cluster_uid': live.CLUSTER_UID, 'namespaces': {}}))
+            lab = live.Lab.__new__(live.Lab)
+            lab.root, lab.cluster, lab.journal_path = root, root / 'clusters/gateway-gate', journal
+            def get(kind, name=''):
+                if kind == 'namespace': return {'metadata': {'uid': live.CLUSTER_UID}}
+                self.assertEqual(kind, 'nodes')
+                return {'items': [{'status': {'nodeInfo': {'kubeletVersion': 'v1.36.6'}}}]}
+            lab.get = get
+            lab.prepare_images = lambda: self.fail('cleanup cannot require images')
+            lab.certificates = lambda: self.fail('cleanup cannot create certificates')
+            lab.kubectl = lambda *a: self.fail('attach cannot mutate the cluster')
+            with patch.object(live, 'STATE', state):
+                self.assertTrue(lab.prepare(cleanup_only=True))
+
+    def test_cleanup_binds_crd_and_admission_deletion_to_original_uids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lab = live.Lab.__new__(live.Lab); lab.output = Path(temp)
+            lab.journal_path = lab.output / 'owner.json'; lab.journal_path.write_text('{}')
+            lab.owner = {'namespaces': {}, 'node_labels': {}, 'created_shared': {
+                'CustomResourceDefinition/example.io': 'crd-uid',
+                'ValidatingAdmissionPolicy/policy': 'policy-uid',
+                'ValidatingAdmissionPolicyBinding/policy': 'binding-uid'}, 'initial_shared': {}}
+            remaining = dict(lab.owner['created_shared']); deleted = []
+            def get(kind, name, **kw):
+                uid = remaining.get(kind + '/' + name)
+                return {'metadata': {'uid': uid}} if uid else None
+            def kubectl(*args, **kw):
+                if args[0] == 'get': return subprocess.CompletedProcess([], 0, '{"items":[]}', '')
+                self.assertEqual(args[0], 'delete')
+                body = json.loads(Path(args[3]).read_text())
+                uid = body['preconditions']['uid']; deleted.append(uid)
+                identity = next(k for k, v in remaining.items() if v == uid); del remaining[identity]
+                return subprocess.CompletedProcess([], 0, '', '')
+            lab.get, lab.kubectl = get, kubectl
+            lab.cleanup()
+            self.assertEqual(deleted, ['binding-uid', 'policy-uid', 'crd-uid'])
+            self.assertFalse(lab.journal_path.exists())
+
+    def test_acceptance_requires_both_durable_terminal_files(self):
+        spec = importlib.util.spec_from_file_location('gateway_evidence_test', ROOT / 'tests/helpers/gateway-evidence.py')
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp); log = directory / 'console.log'; log.write_text('GATEWAY_STATIC_PASS')
+            with self.assertRaises(OSError): module.durable(log)
+            (directory / 'state.exit').write_text('0'); (directory / 'state.finalized').write_text('1')
+            with self.assertRaises(ValueError): module.durable(log)
+            (directory / 'state.finalized').write_text('0')
+            self.assertEqual(len(module.durable(log)), 2)
+
+    def test_final_launcher_refuses_pending_gates_before_any_ssh(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            subprocess.run(['git', 'init', '-q', str(directory)], check=True)
+            for relative in ('tests/run_gateway_regression.sh', 'tests/helpers/gateway-runner.py', 'tests/helpers/gateway-evidence.py'):
+                target = directory / relative; target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / relative, target)
+            matrix = yaml.safe_load((ROOT / 'tests/gateway-test-matrix.yaml').read_text())
+            for case in matrix['cases']:
+                case.update(status='pending', evidence='')
+            (directory / 'tests/gateway-test-matrix.yaml').write_text(yaml.safe_dump(matrix))
+            python = directory / '.venv/bin/python'; python.parent.mkdir(parents=True)
+            python.write_text('#!/bin/sh\nexec ' + __import__('shlex').quote(sys.executable) + ' "$@"\n')
+            python.chmod(0o700)
+            ssh = directory / 'ssh'
+            ssh.write_text('#!/bin/sh\nprintf forbidden > "' + str(directory / 'ssh-called') + '"\nexit 99\n')
+            ssh.chmod(0o700)
+            env = dict(os.environ, PATH=str(directory) + ':' + os.environ['PATH'])
+            result = subprocess.run(['bash', str(directory / 'tests/run_gateway_regression.sh'), 'full'],
+                                    env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('launch refused before mutation', result.stderr)
+            self.assertFalse((directory / 'ssh-called').exists())
+            # Recovery must remain reachable with the very same pending matrix.
+            # The fake SSH fails locally at the sync boundary, never contacts a host.
+            result = subprocess.run(['bash', str(directory / 'tests/run_gateway_regression.sh'), 'cleanup'],
+                                    env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn('required current PASS', result.stderr)
+            self.assertTrue((directory / 'ssh-called').exists())
+
+    def test_every_delivered_manifest_matches_the_fixed_official_schema(self):
+        schemas = {}
+        for path in ARTIFACTS.glob('*.yaml'):
+            for obj in yaml.safe_load_all(path.read_text()):
+                if obj and obj['kind'] == 'CustomResourceDefinition':
+                    for version in obj['spec']['versions']:
+                        schemas[obj['spec']['group'] + '/' + version['name'], obj['spec']['names']['kind']] = version['schema']['openAPIV3Schema']
+        for component in product.VERSIONS:
+            product.verify_artifacts(ARTIFACTS, component)
+            c = config(component)
+            for tls in ('', 'gateway-tls'):
+                c['tls_secret'] = tls
+                for obj in product.resources(c):
+                    Draft7Validator(schemas[obj['apiVersion'], obj['kind']]).validate(obj)
+        standard = list(yaml.safe_load_all((ARTIFACTS / product.STANDARD).read_text()))
+        for obj in standard:
+            if obj and obj['kind'] == 'CustomResourceDefinition':
+                self.assertEqual(obj['metadata']['annotations']['gateway.networking.k8s.io/channel'], 'standard')
+
+    def test_separate_config_names_classes_and_helm_values(self):
+        first, second = (config(c) for c in product.VERSIONS)
+        self.assertNotEqual(first['namespace'], second['namespace'])
+        self.assertNotEqual(product.CLASSES[first['component']], product.CLASSES[second['component']])
+        self.assertTrue(set((first['http_node_port'], first['https_node_port'])).isdisjoint((second['http_node_port'], second['https_node_port'])))
+        self.assertFalse(product.values(first)['crds']['enabled'])
+        self.assertFalse(product.values(second)['providers']['kubernetesIngress']['enabled'])
+        self.assertFalse(product.values(second)['providers']['kubernetesCRD']['enabled'])
+        main = yaml.safe_load((ROLE / 'tasks/main.yml').read_text())
+        for name in product.VERSIONS:
+            task = next(x for x in main if x.get('import_tasks') == name + '.yml')
+            self.assertEqual(task['tags'], [name])
+        self.assertEqual(raw_config()['ingress_nginx_install'], 'no')
+
+
+class Disabled(unittest.TestCase):
+    def test_real_cli_exits_before_external_commands_or_output_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            path = directory / 'config.yml'
+            path.write_text(yaml.safe_dump(raw_config()))
+            for component in product.VERSIONS:
+                result = subprocess.run([sys.executable, '-B', str(ROLE / 'files/gateway.py'), component,
+                    '--config', str(path), '--base', str(directory / 'nonexistent'), '--cluster', str(directory / 'absent')],
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('GATEWAY_DISABLED_PASS', result.stdout)
+            self.assertEqual(list(directory.iterdir()), [path])
+
+
+class Validation(unittest.TestCase):
+    def test_invalid_table_is_refused_for_each_component(self):
+        invalid = {'ver': 'latest', 'namespace': 'kube-system', 'replicas': 1,
+                   'service_type': 'LoadBalancer', 'http_node_port': 80,
+                   'external_traffic_policy': 'unsafe', 'image_prefix': 'https://untrusted',
+                   'node_selector': [], 'tls_secret': '../../key', 'uninstall': 'yes'}
+        for component in product.VERSIONS:
+            prefix = component.replace('-', '_') + '_'
+            for field, value in invalid.items():
+                with self.subTest(component=component, field=field):
+                    raw = raw_config(); raw[prefix + 'install'] = 'yes'; raw[prefix + field] = value
+                    with self.assertRaises(ValueError):
+                        product.configuration(raw, component)
+
+    def test_crd_comparison_allows_api_defaults_but_never_schema_changes(self):
+        spec = {'group': 'example', 'versions': [{'name': 'v1', 'served': True, 'schema': {'x': 1}}]}
+        defaulted = copy.deepcopy(spec); defaulted['conversion'] = {'strategy': 'None'}
+        self.assertTrue(product.matches_spec(defaulted, spec))
+        defaulted['versions'][0]['schema']['x'] = 2
+        self.assertFalse(product.matches_spec(defaulted, spec))
+
+    def test_mismatched_crd_stops_before_first_mutation(self):
+        obj = {'kind': 'CustomResourceDefinition', 'metadata': {'name': 'test.example'}, 'spec': {'group': 'expected'}}
+        class API:
+            def get(self, *args): return {'spec': {'group': 'foreign'}}
+            def apply(self, *args): raise AssertionError('must not mutate')
+        with self.assertRaisesRegex(ValueError, 'CRD differs'):
+            product.ensure_crds(API(), [obj], Path('/unused'))
+
+    def test_foreign_namespace_stops_before_node_or_secret_reads(self):
+        class API:
+            def get(self, kind, *args):
+                if kind == 'namespace': return {'metadata': {'labels': {}}}
+                raise AssertionError('foreign ownership must stop first')
+        for component in product.VERSIONS:
+            with self.assertRaisesRegex(ValueError, 'foreign namespace'):
+                product.preflight(API(), config(component))
+
+    def test_old_status_cannot_sign_a_new_declaration(self):
+        class API:
+            def get(self, *args): return {'metadata': {'generation': 2}, 'status': {'conditions': [{'type': 'Programmed', 'status': 'True', 'observedGeneration': 1}]}}
+        with patch.object(product.time, 'monotonic', side_effect=[0, 0, 2]), patch.object(product.time, 'sleep'):
+            with self.assertRaisesRegex(RuntimeError, 'current Programmed'):
+                product.wait_current(API(), 'Gateway', 'test', 'Programmed', timeout=1)
+
+    def test_uninstall_preserves_route_references(self):
+        c = config('traefik'); c['uninstall'] = True
+        class API:
+            kubectl = ['kubectl']
+            def get(self, *args): return {'spec': {}}
+            def run(self, args):
+                self.assert_read(args)
+                return json.dumps({'items': [{'metadata': {'namespace': c['namespace']}, 'spec': {'parentRefs': [{'name': 'kubeauto'}]}}]})
+            @staticmethod
+            def assert_read(args):
+                if 'get' not in args: raise AssertionError('must not mutate routes')
+        with self.assertRaisesRegex(ValueError, 'route still references'):
+            product.uninstall(API(), c, Path('/unused'), {'metadata': {}})
+
+
+if __name__ == '__main__':
+    unittest.main()

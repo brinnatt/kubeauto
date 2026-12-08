@@ -17,7 +17,12 @@ targets=(
 case "${1:-}" in
   '') (( $# == 0 )) || exit 2;;
   --ceph-only) (( $# == 1 )) || exit 2; targets=("${ceph_targets[@]}");;
-  *) echo 'Usage: startup-pool-inventory.sh [--ceph-only]' >&2; exit 2;;
+  --gateway-only)
+    (( $# == 1 )) || exit 2
+    targets=(root@192.168.122.2 root@192.168.122.217 root@192.168.122.243
+      root@192.168.122.246 root@192.168.122.193 root@192.168.122.210 root@192.168.122.216)
+    ;;
+  *) echo 'Usage: startup-pool-inventory.sh [--ceph-only|--gateway-only]' >&2; exit 2;;
 esac
 work=$(mktemp -d /tmp/kubeauto-startup-inventory.XXXXXX)
 trap 'rm -rf "$work"' EXIT

@@ -28,6 +28,12 @@
 - import_tasks: openebs.yml
   when: 'openebs_install == "yes" and "openebs-localpv-provisioner" not in pod_info.stdout'
 
+- import_tasks: envoy-gateway.yml
+  tags: [envoy-gateway]
+
+- import_tasks: traefik.yml
+  tags: [traefik]
+
 - import_tasks: ingress-nginx.yml
   # Ingress-backed middleware resources must not be applied until the
   # controller deployment has converged and its admission path is usable.
