@@ -235,6 +235,47 @@ kubectl get deployments -n envoy-gateway-system
 
 从 Deployment 列表取实际控制器/数据面名称后查看日志，例如 `kubectl logs -n envoy-gateway-system deployment/<实际名称> --all-containers --tail=100`。Traefik 使用自己的命名空间。metrics Service 仅供受控管理网络访问；本次不自动安装 Prometheus 或 ServiceMonitor。访问日志应可定位实际请求，采集系统需脱敏 URL、身份及业务数据，不能因输出 JSON 就视为已完成审计。
 
+Envoy 的业务端口与管理端口必须区分：控制器的 xDS 使用 18000（代理配置）和 18001（限速服务配置），指标使用 19001，管理 19000 和健康 8081 默认绑定 localhost；数据面的管理 19000 默认也只绑定 localhost，另有指标 19001、关闭管理 19002 和就绪 19003。具体 Service 仍以本版本实际资源为准，不能把这些内部端口增设为公网 NodePort 来排障。管理 API 可改变代理运行状态，临时诊断只允许经过管理机身份校验的局部访问，并在结束后关闭转发。
+
+Envoy 的指标分三类读取，避免把“监控页面可访问”当作网关健康：
+
+| 观察对象 | 主要信息与用途 | 判断边界 |
+| --- | --- | --- |
+| Gateway API 对象 | 当前代 Accepted、Programmed、ResolvedRefs；可由额外的 kube-state-metrics 导出 | 对象状态是声明的处理结果，仍需业务探针；本项目不安装该采集器 |
+| 控制器 `/metrics` | `watchable_subscribe_duration_seconds`、`status_update_duration_seconds`、`resource_apply_total`、`xds_nack_total` 等 | 协调延迟或 NACK 增长时按组件、kind、nodeID 定位，不能仅靠 Pod Ready 排除配置拒绝 |
+| Envoy 代理 `/stats/prometheus` | 下游/上游连接、请求、错误与延迟等 counter、gauge、histogram | 分开观察客户端错误和后端错误；计数器按时间窗口取速率，分位数须匹配直方图口径 |
+
+控制器与代理的 Prometheus 端点分别配置，上游还支持把指标推送到 OpenTelemetry Collector。关闭某一端的暴露不会自动关闭另一端，也不会删除独立的监控系统。本项目不接管现场 Prometheus；若以后接入 Prometheus Operator，除 Pod 标签和抓取路径外，还须核对 Prometheus 对 PodMonitor 所在命名空间及标签的选择条件，避免“已创建 Monitor 却没有 target”。上游示例的 latest 清单、演示账号和 Collector debug exporter 不能直接成为生产默认。
+
+Envoy 的默认 JSON 访问日志可从 `response_code`、`response_flags`、`response_code_details` 与 `upstream_transport_failure_reason` 区分应用响应、代理拒绝与上游连接失败，再用 `route_name`、`upstream_cluster` 和 `x-request-id` 关联具体请求。后者若由客户端提供，并不天然可信。自定义 accessLog settings 会取代默认文件日志；若需要同时保留原有 Route 日志，必须显式声明相应设置。当前版本支持 File、OpenTelemetry 与 gRPC ALS，还能用 CEL 过滤，已不同于早期设计的能力清单；没有日志时先检查 sink、类型与过滤条件，不能直接推断没有流量。
+
+主动健康检查日志又是独立信号，必须先有实际运行的 active healthcheck。EnvoyProxy 级设置覆盖路由目的地及其观测后端，不自动覆盖 ext-auth、ext-proc、JWT/OIDC 等技术后端；后者有各自 backendSettings。省略 matches 会记录全部探测结果，选择性记录时至少保留一种失败与一种成功事件，才能观察恢复。业务访问日志、主动探测事件与 Kubernetes Ready 各有边界，本项目尚未开放主动探测策略操作面。
+
+Envoy 默认不输出 trace。若以后评审开启，当前版本有 OpenTelemetry、Zipkin 和 Datadog 三种 provider，不能沿用历史“仅支持 OTel”的设计结论；普通采样以百分数或分数表达，配置 OTel sampler 后由该 sampler 作决定。OTel 后端使用 gRPC，Service 的协议提示、证书及连通性都须匹配，不能把 Collector 接收失败诊断为业务路由失败。本项目没有部署这些追踪后端。
+
+接入现场 Grafana 时，先确认 Prometheus 数据源与采集目标，再按代理全局、后端 Cluster、控制器 watch/状态更新/xDS/基础设施协调及资源使用分层看图。上游七张示例图分别展示这些对象，图中的成功率表示相应协调或请求统计，不能互相替代；No data 也不同于零错误。示例的数值、时间窗和演示凭据不构成项目容量结论或生产登录方案。当前交付不安装 dashboard、Grafana 或监控附加 Chart。
+
+全局限速服务另有 total_hits、within_limit、over_limit、near_limit 和 shadow_mode 指标，只有部署该服务且请求实际经过它才有意义。先检查 `/metrics` 的类型：默认映射可能产生 `_count/_sum/_bucket`，不能把不存在的裸指标直接写进告警。按 IP、用户或任意请求头细分会制造大量时间序列，标签维度须有界。本项目未部署此服务或其 tracing；不能用代理请求计数推断限速已执行。
+
+性能剖析也与日常指标不同。上游 pprof 可采样 CPU、堆、阻塞和 goroutine，配置 dump 可能暴露完整路由及敏感上下文；采样本身还会带来负载。仅在有明确诊断问题、受控管理连接和授权的数据保留位置时临时开启，结束后恢复配置并复验业务。本项目没有开放一键剖析或公网管理接口。
+
+Traefik 的进程日志用于启动、配置加载与运行错误，访问日志用于已经进入请求链的流量，两者分别配置。当前使用标准输出，由现场采集器和容器运行时管理保留与轮转；若以后改为文件输出，`log.filePath` 会使进程日志离开标准输出，访问日志文件又不会自动轮转。`USR1` 只让访问日志重新打开文件，不能据此设计进程日志轮转。访问日志异步缓冲是持续写出的内存行队列，不提供持久化保证。
+
+| Traefik 观测项 | 正确解释与诊断边界 |
+| --- | --- |
+| JSON `DownstreamStatus` / `OriginStatus` | 前者是客户端收到的状态，后者是后端响应状态；Origin 为 0 表示未向后端代理，二者不同可能由中间件改变响应。状态过滤使用 DownstreamStatus |
+| JSON `Duration` / `OriginDuration` / `Overhead` | 单位为纳秒，不能直接与毫秒告警比较；CLF 的 duration 才是毫秒。请求 Duration 不含写访问日志的耗时 |
+| 请求头与查询参数 | 访问日志默认丢弃请求头，却默认保留查询参数；令牌、邮箱等放在 URL 中仍可能泄漏。头可 keep/drop/redact，查询参数仅 keep/drop，投产前按业务审查采集内容 |
+| entrypoint/router/service 指标 | 默认 entrypoint 与 service 标签开启，router 标签关闭；路由级 observability 不能开启全局未启的信号，也不能绕过内部资源的 addInternals 限制 |
+| 请求 counter、延迟 histogram、open_connections、证书到期 | 依次用于窗口速率、延迟分布、当前连接及剩余有效期；`server_up` 只有配置后端 healthcheck 才产生，缺样本不能解释为后端正常或故障 |
+| `/ping` | 证明 Traefik 进程存活，不证明 Route、证书或后端业务可用；终止期间默认返回 503，修改 terminatingStatusCode 会改变外部设备的摘流判断 |
+
+以后接入 Prometheus headerLabels 时，任意用户头值会放大时间序列，错误标签格式甚至可能使 Traefik 指标无法提供；HTTP Host 也不是 Go Header map 中的普通键。先限定标签集合与基数，再验证实际抓取。本项目未部署额外的 Datadog、InfluxDB、StatsD 或 OTLP 后端，不因上游列出这些 exporter 就引入它们。
+
+OTLP 日志仍是上游实验能力，本项目未启用。若另行评审，须注意进程日志默认仍写标准输出，而访问日志 OTLP 默认关闭标准输出，需 dualOutput 才保留双路；因此 `kubectl logs` 没有访问日志并不等于没有请求。OTLP HTTP 默认使用 HTTPS 的 4318 端口，各信号路径不同；gRPC 使用 4317，必须配置可信证书，不用跳过校验解决连通问题。Tracing 的默认 sampleRate 为 1；ParentBased 会继承入站父 span 的采样决定，降低本地根采样率不能限制所有已采样入站流量。详细 traceVerbosity 增加中间件 span 成本，未启用 tracing 时也不会产生 trace_id/span_id。采集头、查询参数及自动发现的 Kubernetes 资源属性均需审查，hostNetwork 等条件还可能使属性发现失败。
+
+若 Envoy 仍 Ready、真实请求却出现 `503 envoy overloaded`，先查看代理的堆压力和 `envoy_overload_envoy_overload_actions_stop_accepting_requests_active`，再核对请求率、连接、容器内存和后端延迟；不能仅凭 Ready 持续把新流量压向该副本。默认阈值及容器内存的区别见[故障与容量](technical-whitepaper.md#故障与容量)。若以后单独评审 HPA，应按 envoy 容器的请求量、限制、采集口径及新副本就绪时间留足余量，不能等到拒绝流量才扩容，也不能把整个 Pod 平均内存直接当作代理堆压力。
+
 | 现象 | 最小只读检查与分叉 | 处置与复验 |
 | --- | --- | --- |
 | 安装拒绝 schema | 比较错误点、已有 CRD `spec` 与固定 bundle，核对所有消费者 | 停止安装；另行评审共享 API 维护。本组件不强制覆盖 |
@@ -319,4 +360,4 @@ kubectl get crds
 
 当前本地已验证固定 schema、两 Chart 实际渲染、Ansible tag 隔离、默认关闭、参数/所有权拒绝、陈旧状态拒绝、卸载引用保护、镜像准备调用范围、UID 清理及 durable 终态拒绝合同。HTTP/WebSocket/gRPC 夹具只完成本地协议往返，不代表流量已经通过现场网关。
 
-制品双端核验、现场安装/路由/TLS/隔离/协议/故障/生命周期/观测/稳定性/并存、完整官方资料研究与文档签收、最终干净完整回归均未完成。本文不包含实测性能数字，不对外宣称新增组合 GA。最终回归的完整范围仅为新增网关适用项，从新增组件干净安装开始，复用原有 1.36.6 集群。
+三个新增运行镜像与复用的协议夹具已完成 TalkEdu、Docker Hub 两端 amd64/arm64 manifest 回读，摘要一致；这仅证明制品身份。现场安装/路由/TLS/隔离/协议/故障/生命周期/观测/稳定性/并存、完整官方资料研究与文档签收、最终干净完整回归仍未完成。本文不包含实测性能数字，不对外宣称新增组合 GA。最终回归的完整范围仅为新增网关适用项，从新增组件干净安装开始，复用原有 1.36.6 集群。

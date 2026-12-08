@@ -23,7 +23,11 @@
 
 运维入口为 `kubecli download -E <组件>` 和 `kubecli setup <集群> 07 --tags <组件>`。Python 脚本是 Ansible 调用的内部执行器，不能用“直接运行 Helm 成功”替代产品入口验收。
 
+Traefik 的 provider 是声明来源：Docker/Swarm 使用容器或服务 labels，Consul/Nomad 使用服务 tags，KV 使用键值路径，File/HTTP 使用文件或端点返回的动态配置。Knative、Ingress 和 NGINX 兼容 provider 则监听各自 API。本项目仅采用 Gateway provider，不连接这些替代发现后端，也不自动读取旧 Ingress 的注解。上游文档中的 Docker/Swarm 安装与这些后端的示例因此不属于项目操作主线；公共路由、TLS、凭据、健康及恢复机制仍需独立理解。labels/tags 不应存放证书或密码，本项目用 Kubernetes Secret 管理 TLS 身份。
+
 ## 配置到资源
+
+Traefik 将启动配置与动态路由配置分开：EntryPoint、provider、日志级别等属于启动配置，改变后需要进程重启；路由、服务与证书等由 provider 动态更新。启动配置的 file、CLI、环境变量三种方法不能混用；本项目由 Helm values 生成 CLI，不另加一份启动文件覆盖它。上游的动态更新机制不能直接证明本项目轮换或滚动更新没有连接中断，仍以对应现场场景为准。
 
 `configuration()` 只读取所选前缀，两个开关都关闭时立即退出，不能调用 kubectl/helm 或创建运行目录。启用安装或卸载后校验固定版本、专属命名空间、2～10 副本、NodePort、端口范围、选择器和证书名；同时启用 install/uninstall 属于无效请求。
 
@@ -34,6 +38,8 @@ Envoy Listener 使用 80/443，Traefik Listener 对应 Chart EntryPoint 的 8000
 Traefik 关闭 Ingress/CRD/NGINX provider、dashboard 和遥测，启用严格 TLS 选项。Chart 43.1.0 对 `crossProviderNamespaces: []` 使用模板 `with`，空集合不会生成 CLI 参数。上游 v3.7.21 的 `pkg/cli/loader_test.go` 明确区分未设置的 nil 与显式空名单：因此通过 `additionalArguments` 固定传入 `--providers.kubernetesgateway.crossprovidernamespaces=`，由渲染合同核对最终 Pod args。仅检查输入 YAML 含空列表无法证明拒绝生效。
 
 TLS Secret 必须预先位于本套 namespace，类型为 kubernetes.io/tls 且包含 tls.crt/tls.key；存在性校验不等于密码学验证，实际证书链与域名由真实客户端验证。产品不把 Secret data 写入配置日志。
+
+Traefik 的 provider namespace 与 Kubernetes namespace 是两个概念。`name@provider` 只选择配置来源，不授予跨 Kubernetes 命名空间权限。多 provider 的 precedence 也只在数值 priority 相同时解决路由冲突；Gateway provider 的默认优先级较高并不使它天然取得其它 provider 的资源。本项目仅启用 Gateway provider，不能通过添加跨 provider 名字绕过现有隔离。
 
 ## 协调与失败
 
@@ -53,9 +59,31 @@ condition 等待必须同时检查类型、True 与 observedGeneration=当前 ge
 
 本项目使用 EnvoyProxy 设置数据面镜像、副本、调度、PDB 和 Service；其 v1alpha1 是 Envoy 的实现接口，替换控制器时不能直接回放到 Traefik。其它 Envoy Policy 虽有 schema，不属于本次已验收用户操作面。Traefik Middleware/TraefikService 与其它 provider 不启用；不得为增加某个示例悄悄打开插件或增加进程内动态代码执行。
 
+Envoy 的历史设计页用于理解 Policy 附着和控制面取舍，不能直接作为当前 YAML 模板：例如早期设计只描述单个 `targetRef`，当前接口已有 `targetRefs` 等演进，字段以固定 v1.10 schema 为准。上游 `egctl` 可收集配置、分析状态和打开诊断界面，但本项目没有将其列为必需交付二进制；`experimental` 子命令也不保证向后兼容。日常维护沿本手册的产品入口和运维手册的 Kubernetes 只读检查执行，不额外依赖该工具。
+
+维护时还须区分 EnvoyGateway 启动配置和 EnvoyProxy 数据面声明。前者配置控制器的 provider、controllerName 和遥测，后者供协调器生成代理基础设施；同为 `gateway.envoyproxy.io/v1alpha1` 不表示都能当作任意 Kubernetes 对象直接 apply。历史 config-api 设计中的 `foo: bar`、`networkPublishing` 和模板更新建议不是当前配置契约，参数和协调行为须以固定类型及本项目生成结果为准。上游另有 File/Host 的本机运行设计，本项目采用 Kubernetes 部署，不据此增加宿主代理进程。
+
+代理 Bootstrap 是建立 xDS 连接等初始运行环境的配置。当前 `EnvoyProxy.spec.bootstrap` 是带类型的对象，支持 Replace、Merge、JSONPatch，已不同于早期设计的纯 YAML 字符串；Merge 不能覆盖列表内已有值，JSONPatch 按给定顺序执行。破坏 xDS 地址或 TLS 身份会使代理无法接收动态配置，且自定义 Bootstrap 不保证跨 minor 兼容。本项目不生成此覆盖项，不能为了临时增加指标就回放旧设计中的整段 Bootstrap。
+
+若未来维护 Wasm 制品，官方的 Docker/OCI 打包约定是从 scratch 开始，只做一次 COPY，形成包含模块的单层镜像；这不是本项目普通双架构运行镜像配方的直接替代。HTTP/OCI 远端模块和 EnvoyProxy 上注册的本地模块使用不同加载路径，本地路径须先由自定义镜像或卷提供。现有交付没有这些模块，不增加相应构建集合。
+
+Extension Server 扩展的是控制面翻译过程，不能与每请求调用的外部鉴权混淆。Envoy Gateway watch 注册的资源，经 Route、Cluster、VirtualHost、HTTPListener、Secret 或 Translation hook 将上下文与 xDS 交给 gRPC 服务修改；服务的错误和延迟因此影响配置生效。当前版本可用 `extensionManagers` 按顺序串联多个服务，与早期“只支持单服务”的设计不同；它与单数形式互斥，各服务只收到自己注册的资源。扩展策略也不自动沿用内建 Policy 的合并与覆盖规则，冲突处理由扩展服务承担。
+
+默认 hook 调用没有截止时间，连接未就绪会阻塞翻译；仅设置 `failOpen` 而不设置 `service.timeout` 不能使这种等待跳过。普通 hook 超时后可按每服务的 failOpen 决定跳过或拒绝翻译，Secret hook 错误则始终拒绝翻译、保留上一份有效配置；不能服务的证书应报告未解析原因，所有证书都未解析时对应 Listener 关闭连接，不借同端口通配 Listener 绕过。外部 Secret resolver 还须自行校验请求者有权取得所解析的密钥，ReferenceGrant 和已注册 kind 检查不能替它完成全部授权。
+
+数据面动态模块又是另一条边界：`.so` 直接加载进 Envoy 进程，须核对模块与代理版本兼容、文件分发和进程权限，不能把 Wasm 的隔离假设套用到动态库。上游 Coraza 示例说明一种 WAF 扩展方式，不代表本项目已经交付 WAF；演示中的开发镜像和运行库参数不进入项目默认配置。
+
+Lua/Wasm/动态模块的 HTTP callout 可用 `EnvoyExtensionPolicy.spec.backends` 声明别名依赖，该能力默认关闭。别名只把当前请求选中路由的 metadata 映射为不透明 Cluster 名，不限制模块能访问的全部目的地，也不是 HTTP 身份头。扩展应在每个请求上下文中重新查找，不能跨请求缓存；SDK 借用的内存若需跨回调使用必须复制。父策略合并时空列表继承，非空列表整体替换，改变授权后端可能改变安全决策。引用无效时受影响路由返回 500，即使 Wasm 设 failOpen 也不放行；连接超时与单次 callout 的等待/重试仍分别由连接配置和扩展代码负责。本项目未启用这些接口，未来扩展须单独评审与验收。
+
+Remote Infrastructure Provider 将代理和限速基础设施 IR 交给外部服务协调，创建/更新调用可能重试，服务必须幂等并承担部署、删除和状态回报。它是高权限的替代基础设施后端，IR 也随版本演进；不能用示例 sidecar 代替生产协调器。本项目沿用内建 Kubernetes provider，不引入远端部署依赖。
+
+Envoy 可将来源身份写入 xDS metadata，并用于访问日志或 CEL 表达式。v1.10 文档将 Gateway 映射到 VirtualHost、HTTPRoute/GRPCRoute 映射到 Route、路由或扩展策略映射到 Cluster、Service/ServiceImport/Backend 映射到 LBEndpoints；这已超出早期 metadata 设计的映射范围，不应假定 TCP/UDP/TLS 的 filter chain 具有同样元数据。此类标注帮助定位配置来源，不提供鉴权；不要把 Secret 或凭据放入可能进入日志的 annotation，也不要把未来扩展计划当成当前日志字段保证。
+
 扩展新功能前先检查两种实现是否有标准共同表达；若只能用专属扩展，须说明依赖、失败与恢复语义并单独验收。身份认证、限流和 WAF 都不能只测成功请求，还需拒绝、外部依赖失联和恢复后的业务验证。此原则不要求当前任务实现这些能力。
 
 ## 制品来源
+
+双端相同 digest 证明两个地址承载相同字节，不自动证明签名身份。Envoy 上游对引入签名后的发行使用 cosign keyless，将多架构索引绑定到 GitHub release workflow 的 OIDC 身份并记录到 Rekor；核验必须匹配具体 tag 的 workflow identity 和 issuer，不能只验证任意可信签发者。本项目再打包的索引与上游索引不同，现有双端准入未验收 cosign 或重新签名，不把摘要一致写成已通过上游签名认证。
 
 固定文件清单在 `roles/cluster-addon/files/gateway/sources.json`，运行前按 SHA256 校验。Envoy Gateway Chart 按固定官方源码与官方 make/helm 流程构建，替换官方构建占位符后使用 Helm v3.19.0 打包；这是源码构建产物，不能声称与官方 OCI 包字节相同。Traefik Chart 使用固定官方 43.1.0 release 包。两者保留许可。
 
@@ -98,9 +126,17 @@ bash tests/run_gateway_regression.sh artifacts
 
 当前候选从主仓 dev 的已接受基线增量开发，完成新增影响面验收后才接收 dev；向正式版本接收时另核对适用性和既有证据，不整条合入无关 pin。镜像仓配方可独立维护，发布身份与源码验收分开。
 
+安全维护使用固定版本的 release notes 与官方 GitHub security advisories 双重核对：公告与修复版本同时发布，但并非所有缺陷都有 CVE。Traefik 官方将配置及其 provider 视作可信输入，声明过的 namespace/provider 白名单仍是必须成立的边界；因此测试要同时覆盖允许引用和越权拒绝。扫描器命中依赖版本时先判断运行路径是否可达，不能把命中数量直接当作产品漏洞，也不能把没有公告解释为没有风险。上游贡献流程、漏洞报告和保密规则不产生本项目自动对外报告行为。
+
+本项目使用官方镜像再打包，不自行构建 Traefik 二进制；上游 Go/make 的 unit/integration 入口供核实版本行为和维护上游补丁使用，不能代替本项目真实入口验收。Traefik 的版本检查和匿名统计是两个独立开关；当前 values 均设为 false，避免将“关闭匿名统计”误当成同时关闭周期版本联网查询。
+
 版本变更至少核对控制器安全公告/支持阶段、Gateway API minor/patch、Chart schema/RBAC、默认数据面镜像、CRD 存储/served 版本、监听器与协议行为、删除与恢复语义。固定源码中的测试和官方 conformance 能提供上游条件，不能直接签本项目组合 PASS。Traefik minor 支持窗口较短，需要持续维护；不把当前 patch 固定解释为永久不升级。
 
+上游的 Go fuzzing/OSS-Fuzz 设计针对资源翻译和解析中的异常输入，目标是发现崩溃、内存泄漏等问题，并非承诺 100% 覆盖或消除漏洞。本项目不维护上游 fuzz 基础设施；若安全公告涉及翻译器或解析路径，应核对具体修复和受影响声明，再补本项目允许、拒绝与恢复合同，不能以“上游有 fuzz”替代回归。
+
 升级 standard CRD 是共享接口变更，需清点所有消费者并评审 schema/存储版本/准入影响，不能借单控制器的安装入口执行。只有控制器 patch 变化且 schema/接口未变时才按差异复用适用证据；改变 Chart 模板或运行参数仍需补受影响的渲染与现场验证。不为一个网关重建所有外部镜像，不自动回归全部历史功能。
+
+例如 Gateway API v1.6 将 TCPRoute/UDPRoute 提升到 v1，Standard 通道不再 served v1alpha2。仅更新控制器而未先准备兼容 CRD，可能使这些路由被跳过；仅更改 YAML 的 apiVersion 也不等同于完成 storedVersion 迁移。该例说明升级前必须清点所有消费者及存储版本，本项目没有借新增网关执行既有对象迁移。上游 YAML、Argo CD 和 Flux 安装路径同样要求检查已有 Gateway API 的归属与兼容性，自动 prune、自愈或 `--force-conflicts` 不能直接照搬到本项目的共享 API 管理边界；本项目只采用固定 Helm 包与独立产品入口。
 
 ## 文档维护
 

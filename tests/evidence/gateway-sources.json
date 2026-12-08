@@ -38,10 +38,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "18c7ff3e9a6b699d0191bfa46c6669fd7de4356ffcab8077af708f318695359e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "设计目录元数据，无额外机制正文；子设计逐项登记。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "机制/维护知识，不新增专属策略或工具GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -56,10 +56,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "1177e13e98455735a55d64364c844748dfe04d94d328c9a15548f29a1505706b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史BTP设计把上游弹性/负载/协议配置附着Gateway或Route，同namespace、具体目标优先、同级时间冲突。与当前概念页合并理解，但旧单targetRef示例不能冒充当前schema。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "机制/维护知识，不新增专属策略或工具GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -74,10 +74,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "456c968f4a2b530f6c5e35a1fc4b66891f8b707a42094b8bfbc4c778c2d0c27f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史Backend设计用于非Service地址；按当前v1.10任务校正类型与默认开关，不能沿用旧限制。与125/156合并阅读。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "已消化上游能力与安全约束；本项目未启用插件、动态目的地或外部后端操作面",
       "matrix": [
         "GW-15"
       ]
@@ -92,10 +92,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "65be36b9fb70dbe50c86928e843f00983022b233a96421d89445cb0819ede6d9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Bootstrap设计是早期字符串接口；固定源码envoyproxy_types.go现为ProxyBootstrap对象，Replace/Merge/JSONPatch，Merge不覆盖列表内值，JSONPatch顺序执行；xDS必要字段不可任意覆盖且minor不保证兼容。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -110,10 +110,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e7dfbb91ad449a72d9216a9167b14988928a21f34cb1645c525f5352e2403061",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史CTP设计针对客户端到Listener的直连策略，含ProxyProtocol、keepalive、HTTP3等；作用方向与BTP不同。Listener优先与namespace边界已转写，旧字段由固定schema校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "机制/维护知识，不新增专属策略或工具GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -128,10 +128,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e869315f40e1568ea4c5978f2ab080cb50b23c9460a31729c398e714589aafc0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "区分EnvoyGateway启动文件与EnvoyProxy数据面CR；设计中foo/networkPublishing等明确占位，不是当前模板；本项目按固定schema和生成结果维护。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -146,10 +146,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a48cf856c54937c42cd58ac9ecfd54ed322eab83811a44aa459996db31dc8ec8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "控制面OTel语义和Prometheus pull/OTLP push设计；遥测是用户接口，指标生命周期提议不能写成已经全部Stable。按当前任务页校正。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -164,10 +164,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "37d7c740558d383215e76d531f847d5680466ba7979fc5fb3336f69f1996a9a0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读egctl设计：version/config/analyze/experimental；收集与分析不等于代理转发，experimental不保证兼容。本项目未打包egctl，不作为安装与恢复必需依赖。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "机制/维护知识，不新增专属策略或工具GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -182,10 +182,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6cc9d7e703f0feb94e46883c1dcaa446a959997714165a04123f41a6ac35535f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EEP为请求链扩展Policy；作用域/优先级/同namespace等按当前schema校正，旧单targetRef与字段计划非现行模板，扩展代码影响安全性能。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -200,10 +200,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7c95708f83a561d1243fdae6fc0250817716416c66f3066e2c8203bfd1b732e3",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EPP直接JSONPatch生成xDS、需显式启用、永远unstable；旧命名及内部API无跨版本保证，当前70页说明命名演进与安全风险。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -218,10 +218,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7f3f807db0758346ac12e598c8379c04d1d2eb9ac35fed8e9c52809f742cb2b2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读历史扩展设计及架构图；EG集中watch注册资源防双重协调，gRPC hooks修改xDS并承担正确性/延迟。当前73页已支持多服务及更多hook，不能沿用单服务与仅Gateway策略限制。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "扩展维护与失败语义；当前未启用Extension Server/动态模块/callout/Remote，不新增组件运行依赖",
       "matrix": [
         "GW-15"
       ]
@@ -236,10 +236,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "b4567ef89cd2f76067671c05ed57f5f4c4eacbe06bdc50583dde06450456c967",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Go fuzz/OSS-Fuzz面向翻译与解析异常，不承诺100%覆盖或无漏洞；本项目维护时核对具体修复并补允许/拒绝/恢复合同，不接管上游fuzz设施。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -254,10 +254,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ab41d94b73f6df580c8f5f38e9f89ecd455fc98738d4b300b3c18795ed871523",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Translator验证Listener/Route/TLS/授权并生成xDS与Infra IR及各parent状态；v0.2 ReferenceGrant未实现的历史备注不能用于当前版本判断。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -272,10 +272,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3239fa0c53c0bcfe42e05a0ae7a964ed761cb2cfacf24df269cde9a00b861abc",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "项目目标是Gateway API翻译层、基础设施管理、应用与平台角色接口及扩展；all-environments/multi-cluster等目标不等于本项目已交付承诺。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#标准与实现",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -290,10 +290,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3c5a3b6fe42d752cf1beeb4ac3f1f051d3d3090fe4f7772835ebb24907339596",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "File/Host Custom provider本机运行提案，属于未采用部署后端；Kubernetes控制/代理共同机制仍独立研究。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -308,10 +308,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "d44658288ee6c565455c0feb96cc763a5fe6f49c9a2256a41e4faee9d05cf3e7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史来源metadata映射用于日志/处理上下文，当前v1.10映射已有变化；不能当作鉴权或secret容器。与79合并校正。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -326,10 +326,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "864c59caabd4a606239b6646d8c752d0d2b7003ba7c608463445dd4e3bba5572",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "pprof CPU/heap/block/goroutine等采样与config dump为受控诊断；默认管理口不能公网暴露，采样开销及敏感输出需回收。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -344,10 +344,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "9094f0e6a9577e86c0c4bf81424da35928362310a14c7048f8bacca63967efe5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "早期访问日志设计仅列File/OTel和CEL TODO；按v1.10任务与envoyproxy_accesslogging_types.go校正，现有ALS与CEL、Route/Listener类型，自定义settings替换默认日志。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -362,10 +362,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ce943667d5763913b08e3aa5d46b82d9f64302064b28775d3c21b22ccc5520ee",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "代理counter/gauge/histogram、Prometheus暴露与OTel sink分别配置，不等同控制面指标；与86当前任务合并。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -380,10 +380,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f73b6bfb20ffb0c484ba47c7dfd46c1b2b793398bc66603af326db6563593723",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史tracing设计仅OTel，按v1.10任务与固定envoyproxy_tracing_types.go校正为OTel/Zipkin/Datadog、分数及sampler边界；host/port已deprecated。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -416,10 +416,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "4b3c588cd246f59bf95627a18647b663305d14f037d716b99edce92ee790b910",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "SecurityPolicy管理认证授权/CORS等，同namespace直接附着、具体scope优先与冲突状态；历史单目标示例由当前schema校正，未开放本项目操作面。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -452,10 +452,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "17975d5e9b5e1432be026bbf6f5d2480f46ec774d9cf446b2e88077deeddb0ce",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "L4非透明代理以后端所见代理地址为代价避免CAP_NET_ADMIN及回程路由依赖；透明模式也不保留原客户端端口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -470,10 +470,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "aa3a11f07671a961d47b68cdcd718cda55611a1ff23fe366ec081c9f29e3f582",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Wasm OCI须由EG下载缓存并HTTP分发给Envoy；LRU/缓存空间与刷新是设计取舍，私有模块需各namespace凭据、mTLS及不可猜URL；已查看完整架构图。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -488,10 +488,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "c8526396a8b03b2b2ae2a90c3984ee50078ae87cc3724c17501710466ca93434",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "watchable进程内pub/sub，深拷贝值、初始全量快照、事件合并为最新状态，非每次写入的同步事务；状态与业务探针确认收敛。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -506,10 +506,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f9d603210d0b82852391031ba183a905bd7b06a2734e3a33f4ef6db37064ac1a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "官方定位是通过 Gateway API 动态管理 Envoy 的控制面；Kubernetes 与 standalone 是不同部署路线。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -524,10 +524,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2f4d78e5196befb16ac7faafecc4a7582b5bd9b7aa1552e7187876fb28578d42",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "API 目录入口；仅此页无额外正文，子 API 参考保持各自阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -560,10 +560,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f569f60b4e2adf111a895dcde25cee6c991c0866d9b19403ed6fb15e27e381e7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Gateway API 参考目录入口；子对象不因本入口完成而自动完成。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#声明和状态",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -686,10 +686,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2f7ec952a6de7a5cc075c38bac3803ac581e628497ef92e20ad884da6a925025",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "Hugo headless渲染元数据，没有客户或维护功能正文。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "仅排除站点元数据/替代部署",
       "matrix": [
         "GW-15"
       ]
@@ -704,10 +704,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "308250dc13c5aae67f374de2ca117b576c619b7a5c5dd302f3d9a514bef7b00c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "仅为无集群的开发者创建kind集群的替代测试部署指引；用户要求复用现有1.36.6集群，不创建kind。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "仅排除站点元数据/替代部署",
       "matrix": [
         "GW-15"
       ]
@@ -722,10 +722,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "413977606632ec2cc66a82ca8b35b5af1d731ded94dfc048ebf27bdb3e913f2e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "可观测性示例需独立 addons chart；OTel collector 默认关闭。本项目不安装监控栈，仅验收现有指标/日志端点。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -740,10 +740,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6483dc616b883ee89d52bc4fbcb5b5f235e85399b12f1337f2f5a385baaebf43",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "端口表区分EG控制xDS18000/18001、localhost管理19000/健康8081与指标19001；代理管理19000、指标19001、shutdown19002、ready19003。管理口不应作为业务NodePort。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -758,10 +758,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "73ca6d6710016819254efdbe0e390f7c4871b370359ef3480b9cfe64ab75e8c0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "通用前置包含标准CRD及quickstart业务；已有兼容provider管理CRD时须改用保留CRD的路径。本项目固定schema比对，不重复套用在线quickstart。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#独立安装",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -776,10 +776,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "77eee66b58804f21a21f8676159f9da9f982e2663a7e9c4702207b590ca53e3a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EG ConfigMap变更需要等待生效，强制重启控制器不是业务代理直接重启。项目变更通过受控产品协调并检查当前状态。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -794,10 +794,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "71fd635c9b41e6ef1a960e015b0b5975916b85d2d5c6a518e8079245e34bb448",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "上游分别用外部LB地址或port-forward验证Host与200；本项目采用独立NodePort及真实业务载荷，不能以地址分配代替业务证据。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#接入一个业务",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -812,10 +812,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "73ee6c40ca7ff7ef324f867feb8d70584c476506bdad928c92cd9c7eb47b1652",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "已完整阅读分层架构与资源表：声明→控制器翻译→xDS→数据面，默认每Gateway一组代理，merge按Class共享，RLS需要自供Redis。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -830,9 +830,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "0eda3a8574e2f53c8a15ac44cdd36c7367bf061e8ab6b6a3f521d86ac327f1d5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "API网关集中处理路由、安全、协议和观测；Envoy Gateway将高级资源翻译为代理配置，API Gateway概念不等于本次已部署全部跨切能力。",
+      "content_mapping": "technical-whitepaper.md#标准与实现",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -848,9 +848,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "8a55637a57d3a6f49e297184c173ee930d90db90541308343296b0c5c1fdfd28",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Gateway API通过角色分工与标准对象减轻Ingress注解碎片；实现可用专属CRD扩展，但标准兼容不意味着专属策略可移植或全部已验收。",
+      "content_mapping": "technical-whitepaper.md#标准与实现",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -866,10 +866,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e4ff79513082a661445c33dfb65546254ea6f19f0086af68cfe55124bc434282",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "扩展以有schema的CRD附着标准对象后翻译xDS，类型安全不能等同跨实现可移植；本项目仅EnvoyProxy为基础设施扩展入口。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -884,9 +884,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "73f6522895dced756af91e29674aba3d11139bac4e25becff2ce8b060a375508",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "上游管理后端连接/弹性/负载；同namespace的targetRefs/selectors，route/rule优先于parent，同级最早创建再名称；ListenerSet和Gateway listener是兄弟，mergeType仅子route可设且未设不合并，Strategic/JSON数组语义不同。项目未开放策略入口。",
+      "content_mapping": "technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -902,9 +902,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "66cfe8d7af956e3b03293a9d8d442d04b959ee082664d36c878cc087541c2ae4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "下游Listener的TLS/连接/可信代理/路径/协议策略，选择Gateway或ListenerSet及section；同namespace，section优先、ListenerSet高于Gateway-wide，同级最早创建再名称，可观察Overridden及ListenerSet祖先状态。项目未开放策略入口。",
+      "content_mapping": "technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -920,9 +920,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f6540be22e4df610436658600f267314b480906a232bd28efb79a7c40858ad9d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "认证/授权/CORS目标与优先级，L4目标仅IP授权；默认最具体替换，显式merge可组合但子字段优先，Secret/backend仍按原策略namespace解析；更具体策略可能替换平台默认保护。项目无GA策略操作面。",
+      "content_mapping": "technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -956,9 +956,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "0ba37b59a0157164521599679c20c4aef8fd7ef0beff59662df24b95bb7cd6af",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "默认Least Request，区别Service权重与端点算法；支持随机/轮询/hash/ORCA，ORCA可从header/trailer报负载并默认移除报告头。项目未开放算法与ORCA策略。",
+      "content_mapping": "technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -974,9 +974,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "1530d454350028c5f2e557590bf9af08b8bf8420546969dd478fc8f667b55117",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "控制面翻译Gateway API为xDS并管理代理基础设施，Envoy数据面转发请求；Envoy Proxy的CNCF成熟度不能自动赋予本项目组合PASS。",
+      "content_mapping": "technical-whitepaper.md#控制与请求路径",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -992,9 +992,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a038d0a9438c0091a7718f0f2293902a95384e9950417005678375796940d67e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "本地每实例桶与全局外部RLS/Redis共享额度不同；Policy即便目标Gateway仍按route，组合先local再global；项目未配置限速，测试客户端25RPS不是生产防护。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1010,10 +1010,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "4ddcdfa5c0678f8c77b2d7ad54cead3c409a9ab9a17146f768e44dde282b0f7b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -1028,10 +1028,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7a6172b2143ca3c98ee8017d67508b959550ef517c1d38179b9baf3f92c8f712",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读控制通道自定义证书步骤：cert-manager为固定Secret名签发，DNS需匹配namespace和cluster domain；certgen保留已有Secret且仍应启用。业务Listener证书不是控制通道证书；项目未接管该PKI。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
+      "project_scope": "上游生产维护/供应链能力；未新增cert-manager或cosignGA接口",
       "matrix": [
         "GW-15"
       ]
@@ -1100,10 +1100,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "43dda940e9d052edbf1ec18cbeb560f5508fbe7523f562fb4c8c3fb7348a72f2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "Argo CD替代部署，依赖其Application/GitOps控制面，本项目未采用；共有CRD归属/兼容与SSA/prune风险已转写维护边界。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1118,10 +1118,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "52c934e5efc2b868562f363729278972fa9844858cf4fe04c09a4a1c790151c1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "egctl可从官方固定发行二进制/源码等安装；滚动脚本与Homebrew不是本项目固定交付路径，不是恢复前提。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1136,10 +1136,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "116a735edb82b1c2c35723f62874d47692bdfac46d532af9d7fc97ece1ec2ae6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "Flux OCIRepository/HelmRelease替代部署，本项目未采用；共有CRD兼容/skip管理边界保留，不能将自动重试或自愈照搬产品入口。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1154,9 +1154,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "9808ff38006e2a3021b503f0e6ada3a5c40f6183dd15a072d280c2ddee82b879",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "默认Chart含standard/experimental来源及扩展CRD，使用单独CRD维护时必须关闭Chart CRD；Helm不自动更新crds目录。v1.6的TCP/UDP served/storage版本变化先于控制器升级，不能混合provider管理的定义。项目固定Standard、只建缺失API、拒绝不符schema，经kubecli安装，不执行官方quickstart或迁移。",
+      "content_mapping": "development-manual.md#协调与失败",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1172,10 +1172,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "fe77c94b337fba2cd5c7f5588d6ca8f733a453ed017895c00bd876031ceea618",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整YAML安装含共享CRD不适合已有provider管理API；v1.6 TCP/UDP served/storage演进需预先处理，示例force-conflicts不属于本项目契约。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1190,10 +1190,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a5ef37da37426c4cdd4e3f20cc4a94c916085184a5fabfacce7d417dc6a06d9d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "迁移已有Ingress为该页前提；用户明确本次不迁移。已读转换工具入口/注解专属Policy与校验边界；ingress2eg明确unofficial PoC，不引入本项目。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#标准与实现",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1208,10 +1208,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "78e5d3cedceb05b6599a91aceb4903a85e6d1c6fbe1ae262817db3b97a320882",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读：签名引入后的上游发行用cosign>=3 keyless，校验多架构索引与确切tag release workflow identity、GitHub OIDC issuer，Rekor保存透明记录。本项目重打包不能继承该上游索引签名结论。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#制品来源",
+      "project_scope": "上游生产维护/供应链能力；未新增cert-manager或cosignGA接口",
       "matrix": [
         "GW-15"
       ]
@@ -1226,10 +1226,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "38c19b1c83e5d00dfe5f945f4b67c0740fe518e827f4446be29474ce29e0f843",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -1244,10 +1244,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "1432b8081c2b35e02efc66b1c5b6c67a619547376d80131dfb3089e169f032f2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "扩展入口分别改xDS、加载WASM/Lua/C++模块、外部gRPC处理或委派基础设施；都有独立信任与依赖边界，未作为项目GA入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -1262,10 +1262,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "640ab6c98f7c326efb26de5cccc6ce333027a43fe47fdbeba8995fd659495d0e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Wasm Docker/OCI打包均scratch+单次COPY形成单层，分发模块不等于普通运行镜像；无本项目新增制品。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1280,10 +1280,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "1c48442e4ada80b553784b3f2e4d48b6a730e3057d2f1231880b2d2b84970b75",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "动态.so进程内加载，必须核对代理兼容与分发/权限；Coraza示例不是本项目WAF，开发镜像/特殊Go参数不作为默认。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "扩展维护与失败语义；当前未启用Extension Server/动态模块/callout/Remote，不新增组件运行依赖",
       "matrix": [
         "GW-15"
       ]
@@ -1298,10 +1298,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7cfd797e800d441619d59fa18fe77ab699f995e10312281750eb1bbebedfc46a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EPP默认关闭，当前页警示任意代码/SSRF/凭据风险；v1.10 XDSNameSchemeV2默认启用，旧例名不兼容，须检查当前状态/离线输出，未开启本项目接口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1334,10 +1334,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "70fb4e72226b52816cf3d3f91b85e0c4558699f77ae2018be7c88f73b742e362",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "默认关闭，别名到当前route metadata的cluster映射；每请求解析、借用字符串复制，父空继承/非空整体替换、invalid引用500不受Wasm failOpen豁免，BTP不作用此callout；Grant不防SSRF。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "扩展维护与失败语义；当前未启用Extension Server/动态模块/callout/Remote，不新增组件运行依赖",
       "matrix": [
         "GW-15"
       ]
@@ -1352,10 +1352,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "4d2369f78ffccbd17b7caee9d23f4f47d5b2fd17b5089a5e8afb8c8c2875776d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整读当前六类hook/策略作用域/跨namespace授权/状态/多server链与超时；default无deadline，failOpen不解决等待，Secret hook error仍失败保last-good；secret resolver自行授权，不能注册内建后端类型。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "扩展维护与失败语义；当前未启用Extension Server/动态模块/callout/Remote，不新增组件运行依赖",
       "matrix": [
         "GW-15"
       ]
@@ -1406,10 +1406,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "67df5a15a512943cb63734aebb6be0baaf69895577de6f23df3cc9f8bb4eb874",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "替代infra后端，向外部高权限服务发送IR、要求幂等/维护版本/状态；本项目内建Kubernetes provider，不采用Remote。公共生命周期与信任边界已消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "扩展维护与失败语义；当前未启用Extension Server/动态模块/callout/Remote，不新增组件运行依赖",
       "matrix": [
         "GW-15"
       ]
@@ -1424,10 +1424,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f011d70f7fa78404ffc9ac058989e8660e9dcef37174f94247b61166468070d4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Wasm三种来源HTTP/OCI/registered local，固定摘要和rootID/name；local须预制文件可避远端fail-closed加载窗但声明不分发，响应头示例非生产安全验收。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1442,10 +1442,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "eb01d78e9cd5050a83f08e43ac7e125946ec0899f7a547fd68d612087476e976",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -1460,10 +1460,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "0171cde211842aa767417df801c6c97ce2bcee3d4595f3b47563df8a74434d31",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "当前Gateway->VirtualHost、HTTP/GRPC->Route、路由/扩展->Cluster、Service等->LBEndpoints；包含来源名空间/注解/sectionName，保留未来扩展边界。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1478,10 +1478,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "36cb3d0d3a8a04cb8b7f018c8b73b6642d0d1a742219f09265002dc84fa85e9a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Gateway API状态指标须额外kube-state-metrics，告警应结合Accepted/Programmed和业务；演示latest、admin账号与监控安装不直接作为生产默认。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1496,10 +1496,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "c0c15e31d80ba6d5ac0e6cfb93a03e5f2856eafab422b831b98bd528064f3965",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整检查watchable/status updater/xDS/infra/Wasm/topology webhook指标目录；重点用于按runner/kind/nodeID分层定位，存在指标不代表本项目启用相应扩展。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1514,10 +1514,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "83f074dc78d68d80024f188a3ae645a60935377b04bda3f8fa07c737ad793dd0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "控制面Prometheus默认启用，ConfigMap启动配置可关闭或添加OTLP grpc/http sink，变更须rollout；本项目不接管外部采集系统。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1532,10 +1532,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "12aad440ebedb7c89a728ba5309ce46c2b833b3246fce5f4cea932dfa422313f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "全文及七张官方dashboard图片已查看：代理全局/Cluster、watch、状态更新、xDS、基础设施与资源分层；No data不等于零错误，协调成功率不等于业务成功率，不采纳演示凭据/数值。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -1550,10 +1550,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "afea52c44fea72c5c67b8ec483a322f22e22ecb84fbbcbf9c727cc725e878bb1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "默认JSON字段用于区分代理/上游故障；settings替换默认文件日志，ALS/CEL与类型过滤影响可见性；元数据帮助关联资源而非授权。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -1568,10 +1568,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "db0ab5bbd52addf9feeb6b8fe11c00655c55775d909c6e2f7a9a9b7c8f978f69",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "主动探测事件要求active HC，EnvoyProxy与技术后端作用范围不同；matches默认全量、选择性事件需成功及失败至少各一种；非本项目已开放操作面。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -1586,10 +1586,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7a3c98ac9395e338acd277df7adffa87c9cc27d3e73d56b2bd2979e5900c84a7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "代理/stats/prometheus与OTel sink；已有Prometheus可用PodMonitor但必须匹配label/namespace selectors，debug exporter仅演示不生产，禁用端点与删除监控是不同操作。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1604,10 +1604,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "8f5f03bb39a3e80186f8dac7f2e87ba8e1cd1fde411b21b47824a8ecb27bedea",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "默认无trace，当前支持三provider；采样百分数/分数和OTel sampler不能叠加理解，gRPC后端需协议提示；任务页Sampler附近格式残留，以固定API类型校正，不复制损坏示例。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
       ]
@@ -1622,10 +1622,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a5e50889e485ab93b332582ff4e9f0264d987b237a1ba631a1653852f72c4d95",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "RLS指标需真实流量，默认histogram family与自定义counter名字不同；domain/key标签有基数风险，trace启用后采样成本需评审，当前未部署RLS。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "Kubernetes部署与对应机制知识；未开启上游额外观测、非Kubernetes后端或扩展GA入口",
       "matrix": [
         "GW-15"
       ]
@@ -1640,10 +1640,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "aa49eed5602910b500e76eadb1b0fddecfdfa3e3301648ded2a42e17f7930e65",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -1694,9 +1694,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "894d91c4bbf2926780c0374cc074ba19b7c2e63caa2d1860e34cfb5fbe0bf30a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "单Class、多Class、独立控制器、合并Gateway、Gateway Namespace与watch范围不同；合并监听器元组须唯一，新委派优先ListenerSet。项目只用单Class/单Gateway，默认controller namespace数据面；不启用merge、多Class或委派。",
+      "content_mapping": "technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1730,9 +1730,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3af0918958ccd7504e2062a3dc8d1dfd22bbca8056013a6d709c2408925f444b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Gateway Namespace将数据面放到各Gateway namespace，增加跨namespace RBAC/TokenReview；认证从默认mTLS变成服务端TLS+投射JWT，watch仍包含controller namespace；不能与Merged同时用。此模式未作为项目配置面。",
+      "content_mapping": "technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1766,10 +1766,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2e58ed8356fd8ba6678250c66a01fa3b8ba77daafa7fd765b8320636040bb662",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "每proxy连接50000，memory limit时堆上限80%、95% shrink、98% shed新HTTP；Ready和metrics绕过，所以业务503可伴随Ready。项目512Mi据公式约401Mi非实测，HPA口径/平均/启动余量不得混淆。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "默认过载机制与生产诊断；专属配额/HPA调优不在已验收配置面，无新增压测或依赖",
       "matrix": [
         "GW-15"
       ]
@@ -1784,10 +1784,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "5a5b788f8b4f6f5ec21fbc63b6c53e1062394c57972fb3d36cb23f5f515d9436",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "Standalone明确experimental且禁止生产，File+Host部署宿主代理；本项目采用Kubernetes，不照搬chmod777/宿主进程测试示例。共享控制TLS知识另行消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "固定Kubernetes Helm部署；替代部署和用户明确排除的迁移不执行，扩展机制不冒充已验收操作",
       "matrix": [
         "GW-15"
       ]
@@ -1820,10 +1820,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "c72fc4897e7d6c0b63db7e7882af92e26c21d962b6339cabda73f664fa0e3909",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -2180,10 +2180,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "49b96c9ed999c060bce8a7da4c50b22f3f6f4aec046f86812a9a314c8d434265",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "已通读威胁模型各优先级发现，重复附录合并映射，并逐图查看AT0–AT6：RBAC/凭据/网络前置可组合到代理重配、私钥泄露、路由劫持、DoS、认证重放及容器逃逸。平台与业务权限分工、EnvoyProxy patch/Policy越权、Secret轮换、distroless/非root/seccomp和管理口隔离已转写。攻击树是时点风险分析，不是当前版本可利用漏洞证明；旧建议需由固定版本真实轮换/默认值校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界；docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "同租户/跨租户及供应链/运行时风险知识；未新增准入系统、认证服务或攻击矩阵",
       "matrix": [
         "GW-15"
       ]
@@ -2252,10 +2252,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6cb164adb8af7925d552312af873c2472f2d1069fa1a21a8714968a3e69c5a3c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -2288,10 +2288,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "d143f5f566978ddfe4ccdcda9d7a161b3c59a90539bed94af45e9c41e929a05f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "extension Backend默认禁用；IP/FQDN/KubernetesService可供HTTPRoute，UDS用途受限且需外部管理生命周期；DNS解析与EndpointSlice语义不同，DynamicResolver存在SSRF/授权风险。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "已消化上游能力与安全约束；本项目未启用插件、动态目的地或外部后端操作面",
       "matrix": [
         "GW-15"
       ]
@@ -2306,10 +2306,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "09124f49bfe260b1d1c9d611551467a05006a8222796aa6a5381473bcde33984",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "BTP请求/响应带宽按resource quantity和Second/Minute/Hour，至少一方向；暂停等待令牌通常变慢，按代理/路由独立，不是全局限速。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "默认过载机制与生产诊断；专属配额/HPA调优不在已验收配置面，无新增压测或依赖",
       "matrix": [
         "GW-15"
       ]
@@ -2324,10 +2324,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ced770941cfd92016ed76d464b1d6a5b370277a0ed257d3fb523124c7fa05c6b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "上游连接/并发/等待队列熔断，溢出503；counter不跨proxy同步，每BackendReference独立，Gateway策略不汇聚额度。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "默认过载机制与生产诊断；专属配额/HPA调优不在已验收配置面，无新增压测或依赖",
       "matrix": [
         "GW-15"
       ]
@@ -2360,10 +2360,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6af428d1fc3a7fbe2db6126a9d14a73a755ee4eac79b2d906459b62be79dc067",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "CTP并发TCP限制，达到立即关或延迟拒绝；counter每proxy独立、HTTP listener共享与HTTPS/TLS各自区别，不能按副本数不变推全局额度。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "默认过载机制与生产诊断；专属配额/HPA调优不在已验收配置面，无新增压测或依赖",
       "matrix": [
         "GW-15"
       ]
@@ -2486,10 +2486,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a2d228eb9858101a36d6d48535482a37befe2c7ff7e52a00a74a1a51a93db98f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "GRPCRoute基于HTTP2，服务/方法Exact与regex、gRPC-Web、15s默认超时/streaming界限；旧Ready术语由项目当前Programmed校正，不使用latest实例作固定入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2504,10 +2504,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "dbe2bf3ab70a3648abfdb2911abfef9046ce4ac2568ea3bc15ffcab75b318751",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "GRPCRoute未有HTTPRoute同等timeouts字段，BTP requestTimeout/maxStreamDuration/streamIdleTimeout作用不同；关闭总超时不表示无限资源，unary夹具不证明流超时。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2522,10 +2522,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ce581b3925895b1c2fcb5635b0dd6932cfbe7125f64d0160944737ecb304468c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Envoy默认不strip Host尾点；开关仅归一主机尾点不移除port，项目未开放该CTP。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2540,10 +2540,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f641528e417533d069503fa82726cac697becc2e71ce2b9398d0b827453f9b1f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "CONNECT通过BTP httpUpgrade启用、经过后端socat等代理，改变隧道边界；已读完整示意/命令/清理，不在本项目操作面。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2558,10 +2558,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7ceb6528c5edf64e1fac520c015854470f2458c2eae36f23ec07a910b371c0fc",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Redirect返回3xx并使客户端重发，HTTP->HTTPS还须独立TLS Listener/证书及parent section；强制跳转需控制Route绑定权限，不能仅凭一个catch-all保证。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2576,10 +2576,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "559d46d5d38f811ca815fc9c6e7a3d1b80e6782a0879d4933893785db5342fad",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "请求头add/set/remove及大小写无关，与响应方向不同；早期CTP在路由前执行，随后filter可再修改，不能只据一个中间头值认证。页首旧仅core支持表述由当前任务/schema校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2612,10 +2612,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "d58044d3f5ddf6f4ec1d86d8b618546e94060a078e7b8b0fe6f657d24fb9a02a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ResponseHeaderModifier对返回方向操作，CTP late修改可覆盖route结果；addIfAbsent允许后端原值所以非强制保护，演示输出方向笔误不照搬。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2684,10 +2684,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "c0a3db13d9c2af6ec8d9acea69ecb21e6f61712b9245172c2540758f6feaa652",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ReplacePrefixMatch保留后缀/ReplaceFullPath替换全路径，与Redirect互斥；HTTPRouteFilter另支持RE2/按Header或Backend主机与appendXForwardedHost选项，非标准可移植合同。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "机制已消化；标准路由与gRPC候选功能依GW06/GW09验证，专属策略和隧道不扩入本次GA范围",
       "matrix": [
         "GW-15"
       ]
@@ -2846,10 +2846,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "759e3a52adece4ebf577ae6f8bb605adfb0a46f0f62fabf2ac897dc428039245",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "外部后端可通过Service与FQDN EndpointSlice或Backend表达；TLSRoute示例不等同项目GA路径，DNS和出站安全需另行管理。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "已消化上游能力与安全约束；本项目未启用插件、动态目的地或外部后端操作面",
       "matrix": [
         "GW-15"
       ]
@@ -2936,10 +2936,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7d3c97ed9913d95846e668a8b0ec14730ec66db3a60a684dc0f17a76a50d4c1b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "本页为专题目录/元数据；无独立操作实现，实际专题子项保留逐项阅读状态。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#文档维护",
+      "project_scope": "官方机制已转化；具体现场结论仍归所属矩阵证据",
       "matrix": [
         "GW-15"
       ]
@@ -2954,10 +2954,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2751a7f059cc189721df4b7c70ba2bb6cc86042d63c46716ceb754341dd9ef15",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "已读完整正文：管理控制台提供资源/配置dump、指标、组件状态与可选pprof，默认localhost19000；pprof泄露敏感运行信息，只在受控诊断启用。不是业务或公共dashboard入口。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "管理知识/上游差异已转化；不新增公网管理或控制面代理入口",
       "matrix": [
         "GW-15"
       ]
@@ -2990,10 +2990,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "42ac2f4e497aae8a8d0cbeb415d3b6153554716134d9dcbc236bdd7311fade47",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "已读完整正文：数据面管理API按Gateway所有权selector找到Deployment，再局部port-forward查询config_dump。应用开发者应优先使用导出遥测，不能扩大管理口暴露。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "管理知识/上游差异已转化；不新增公网管理或控制面代理入口",
       "matrix": [
         "GW-15"
       ]
@@ -3008,10 +3008,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "b58c9ad94809e4ff3c3e0bf705db79442d206d79ee755eec0496672ab555ed85",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "已读完整FAQ：HTTP/1升级与上游HTTP/2不匹配会破坏exec/attach；logs-f可被request timeout截断；EG默认拒绝下划线头，与Envoy底层默认不同。API-server代理、无限超时及专属策略不作为本项目已交付操作。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
+      "project_scope": "管理知识/上游差异已转化；不新增公网管理或控制面代理入口",
       "matrix": [
         "GW-15"
       ]
@@ -3026,9 +3026,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "b6d183c0432a932feac68cfc5e028326e9bb0589071cf87a88573d3746750be0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "社区推广、活动与帮助入口；不属于部署、代理协议或本项目消费的维护接口。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3044,9 +3044,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "703eb4aab7a8b10da8c757143d5300040ab40712ea796178204305c3364b8dc1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "核对官方Go/Docker/make binary和unit/integration目标；本项目不编译或贡献Traefik二进制，仅消费固定官方镜像，排除贡献者本机工具链操作和Docker Desktop/Tailscale搭建。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3062,9 +3062,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "90e4d904490466fea52f99c0411f7719ad8c20d6a21128dc35dd886df5e6ab87",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "checkNewVersion默认开，周期查询分享版本和公网IP；匿名统计需主动开启，采集与动态路由不同。项目分别显式关闭两个开关，已核对gateway.py values。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3080,9 +3080,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5dca6b4370414ea231fd62257fb0a1820d2ce2165ec03bffcd9ab2880be6677a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "上游文档风格、MkDocs及生成配置参考维护规范；本项目不向上游提交文档，采用本仓唯一文档标准，不继承上游排版或发布流程。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3098,9 +3098,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "bbd9003a2b02b9366998d4c5c90b851a96b57ebcad7cc569d46f72c6a444e287",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "官方MkDocs/Docker/make文档站构建与校验；本项目不构建Traefik官方站点，不采用文中的旧Python示例或跳过验证开关。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3116,9 +3116,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "9f0ef1478678f2212773ff3166f643b77ad4634a5909ce6694017f24389506ff",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "上游维护者任命、职责和社区治理；不适用于本项目官方镜像消费和产品发布流程。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3134,9 +3134,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "e277432dc98cd24a7ac05b7828e1445a3f029a5638ae569f8f7d6f542310974e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "官方当前与历史维护者名单；证明来源存在，不把名单或人数当作未来维护保证。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3152,9 +3152,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "dbd43d6b674bb10a207bf7919298ac5e0740eb9c8f305e7f2541da3e0bc4ac4c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "分别界定路径、入口级可信头、别名、TLS主机选择、跨namespace/provider、内部键与连接池、鉴权、耗尽及依赖可达性。默认/配置选择与实际突破不同；命中依赖须判断运行可达性，保留拒绝和故障测试。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3170,9 +3170,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "b819f64f2665f00fb347d21f1afafc3311343992689a7279a7de6bb66ee72cc5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "上游issue/feature模板、环境日志和最小复现要求；本次不向上游提交issue，不扩为客户运行步骤。安全报告单独保留。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3188,9 +3188,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "29fde85eab5ca1c0936d9bf3b003fd8997087ea394b4810d802409169b595422",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "上游PR审查、conformance/generate/test与合并机器人流程；本项目不修改上游，不能当作本项目GA或追加全量构建前置。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3206,9 +3206,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "448b6c53c96f4353cd41df1dcf7ac8df4dd8bcbd8283e6c910804f022f05a4b1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "官方公告与修复版本同时发布；配置/provider/管理员被信任，未授权外部客户端突破才属边界漏洞；非GA修复不一定CVE。报告须实际验证，遵循协调披露；项目不自动上报。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3224,9 +3224,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "f4fcb144db8fc2573921e858d8f51eb7590bcee016b48a23a915e9c519f91e30",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "社区致谢及贡献入口导航，无独立产品机制、接口或客户操作。",
+      "content_mapping": "development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3278,10 +3278,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "d600f074072018ff8fcceac786195e51178fbbe93805ec84a6521aef98d58c52",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3296,10 +3296,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5faf67006cff7d900f964f9e06f380987b228d4d9a57ba9cdaad884ba6ed136b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3368,10 +3368,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "072923c6cf4dad440e37a881bf23854f4bed1ba10eacb57c9fecd687ce9925ef",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3386,10 +3386,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c5d6141821b61dfaeef88cb0fa7d958aa241de1b850dfe811f6ddadbc9c7e7e8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3404,10 +3404,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "dcb0cdf7b26f5babaac2189df5ca38856e8910af709f3dce5e339a8e8808310f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读扩展概览：Yaegi解释Go支持middleware/provider，WASM多语言编译目前限middleware；目录插件是外部代码信任依赖，标为实验性。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "上游同版本机制；本项目保持未启用，不新增实验特性验收",
       "matrix": [
         "GW-15"
       ]
@@ -3440,10 +3440,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "69ee30ba4892ac9aefbbf03d9c53891d777f505a869edd392f587baec372998a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "启动配置与动态路由配置分工，启动file/CLI/env互斥；Helm最终生成CLI，不将上游热更新能力冒称项目无中断实测。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3458,10 +3458,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5e781439b73be28a0a16caafc5584d28e085dbff8efd0200dbbe15647952aa92",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3530,10 +3530,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "2858b8f90f9553da6e9a8d775b06945b41303b51226f514aeaf439813d07d61f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -3620,10 +3620,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "33e2c9a3e4d37632686d680a1ccf29414b9e825994c1c5df45fdd86c294e55fb",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "正文完整核对：仅解释 label 后端在 router 未显式指定 service 时的自动赋值。本项目不采用 label 发现，Gateway API backendRefs 必须显式引用 Service；排除自动 label 赋值示例。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -3638,10 +3638,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "3ba8e6c4d627749ecc2287fc674a43a73b78172df4ff6a6d24102ea281d57bd9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -3782,10 +3782,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5eb1590bffcec069f28374f9349d3a8c20f49f13f0862573a92f014e6e3060fc",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "进程日志与访问日志分离；stdout/file及轮转职责不同，访问日志缓冲不保证持久，OTLP双输出语义不同。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3800,10 +3800,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "f31024fb57b072b6d09130be4443d90bf4a37331bfdcf44eb713b636b5597c96",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "entrypoint/router/service指标与计数、延迟、连接、证书分开理解；server_up依赖healthcheck，不把缺样本当零。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3818,10 +3818,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1510199e4436f953b3d131b8206051b3fc1b16120491280548b3f7e1d7df44ac",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "logs/metrics/traces信号互补，入口与路由级开关和内部资源限制仍需成立，不把监控可达当业务正常。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3836,10 +3836,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "012e70c6e2abd0e506f312fa2cdcd7b26b7f8240cd63ecd098ff4210bfcb7583",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ParentBased采样继承上游决定，根采样率不能限制所有入站已采样流量；捕获头/query和资源属性要审查敏感与发现边界。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3926,10 +3926,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7e416acdd15e5f71b28335597e70b95a4dad2ee271c1dfd7965ba9a3af15d835",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EntryPoint/provider/日志等启动配置改变需重启；文件查找与CLI/env方法不混用，本项目由固定Chart渲染CLI。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -3980,10 +3980,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "525206e176b3ca93151f99f19c66d42b0db1d3c6025fc644d04d2c458df9b3fd",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整阅读FastProxy：实验代理静态开启，debug默认false；HTTP2上游回退常规代理，tracing/OTel semconv metrics未支持，不将性能外推到本项目。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "上游同版本机制；本项目保持未启用，不新增实验特性验收",
       "matrix": [
         "GW-15"
       ]
@@ -3998,10 +3998,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "aa042eadb9c3ebd3840c8208788e69d1cc4f1b1e4bdd448d7d2af5766257e62c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "插件安装须静态声明moduleName/version，可hash校验；WASM envs/mounts/useUnsafe改变权限边界，挂载拒绝越界symlink不代表代码可信。本地插件不依赖catalog仍需供应链审查。与187/219合并转写。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "已消化上游能力与安全约束；本项目未启用插件、动态目的地或外部后端操作面",
       "matrix": [
         "GW-15"
       ]
@@ -4016,10 +4016,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "b122beb566b9340c01cb796ab3d926380947ef9d7ce9297af52e125490c07472",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ping仅进程liveness，默认终止503；改terminatingStatusCode影响入口设备摘流，不能替代真实业务探针。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4034,10 +4034,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "42d50f3bafc5d4f9f0a6e48454d4ef44ee46f576f893249c0ff12098b2480fa3",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Origin/Downstream状态方向不同；JSON时长纳秒与CLF毫秒不同；headers默认drop而query默认keep，query没有redact。access文件不自动轮转，USR1仅重开access，OTLP logs实验性。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4052,10 +4052,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "3a13dce3a27e08bad8baa57a6613f8efaf1909b9eb85f8e1a2a265707f0be592",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "entry/service标签默认true、router false；显式router开关不越过全局信号/内部资源限制；headerLabels错误格式可使指标不可服务，任意头高基数。OTLP HTTPS4318/gRPC4317。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4070,10 +4070,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "29942b40b4130a0d259dd252ca1c2f04b010c057596b3ebfd0e036c85972f537",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "默认sampleRate1，ParentBased继承，OTLP证书验证与资源属性发现条件，未启tracing没有trace_id/span_id；不部署Collector。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4088,10 +4088,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "013bebe53478a4f41aa6b932be5165c45b3b550784c8093caab4d5ddeda57559",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4106,10 +4106,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "6705534eb688ab47e02834ccc326e1422d026ce27b747d8fe3892b17c2644424",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4124,10 +4124,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "9b62e90202f36c5ded45074e107bb6d5e3bca05622b1035f0feb0b3514ea80a2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4142,10 +4142,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "fc653c8fc89ff7570f0bc42d6c44751aefa625ee9f39da32eb94029355d2f556",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4160,10 +4160,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "d4971a311336a8fbba40e8f71ed1297fa39e0f93dad75ca752751852d89146b9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方要求 Knative Serving CRD/控制面与 Knative Ingress；本项目采用标准 Gateway API，不使用 Knative 发现后端。仅排除 Knative 安装及资源示例。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4214,10 +4214,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "6622a48965b4add87df6156cbedc424457efde3fc695bd4a84d0a1e858794afb",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方以 networking.k8s.io Ingress 事件及 annotations 生成配置；这是未采用的发现后端，且 NGINX 兼容入口服务于迁移。用户本次明确不迁移旧现场，本项目关闭这些 provider；Class/namespace/权限的公共隔离知识仍由 Gateway 和安全专题保留。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4232,10 +4232,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "ae03f274710124d240c7024c55a36652ad688f41394a4692a91c151273202407",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方以 networking.k8s.io Ingress 事件及 annotations 生成配置；这是未采用的发现后端，且 NGINX 兼容入口服务于迁移。用户本次明确不迁移旧现场，本项目关闭这些 provider；Class/namespace/权限的公共隔离知识仍由 Gateway 和安全专题保留。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4250,10 +4250,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7e2d3bc53d71bf811d28d6f81a9e89d423b3bbb2caa72b14a27d92d817ef3251",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4268,10 +4268,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "dd016135c011c8b95b5be41117c6448347d2ecc16f1402d09ba79875232cae30",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4286,10 +4286,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "42930729e69510996e0ef9137ea73fea2d719630265b50b241103a136a3ab9c9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4304,10 +4304,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "dcb3bd2921e969fda1bedaaf663dd36fdf2572345496a0196f123700f6dbd46e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4322,10 +4322,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7ae42177b3f96f7aa5a1f73dcfc927854a4b7b0a053ce403a009f27666a42530",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4340,10 +4340,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c95ea5c28e96787f8221c2b2a5f37776ddeedf78b3bb4b06c9b8755f8a315c3c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 file/HTTP provider 从磁盘 YAML/TOML 或 HTTP endpoint 加载配置，属于未采用的配置后端。本项目以 Kubernetes Gateway API 为声明源；公共静态/动态配置、路由与TLS语义单独阅读，不随替代后端排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4358,10 +4358,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7e3f753c94c07ba88d2b7e8234327bb184273edea47c816ce702b2d36681d9be",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 file/HTTP provider 从磁盘 YAML/TOML 或 HTTP endpoint 加载配置，属于未采用的配置后端。本项目以 Kubernetes Gateway API 为声明源；公共静态/动态配置、路由与TLS语义单独阅读，不随替代后端排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4376,10 +4376,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "768506e639c41ff129a8b3c0fece1284f4a700841e64cae75138dc6ad804eb62",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "provider namespace不同于Kubernetes namespace，name@provider不授跨namespace权限；precedence只解决同numeric priority冲突。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4394,10 +4394,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "bf1070ab0e82b7212ef234901cc101d636e6c3e1203d9ed79a89d870b34d0807",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -4502,10 +4502,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "8e0ceee6d0d8a24106533fe7e7084c4c24e8197685883f78afc2bd8922e718b4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "动态配置由provider发现更新，跨provider引用须显式来源名；本项目只用Gateway，不引入文件等第二路动态配置。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -4574,10 +4574,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "f026f44c6addf4d179ba13b3a460378fe33d2ba00619bd1c2593b3214b7a9a3b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4718,10 +4718,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "4b9e5150360d0cb50ac20362b9ce427005277ed3f7b864af14377198cba2c087",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4826,10 +4826,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "973051a705bbd7051767cbf8d8b303fd24e39f158bae2a6d86b44d428b58702b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4880,10 +4880,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "a5dcacd82073962bb1907f0f0c4e6179ad2a21e896287e4d21fe94673ad26b6d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4898,10 +4898,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "9f913a497477dcba42d604a32d733aa93a705617947dc4b72a164829fee8081d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4916,10 +4916,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c93dd8abfb538213333d9a953568d1612ab992dfe9bca7a875907def3c6c07f6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4934,10 +4934,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "8d25f7dd782d5a692e4cf388a16efe8e2f2fb4101010843303fbe823cffa778d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4952,10 +4952,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "d0570879c729f5b25de74af067948ff13a9fc22bff78119275c0d7056040dc47",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -4970,10 +4970,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "db82ab2ea3c7c31ec4ea5f8297be64b585669b5bc925448d984a8aee989005e3",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -5168,10 +5168,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1e551f326dbe8c86898041329a2a71d0a2ebffb1df2efd6c6b9f4b3b8e9eeea8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -5204,10 +5204,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "19cf416e30849bf1a2939ea7d219d5d7dba9c75348c6eb9de22405edf07e0874",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "路由observability继承全局信号与层级开关，minimal为请求server/client span，detailed增加middleware span与成本。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+      "project_scope": "官方机制转写；项目只启现有指标/日志，不新增观测后端或高级配置验收面",
       "matrix": [
         "GW-15"
       ]
@@ -5528,10 +5528,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "29b6f443c03f685a141c1d92b4e4992d25915b8c2e8367b94ce12209148e7115",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方以 networking.k8s.io Ingress 事件及 annotations 生成配置；这是未采用的发现后端，且 NGINX 兼容入口服务于迁移。用户本次明确不迁移旧现场，本项目关闭这些 provider；Class/namespace/权限的公共隔离知识仍由 Gateway 和安全专题保留。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5546,10 +5546,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "52994bc27337cac238a2971b61ce30b7bc003d34c84e0d5cbc82fd7d14fe6fc9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方以 networking.k8s.io Ingress 事件及 annotations 生成配置；这是未采用的发现后端，且 NGINX 兼容入口服务于迁移。用户本次明确不迁移旧现场，本项目关闭这些 provider；Class/namespace/权限的公共隔离知识仍由 Gateway 和安全专题保留。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5564,10 +5564,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "4d6841f09a61847a8fb9a55d26e953039a987af270cae4b62c24e77161d7eeb4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对官方要求 Knative Serving CRD/控制面与 Knative Ingress；本项目采用标准 Gateway API，不使用 Knative 发现后端。仅排除 Knative 安装及资源示例。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5582,10 +5582,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "686fe74a4cc649931f0223694b9edb812cb3c072101d369ddac653faaa91dcf2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5600,10 +5600,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "91951ddd54de13afcbfd52b72b492ed938819731cfe5276dd1efdaa122af53b9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5618,10 +5618,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "726e63dbfd4864adb8ea4e1eed7d8f2c2c7bd201bd25636c77ca8fed423939f7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5636,10 +5636,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "ad76740d12cac95a1144ad5bb961d75e6f847277459b1a3f43e5a12b7626a5fa",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 file/HTTP provider 从磁盘 YAML/TOML 或 HTTP endpoint 加载配置，属于未采用的配置后端。本项目以 Kubernetes Gateway API 为声明源；公共静态/动态配置、路由与TLS语义单独阅读，不随替代后端排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5654,10 +5654,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "0c0193816c01c40cb728cea617258f8145b5e5db46695ca106f238ecaa332c3c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5672,10 +5672,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "51edb152ab35ac3b24856704852b4ad31474fe519c775c9e61414e1bbf2bb930",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对 provider 声明和前置：本项从 Consul/Nomad/KV/ECS 服务发现或键值存储生成动态配置，属于未采用的发现后端；本项目仅 Gateway provider。标签不得保存秘密、配置收敛和 provider 命名空间的公共条件另归公共专题，不随本项排除。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5690,10 +5690,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "0c55fbb2a0c463eb899ddd89adf45d02ec8c579ff3bf1da6dabd78fc47aacff5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -5942,10 +5942,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "e0d3f42535ba076374dbb5685cbec8d60b85b29cbca9b0efb6f0c4b66bc0ebd9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -5960,10 +5960,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c683467bcb1141e7288a6f0cc9019cc77a76c7eb72f608316f09e8d71943b8da",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -5978,10 +5978,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "d4318624dadc2bd7aa5215fbb8a32b83e2c5aad6b25e4b5ca9b0f59c122e4dd7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文明确的 Traefik Hub 专属产品/商业能力适用声明（或商业支持推广），本项目固定开源 Traefik Proxy，未采用 Hub 发行版。仅排除该发行版的安装/插件配置；TLS/凭据/授权/限速与攻击面的公共机制仍由开源安全专题和 Envoy 相应资料独立消化。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
+      "project_scope": "其它发行版/商业服务；不得声称Proxy自带Hub内建认证/WAF或性能保证",
       "matrix": [
         "GW-15"
       ]
@@ -5996,9 +5996,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "fa7c35ba25687ffda98aa2d5d95351265aafe9217e2387e4be92e1771fad85c0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "流式代理逐块检查长度；buffering 才在转发前读完整正文并检查，内存与延迟增加。项目未封装 buffering，不将流式检查写成完整消息预验证。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6014,9 +6014,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "02944187e802e0aa94a4de2f35820889d1b2c30506802a24b3d89713abdfa531",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "代理区分标点头名而 CGI/WSGI/PHP 后端可能归一，身份头可被别名绕过；aliasHeadersStrategy 默认 keep，delete/reject 也影响合法头。旧 underscore 选项已弃用。项目不交付头部身份认证或该调优入口。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6032,9 +6032,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "f98e8ff67f02bca2841ab8b6b8dae3a4a8005d5bc972fc03718204bf8da3a41c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTP/2 的 HPACK 与停滞并发流可放大内存；官方默认 maxHeaderBytes=1048576、maxConcurrentStreams=250。建议配合连接和速率限制，降低阈值须评估合法流量；项目未封装这两个调优入口。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6068,9 +6068,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "bb01717acd55c702e33e64ed699eda324fc230173324e25df8088eea969681aa",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "按编码字符过滤、规范化、点段清理顺序处理；sanitizePath 默认 true，编码保留字符默认允许，后端再次解码可能产生 split view。未封装编码字符调优，业务授权需使用最终一致的规范路径。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6086,9 +6086,9 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1c373cc9fb6142fe300a5903211171b843b347fc7807aaf42774c6c708f0aa9d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "官方最低 TLS1.2；Go 默认及显式覆盖影响套件和曲线，TLS1.3混合后量子需客户端和运行库支持。项目不开放 TLSOption provider，不签署后量子协商能力；真实TLS拒绝与轮换归GW07。",
+      "content_mapping": "technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6104,10 +6104,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1e6689b6337f7b044b6ed8bec73a9ca41ef4e4bb0d45be7b412f1657139b160e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
@@ -6140,10 +6140,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "a9744a831bca6090af2995d9a8dbdd3ef9adc7a7a1fe0795db1e7efdcb9dd602",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "已核对正文的部署前置与配置入口：依赖 Docker/Compose 或 Swarm 服务及 labels/socket 发现，属于未采用的部署后端。仅排除该后端操作；TLS、路由、middleware、凭据与健康机制仍由对应公共专题独立消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#接口与依赖",
+      "project_scope": "仅排除替代发现后端操作；公共机制、安全、恢复知识保留独立研究",
       "matrix": [
         "GW-15"
       ]
