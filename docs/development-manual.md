@@ -281,6 +281,138 @@ flowchart TD
 
 ---
 
+## 六仓发布与 runner 切换
+
+本节面向六仓维护者：先理解一次发布如何固定输入，再按各仓 README 发起请求。
+默认使用 GitHub 官方 runner；自建 runner 是官方计算配额不足时的备用执行环境。
+两条入口共用本仓发布脚本和版本清单，每条均可独立完成全部 job，不调用另一条 workflow。
+切换 runner 不改变产品版本、镜像范围或验收要求。
+
+### 先认清源码、请求和制品
+
+Git 分支承载某个 Kubernetes 基线的维护源码；产品 release tag 标识已冻结的产品修订，
+例如 `v0.1.12`，与 Kubernetes 分支 `v1.36.6` 含义不同。
+发布请求 tag 标识一次操作，固定执行脚本的提交与明确名单；镜像 tag 则标识实际交付物。
+请求 tag 可以增加，已有产品和镜像 tag 不覆盖、不移动。
+
+| 仓库 | 请求入口与产物 | 发布器和本仓操作说明 |
+| --- | --- | --- |
+| kubeauto | `vX.Y.Z`；编排修订 `vX.Y.Z+build.N` 仍绑定原产品 tag 的精确源码；交付双架构 kubecli 的八项资产 | `.github/scripts/release_assets.py`；下文的产品二进制说明 |
+| kubeauto-dockerfile | `artifacts-*` / `verify-artifacts-*`；产品镜像 tag 与清单中产品 tag、源码 SHA 对应，三端交付 | [README](../../kubeauto-dockerfile/README.md#通用按需发布) |
+| kubeauto-k8s-bin-dockerfile | 同上；同版本六项 Kubernetes 二进制，双端交付 | [README](../../kubeauto-k8s-bin-dockerfile/README.md#通用按需发布) |
+| kubeauto-ext-bin-dockerfile | 同上；`/extra` 扩展二进制，消费清单固定的 sp1，双端交付 | [README](../../kubeauto-ext-bin-dockerfile/README.md#通用按需发布) |
+| kubeauto-ext-bin-sp1-dockerfile | 同上；nginx、chrony、keepalived 的 `/ext-bin`，双端交付 | [README](../../kubeauto-ext-bin-sp1-dockerfile/README.md#通用按需发布) |
+| kubeauto-ext-images-dockerfile | `images-*`；catalog 中明确的外部镜像，双端交付 | [README](../../kubeauto-ext-images-dockerfile/README.md#2-a-方案github-actions) |
+
+五个镜像仓的 `selected/changed/full` 都先选择候选，再按当前 manifest 决定复用、补推或构建。
+`full` 不等于强制重编，但整仓范围仍需明确授权；`verify/readback` 只读，失败也不会转成发布。
+主仓发布的是二进制 Release，不套用镜像仓的五种模式；其只读核验使用
+`verify-product-vX.Y.Z-操作编号`，不会进入 Release 写入路径。
+四个制品镜像仓的请求 `selected` 为 JSON 字符串数组；ext-images 为逗号分隔字符串，
+应直接采用所属 README 的完整实例，不能在仓库之间照抄请求格式。
+
+一次镜像请求经过“合同检查 → 登录前准入并列名单 → 读取各端身份并冻结计划 → 执行 → 回读”。
+多个 job 之间使用输出或 Registry 暂存制品交接，正式二进制使用 Release 草稿交接。
+Actions Artifact 仅保存短期诊断副本；自建 runner 也共享账号的 Artifact 存储额度，
+所以换 runner 只解决计算资源问题，不会清空存储或使 Artifact 免费。
+
+### 默认布局与执行环境
+
+| 状态 | 官方文件 | 自建文件 | 会执行的路径 |
+| --- | --- | --- | --- |
+| 默认 | `.github/workflows/official-build.yml` | `.github/workflows/build.yml.self` | 官方 |
+| 官方配额不足 | `.github/workflows/build.yml.official` | `.github/workflows/self-build.yml` | 自建 |
+
+GitHub 只执行 `.github/workflows/` 下的 `.yml` 或 `.yaml` 文件，因此停用文件不触发。
+生效配置和备用模板使用相同 tag 过滤及互斥组，仍必须只启用一条，避免同一请求重复执行。
+普通分支 push 和合并不触发，没有定时或手动 dispatch 旁路；删除 tag 不发布。
+正在运行的任务使用其原 tag 冻结的 workflow，后续改名不会把任务转移到另一台机器。
+
+主仓官方构建使用 `ubuntu-24.04` 与 `ubuntu-24.04-arm` 原生 CPU，
+编译置于固定摘要的 Rocky Linux 8.10 容器内，保持 glibc 2.28 构建边界。
+自建路径使用本仓 `self-hosted / Linux / X64` 与 `ARM64` runner，
+需要 Python 3.12 及不高于 glibc 2.28 的构建环境；prepare 和最终发布也在自建机器运行。
+PyInstaller 不打包 glibc，因此不能直接用新版 Ubuntu 的系统 glibc 编译后声称兼容 Rocky 8。
+
+四个制品镜像仓自建需要本仓可调度的 `self-hosted / Linux / X64 / kubeauto-pack` runner，
+Python 3.12、Git、Docker 和可运行特权 binfmt/QEMU 的权限。官方与自建均用 QEMU 打包双架构。
+runner 是仓库级注册；仅在 ext-images 中 online，不能证明其它四仓也可用。
+ext-images 的固定 Python、QEMU、源码准备和 `ext-images` 标签前提以其
+[Runner 说明](../../kubeauto-ext-images-dockerfile/README.md#6-runner)为准。
+
+镜像仓登录凭据都配置在本仓 **Settings → Secrets and variables → Actions**，
+沿用本仓 README 的 Secret 名称；不用另一仓的登录态，也不把密码写入 workflow。
+产品镜像仓额外保留 GHCR，使用该仓 `GITHUB_TOKEN` 的 packages 写权限。
+主仓 Release 使用 contents 写权限；产品源码身份和 tag 必须在首次写入前核实。
+
+### 配额不足时切换，恢复后切回
+
+操作位置为需要切换的仓库根目录，权限为该分支维护和显式 tag 发布权限。
+先等待该仓所有发布请求结束，在 GitHub **Settings → Actions → Runners** 确认备用
+runner online 且标签与本仓配置匹配，并核对磁盘、网络和 registry Secrets。
+不在一条请求运行中再提交相同镜像的另一条请求。
+
+确认工作树干净并位于已授权的目标分支后，整体提交以下两个改名：
+
+```bash
+git status --short
+git branch --show-current
+git mv .github/workflows/official-build.yml .github/workflows/build.yml.official
+git mv .github/workflows/build.yml.self .github/workflows/self-build.yml
+git diff --cached --stat
+```
+
+此时应只存在 `self-build.yml` 一份生效文件。检查差异和本仓合同，通过后提交并以明确
+分支 refspec 推送；分支推送本身不会执行。先按该仓 README 用**已有制品的限定名单**
+创建新的只读核验请求，确认其 job 实际落在自建 runner，且双端或三端双架构回读成功，
+再提交已经审查的增量发布请求。核验失败时停在当前阶段，不回落为全量发布。
+
+官方配额恢复后，在同一目标分支执行相反改名：
+
+```bash
+git mv .github/workflows/self-build.yml .github/workflows/build.yml.self
+git mv .github/workflows/build.yml.official .github/workflows/official-build.yml
+git diff --cached --stat
+```
+
+再次确认只有 `official-build.yml` 生效，执行合同后提交推送并做限定只读核验。
+主仓使用独立前缀 `verify-product-vX.Y.Z-操作编号` 做二进制核验：绑定已有产品
+tag，在两架构重新构建并验证 CLI，再回读已公开的八项资产，全程不创建、上传或公开
+Release。示例 `verify-product-v0.1.12-runner-check-20261209` 必须绑定已审查的编排提交，
+只核验 `v0.1.12` 的原源码；它不发布镜像，也不覆盖旧二进制。
+切换失败可按相反改名恢复入口；不删除已经发布的制品，也不移动已有请求 tag。
+
+### 判断结果和处理失败
+
+主仓先固定产品 tag 对应的源码 SHA，再创建或复用未公开草稿。
+两架构分别执行 `build.py --kubecli-only`，验证 `version --short`、`version`、
+`setup --help`、`upgrade --help`，生成独立二进制、tar.gz 和各自 SHA256，共八项资产。
+上传前与最终公开前都校验摘要、ELF 架构和压缩包内唯一文件；既有资产内容不符则拒绝覆盖。
+只有两架构全部通过、八项资产回读完整，才将草稿公开。独立 tools 不随此入口构建。
+
+镜像仓以发布器退出码、冻结计划的每项结果和所有目标端的双架构 manifest 为准。
+产品镜像还校验归档源码摘要与清单绑定的精确 SHA；`build success` 单独不能证明六仓匹配。
+出现认证或网络错误时停止对应动作，保留请求 tag、run URL、源码 SHA、计划、
+已完成制品与真实退出状态，按本仓 README 恢复；不能把读取失败认作镜像缺失而重建。
+
+四个制品镜像仓原始 Actions 日志保留 `PUBLICATION_EVIDENCE_BEGIN/END` 包围的计划、
+退出状态与源码记录；ext-images 保留自身流式日志和 Registry 暂存身份。
+诊断上传提示额度不足时先查看真正发布步骤：若发布器失败，按其首个错误处置；
+若只有可选诊断上传失败，不能把它解释为制品发布失败并重复构建。
+自建主机断电时恢复该 runner 后判断旧任务终态，成功制品继续复用；不重建 Kubernetes。
+
+发布编排修改只回归受影响的请求、拒绝、交接、执行环境和回读功能；
+镜像与产品输入未变的现场 GA 按原证据复用。接收其它分支前仍核对增量适用性，
+不把 dev 的新版组件 pin 合入稳定基线。
+
+依据：[GitHub workflow 语法](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)、
+[自建 runner 注册](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)、
+[QEMU action](https://github.com/docker/setup-qemu-action/tree/v3)、
+[Buildx action](https://github.com/docker/setup-buildx-action/tree/v3)、
+[PyInstaller 6.16.0 的 GNU/Linux 兼容边界](https://pyinstaller.org/en/v6.16.0/usage.html#making-gnu-linux-apps-forward-compatible)。
+
+---
+
 ## 3.9、测试指南
 
 ### 3.9.1、单元测试

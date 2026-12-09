@@ -57,16 +57,16 @@ class ReleaseAssetsContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'archive'):module.verify(arch,bad)
 
     def test_source_and_published_release_refuse_before_writes(self):
-        for change in ({'draft':False},{'target_commitish':'b'*40},{'tag_name':'other'}):
+        for change in ({'draft':False},{'tag_name':'other'}):
             with patch.object(self.publisher,'request',return_value={**self.release,**change}) as api:
                 with self.assertRaisesRegex(ValueError,'another source'):self.publisher.finalize(1)
                 self.assertEqual(api.call_count,1)
 
     def test_prepare_only_creates_when_listing_proves_absence_and_emits_source_bound_id(self):
-        with patch.object(self.publisher,'request',side_effect=[[],self.release,self.release]) as api:
+        with patch.object(self.publisher,'request',side_effect=[[],{'sha':'a'*40},self.release,self.release,{'sha':'a'*40}]) as api:
             self.publisher.prepare()
-            self.assertEqual(api.call_args_list[1].args[0],'POST')
-            self.assertEqual(api.call_args_list[1].args[2]['target_commitish'],'a'*40)
+            self.assertEqual(api.call_args_list[2].args[0],'POST')
+            self.assertNotIn('target_commitish',api.call_args_list[2].args[2])
         self.assertEqual(Path(os.environ['GITHUB_OUTPUT']).read_text(),'release_id=1\nproduct_tag=v0.1.12\nsource_sha='+'a'*40+'\n')
         denied=urllib.error.HTTPError('https://api.github.com/fixture',403,'denied',{},None)
         with patch.object(self.publisher,'request',side_effect=denied) as api:
@@ -74,18 +74,17 @@ class ReleaseAssetsContracts(unittest.TestCase):
             self.assertEqual(api.call_count,1)
 
     def test_prepare_reuses_existing_draft_without_by_tag_lookup_or_creation(self):
-        with patch.object(self.publisher,'request',side_effect=[[self.release],self.release]) as api:
+        with patch.object(self.publisher,'request',side_effect=[[self.release],self.release,{'sha':'a'*40}]) as api:
             self.publisher.prepare()
             self.assertTrue(all(call.args[0]=='GET' for call in api.call_args_list))
             self.assertIn('/releases?per_page=100&page=1',api.call_args_list[0].args[1])
 
     def test_prepare_paginates_and_refuses_duplicate_or_incompatible_releases(self):
         unrelated=[{**self.release,'id':n+2,'tag_name':'other-'+str(n)} for n in range(100)]
-        with patch.object(self.publisher,'request',side_effect=[unrelated,[self.release],self.release]) as api:
+        with patch.object(self.publisher,'request',side_effect=[unrelated,[self.release],self.release,{'sha':'a'*40}]) as api:
             self.publisher.prepare()
             self.assertIn('page=2',api.call_args_list[1].args[1])
-        for values in ([self.release,self.release], [{**self.release,'draft':False}],
-                       [{**self.release,'target_commitish':'b'*40}]):
+        for values in ([self.release,self.release], [{**self.release,'draft':False}]):
             with patch.object(self.publisher,'request',side_effect=[values,values[0]]) as api:
                 with self.assertRaises(ValueError):self.publisher.prepare()
                 self.assertTrue(all(call.args[0]=='GET' for call in api.call_args_list))
@@ -133,6 +132,40 @@ class ReleaseAssetsContracts(unittest.TestCase):
 
     def test_untrusted_api_endpoint_refuses_without_network(self):
         with self.assertRaisesRegex(ValueError,'unexpected'):self.publisher.request('GET','https://example.org/file')
+
+    def test_actual_tag_identity_is_required_even_when_release_metadata_matches(self):
+        with patch.object(self.publisher,'request',side_effect=[self.release,{'sha':'b'*40}]) as api:
+            with self.assertRaisesRegex(ValueError,'another source'):self.publisher.upload(1,'amd64')
+            self.assertTrue(all(c.args[0]=='GET' for c in api.call_args_list))
+        # Existing-tag Release metadata may name the default branch. The tag
+        # itself, rather than that ignored creation parameter, proves identity.
+        with patch.object(self.publisher,'request',side_effect=[{**self.release,'target_commitish':'master'},{'sha':'a'*40}]):
+            self.publisher.release(1)
+
+    def test_readback_builds_and_verifies_both_architectures_without_any_api_write(self):
+        with patch.dict(os.environ,{'GITHUB_REF_NAME':'verify-product-v0.1.12-contract'}), \
+                patch.object(module.subprocess,'check_output',return_value='a'*40):
+            publisher=module.ReleaseAssets()
+        data={**fixture('amd64'),**fixture('arm64')}
+        published={**self.release,'draft':False,'target_commitish':'master'}
+        assets=[{'name':n,'url':'https://api.github.com/fixture/'+n} for n in data]
+        def api(method,url,*args,**kwargs):
+            self.assertEqual(method,'GET','readback must never create/upload/publish')
+            if '/releases?' in url:return [published]
+            if '/commits/' in url:return {'sha':'a'*40}
+            if '/assets?' in url:return assets
+            if '/fixture/' in url and url.rsplit('/',1)[1] in data:return data[url.rsplit('/',1)[1]]
+            return published
+        root=Path(self.temp.name);(root/'dist').mkdir()
+        for name,value in data.items():(root/'dist'/name).write_bytes(value)
+        original=Path.cwd();os.chdir(root);self.addCleanup(os.chdir,original)
+        with patch.object(publisher,'request',side_effect=api):
+            publisher.prepare()
+            for arch in ('amd64','arm64'):publisher.upload(1,arch)
+            publisher.finalize(1)
+        with patch.object(publisher,'request',return_value=[]) as call:
+            with self.assertRaisesRegex(ValueError,'existing published'):publisher.prepare()
+            self.assertEqual(call.call_count,1)
 
 
 class GatewayReleaseApplicabilityContracts(unittest.TestCase):

@@ -232,7 +232,7 @@ class TestSixRepoVersionSync(unittest.TestCase):
         k8s_bin = ROOT / "kubeauto-k8s-bin-dockerfile"
         df = (k8s_bin / "Dockerfile").read_text()
         self.assertIn("ARG K8S_VER", df)
-        ci = (k8s_bin / ".github/workflows/build.yml").read_text()
+        ci = next((k8s_bin/'.github/workflows').glob('*.yml')).read_text()
         import yaml
         workflow = yaml.safe_load(ci)
         events = workflow.get('on', workflow.get(True, {}))

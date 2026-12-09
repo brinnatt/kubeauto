@@ -18,7 +18,7 @@ SIBLING = ROOT.parent/'kubeauto-k8s-bin-dockerfile'
 
 class RegistryProbeContracts(unittest.TestCase):
     def test_probe_scope_and_real_failure_classification(self):
-        workflow = yaml.load((SIBLING/'.github/workflows/build.yml').read_text(), Loader=yaml.BaseLoader)
+        workflow = yaml.load(next((SIBLING/'.github/workflows').glob('*.yml')).read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(workflow['on'], {'push': {'tags': ['artifacts-*', 'verify-artifacts-*']}})
         child = b'{"schemaVersion":2,"layers":[]}'
         digest = 'sha256:'+hashlib.sha256(child).hexdigest()

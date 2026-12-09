@@ -29,6 +29,42 @@ class TagOnlyDeliveryContracts(unittest.TestCase):
                                     capture_output=True, text=True)
                                 self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_supported_layouts_and_complete_independent_self_hosted_templates(self):
+        for repository in REPOSITORIES:
+            root = PROJECTS/repository/'.github/workflows'
+            with self.subTest(repository=repository):
+                active = sorted(p.name for p in root.glob('*.yml'))
+                self.assertIn(active, (['official-build.yml'], ['self-build.yml']))
+                official_path = root/('official-build.yml' if active == ['official-build.yml'] else 'build.yml.official')
+                backup_path = root/('build.yml.self' if active == ['official-build.yml'] else 'self-build.yml')
+                official = yaml.load(official_path.read_text(), Loader=yaml.BaseLoader)
+                backup = yaml.load(backup_path.read_text(), Loader=yaml.BaseLoader)
+                self.assertEqual(official['name'], 'official-build')
+                self.assertEqual(backup['name'], 'self-build')
+                for field in ('on', 'permissions', 'concurrency'):
+                    self.assertEqual(official[field], backup[field])
+                self.assertEqual(set(official['jobs']), set(backup['jobs']))
+                for name, job in backup['jobs'].items():
+                    self.assertIn('self-hosted', job['runs-on'])
+                    self.assertNotIn('uses', job, 'backup must not call another workflow')
+                for config in (official, backup):
+                    for job in config['jobs'].values():
+                        for step in job.get('steps', []):
+                            self.assertNotIn('download-artifact', step.get('uses', ''))
+                            if 'upload-artifact' in step.get('uses', ''):
+                                self.assertEqual(step['continue-on-error'], 'true')
+                            if 'run' in step:
+                                result = subprocess.run(['bash', '-n'], input=step['run'],
+                                    capture_output=True, text=True)
+                                self.assertEqual(result.returncode, 0, result.stderr)
+                if repository in REPOSITORIES[1:5]:
+                    self.assertEqual(official['jobs']['release']['steps'], backup['jobs']['release']['steps'])
+                for path in (official_path, backup_path):
+                    lines = path.read_text().splitlines()
+                    for n, line in enumerate(lines):
+                        if line.startswith(('      - name:', '      - uses:')):
+                            self.assertTrue(lines[n-1].lstrip().startswith('#'), f'{path}:{n+1}')
+
     def test_packaging_source_and_published_version_are_catalog_bound(self):
         import json
         repo = PROJECTS/'kubeauto-dockerfile'
@@ -44,7 +80,9 @@ class TagOnlyDeliveryContracts(unittest.TestCase):
         sources=[]
         for repository in REPOSITORIES[1:5]:
             root=PROJECTS/repository
-            data=yaml.load((root/'.github/workflows/build.yml').read_text(),Loader=yaml.BaseLoader)
+            active = sorted((root/'.github/workflows').glob('*.yml'))
+            self.assertEqual(len(active), 1)
+            data=yaml.load(active[0].read_text(),Loader=yaml.BaseLoader)
             self.assertEqual(data['on'], {'push': {'tags': ['artifacts-*','verify-artifacts-*']}})
             self.assertEqual(data['concurrency']['group'],'artifact-publication')
             steps=data['jobs']['release']['steps']
@@ -55,7 +93,7 @@ class TagOnlyDeliveryContracts(unittest.TestCase):
             self.assertLess(steps.index(admit),steps.index(login))
             self.assertTrue(any('release.py plan' in s.get('run','') for s in steps))
             self.assertTrue(any('release.py run' in s.get('run','') for s in steps))
-            self.assertEqual([p.name for p in (root/'.github/workflows').glob('*.yml')],['build.yml'])
+            self.assertIn(active[0].name, ('official-build.yml','self-build.yml'))
             sources.append((root/'upgrade/release.py').read_bytes())
         self.assertTrue(all(s==sources[0] for s in sources))
         self.assertEqual((PROJECTS/'kubeauto-ext-bin-dockerfile/upgrade/pack_release.py').read_bytes(),

@@ -119,7 +119,7 @@ else:
             self.assertEqual(json.loads(result.stdout)['images'],['brinnatt/kubeauto-k8s-bin:'+version])
         for artifact in catalog['artifacts']:
             self.assertEqual(artifact['build_args'],{'K8S_VER':artifact['tag']})
-        workflow=yaml.load((REPO/'.github/workflows/build.yml').read_text(),Loader=yaml.BaseLoader)
+        workflow=yaml.load(next((REPO/'.github/workflows').glob('*.yml')).read_text(),Loader=yaml.BaseLoader)
         self.assertEqual(workflow['on'],{'push':{'tags':['artifacts-*','verify-artifacts-*']}})
         self.assertTrue(any('release.py select' in s.get('run','') for s in workflow['jobs']['release']['steps']))
 

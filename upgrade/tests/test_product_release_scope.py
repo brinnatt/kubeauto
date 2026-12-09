@@ -79,7 +79,7 @@ class ProductReleaseScopeContracts(unittest.TestCase):
         self.assertFalse(any('tools' in src or 'evidence' in src or 'snapshots' in src for src, _ in data))
 
     def test_both_architecture_workflow_commands_use_the_real_kubecli_only_plan(self):
-        workflow = yaml.safe_load((ROOT/'.github/workflows/release.yml').read_text())
+        workflow = yaml.safe_load(next((ROOT/'.github/workflows').glob('*.yml')).read_text())
         spec = importlib.util.spec_from_file_location('upgrade_build_scope', ROOT/'build.py')
         build = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build)
@@ -89,7 +89,8 @@ class ProductReleaseScopeContracts(unittest.TestCase):
                 script = next(s['run'] for s in steps if s.get('name') == 'Build kubecli ('+architecture+')')
                 syntax = subprocess.run(['bash', '-n'], input=script, text=True, capture_output=True)
                 self.assertEqual(syntax.returncode, 0, syntax.stderr)
-                commands = [shlex.split(line, comments=True) for line in script.splitlines()]
+                commands = [shlex.split(line.strip(), comments=True) for line in script.splitlines()
+                            if line.strip().startswith('python3 build.py')]
                 invocation = next(c for c in commands if c[:2] == ['python3', 'build.py'])
                 self.assertEqual(invocation, ['python3', 'build.py', '--kubecli-only'])
                 # Exercise build.py's actual argument parser and command plan.

@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = ROOT.parent / 'kubeauto-k8s-bin-dockerfile'
-WORKFLOW = REPO / '.github/workflows/build.yml'
+WORKFLOW = next((REPO/'.github/workflows').glob('*.yml'))
 
 
 @unittest.skipUnless(WORKFLOW.exists(), 'readback workflow checkout required')

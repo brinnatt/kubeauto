@@ -18,7 +18,10 @@ class ReleaseAssets:
     def __init__(self):
         self.repository = os.environ['GITHUB_REPOSITORY']
         request_tag = os.environ['GITHUB_REF_NAME']
-        match = re.fullmatch(r'(v[0-9]+\.[0-9]+\.[0-9]+)(?:\+build\.[0-9]+)?', request_tag)
+        self.read_only = request_tag.startswith('verify-product-')
+        pattern = (r'verify-product-(v[0-9]+\.[0-9]+\.[0-9]+)-[a-z0-9][a-z0-9.-]*'
+                   if self.read_only else r'(v[0-9]+\.[0-9]+\.[0-9]+)(?:\+build\.[0-9]+)?')
+        match = re.fullmatch(pattern, request_tag)
         if not match:
             raise ValueError('invalid product release request tag')
         self.tag = os.environ.get('PRODUCT_TAG', match[1])
@@ -63,9 +66,13 @@ class ReleaseAssets:
 
     def release(self, release_id):
         release = self.request('GET', self.base + '/releases/' + str(release_id))
-        if (not release['draft'] or release['tag_name'] != self.tag or
-                release['target_commitish'] != self.sha):
-            raise ValueError('release is published or belongs to another source')
+        if release['draft'] == self.read_only or release['tag_name'] != self.tag:
+            raise ValueError('release publication state or tag belongs to another source')
+        # target_commitish is metadata: when a tag exists GitHub does not use it
+        # to choose source. Resolve the real immutable tag before every write.
+        source = self.request('GET', self.base + '/commits/' + self.tag)
+        if source.get('sha') != self.sha:
+            raise ValueError('release tag belongs to another source')
         return release
 
     def assets(self, release_id):
@@ -89,15 +96,22 @@ class ReleaseAssets:
         if matches:
             release = matches[0]
         else:
+            if self.read_only:
+                raise ValueError('readback requires an existing published release')
+            source = self.request('GET', self.base + '/commits/' + self.tag)
+            if source.get('sha') != self.sha:
+                raise ValueError('product tag belongs to another source')
+            # The canonical tag already exists. Omitting target_commitish avoids
+            # asking Contents-only GITHUB_TOKEN to recreate workflow-changing commits.
             release = self.request('POST', self.base + '/releases', {
-                'tag_name': self.tag, 'target_commitish': self.sha,
+                'tag_name': self.tag,
                 'name': 'Release ' + self.tag, 'draft': True,
-                'body': 'Kubernetes v1.36.6; Envoy Gateway and Traefik.\nSource: ' + self.sha})
+                'body': 'Source: ' + self.sha})
         self.release(release['id'])
         with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
             stream.write('release_id=' + str(release['id']) + '\n')
             stream.write('product_tag=' + self.tag + '\nsource_sha=' + self.sha + '\n')
-        print('RELEASE_DRAFT_PASS source=' + self.sha)
+        print(('RELEASE_READBACK_READY' if self.read_only else 'RELEASE_DRAFT_PASS') + ' source=' + self.sha)
 
     def upload(self, release_id, arch):
         self.release(release_id)
@@ -106,6 +120,9 @@ class ReleaseAssets:
         verify(arch, {name: path.read_bytes() for name, path in paths.items()})
         for name, path in paths.items():
             data = path.read_bytes()
+            if self.read_only:
+                print('RELEASE_BUILD_VERIFY_PASS name=' + name + ' sha256=' + hashlib.sha256(data).hexdigest())
+                continue
             if name in values:
                 if self.request('GET', values[name]['url'], binary=True) != data:
                     raise ValueError('existing asset differs; overwrite refused: ' + name)
@@ -122,8 +139,9 @@ class ReleaseAssets:
             raise ValueError('release does not contain exactly both architecture asset sets')
         for arch in ('amd64', 'arm64'):
             verify(arch, {name: self.request('GET', assets[name]['url'], binary=True) for name in names(arch)})
-        self.request('PATCH', self.base + '/releases/' + str(release_id), {'draft': False, 'make_latest': 'true'})
-        print('PRODUCT_BINARY_RELEASE_PASS tag=' + self.tag + ' source=' + self.sha)
+        if not self.read_only:
+            self.request('PATCH', self.base + '/releases/' + str(release_id), {'draft': False, 'make_latest': 'true'})
+        print(('PRODUCT_BINARY_READBACK_PASS' if self.read_only else 'PRODUCT_BINARY_RELEASE_PASS') + ' tag=' + self.tag + ' source=' + self.sha)
 
 
 def names(arch):
