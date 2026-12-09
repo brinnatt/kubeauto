@@ -11,7 +11,6 @@ permissions:
 # 使用 Node.js 24 运行 JS actions，避免 2026-06 后 Node 20 弃用警告
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
 
 concurrency:
   group: product-release-${{ github.ref_name }}
@@ -23,8 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_id: ${{ steps.draft.outputs.release_id }}
+      product_tag: ${{ steps.draft.outputs.product_tag }}
+      source_sha: ${{ steps.draft.outputs.source_sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - name: Create a source-bound draft release
         id: draft
         env:
@@ -36,10 +39,18 @@ jobs:
     if: github.event.deleted == false
     runs-on: [self-hosted, Linux, X64] # 匹配您的 runner_x86 标签
     steps:
-      - name: Checkout code
+      - name: Checkout publication orchestration
         uses: actions/checkout@v5
+      - name: Checkout immutable product source
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: source
 
       - name: Build kubecli (amd64)
+        working-directory: source
+        env:
+          KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: |
           python3 -c 'import platform; assert tuple(map(int, platform.libc_ver()[1].split("."))) <= (2, 28), "build ABI exceeds glibc 2.28"'
           python3 build.py --kubecli-only
@@ -50,20 +61,25 @@ jobs:
           sha256sum dist/kubecli-amd64.tar.gz > dist/kubecli-amd64.tar.gz.sha256
 
       - name: Verify native binary and upload immutable release assets
+        working-directory: source
         env:
+          PRODUCT_TAG: ${{ needs.prepare.outputs.product_tag }}
+          PRODUCT_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
           KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: |
           trap 'rm -rf "$KUBEAUTO_LOG_DIR"' EXIT
-          test "$(dist/kubecli-amd64 version --short)" = "$GITHUB_REF_NAME"
+          test "$(dist/kubecli-amd64 version --short)" = "$PRODUCT_TAG"
           dist/kubecli-amd64 version
           dist/kubecli-amd64 setup --help
           dist/kubecli-amd64 upgrade --help
-          python3 .github/scripts/release_assets.py upload --arch amd64
+          python3 ../.github/scripts/release_assets.py upload --arch amd64
 
       - name: Clean owned build logs
         if: always()
+        env:
+          KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: rm -rf "$KUBEAUTO_LOG_DIR"
 
   build-arm64:
@@ -71,10 +87,18 @@ jobs:
     if: github.event.deleted == false
     runs-on: [self-hosted, Linux, ARM64] # 匹配您的 runner_arm64 标签
     steps:
-      - name: Checkout code
+      - name: Checkout publication orchestration
         uses: actions/checkout@v5
+      - name: Checkout immutable product source
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: source
 
       - name: Build kubecli (arm64)
+        working-directory: source
+        env:
+          KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: |
           python3 -c 'import platform; assert tuple(map(int, platform.libc_ver()[1].split("."))) <= (2, 28), "build ABI exceeds glibc 2.28"'
           python3 build.py --kubecli-only
@@ -85,20 +109,25 @@ jobs:
           sha256sum dist/kubecli-arm64.tar.gz > dist/kubecli-arm64.tar.gz.sha256
 
       - name: Verify native binary and upload immutable release assets
+        working-directory: source
         env:
+          PRODUCT_TAG: ${{ needs.prepare.outputs.product_tag }}
+          PRODUCT_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
           KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: |
           trap 'rm -rf "$KUBEAUTO_LOG_DIR"' EXIT
-          test "$(dist/kubecli-arm64 version --short)" = "$GITHUB_REF_NAME"
+          test "$(dist/kubecli-arm64 version --short)" = "$PRODUCT_TAG"
           dist/kubecli-arm64 version
           dist/kubecli-arm64 setup --help
           dist/kubecli-arm64 upgrade --help
-          python3 .github/scripts/release_assets.py upload --arch arm64
+          python3 ../.github/scripts/release_assets.py upload --arch arm64
 
       - name: Clean owned build logs
         if: always()
+        env:
+          KUBEAUTO_LOG_DIR: ${{ runner.temp }}/kubeauto-release-logs
         run: rm -rf "$KUBEAUTO_LOG_DIR"
 
   release:
@@ -108,6 +137,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Verify both archives and publish release
         env:
+          PRODUCT_TAG: ${{ needs.prepare.outputs.product_tag }}
+          PRODUCT_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
         run: python3 .github/scripts/release_assets.py finalize

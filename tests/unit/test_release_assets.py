@@ -68,7 +68,7 @@ class ReleaseAssetsContracts(unittest.TestCase):
             self.publisher.prepare()
             self.assertEqual(api.call_args_list[1].args[0],'POST')
             self.assertEqual(api.call_args_list[1].args[2]['target_commitish'],'a'*40)
-        self.assertEqual(Path(os.environ['GITHUB_OUTPUT']).read_text(),'release_id=1\n')
+        self.assertEqual(Path(os.environ['GITHUB_OUTPUT']).read_text(),'release_id=1\nproduct_tag=v0.1.12\nsource_sha='+'a'*40+'\n')
         denied=urllib.error.HTTPError('https://api.github.com/fixture',403,'denied',{},None)
         with patch.object(self.publisher,'request',side_effect=denied) as api:
             with self.assertRaises(urllib.error.HTTPError):self.publisher.prepare()
@@ -103,6 +103,17 @@ class ReleaseAssetsContracts(unittest.TestCase):
             self.publisher.upload(1,'amd64');self.assertTrue(all(c.args[0]=='GET' for c in api.call_args_list))
         with patch.object(self.publisher,'release'),patch.object(self.publisher,'assets',return_value=assets),patch.object(self.publisher,'request',return_value=b'different'):
             with self.assertRaisesRegex(ValueError,'overwrite refused'):self.publisher.upload(1,'amd64')
+
+    def test_build_revision_uses_original_immutable_product_tag(self):
+        with patch.dict(os.environ, {'GITHUB_REF_NAME':'v0.1.12+build.1'}), patch.object(module.subprocess,'check_output',return_value='b'*40+'\n') as git:
+            publisher=module.ReleaseAssets()
+            self.assertEqual(publisher.tag,'v0.1.12')
+            self.assertEqual(publisher.sha,'b'*40)
+            self.assertEqual(git.call_args.args[0],['git','rev-parse','refs/tags/v0.1.12^{commit}'])
+        with patch.dict(os.environ, {'GITHUB_REF_NAME':'unexpected'}):
+            with self.assertRaisesRegex(ValueError,'invalid'):module.ReleaseAssets()
+        with patch.dict(os.environ, {'PRODUCT_TAG':'v0.1.11'}):
+            with self.assertRaisesRegex(ValueError,'differs'):module.ReleaseAssets()
 
     def test_untrusted_api_endpoint_refuses_without_network(self):
         with self.assertRaisesRegex(ValueError,'unexpected'):self.publisher.request('GET','https://example.org/file')

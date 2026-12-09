@@ -5,6 +5,8 @@ import hashlib
 import io
 import json
 import os
+import re
+import subprocess
 from pathlib import Path
 import struct
 import tarfile
@@ -15,8 +17,17 @@ import urllib.request
 class ReleaseAssets:
     def __init__(self):
         self.repository = os.environ['GITHUB_REPOSITORY']
-        self.tag = os.environ['GITHUB_REF_NAME']
-        self.sha = os.environ['GITHUB_SHA']
+        request_tag = os.environ['GITHUB_REF_NAME']
+        match = re.fullmatch(r'(v[0-9]+\.[0-9]+\.[0-9]+)(?:\+build\.[0-9]+)?', request_tag)
+        if not match:
+            raise ValueError('invalid product release request tag')
+        self.tag = os.environ.get('PRODUCT_TAG', match[1])
+        if self.tag != match[1]:
+            raise ValueError('product tag differs from release request')
+        self.sha = os.environ.get('PRODUCT_SOURCE_SHA', os.environ['GITHUB_SHA'])
+        if request_tag != self.tag and 'PRODUCT_SOURCE_SHA' not in os.environ:
+            self.sha = subprocess.check_output(
+                ['git', 'rev-parse', 'refs/tags/' + self.tag + '^{commit}'], text=True).strip()
         self.token = os.environ['GITHUB_TOKEN']
         self.base = 'https://api.github.com/repos/' + self.repository
 
@@ -76,6 +87,7 @@ class ReleaseAssets:
         self.release(release['id'])
         with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
             stream.write('release_id=' + str(release['id']) + '\n')
+            stream.write('product_tag=' + self.tag + '\nsource_sha=' + self.sha + '\n')
         print('RELEASE_DRAFT_PASS source=' + self.sha)
 
     def upload(self, release_id, arch):
