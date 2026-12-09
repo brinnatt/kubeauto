@@ -114,6 +114,8 @@ bash tests/run_gateway_regression.sh artifacts
 
 现场分支先检查本地与制品前置 PASS，再同步源码至固定控制端独立目录，不覆盖已部署产品。固定集群 UID 必须匹配；取得共享主机/控制资源租约后，调用真实 download 与 setup。聚焦模块复用自有健康基线，不重复部署 Kubernetes。模块入口为 install、routing、tls、isolation、protocols、ha、lifecycle、observability、load、coexistence，按实际依赖运行并即时登记证据。
 
+共享池租约由跳板侧的 `gateway-coordinator.sh` 持有，控制机只持有本机租约。协调进程沿跳板到控制机的方向启动并轮询持久状态，适用于现有单向 VPN；控制机不反连跳板。开发机断连、控制机暂时不可达或 exit/finalized 不一致时继续保留共享租约，只有本轮两个终态文件一致才释放。原始 coordinator 日志与控制机日志分别保留；发生不确定状态时先恢复同一运行的可观测性，不另起发布或清理任务争用原租约。
+
 每个模块须有真实业务判据、durable rc=0、终态 fence、零失败标志和限定清理证明。单 Pod 故障会记录 20 次 HTTPS 探针的错误数与恢复观察，不能只凭后续 Ready 宣称无中断。load 固定每套 600 秒、4 并发、最多 25 RPS，以 CA/域名校验的 HTTPS 持久连接检查业务载荷、延迟、错误与 Pod 重启；不从该样本外推生产上限。
 
 `bash tests/run_gateway_regression.sh cleanup` 是独立恢复出口，不要求镜像或其它矩阵已通过。它只清理保留 journal 绑定的自有测试资源，不重装集群、不擦盘。共享 CRD/admission policy 记录创建后的 UID，删除前证明 UID 未变、无外来自定义对象，再以 DeleteOptions UID precondition 删除；原有 API 必须保留原 UID。失败保留 journal 便于定位和限定重试，不能删除 journal 来跳过所有权保护。

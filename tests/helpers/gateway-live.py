@@ -56,27 +56,19 @@ class Lab:
         self.output.mkdir(mode=0o700)
         self.journal_path = STATE / 'owner.json'
         self.leases = []
-        self.remote_lease = None
         spec = importlib.util.spec_from_file_location('gateway_product', root / 'roles/cluster-addon/files/gateway.py')
         self.product = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.product)
 
     def acquire(self):
+        if os.environ.get('GATEWAY_SHARED_LEASE_RUN') != self.run_id:
+            raise ValueError('shared cluster lease requires the fixed jumper coordinator')
         STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
         for name in ('kubeauto-large-pool.lock', 'kubeauto-v1366-lab.lock', 'kubeauto-control-source.lock'):
             handle = open('/var/lock/' + name, 'a')
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB); self.leases.append(handle)
-        # Ceph and core runners coordinate their shared cluster mutations at the jumper.
-        self.remote_lease = subprocess.Popen(['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
-            'root@192.168.47.130', 'flock -n /var/lock/kubeauto-large-pool.lock flock -n /var/lock/kubeauto-ceph-priority.lock '
-            'flock -n /var/lock/kubeauto-ceph-compute.lock sh -c "echo GATEWAY_LEASE_READY; cat >/dev/null"'],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-        if self.remote_lease.stdout.readline().strip() != 'GATEWAY_LEASE_READY':
-            raise ValueError('shared cluster lease refused')
         print('GATEWAY_LEASE_PASS scope=existing-v1.36.6-gateway-only', flush=True)
 
     def release(self):
-        if self.remote_lease:
-            self.remote_lease.stdin.close(); self.remote_lease.wait(timeout=20)
         for handle in self.leases:
             handle.close()
 

@@ -128,6 +128,8 @@ def launch_live(module, directory):
     ssh = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
            '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=3',
            '-o', 'ProxyJump=root@192.168.47.130', 'root@192.168.122.2']
+    jumper = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
+              'root@192.168.47.130']
     remote = '/var/tmp/kubeauto-gateway/runs/' + run_id
     files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT)
     with tempfile.TemporaryDirectory(prefix='gateway-sync-') as temp:
@@ -139,19 +141,32 @@ def launch_live(module, directory):
             archive.stdout.close()
             if archive.wait() != 0:
                 raise RuntimeError('gateway isolated source archive failed')
-    command = ('nohup bash ' + remote + '/tests/helpers/run-durable-gate.sh ' + remote + '/state GATEWAY_GATE_EXIT '
-               '/usr/local/kubeauto/.venv/bin/python -B ' + remote + '/tests/helpers/gateway-live.py ' + module +
-               ' --root ' + remote + ' --run-id ' + run_id + ' >' + remote + '/console.log 2>&1 </dev/null &')
-    subprocess.run(ssh + [command], check=True)
+    # The jumper owns shared locks and survives loss of the development stream.
+    # Its only control connection follows the existing forward VPN route.
+    helpers = subprocess.check_output(['tar', '-czf', '-', 'tests/helpers/run-durable-gate.sh',
+                                      'tests/helpers/gateway-coordinator.sh'], cwd=ROOT)
+    subprocess.run(jumper + ['umask 077; mkdir -p ' + remote + '; tar -xzf - -C ' + remote], input=helpers, check=True)
+    command = ('nohup bash ' + remote + '/tests/helpers/run-durable-gate.sh ' + remote +
+               '/coordinator-state GATEWAY_COORDINATOR_EXIT bash ' + remote +
+               '/tests/helpers/gateway-coordinator.sh ' + run_id + ' ' + module +
+               ' >' + remote + '/coordinator.log 2>&1 </dev/null &')
+    subprocess.run(jumper + [command], check=True)
     start = time.monotonic()
     while True:
+        coordinator = subprocess.run(jumper + ['if test -f ' + remote + '/coordinator-state.finalized; then cat ' +
+            remote + '/coordinator-state.finalized; else echo running; fi'], text=True, capture_output=True, check=True).stdout.strip()
+        subprocess.run(jumper + ['tail -n 3 ' + remote + '/coordinator.log'], check=True)
+        if coordinator not in ('running', '0'):
+            data = subprocess.check_output(jumper + ['cat ' + remote + '/coordinator.log'])
+            (directory / 'coordinator.log').write_bytes(data)
+            raise RuntimeError('gateway coordinator failed rc=' + coordinator + '; retained ' + remote)
         # Durable remote state survives local stream loss; never rerun implicitly.
         result = subprocess.run(ssh + ['if test -f ' + remote + '/state.finalized; then cat ' + remote +
                     '/state.finalized; else echo running; fi'], text=True, capture_output=True, check=True)
         state = result.stdout.strip()
         subprocess.run(ssh + ['tail -n 8 ' + remote + '/console.log'], check=True)
         print(f'GATEWAY_HEARTBEAT module={module} run_id={run_id} elapsed_s={time.monotonic()-start:.0f} durable={state}', flush=True)
-        if state != 'running':
+        if state != 'running' and coordinator != 'running':
             rc = int(state)
             for suffix in ('exit', 'finalized'):
                 data = subprocess.check_output(ssh + ['cat ' + remote + '/state.' + suffix])

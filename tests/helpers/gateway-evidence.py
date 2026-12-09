@@ -49,7 +49,7 @@ def inputs(module):
             paths += [ROOT / 'tests/unit/test_gateway_delivery.py', ROOT / 'tests/helpers/gateway-live.py',
                       ROOT / 'tests/fixtures/gateway/server.js']
     paths += [ROOT / 'tests/helpers/gateway-runner.py', ROOT / 'tests/helpers/gateway-evidence.py',
-              ROOT / 'tests/run_gateway_regression.sh']
+              ROOT / 'tests/helpers/gateway-coordinator.sh', ROOT / 'tests/run_gateway_regression.sh']
     return {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths) if p.is_file()}
 
 

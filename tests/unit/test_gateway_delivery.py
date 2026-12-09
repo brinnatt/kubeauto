@@ -1,5 +1,6 @@
 """Offline contracts for the added gateway surface; no live cluster access."""
 import copy
+import fcntl
 import importlib.util
 import json
 import os
@@ -8,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import shutil
+import signal
+import time
 import select
 import urllib.request
 import unittest
@@ -41,6 +44,70 @@ def config(component):
 
 
 class Static(unittest.TestCase):
+    def test_control_requires_forward_coordinator_before_taking_any_lease(self):
+        lab = live.Lab.__new__(live.Lab)
+        lab.run_id = 'owned-run'
+        with patch.dict(os.environ, {}, clear=True), patch.object(live.fcntl, 'flock') as lock, \
+                patch.object(live.subprocess, 'Popen') as ssh:
+            with self.assertRaisesRegex(ValueError, 'fixed jumper coordinator'):
+                lab.acquire()
+            lock.assert_not_called()
+            ssh.assert_not_called()
+
+    def test_forward_coordinator_retains_real_locks_until_matching_terminal_state(self):
+        source = (ROOT / 'tests/helpers/gateway-coordinator.sh').read_text()
+        for terminal in ('0:0', '1:1'):
+            with self.subTest(terminal=terminal), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                script = root / 'coordinator.sh'
+                script.write_text(source.replace('/var/lock/', temp + '/').replace('sleep 5', 'sleep 0.05'))
+                ssh = root / 'ssh'
+                ssh.write_text('#!' + sys.executable + '\nimport os,sys\nfrom pathlib import Path\n'
+                    'p=Path(os.environ["COORDINATOR_FIXTURE"])\n'
+                    'with (p/"calls").open("a") as f:f.write(" ".join(sys.argv[1:])+"\\n")\n'
+                    'if sys.argv[-1].startswith("nohup "):sys.exit(0)\n'
+                    'state=(p/"state").read_text()\n'
+                    'if state=="unreachable":sys.exit(255)\n'
+                    'print(state)\n')
+                ssh.chmod(0o700)
+                env = dict(os.environ, PATH=temp + ':' + os.environ['PATH'], COORDINATOR_FIXTURE=temp)
+                state = root / 'state'; state.write_text('running')
+                with (root / 'output').open('w') as output:
+                    child = subprocess.Popen(['bash', str(script), '20261209-000000-' + 'a'*32, 'install'],
+                                             env=env, stdout=output, stderr=subprocess.STDOUT)
+                    try:
+                        deadline = time.monotonic() + 5
+                        while not (root / 'calls').exists() and time.monotonic() < deadline:
+                            time.sleep(0.02)
+                        self.assertTrue((root / 'calls').exists())
+                        with (root / 'kubeauto-large-pool.lock').open('a') as handle:
+                            with self.assertRaises(BlockingIOError):
+                                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            state.write_text('unreachable')
+                            child.send_signal(signal.SIGHUP)
+                            time.sleep(0.2)
+                            self.assertIsNone(child.poll())
+                            with self.assertRaises(BlockingIOError):
+                                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            state.write_text('0:1')
+                            time.sleep(0.15)
+                            self.assertIsNone(child.poll(), 'mismatched terminal fence released a live lease')
+                            state.write_text(terminal)
+                            self.assertEqual(child.wait(timeout=5), int(terminal[0]))
+                            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            self.assertIn('root@192.168.122.2', (root / 'calls').read_text())
+                            self.assertNotIn('root@192.168.47.130', (root / 'calls').read_text())
+                            (root / 'calls').unlink()
+                            refused = subprocess.run(['bash', str(script), '20261209-000000-' + 'b'*32, 'install'],
+                                                     env=env, capture_output=True, timeout=5)
+                            self.assertNotEqual(refused.returncode, 0)
+                            self.assertFalse((root / 'calls').exists(), 'busy lease launched control mutation')
+                        calls = (root / 'output').read_text()
+                        self.assertIn('state=unreachable', calls)
+                    finally:
+                        if child.poll() is None:
+                            child.kill(); child.wait()
+
     def test_protocol_fixture_exercises_http_websocket_and_grpc_locally(self):
         node = os.environ.get('GATEWAY_NODE') or shutil.which('node')
         self.assertTrue(node, 'set runtime GATEWAY_NODE to a verified Node 20 binary')
