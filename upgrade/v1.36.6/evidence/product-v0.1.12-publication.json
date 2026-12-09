@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "accepted": false,
+  "status": "source-qualified-publication-pending",
+  "product_version": "v0.1.12",
+  "kubernetes": "v1.36.6",
+  "source_acceptance": "upgrade/v1.36.6/gateway-source-baseline.yaml",
+  "gateway_version_applicability": "tests/evidence/gateway-release-applicability.json",
+  "allowed_new_images": [
+    "brinnatt/kubeauto:v0.1.12"
+  ],
+  "reuse": {
+    "kubernetes_binary": "v1.36.6",
+    "extension_binary": "1.17.1",
+    "extension_supplement": "1.3.1"
+  },
+  "boundary": "Source acceptance does not claim binary/image publication; final execution identities and digests are recorded after successful release."
+}

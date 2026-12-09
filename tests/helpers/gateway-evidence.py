@@ -53,6 +53,38 @@ def inputs(module):
     return {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths) if p.is_file()}
 
 
+def compatible_inputs(recorded, current):
+    """Reuse the accepted run for a qualified product-version-only release."""
+    if recorded == current:
+        return True
+    path = ROOT / 'tests/evidence/gateway-release-applicability.json'
+    try:
+        proof = json.loads(path.read_text())
+        changes = {name for name in recorded.keys() | current.keys()
+                   if recorded.get(name) != current.get(name)}
+        allowed = {'common/constants.py', 'tests/helpers/gateway-evidence.py'}
+        if not changes <= allowed or proof['kind'] != 'product-version-only':
+            return False
+        for name in changes:
+            if (recorded.get(name) != proof['before'][name] or
+                    current.get(name) != proof['after'][name]):
+                return False
+        baseline = Path(proof['baseline_constants'])
+        if digest(baseline) != proof['before']['common/constants.py']:
+            return False
+        before = baseline.read_bytes()
+        old = ('default="' + proof['from_version'] + '"').encode()
+        new = ('default="' + proof['to_version'] + '"').encode()
+        if before.count(old) != 1 or before.replace(old, new) != (ROOT / 'common/constants.py').read_bytes():
+            return False
+        check = proof['contracts']
+        log = Path(check['path'])
+        return (digest(log) == check['sha256'] and check['rc'] == 0 and
+                'RELEASE_APPLICABILITY_CONTRACTS_PASS' in log.read_text())
+    except (KeyError, OSError, ValueError):
+        return False
+
+
 def validate(matrix):
     cases = matrix['cases']
     if tuple(c['module'] for c in cases) != MODULES:
@@ -68,7 +100,7 @@ def validate(matrix):
                 raise ValueError(c['id'] + ': pending cannot carry accepted evidence')
             continue
         proof = json.loads((ROOT / c['evidence']).read_text())
-        if proof['inputs'] != inputs(c['module']):
+        if not compatible_inputs(proof['inputs'], inputs(c['module'])):
             raise ValueError(c['id'] + ': inputs changed; analyze the affected dependency before requalification')
         log = Path(proof['log'])
         if digest(log) != proof['log_sha256']:

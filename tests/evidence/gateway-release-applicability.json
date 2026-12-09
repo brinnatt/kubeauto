@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "product-version-only",
+  "from_version": "v0.1.11",
+  "to_version": "v0.1.12",
+  "baseline_constants": "/home/brinnatt/.local/share/kubeauto/gateway-accepted-workspaces/20261209/common/constants.py",
+  "before": {
+    "common/constants.py": "5f0a95b4f5437e07b1573c82612b8b593587ba123f849fb3c1668d8f69fe00a4",
+    "tests/helpers/gateway-evidence.py": "ce7c81fa4a8007e9a5e6e918ae14b734b8398cad1fa61cad231567bf712c3724"
+  },
+  "after": {
+    "common/constants.py": "edf0dd12fb02a18ae90ec5bdc216d53c9d547b2a746844cd2e0ca5ff2759d5db",
+    "tests/helpers/gateway-evidence.py": "aa1935fdd0af61ec958e273348a26ed66f0cebee245a0435f09af0cb31d48d66"
+  },
+  "contracts": {
+    "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/release-applicability-contracts.log",
+    "sha256": "c36522c8443a586333edc4b3a5da8d537301c6a03644b58c01820bdc227df5c2",
+    "rc": 0,
+    "tests": 83
+  },
+  "scope": "Only product version display and qualified evidence compatibility checker differ from the original gateway acceptance. Original execution inputs, raw logs and run identities remain unchanged; no live rerun is claimed."
+}

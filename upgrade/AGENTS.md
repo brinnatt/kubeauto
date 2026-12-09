@@ -14,8 +14,8 @@
 最近完成的升级验收为 `v1.35.10 → v1.36.6`，同时将 Harbor 迁移至官方双架构
 `v2.16.0` GA。目标组合与当前验收状态见 [本跳记录](v1.36.6/release.yaml) 和
 [本跳矩阵](v1.36.6/test-matrix.yaml)；正式产品发布状态与身份见
-[当前发布证据](v1.36.6/evidence/harbor-maintenance-product-publication-20261203.json)；
-`v0.1.11` 交付本轮 Harbor 停留维护与官方源码桥接，原
+[当前发布证据](v1.36.6/evidence/product-v0.1.12-publication.json)；
+`v0.1.12` 在原 Harbor 维护基线上交付独立 Envoy Gateway 与 Traefik；实际发布状态以当前发布证据为准，原
 [v0.1.10](v1.36.6/evidence/product-arm-publication.json) 和 v0.1.9 身份保留。不得将已完成步骤当作待执行任务；
 后续 minor 尚未授权，不自动开始下一跳。
 后续维护源码冻结见 [1.36.6 维护基线](v1.36.6/maintenance-baseline.yaml)：

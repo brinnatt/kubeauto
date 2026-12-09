@@ -10,8 +10,8 @@
 最近完成的升级验收为 `v1.35.10 → v1.36.6`，Harbor 已按官方支持路径升至
 `v2.16.0`，使用官方 AMD64/ARM64 制品。进入 [固定组合](v1.36.6/release.yaml)、
 [验收范围](v1.36.6/acceptance-plan.yaml)、[矩阵](v1.36.6/test-matrix.yaml) 与
-[正式产品发布证据](v1.36.6/evidence/harbor-maintenance-product-publication-20261203.json)核对当前状态和制品身份。
-当前产品修订为 `v0.1.11`；原 [v0.1.10 发布记录](v1.36.6/evidence/product-arm-publication.json)
+[正式产品发布证据](v1.36.6/evidence/product-v0.1.12-publication.json)核对当前状态和制品身份。
+当前产品修订为 `v0.1.12`，包含独立 Envoy Gateway 与 Traefik；实际发布状态见上述证据；原 [v0.1.10 发布记录](v1.36.6/evidence/product-arm-publication.json)
 保留其原 ARM 桥接、发行和验收身份。
 原运行验收使用x86；随后原生ARM64历史补充曾使用IabSDocker 2.14.4过渡，
 最终为官方2.16.0。该次已完成验收，保留历史身份，见
