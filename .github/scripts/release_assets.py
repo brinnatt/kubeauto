@@ -75,11 +75,20 @@ class ReleaseAssets:
         return {v['name']: v for v in values}
 
     def prepare(self):
-        try:
-            release = self.request('GET', self.base + '/releases/tags/' + self.tag)
-        except urllib.error.HTTPError as error:
-            if error.code != 404:
-                raise
+        # The by-tag endpoint only returns published releases, never drafts.
+        matches = []
+        page = 1
+        while True:
+            releases = self.request('GET', self.base + f'/releases?per_page=100&page={page}')
+            matches.extend(release for release in releases if release['tag_name'] == self.tag)
+            if len(releases) < 100:
+                break
+            page += 1
+        if len(matches) > 1:
+            raise ValueError('multiple releases belong to the product tag')
+        if matches:
+            release = matches[0]
+        else:
             release = self.request('POST', self.base + '/releases', {
                 'tag_name': self.tag, 'target_commitish': self.sha,
                 'name': 'Release ' + self.tag, 'draft': True,

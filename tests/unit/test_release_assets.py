@@ -62,9 +62,8 @@ class ReleaseAssetsContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'another source'):self.publisher.finalize(1)
                 self.assertEqual(api.call_count,1)
 
-    def test_prepare_only_creates_on_404_and_emits_source_bound_id(self):
-        missing=urllib.error.HTTPError('https://api.github.com/fixture',404,'missing',{},None)
-        with patch.object(self.publisher,'request',side_effect=[missing,self.release,self.release]) as api:
+    def test_prepare_only_creates_when_listing_proves_absence_and_emits_source_bound_id(self):
+        with patch.object(self.publisher,'request',side_effect=[[],self.release,self.release]) as api:
             self.publisher.prepare()
             self.assertEqual(api.call_args_list[1].args[0],'POST')
             self.assertEqual(api.call_args_list[1].args[2]['target_commitish'],'a'*40)
@@ -73,6 +72,23 @@ class ReleaseAssetsContracts(unittest.TestCase):
         with patch.object(self.publisher,'request',side_effect=denied) as api:
             with self.assertRaises(urllib.error.HTTPError):self.publisher.prepare()
             self.assertEqual(api.call_count,1)
+
+    def test_prepare_reuses_existing_draft_without_by_tag_lookup_or_creation(self):
+        with patch.object(self.publisher,'request',side_effect=[[self.release],self.release]) as api:
+            self.publisher.prepare()
+            self.assertTrue(all(call.args[0]=='GET' for call in api.call_args_list))
+            self.assertIn('/releases?per_page=100&page=1',api.call_args_list[0].args[1])
+
+    def test_prepare_paginates_and_refuses_duplicate_or_incompatible_releases(self):
+        unrelated=[{**self.release,'id':n+2,'tag_name':'other-'+str(n)} for n in range(100)]
+        with patch.object(self.publisher,'request',side_effect=[unrelated,[self.release],self.release]) as api:
+            self.publisher.prepare()
+            self.assertIn('page=2',api.call_args_list[1].args[1])
+        for values in ([self.release,self.release], [{**self.release,'draft':False}],
+                       [{**self.release,'target_commitish':'b'*40}]):
+            with patch.object(self.publisher,'request',side_effect=[values,values[0]]) as api:
+                with self.assertRaises(ValueError):self.publisher.prepare()
+                self.assertTrue(all(call.args[0]=='GET' for call in api.call_args_list))
 
     def test_finalize_requires_exact_complete_sets_and_validates_downloaded_bytes(self):
         data={**fixture('amd64'),**fixture('arm64')}
