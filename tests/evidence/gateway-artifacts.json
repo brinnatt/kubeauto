@@ -1,0 +1,19 @@
+{
+  "module": "artifacts",
+  "rc": 0,
+  "cleanup_verified": true,
+  "inputs": {
+    "roles/cluster-addon/files/gateway/sources.json": "c5e6aa50ef9661ba24ef515b50ae249341ce9898ff766a0b29d76559ef87c87d",
+    "tests/evidence/gateway-images.json": "d03d43a71587db701bb7d94d1bced45058f4822a72f4ad3ab07ab3f8cdab2083",
+    "tests/helpers/gateway-coordinator.sh": "56b456d9c8e4e4891ac0375dacd14a15619922462d8f3810538ea4939534ad5c",
+    "tests/helpers/gateway-evidence.py": "ce7c81fa4a8007e9a5e6e918ae14b734b8398cad1fa61cad231567bf712c3724",
+    "tests/helpers/gateway-runner.py": "a3e749716fe31aa410553a4bff854b1de07d4e4f75308eb7f3d3a00dfcc73a37",
+    "tests/run_gateway_regression.sh": "3f6b037e65aa48aaee4df3122b20d18b5bd3dedd61b7b967f760cc1bb56a5101"
+  },
+  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101635-f477e8e1a227427e9a3f51f34fe2f788/console.log",
+  "log_sha256": "acefc972fc1afead87a6247f3c54ff2955e54c099de60e3a20af7f036ba06861",
+  "durable": {
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101635-f477e8e1a227427e9a3f51f34fe2f788/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101635-f477e8e1a227427e9a3f51f34fe2f788/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  }
+}

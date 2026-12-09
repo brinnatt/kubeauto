@@ -1011,6 +1011,11 @@ Examples:
                 ("Dashboard (chart)", versions.v_dashboard),
                 ("ingress-nginx (chart)", versions.v_ingressnginx),
                 ("ingress-nginx controller", versions.v_ingress_nginx_controller),
+                ("Gateway API (Standard)", versions.v_gateway_api),
+                ("Envoy Gateway", versions.v_envoy_gateway),
+                ("Envoy Proxy", versions.v_envoy_proxy),
+                ("Traefik", versions.v_traefik),
+                ("Traefik (chart)", versions.v_traefik_chart),
             )),
             ("Storage (optional)", (
                 ("local-path-provisioner", versions.v_localpathprovisioner),

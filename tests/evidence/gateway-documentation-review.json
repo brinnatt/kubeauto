@@ -1,0 +1,127 @@
+{
+  "status": "author_review_pass",
+  "documents": {
+    "docs/networking/gateway/development-manual.md": "3b6b82b286b564e17275fb17615eb07c99bb4b739403eb74f04b2d3a416eaf88",
+    "docs/networking/gateway/operations-manual.md": "2723d30bf7dff71f7073c015af0af8b8f9934abe5cbc9f9977d93f4d3c039d4e",
+    "docs/networking/gateway/technical-whitepaper.md": "b886814785a0c5278452e7ad8242c9fee5b88f14ba866e084009cdcb0695583b",
+    "README.md": "ff9cf77102c43128fc674e4ec5fe32df6235c5b313ea4fc54073bc731f069235",
+    "docs/technology-stack-index.md": "800a8dfd08ef3147bb0c59f1a1cfdc7134564ea987d376d616ff3f8974ce9d8c"
+  },
+  "reader_paths": {
+    "novice": "pass",
+    "experienced": "pass"
+  },
+  "checks": [
+    {
+      "requirement": "从新手部署到业务返回",
+      "location": "operations-manual.md#配置入口、#独立安装、#接入一个业务",
+      "result": "新手从既有prod集群上下文、NodePort/调度/制品规划、namespace/Secret、真实download/setup、orders Service/Grant/Route走到校验CA/SNI及载荷；明确120秒当前代条件、60秒数据面窗口、拒绝停止与原声明恢复。GW-05/06/07/08支持该入口与行为；域名、prod及业务名称为明确客户占位，正式入口设备由客户另验。"
+    },
+    {
+      "requirement": "熟练运维独立诊断与恢复",
+      "location": "operations-manual.md#巡检与排障、#证书与副本维护、#备份与恢复、#卸载",
+      "result": "熟练运维由症状表查schema/所有权/端口/镜像/404/5xx/TLS/Local，再到证书恢复、2→3→2、Route备份恢复及独立卸载。GW-07/08/10/11/12/14实际支持拒绝、恢复和另一套业务保持；两份带引用卸载日志确认精确原因，共享CRD UID保持。日志新增异步刷新、全部副本及唯一标识检查；不使用重装集群或删共享API解决单网关错误。"
+    },
+    {
+      "requirement": "官方机制与项目边界",
+      "location": "technical-whitepaper.md#控制与请求路径、#声明和状态、#安全边界、#生命周期与扩展",
+      "result": "340项固定官方来源逐项完成270项消化、70项有依据排除，四类目录到正文18个不同锚点均可定位。白皮书沿控制/数据路径、声明状态、标准路由、TLS/授权、容量/故障及扩展解释因果，保留上游能力与项目未交付边界。把HTTP/GRPC hostname互斥、provider拒绝、异步日志、HA样本和600秒负载实测转为正文；未测资源峰值/容量上限及非amd64现场明确保留边界。"
+    },
+    {
+      "requirement": "图形与可机械验证的格式",
+      "location": "tests/evidence/documentation-mermaid-gateway-20261208.json",
+      "result": "文档合同10/10通过，包含全仓本地链接/锚点与图源码身份检查；本次1个Mermaid图源码未变，复用既有Mermaid 11.12.0 / Chrome 131实际渲染及布局核验。固定schema示例与Chart/Ansible合同保持有效；正文与来源记录18个不同锚点映射通过。静态检查不代替以上作者内容和路径检查。"
+    }
+  ],
+  "open_defects": [],
+  "review_method": "由本任务作者沿已读全文及最终修改完成机制、操作、恢复与两类读者路径检查；未虚构独立读者或客户签收。复用固定现场证据，不因文档新建部署或回归。",
+  "closed_defects": [
+    {
+      "id": "GD-02",
+      "original_detail": "候选安装、协议、授权、轮换、恢复与卸载尚未获得现场证据；不签读者操作路径。",
+      "closure": "GW-05至14当前证据与三份手册逐任务对应；实际路由、TLS、授权、协议、维护、观测、600秒负载及独立下线结果已写入主要归属正文。"
+    },
+    {
+      "id": "GD-03",
+      "original_detail": "未完成全文最终内容及两类读者路径复核。",
+      "closure": "最终正文按新手连续操作与熟练运维检索两路核对；纠正过期候选/待现场描述，补齐状态窗口、测量条件、恢复和正式入口边界；无未关闭内容缺陷。"
+    }
+  ],
+  "static_validation": {
+    "command": ".venv/bin/python -B -m unittest -v test_documentation_contract",
+    "rc": 0,
+    "tests": 10,
+    "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-review-20261209/documentation-contracts.log",
+    "sha256": "be9f308db1495f956317f307aff3ed4808af874559d0ef7c330d265d5417c31e",
+    "source_body_mapping": {
+      "directory_items": 340,
+      "states": {
+        "digested": 270,
+        "excluded": 70
+      },
+      "distinct_anchors": 18
+    }
+  },
+  "operation_evidence": {
+    "install": {
+      "path": "tests/evidence/gateway-install.json",
+      "sha256": "bb729507ea295e33b0932f6c95c79312677723eaa5ee5c9ca2c011e74b1c3c8c",
+      "run_id": "20261209-112642-15f9c9d847594a4db515fd27496c4485",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "routing": {
+      "path": "tests/evidence/gateway-routing.json",
+      "sha256": "d52be0a345e145ad869343364a11d8353a1279fe32abab1e025d125bbb693803",
+      "run_id": "20261209-112911-1b2b5a879cdc429b9ce7e93cd6da3279",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "tls": {
+      "path": "tests/evidence/gateway-tls.json",
+      "sha256": "504ca6db08c1b1e5976c559306e6c87df001803a4fac886f16732f1e1d1dcdaf",
+      "run_id": "20261209-113224-ea37180f68a840b79ff295151a23f1c4",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "isolation": {
+      "path": "tests/evidence/gateway-isolation.json",
+      "sha256": "716c828aa08735cdd531d1abb5703ff85716ea6f3bde69a241334fcd1a29d1c3",
+      "run_id": "20261209-114035-14ffbd1b6b8e42b982196c8698d059c4",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "protocols": {
+      "path": "tests/evidence/gateway-protocols.json",
+      "sha256": "2c9c6cf4f656bfb8369465eb5339b2826160076ea1d410d7550c598f544b2e8b",
+      "run_id": "20261209-114919-67f8b5b4118641c4ad3385215bb99580",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "ha": {
+      "path": "tests/evidence/gateway-ha.json",
+      "sha256": "8cfd43e032d5361a9976b46528e280542ff1fdf608be86ebe58276c8ee1c8cc6",
+      "run_id": "20261209-115209-6ea6e32022a241e8b1810018e57581e4",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "lifecycle": {
+      "path": "tests/evidence/gateway-lifecycle.json",
+      "sha256": "80831d0da9ba4a66feece2884ddc783a096184adfc24fb656fad16b6bcae834e",
+      "run_id": "20261209-115614-e5a83c30784d425fa05f388d94f7b959",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "observability": {
+      "path": "tests/evidence/gateway-observability.json",
+      "sha256": "643add624e01c96442ea12e0af157a9a5261c1a17431f97a657e8d9c635add5f",
+      "run_id": "20261209-121231-e02a36e5e9ad45bf81942a995824ede7",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "load": {
+      "path": "tests/evidence/gateway-load.json",
+      "sha256": "4db54eb12a37f6564f35ed55228bc804337f519259167c8b85cead1b6d78473a",
+      "run_id": "20261209-121526-2e380127fad540f1ae559e81d7bf07f3",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    },
+    "coexistence": {
+      "path": "tests/evidence/gateway-coexistence.json",
+      "sha256": "728bdd070d105c7cbfb66f74be5f449d49e4d1bd4c41ef4a24603755eca8c6e1",
+      "run_id": "20261209-122830-f6979260008b44af99f5e9618ce3e72a",
+      "boundary": "Focused scenario evidence; not a substitute for GW-16 final clean acceptance."
+    }
+  }
+}

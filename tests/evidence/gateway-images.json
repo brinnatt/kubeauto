@@ -1,0 +1,106 @@
+{
+  "images": {
+    "brinnatt/json-mock:v1.3.1": {
+      "talkedu": {
+        "digest": "sha256:7bc7b57a6103959e2c7be3959eabcb13ad0e80a08e5b78538a9437f0faec7adb",
+        "platforms": {
+          "linux/amd64": "sha256:394616dc647ffb780c1325aea9f24833d6fbace8561280b5b30fb10acb301611",
+          "linux/arm64": "sha256:6068519101be231b8933d2c67a1441870e35d4cb87714642798e07b05db675db"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:7bc7b57a6103959e2c7be3959eabcb13ad0e80a08e5b78538a9437f0faec7adb",
+        "platforms": {
+          "linux/amd64": "sha256:394616dc647ffb780c1325aea9f24833d6fbace8561280b5b30fb10acb301611",
+          "linux/arm64": "sha256:6068519101be231b8933d2c67a1441870e35d4cb87714642798e07b05db675db"
+        }
+      }
+    },
+    "brinnatt/envoy-gateway:v1.10.0": {
+      "talkedu": {
+        "digest": "sha256:adf06a6e22ca3fb2d7289758a21022702079657052f5946591a066c511c15fa0",
+        "platforms": {
+          "linux/amd64": "sha256:d3dcef10f6b492db7afb12f8cee7732ebbc3044675cec6acbffbe85800d1f7e9",
+          "linux/arm64": "sha256:45844402a50c728a3397379e218a3325c57ac7fab769c6e9c1ca4573bb141292"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:adf06a6e22ca3fb2d7289758a21022702079657052f5946591a066c511c15fa0",
+        "platforms": {
+          "linux/amd64": "sha256:d3dcef10f6b492db7afb12f8cee7732ebbc3044675cec6acbffbe85800d1f7e9",
+          "linux/arm64": "sha256:45844402a50c728a3397379e218a3325c57ac7fab769c6e9c1ca4573bb141292"
+        }
+      }
+    },
+    "brinnatt/envoy:distroless-v1.40.2": {
+      "talkedu": {
+        "digest": "sha256:1d1696f8a7e7ef7d932c04c761f4da4cff16003ae2e045fc798927aced43e64f",
+        "platforms": {
+          "linux/amd64": "sha256:c571b5874015e323bf1ded512a0e349978a45e3ee2e9f85a9baf1586e13954cb",
+          "linux/arm64": "sha256:327166ee4cd5c22083a7ff8f2e71ec182829f7523fd153665a27d2afb85e8108"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:1d1696f8a7e7ef7d932c04c761f4da4cff16003ae2e045fc798927aced43e64f",
+        "platforms": {
+          "linux/amd64": "sha256:c571b5874015e323bf1ded512a0e349978a45e3ee2e9f85a9baf1586e13954cb",
+          "linux/arm64": "sha256:327166ee4cd5c22083a7ff8f2e71ec182829f7523fd153665a27d2afb85e8108"
+        }
+      }
+    },
+    "brinnatt/traefik:v3.7.21": {
+      "talkedu": {
+        "digest": "sha256:84fd1cca3b9541c2386301001ae242139843ba8baa9605043def052a567c3992",
+        "platforms": {
+          "linux/amd64": "sha256:b04a4c5a502fff2d27e7f29fb008f37a100dfc58737b5b4d19d473c561138ef3",
+          "linux/arm64": "sha256:508e32b3c517bf760753e06c153c150b12fe928c3f5e1c6912d457e4a5b239b7"
+        }
+      },
+      "dockerhub": {
+        "digest": "sha256:84fd1cca3b9541c2386301001ae242139843ba8baa9605043def052a567c3992",
+        "platforms": {
+          "linux/amd64": "sha256:b04a4c5a502fff2d27e7f29fb008f37a100dfc58737b5b4d19d473c561138ef3",
+          "linux/arm64": "sha256:508e32b3c517bf760753e06c153c150b12fe928c3f5e1c6912d457e4a5b239b7"
+        }
+      }
+    }
+  },
+  "raw_evidence": [
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto-ext-images/selfhost-20261208/gateway-readback-plan.json",
+      "sha256": "72691d871da8130bdd3cc2d0956f57e45f6ca33d3d5bf5810e20a698ea4aa287"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto-ext-images/selfhost-20261208/logs-48088376327-a1.zip",
+      "sha256": "3035170b0294858d9fdd02b97ea5b576524266989bae29852ae3501a9cf5cdb3"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto-ext-images/selfhost-20261208/logs-48089695075-a1.zip",
+      "sha256": "dc83da32cf439806a4b885d7e2248931fade4de4c92684a343d8ed226a1736e9"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto-ext-images/selfhost-20261208/checked-48089695075-a1.json",
+      "sha256": "daa6ee6928739f4d26a4d0ce8537b2cfbbef09b016a0e6383c45e9a283b39327"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto-ext-images/selfhost-20261208/gateway-manifests-before.log",
+      "sha256": "db51e576034c461d379410a306679157ac96efc5474b9e6754929094e5929185"
+    }
+  ],
+  "publication": {
+    "repo": "brinnatt/kubeauto-ext-images-dockerfile",
+    "branch": "dev",
+    "sha": "384587547e095f1e70f8f2927c372cc246799242",
+    "build_run": 48088376327,
+    "readback_run": 48089695075,
+    "built": [
+      "brinnatt/envoy-gateway:v1.10.0",
+      "brinnatt/envoy:distroless-v1.40.2",
+      "brinnatt/traefik:v3.7.21"
+    ],
+    "reused": [
+      "brinnatt/json-mock:v1.3.1"
+    ],
+    "scope": "Dual-registry AMD64/ARM64 manifest identity; live product acceptance remains separate"
+  }
+}

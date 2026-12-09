@@ -1,0 +1,37 @@
+{
+  "renderer": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+  "renderer_sha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+  "files": [
+    {
+      "repository": "kubeauto",
+      "path": "docs/networking/gateway/development-manual.md",
+      "sha256": "1b14fe66ad21e5a163c6ca7745793dc1941b840fa8328e87499c0bde1b9c386a"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/networking/gateway/operations-manual.md",
+      "sha256": "944b5d36407c1300020e11304406cdb9c830e66fda6f02c62bfbe3cee97f5117"
+    },
+    {
+      "repository": "kubeauto",
+      "path": "docs/networking/gateway/technical-whitepaper.md",
+      "sha256": "4eec6b2f12a563e53a49c5bdb00a4938f6f93c4d9fb313ad9a8150954841a68f"
+    }
+  ],
+  "total": 1,
+  "failed": 0,
+  "results": [
+    {
+      "repository": "kubeauto",
+      "path": "docs/networking/gateway/technical-whitepaper.md",
+      "index": 1,
+      "line": 29,
+      "sha256": "4a107ec3e15e1119f250dbeaf82025202f3e43519e9fa0344759fe209a23cd4c",
+      "ok": true,
+      "viewBox": "0 0 804.75 558",
+      "svg_sha256": "a25c8627008de2ed491efac37dc4fa2a50e312b4f5692d93f3927a51c71ae2da",
+      "png_sha256": "5868e222a26f8516849f9cd0e2ab4de4574ddf91a33c9e3ef8a6007a4a73276f",
+      "png_path": "/home/brinnatt/.local/share/kubeauto/gateway-document-render-20261208/4a107ec3e15e1119f250dbeaf82025202f3e43519e9fa0344759fe209a23cd4c.png"
+    }
+  ]
+}

@@ -146,6 +146,11 @@ class KubeConstant:
     v_alloy_chart: str = field(default="1.11.1")
     v_alloy: str = field(default="1.18.1")
     v_ingress_nginx_controller: str = field(default="v1.15.1")
+    v_envoy_gateway: str = field(default="v1.10.0")
+    v_envoy_proxy: str = field(default="distroless-v1.40.2")
+    v_gateway_api: str = field(default="v1.6.3")
+    v_traefik: str = field(default="v3.7.21")
+    v_traefik_chart: str = field(default="43.1.0")
     # v1.3.1: Node 20 + pinned json-server@0.17.4 (v1.3.0 used Node 18.10 + unpinned npm → CrashLoop)
     v_json_mock: str = field(default="v1.3.1")
     v_alpine_curl: str = field(default="v7.85.0")
@@ -514,6 +519,11 @@ class KubeConstant:
                 f"brinnatt/ingress-nginx-controller:{self.v_ingress_nginx_controller}",
                 f"brinnatt/kube-webhook-certgen:{self.v_webhook_certgen}",
             ],
+            "envoy-gateway": [
+                f"brinnatt/envoy-gateway:{self.v_envoy_gateway}",
+                f"brinnatt/envoy:{self.v_envoy_proxy}",
+            ],
+            "traefik": [f"brinnatt/traefik:{self.v_traefik}"],
             "kube-ovn": [
                 f"brinnatt/kube-ovn:{self.v_kubeovn}",
             ],

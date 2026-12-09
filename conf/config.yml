@@ -697,6 +697,35 @@ ingress_nginx_ver: "__ingress_nginx_ver__"
 ingress_nginx_metrics_enabled: true # request prometheus installed firstly
 
 
+# Independent Gateway API controllers; each has its own class and lifecycle.
+envoy_gateway_install: "no"
+envoy_gateway_uninstall: "no"
+envoy_gateway_ver: "__envoy_gateway__"
+envoy_gateway_namespace: "envoy-gateway-system"
+envoy_gateway_replicas: 2
+envoy_gateway_image_prefix: registry.talkschool.cn:5000/brinnatt
+envoy_gateway_node_selector: {kubernetes.io/os: linux}
+envoy_gateway_service_type: "NodePort"
+envoy_gateway_http_node_port: 30080
+envoy_gateway_https_node_port: 30443
+envoy_gateway_external_traffic_policy: "Cluster"
+envoy_gateway_tls_secret: ""  # Existing kubernetes.io/tls Secret in this controller's namespace.
+
+traefik_install: "no"
+traefik_uninstall: "no"
+traefik_ver: "__traefik__"
+traefik_namespace: "traefik-system"
+traefik_replicas: 2
+traefik_image_prefix: registry.talkschool.cn:5000/brinnatt
+traefik_node_selector: {kubernetes.io/os: linux}
+traefik_service_type: "NodePort"
+traefik_http_node_port: 31080
+traefik_https_node_port: 31443
+traefik_external_traffic_policy: "Cluster"
+traefik_tls_secret: ""  # Existing kubernetes.io/tls Secret in this controller's namespace.
+
+
+
 ############################
 # role:harbor
 ############################

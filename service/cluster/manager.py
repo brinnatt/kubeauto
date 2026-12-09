@@ -622,6 +622,8 @@ class ClusterManager:
             "__minio_chart__": kc.v_miniooperator,
             "__openebs_ver__": kc.v_openebs,
             "__ingress_nginx_ver__": kc.v_ingressnginx,
+            "__envoy_gateway__": kc.v_envoy_gateway,
+            "__traefik__": kc.v_traefik,
             "__pxc_operator__": kc.v_pxc_operator,
             "__pxc__": kc.v_pxc,
             "__pxc_xtrabackup__": kc.v_pxc_xtrabackup,

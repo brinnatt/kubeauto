@@ -1,0 +1,31 @@
+{
+  "versions": {
+    "envoy_gateway": "v1.10.0",
+    "envoy_proxy": "distroless-v1.40.2",
+    "traefik": "v3.7.21",
+    "traefik_chart": "43.1.0",
+    "gateway_api": "v1.6.3"
+  },
+  "files": {
+    "gateway-api-v1.6.3-standard.yaml": {
+      "sha256": "356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5",
+      "source": "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml",
+      "provenance": "official release asset; verified against GitHub asset SHA256"
+    },
+    "traefik-43.1.0.tgz": {
+      "sha256": "301a57a778c4ad7130dfe6bd13a5ed6c546551b9a22df45cc90a3fb206acf53f",
+      "source": "https://traefik.github.io/charts/traefik/traefik-43.1.0.tgz",
+      "provenance": "official chart; verified against official Helm index SHA256"
+    },
+    "envoy-gateway-v1.10.0.tgz": {
+      "sha256": "efa76a4aeee82a04959cc29e70e14918b70ef3795be02b11b5a09bb8d2e3eaf1",
+      "source": "https://github.com/envoyproxy/gateway/tree/v1.10.0/charts/gateway-helm",
+      "provenance": "built from official source ad44e2c, Git blob hashes verified; upstream tools/make/helm.mk substitution and Helm package 3.19.0; not claimed byte-identical to OCI release"
+    },
+    "envoy-crds-v1.10.0.yaml": {
+      "sha256": "8566df5b0d2e8d94de85d2b4ecaab91eb0b07f6d54b68338613c899be1551f28",
+      "source": "https://github.com/envoyproxy/gateway/tree/v1.10.0/charts/gateway-helm/charts/crds/crds/generated",
+      "provenance": "eight official extension CRDs concatenated without schema modification"
+    }
+  }
+}

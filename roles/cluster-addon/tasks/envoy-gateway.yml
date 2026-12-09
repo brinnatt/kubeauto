@@ -1,0 +1,16 @@
+- name: Reconcile independent envoy-gateway controller
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ base_dir }}/roles/cluster-addon/files/gateway.py"
+      - "envoy-gateway"
+      - --config
+      - "{{ cluster_dir }}/config.yml"
+      - --base
+      - "{{ base_dir }}"
+      - --cluster
+      - "{{ cluster_dir }}"
+  register: gateway_result
+  changed_when: >-
+    ('GATEWAY_INSTALL_PASS' in gateway_result.stdout) or
+    ('GATEWAY_UNINSTALL_PASS' in gateway_result.stdout and 'already_absent=true' not in gateway_result.stdout)

@@ -1,0 +1,261 @@
+meta:
+  version: 1
+  component: gateway
+  baseline: Kubernetes v1.36.6, existing GA retained
+  scope: Independent Envoy Gateway and Traefik additions only; existing ingress, storage,
+    CNI and middleware are excluded
+  runner: bash tests/run_gateway_regression.sh
+  result: PASS
+versions:
+  envoy_gateway: v1.10.0
+  envoy_proxy: distroless-v1.40.2
+  traefik: v3.7.21
+  traefik_chart: 43.1.0
+  gateway_api: v1.6.3
+cases:
+- id: GW-01
+  module: static
+  group: local
+  desc: Pinned official schemas, chart rendering, independent tags and downloads
+  status: pass
+  evidence: tests/evidence/gateway-static.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_STATIC_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh static
+- id: GW-02
+  module: disabled
+  group: local
+  desc: Both default-disabled real product invocations execute no external command
+  status: pass
+  evidence: tests/evidence/gateway-disabled.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_DISABLED_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh disabled
+- id: GW-03
+  module: validation
+  group: local
+  desc: Invalid configuration, foreign ownership, CRD mismatch and stale status are
+    refused
+  status: pass
+  evidence: tests/evidence/gateway-validation.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_VALIDATION_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh validation
+- id: GW-04
+  module: artifacts
+  group: supply
+  desc: Three runtime images and reused fixture have dual-registry amd64/arm64 identity
+  status: pass
+  evidence: tests/evidence/gateway-artifacts.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_ARTIFACTS_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh artifacts
+- id: GW-05
+  module: install
+  group: delivery
+  desc: Each controller independently installs two replicas on distinct nodes through
+    kubecli
+  status: pass
+  evidence: tests/evidence/gateway-install.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_INSTALL_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh install
+- id: GW-06
+  module: routing
+  group: traffic
+  desc: Host, Exact/Prefix, headers, rewrite, redirect, weighted backends and invalid
+    backend status
+  status: pass
+  evidence: tests/evidence/gateway-routing.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_ROUTING_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh routing
+- id: GW-07
+  module: tls
+  group: security
+  desc: HTTPS trust, hostname and protocol rejection; live certificate rotation
+  status: pass
+  evidence: tests/evidence/gateway-tls.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_TLS_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh tls
+- id: GW-08
+  module: isolation
+  group: security
+  desc: Class and namespace attachment isolation; denied/allowed ReferenceGrant
+  status: pass
+  evidence: tests/evidence/gateway-isolation.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_ISOLATION_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh isolation
+- id: GW-09
+  module: protocols
+  group: traffic
+  desc: WebSocket bidirectional echo and GRPCRoute unary round trip over HTTP/2
+  status: pass
+  evidence: tests/evidence/gateway-protocols.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_PROTOCOLS_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh protocols
+- id: GW-10
+  module: ha
+  group: recovery
+  desc: Control/data Pod faults, rolling reconciliation and two-domain service recovery
+  status: pass
+  evidence: tests/evidence/gateway-ha.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_HA_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh ha
+- id: GW-11
+  module: lifecycle
+  group: recovery
+  desc: Idempotence, replica scale, declaration backup/restore and guarded uninstall/reinstall
+  status: pass
+  evidence: tests/evidence/gateway-lifecycle.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_LIFECYCLE_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh lifecycle
+- id: GW-12
+  module: observability
+  group: operations
+  desc: Independent metrics and actual request access logs; no Prometheus deployment
+  status: pass
+  evidence: tests/evidence/gateway-observability.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_OBSERVABILITY_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh observability
+- id: GW-13
+  module: load
+  group: operations
+  desc: Bounded 10-minute HTTPS traffic per controller, latency/errors and restart
+    observations
+  status: pass
+  evidence: tests/evidence/gateway-load.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_LOAD_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh load
+- id: GW-14
+  module: coexistence
+  group: delivery
+  desc: Both controllers coexist; retiring one preserves the other and shared CRDs
+  status: pass
+  evidence: tests/evidence/gateway-coexistence.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_COEXISTENCE_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh coexistence
+- id: GW-15
+  module: documentation
+  group: documentation
+  desc: Official directory research, three manuals, reader paths and executable task
+    evidence
+  status: pass
+  evidence: tests/evidence/gateway-documentation.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_DOCUMENTATION_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh documentation
+- id: GW-16
+  module: full
+  group: final
+  desc: One clean complete run of all added-component live cases, durable rc=0 and
+    scoped cleanup
+  status: pass
+  evidence: tests/evidence/gateway-full.json
+  product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
+    gateway-gate 07 --tags traefik
+  success_marker: GATEWAY_FULL_PASS
+  official: https://gateway.envoyproxy.io/v1.10/install/install-helm/; https://doc.traefik.io/traefik/v3.7/reference/install-configuration/providers/kubernetes/kubernetes-gateway/
+  fixture: runner-owned gateway namespaces and routes only; leased existing 1.36.6
+    cluster for focused gates
+  cleanup: restore faults; delete only UID-bound owned fixtures; retain foreign workloads
+    and standard CRDs
+  disproof: bash tests/run_gateway_regression.sh full

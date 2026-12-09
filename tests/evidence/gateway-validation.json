@@ -1,0 +1,36 @@
+{
+  "module": "validation",
+  "rc": 0,
+  "cleanup_verified": true,
+  "inputs": {
+    "common/constants.py": "5f0a95b4f5437e07b1573c82612b8b593587ba123f849fb3c1668d8f69fe00a4",
+    "conf/config.yml": "0574d1275434e210a65ace2a2af6119d0d419f401b7e39aaf7ebaa54e358f897",
+    "controller/cluster/cli.py": "41ff332270dd3f079953fbd722e56540a7e9de8cac5e49804206779e09ecf665",
+    "roles/cluster-addon/files/gateway/LICENSE.envoy": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "roles/cluster-addon/files/gateway/LICENSE.traefik": "c33e29340498ccde22ba0ab9537d6eb0aa3a2eae0dda61bb6df31df6a032fa5b",
+    "roles/cluster-addon/files/gateway/envoy-crds-v1.10.0.yaml": "8566df5b0d2e8d94de85d2b4ecaab91eb0b07f6d54b68338613c899be1551f28",
+    "roles/cluster-addon/files/gateway/envoy-gateway-v1.10.0.tgz": "efa76a4aeee82a04959cc29e70e14918b70ef3795be02b11b5a09bb8d2e3eaf1",
+    "roles/cluster-addon/files/gateway/gateway-api-v1.6.3-standard.yaml": "356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5",
+    "roles/cluster-addon/files/gateway/sources.json": "c5e6aa50ef9661ba24ef515b50ae249341ce9898ff766a0b29d76559ef87c87d",
+    "roles/cluster-addon/files/gateway/traefik-43.1.0.tgz": "301a57a778c4ad7130dfe6bd13a5ed6c546551b9a22df45cc90a3fb206acf53f",
+    "roles/cluster-addon/files/gateway.py": "659e31f981ecbd7c1bc2702e1fe07feb13bdc48f9d0ce927da84b70b455fdffc",
+    "roles/cluster-addon/tasks/envoy-gateway.yml": "873099d2c92e714e1983a9e8b713c615b56ec2adeff9a0dd2b1ca70df49d1888",
+    "roles/cluster-addon/tasks/main.yml": "a29472fddf52c6c103f56e085d06a410a6a162c9a5443571a70b3ccca1a0221f",
+    "roles/cluster-addon/tasks/traefik.yml": "56f5d95d74c215cb87cba06bb2ff18ebf33b8ace4b34afa26add011cf1b1b7f2",
+    "service/cluster/manager.py": "5c173161271aecbbc029cbcfd5bf83174cbf139081c146f46ee30ba5563dd41e",
+    "service/cluster/registry.py": "e12bab327344c6e194d375ae10def57f4dd0f793b0a48ff93e2c9c62eece76d0",
+    "tests/fixtures/gateway/server.js": "2b2371b836d3222f35b8b84c16a7859333795bf392710311bccbd699966cc244",
+    "tests/helpers/gateway-coordinator.sh": "56b456d9c8e4e4891ac0375dacd14a15619922462d8f3810538ea4939534ad5c",
+    "tests/helpers/gateway-evidence.py": "ce7c81fa4a8007e9a5e6e918ae14b734b8398cad1fa61cad231567bf712c3724",
+    "tests/helpers/gateway-live.py": "bf2e60ef03244113f52175bfd07d7e0c9f106625f05d91791d476374a3a514b2",
+    "tests/helpers/gateway-runner.py": "a3e749716fe31aa410553a4bff854b1de07d4e4f75308eb7f3d3a00dfcc73a37",
+    "tests/run_gateway_regression.sh": "3f6b037e65aa48aaee4df3122b20d18b5bd3dedd61b7b967f760cc1bb56a5101",
+    "tests/unit/test_gateway_delivery.py": "8febfcb373132ab272c58da4f68d583fa7598994555d25fe69e8c4392f8f289d"
+  },
+  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121217-bd0e268ca6d54423b809bc8cd4cc9ca6/console.log",
+  "log_sha256": "5d198a260217afcdb95c7117acc816fa8fc993e15344e69ecaccc50207266a3c",
+  "durable": {
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121217-bd0e268ca6d54423b809bc8cd4cc9ca6/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121217-bd0e268ca6d54423b809bc8cd4cc9ca6/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  }
+}
