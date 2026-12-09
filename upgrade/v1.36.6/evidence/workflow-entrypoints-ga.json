@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "kind": "scoped-workflow-acceptance",
+  "accepted": true,
+  "status": "pass",
+  "recorded_on": "2026-12-09",
+  "scope": "Six-repository official-first and independent self-hosted publication entrypoints, documentation and affected contracts.",
+  "receipt_commit_boundary": "Repository source commits freeze accepted executable inputs before this receipt commit; the receipt and navigation changes do not alter those inputs.",
+  "boundary": "No component pins, catalog entries, Dockerfiles or cluster behavior changed in this workflow maintenance. Existing gateway 16/16 and upgrade 15/15 retain their original run identities. Not a full catalog rebuild or customer production sign-off.",
+  "repositories": [
+    {
+      "repository": "kubeauto",
+      "branch": "v1.36.6",
+      "source_commit": "7cf7d029f54388d325638a65199143b43fb9be1e",
+      "qualified_workflow_inputs": {
+        ".github/scripts/release_assets.py": "952a1ad88d8bb84be84827e6e4d9040f23edef60f0c8001c72f9f5f24c81f617",
+        ".github/workflows/build.yml.self": "84f3929d9c65994ddc800126e7c927930a57d1f2fbb9b07e7c9e0ef4649a7461",
+        ".github/workflows/official-build.yml": "5a3a6d08131b86e8bc792d0f3356d674e427e49c7fbe317fbd3d598319315075"
+      },
+      "qualification_applicability": [
+        {
+          "path": "official",
+          "qualified_sha": "60439a35601a1669c2e395d888d455008cbbfd39",
+          "workflow_yaml": "identical",
+          "helper": "identical"
+        },
+        {
+          "path": "self",
+          "qualified_sha": "cb39c364baeff83616cdbc5613a019a2b91fd815",
+          "workflow_yaml": "identical",
+          "helper": "identical"
+        }
+      ]
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "branch": "v1.36.6",
+      "source_commit": "f5c083e3ebad0463ece0c5e1061aaa7bc47cf4c8",
+      "qualified_workflow_inputs": {
+        ".github/workflows/build.yml.self": "0d9f654a196e0c273932a76a026e6c82fb6f4519a4e71446f0a2187cfa0cbce2",
+        ".github/workflows/official-build.yml": "4dfc76d9d10903aa9c0a9aacf084b905b33e0dd0e03c1b8a149a9cae08be8d98"
+      },
+      "qualification_applicability": [
+        {
+          "path": "official",
+          "qualified_sha": "6294899079bc89a5f8bc4c7b6767c62ee46c2346",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        },
+        {
+          "path": "self",
+          "qualified_sha": "dac8049889476338ab76e9c66abd2356f8700ab1",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        }
+      ]
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "branch": "v1.36.6",
+      "source_commit": "12738d8ab845a60ef29d768d8dc7607e8346f23a",
+      "qualified_workflow_inputs": {
+        ".github/dependabot.yml": "64b01c20f36277c3e896bd4258d3ec337334fab891a940c4679ef45e06572c1e",
+        ".github/workflows/build.yml.self": "f624f798b0747d87311cc40395060b162360d9d3178bcfa584f9a05696bd0c97",
+        ".github/workflows/official-build.yml": "6b338acddeca1df8ec75a84436397a7576ccc0e4676f8e3e9f33dc4dbc5a04a7"
+      },
+      "qualification_applicability": [
+        {
+          "path": "official",
+          "qualified_sha": "b3ee0565f282665a5e0fc2ab6ddf2713fb3dd058",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        },
+        {
+          "path": "self",
+          "qualified_sha": "726d355ed164bc9b11c48330cb3c15b68cc8087c",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        }
+      ]
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "branch": "v1.36.6",
+      "source_commit": "34cdcd81005e237889a83e5519df3bdb4a451124",
+      "qualified_workflow_inputs": {
+        ".github/dependabot.yml": "64b01c20f36277c3e896bd4258d3ec337334fab891a940c4679ef45e06572c1e",
+        ".github/workflows/build.yml.self": "e474b7a39d70301b2e892a66ad8b695a6726296673f64db6aec882d30e47f487",
+        ".github/workflows/official-build.yml": "842798a9562281e42bc9af1fc3b0a744ed902b3d79b9a0cfd7789a771db0d7f3"
+      },
+      "qualification_applicability": [
+        {
+          "path": "official",
+          "qualified_sha": "060c240476ca755fd4b1bdceb48868133e1a938b",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        },
+        {
+          "path": "self",
+          "qualified_sha": "d71c7ee3a6dd1896c90475d8398e4aa2adb80b27",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        }
+      ]
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "branch": "v1.36.6",
+      "source_commit": "0ce4757fc1a6da522de05b5542fd46263e03148f",
+      "qualified_workflow_inputs": {
+        ".github/dependabot.yml": "64b01c20f36277c3e896bd4258d3ec337334fab891a940c4679ef45e06572c1e",
+        ".github/workflows/build.yml.self": "e474b7a39d70301b2e892a66ad8b695a6726296673f64db6aec882d30e47f487",
+        ".github/workflows/official-build.yml": "842798a9562281e42bc9af1fc3b0a744ed902b3d79b9a0cfd7789a771db0d7f3"
+      },
+      "qualification_applicability": [
+        {
+          "path": "official",
+          "qualified_sha": "97110a20523fdfcaf3a927723963958bfdf698a7",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        },
+        {
+          "path": "self",
+          "qualified_sha": "c669f23b62ca067748b8c3a355e52d5700cbdfa7",
+          "workflow_yaml": "identical",
+          "helper": "same frozen publisher"
+        }
+      ]
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "branch": "v1.36.6",
+      "source_commit": "034659d3ef23a7134dca52b779f742d0ce6c3813",
+      "qualified_workflow_inputs": {
+        ".github/dependabot.yml": "523c3135f43d071f6ce04e339465cd8d2fdba50ba2116c96cbd944084766a1de",
+        ".github/workflows/build.yml.self": "dd39fa5772f99bfe4b068b7113d38be3d3aa3b7c2cbca28d50f731be1eefd030",
+        ".github/workflows/official-build.yml": "289c0169b108d590d4fdb25407dfe7b76ed2ad7de652756c9b48650e3202c816"
+      },
+      "qualification_applicability": []
+    }
+  ],
+  "layout": {
+    "official_active": "official-build.yml",
+    "official_disabled": "build.yml.official",
+    "self_active": "self-build.yml",
+    "self_disabled": "build.yml.self",
+    "active_count": 1,
+    "triggers": "push.tags only"
+  },
+  "qualification": [
+    {
+      "repository": "kubeauto",
+      "path": "official",
+      "sha": "60439a35601a1669c2e395d888d455008cbbfd39",
+      "tag": "verify-product-v0.1.12-official-20261209-01",
+      "run_id": 48258622769,
+      "url": "https://github.com/brinnatt/kubeauto/actions/runs/48258622769",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148146505142,
+          "name": "prepare",
+          "runner": "GitHub Actions 1000003297",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148146505142.log",
+          "sha256": "6f11cacf1d1297869725e77996791fa85dcc87ff17df1191ef5c58e3337ae517"
+        },
+        {
+          "id": 148146580432,
+          "name": "build-amd64",
+          "runner": "GitHub Actions 1000003298",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148146580432.log",
+          "sha256": "4e9eda0c0b287f54c7b3eec1b127cdbf6127f0ee4325269bcb041f6220068983"
+        },
+        {
+          "id": 148146580569,
+          "name": "build-arm64",
+          "runner": "GitHub Actions 1000003299",
+          "labels": [
+            "ubuntu-24.04-arm"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148146580569.log",
+          "sha256": "7ac27bfaaad0833de80141e69c026cf0936a44b349b5ef81c8784cb8ec53db26"
+        },
+        {
+          "id": 148147714868,
+          "name": "release",
+          "runner": "GitHub Actions 1000003303",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148147714868.log",
+          "sha256": "8daaa3f425a5d421868a92ed2bead05fd342123d14dea84c03f8d62c753daa28"
+        }
+      ],
+      "mode": "binary-readback",
+      "product_tag": "v0.1.12",
+      "product_source_sha": "35f4907175d741410747fc2c1f7c9f442434b155",
+      "verified_assets": 8,
+      "release_writes": 0
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "official",
+      "sha": "6294899079bc89a5f8bc4c7b6767c62ee46c2346",
+      "tag": "verify-artifacts-official-20261209-01",
+      "run_id": 48258646569,
+      "url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/48258646569",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148170788651,
+          "name": "release",
+          "runner": "GitHub Actions 1000003304",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-dockerfile-job-148170788651.log",
+          "sha256": "9b6bd4e33dc725d479cfd30fded17197eec6b0557132ce2e74a266d3a98d89f8"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto:v0.1.11"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:d4727f4145cb67e3a3d5069afe39ffbf27c90601f9c117ee1be2cafd567c5f21",
+      "identity": {
+        "digest": "sha256:9f19a10b6ba3356afe84e732be433d7b4ac5ae9c6a0c90a9f3831c2dd654759c",
+        "platforms": {
+          "linux/amd64": "sha256:e24ab26da6863acde6badc293dfc2fbf62da4912d8c528491265bcbf876a2a17",
+          "linux/arm64": "sha256:0d02f8b771257e3f680054b1e7b16bd42d5212859eb2549b1fa7e9d9c4abd914"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": false
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "official",
+      "sha": "b3ee0565f282665a5e0fc2ab6ddf2713fb3dd058",
+      "tag": "verify-artifacts-official-20261209-01",
+      "run_id": 48258669672,
+      "url": "https://github.com/brinnatt/kubeauto-k8s-bin-dockerfile/actions/runs/48258669672",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148146662111,
+          "name": "release",
+          "runner": "GitHub Actions 1000003300",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-k8s-bin-dockerfile-job-148146662111.log",
+          "sha256": "b2e91abaa5ffd5db6b753a15a24e6da76abf9bd2e2a09fc2fb4d66002dc98e4c"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-k8s-bin:v1.36.6"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:ed4acdc12b1fb4759307d98f49e590f3e30561310c0fca8faacdc0076fd524f3",
+      "identity": {
+        "digest": "sha256:edcdc1fd30e7e6b3adafa5400fcbe8c22603b77e2b12af229dd02c41f015b2da",
+        "platforms": {
+          "linux/amd64": "sha256:7e9c4d1b9802bd1d4d4f27596098b552570e0164def5f00bc4c82bd2065aafd1",
+          "linux/arm64": "sha256:f1d853ea9f3c3e6451a3e36d2a62f3af078b146f9923419a442c92783d40eb48"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": false
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "official",
+      "sha": "060c240476ca755fd4b1bdceb48868133e1a938b",
+      "tag": "verify-artifacts-official-20261209-01",
+      "run_id": 48258690890,
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-dockerfile/actions/runs/48258690890",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148146733510,
+          "name": "release",
+          "runner": "GitHub Actions 1000003301",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-dockerfile-job-148146733510.log",
+          "sha256": "fad65c7a73afb03b6d2428636c352ea08e968e2a7ae915d95b2dfafe3634c17d"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-ext-bin:1.17.1"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:d0c93a817a9ca9ea31843886042059716f9444f75cc962e5a75d71abfed6e5d3",
+      "identity": {
+        "digest": "sha256:05a317feab539479968bbbb1e8b7aea9df660a1b195bb926d111139a694ba1be",
+        "platforms": {
+          "linux/amd64": "sha256:e3caa6c4a60b7fcb9b7b0f7f9b12c3bb79d7195b7004d0d5826c38f7c46225a2",
+          "linux/arm64": "sha256:d978b5526891d224f07acd9ff0461cf2d78a540f9008c7b6397d5136c9363031"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": true
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "official",
+      "sha": "97110a20523fdfcaf3a927723963958bfdf698a7",
+      "tag": "verify-artifacts-official-20261209-01",
+      "run_id": 48258711854,
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-sp1-dockerfile/actions/runs/48258711854",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148146805821,
+          "name": "release",
+          "runner": "GitHub Actions 1000003302",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-sp1-dockerfile-job-148146805821.log",
+          "sha256": "4b9b5d190a97ac5593b5d302a307addbb924c8d659161cfca3b38c701c3bf353"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-ext-bin-sp1:1.3.1"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:725514666f57785aa180594cdeda43ca904d845d079c95f8d6ec9067a7f29906",
+      "identity": {
+        "digest": "sha256:37051f0e1720dd0f9973085bf4d4c49df14e163db88bc4cb85b092357bb9cd5c",
+        "platforms": {
+          "linux/amd64": "sha256:43525ca1026514e3fe285731e1a27bdc4b4c3e47b25b79803e57edc2169c1c15",
+          "linux/arm64": "sha256:226b732b05cdf102d392b807ff031cc3c01ad22d914b6549b35894abf265224f"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": true
+    },
+    {
+      "repository": "kubeauto",
+      "path": "self",
+      "sha": "cb39c364baeff83616cdbc5613a019a2b91fd815",
+      "tag": "verify-product-v0.1.12-self-20261209-01",
+      "run_id": 48259133981,
+      "url": "https://github.com/brinnatt/kubeauto/actions/runs/48259133981",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148148233081,
+          "name": "prepare",
+          "runner": "X64",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148148233081.log",
+          "sha256": "13985d9267c1e985d0c733c06a6bbd855420c6088d31c78e07de6178442e0349"
+        },
+        {
+          "id": 148148484672,
+          "name": "build-arm64",
+          "runner": "ARM64",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "ARM64"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148148484672.log",
+          "sha256": "3efcef811d71729cae13a4e35a04c8938857f6e61d84c92809939e7e971ca3fd"
+        },
+        {
+          "id": 148148484774,
+          "name": "build-amd64",
+          "runner": "X64",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148148484774.log",
+          "sha256": "9d1ad0fe6447a6305bc50cc55cd9e5a319ad0dfb9636287b8ffa8afb8a9e7064"
+        },
+        {
+          "id": 148150326673,
+          "name": "release",
+          "runner": "X64",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-job-148150326673.log",
+          "sha256": "9ea850fa4ac02282aa4887977d04cfdb00c37fdf02c80402dd43dd60fdf2622a"
+        }
+      ],
+      "mode": "binary-readback",
+      "product_tag": "v0.1.12",
+      "product_source_sha": "35f4907175d741410747fc2c1f7c9f442434b155",
+      "verified_assets": 8,
+      "release_writes": 0
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "path": "self",
+      "sha": "726d355ed164bc9b11c48330cb3c15b68cc8087c",
+      "tag": "verify-artifacts-self-20261209-01",
+      "run_id": 48259161445,
+      "url": "https://github.com/brinnatt/kubeauto-k8s-bin-dockerfile/actions/runs/48259161445",
+      "attempt": 2,
+      "jobs": [
+        {
+          "id": 148150598478,
+          "name": "release",
+          "runner": "self-runner-from-huaweicloud",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64",
+            "kubeauto-pack"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-k8s-bin-dockerfile-job-148150598478.log",
+          "sha256": "1543688d1beacb8e5d06f9a4cc265c53c70f590e6333c98275797f5abeada289"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-k8s-bin:v1.36.6"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:ed4acdc12b1fb4759307d98f49e590f3e30561310c0fca8faacdc0076fd524f3",
+      "identity": {
+        "digest": "sha256:edcdc1fd30e7e6b3adafa5400fcbe8c22603b77e2b12af229dd02c41f015b2da",
+        "platforms": {
+          "linux/amd64": "sha256:7e9c4d1b9802bd1d4d4f27596098b552570e0164def5f00bc4c82bd2065aafd1",
+          "linux/arm64": "sha256:f1d853ea9f3c3e6451a3e36d2a62f3af078b146f9923419a442c92783d40eb48"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": false
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "path": "self",
+      "sha": "c669f23b62ca067748b8c3a355e52d5700cbdfa7",
+      "tag": "verify-artifacts-self-20261209-01",
+      "run_id": 48259190740,
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-sp1-dockerfile/actions/runs/48259190740",
+      "attempt": 2,
+      "jobs": [
+        {
+          "id": 148150628516,
+          "name": "release",
+          "runner": "self-runner-from-huaweicloud",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64",
+            "kubeauto-pack"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-sp1-dockerfile-job-148150628516.log",
+          "sha256": "59e4362878907f653cd679dc8d31c878bcdc19e60701ab0bfe156959a0dab687"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-ext-bin-sp1:1.3.1"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:725514666f57785aa180594cdeda43ca904d845d079c95f8d6ec9067a7f29906",
+      "identity": {
+        "digest": "sha256:37051f0e1720dd0f9973085bf4d4c49df14e163db88bc4cb85b092357bb9cd5c",
+        "platforms": {
+          "linux/amd64": "sha256:43525ca1026514e3fe285731e1a27bdc4b4c3e47b25b79803e57edc2169c1c15",
+          "linux/arm64": "sha256:226b732b05cdf102d392b807ff031cc3c01ad22d914b6549b35894abf265224f"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": true
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "path": "self",
+      "sha": "d71c7ee3a6dd1896c90475d8398e4aa2adb80b27",
+      "tag": "verify-artifacts-self-20261209-01",
+      "run_id": 48259799540,
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-dockerfile/actions/runs/48259799540",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148150516851,
+          "name": "release",
+          "runner": "self-runner-from-huaweicloud",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64",
+            "kubeauto-pack"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-dockerfile-job-148150516851.log",
+          "sha256": "779aeacc3459cfa7580673dc16e6ac0c4ebafd8a57c5c6e0c93b475c7ec472b7"
+        }
+      ],
+      "mode": "readback",
+      "images": [
+        "brinnatt/kubeauto-ext-bin:1.17.1"
+      ],
+      "new_images": 0,
+      "repush_images": 0,
+      "input_digest": "sha256:d0c93a817a9ca9ea31843886042059716f9444f75cc962e5a75d71abfed6e5d3",
+      "identity": {
+        "digest": "sha256:05a317feab539479968bbbb1e8b7aea9df660a1b195bb926d111139a694ba1be",
+        "platforms": {
+          "linux/amd64": "sha256:e3caa6c4a60b7fcb9b7b0f7f9b12c3bb79d7195b7004d0d5826c38f7c46225a2",
+          "linux/arm64": "sha256:d978b5526891d224f07acd9ff0461cf2d78a540f9008c7b6397d5136c9363031"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": true
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "path": "self",
+      "sha": "dac8049889476338ab76e9c66abd2356f8700ab1",
+      "tag": "artifacts-v012-self-20261209-01",
+      "run_id": 48266332471,
+      "url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/48266332471",
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 148172605954,
+          "name": "release",
+          "runner": "self-runner-from-huaweicloud",
+          "labels": [
+            "self-hosted",
+            "Linux",
+            "X64",
+            "kubeauto-pack"
+          ],
+          "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-dockerfile-job-148172605954.log",
+          "sha256": "481e0b0fe56d8c470cbb263ddffe6477f510d72c178fb9d5fb0e4ecc3e468247"
+        }
+      ],
+      "mode": "selected",
+      "images": [
+        "brinnatt/kubeauto:v0.1.12"
+      ],
+      "new_images": 1,
+      "repush_images": 0,
+      "input_digest": "sha256:d4727f4145cb67e3a3d5069afe39ffbf27c90601f9c117ee1be2cafd567c5f21",
+      "identity": {
+        "digest": "sha256:c3d0b51e675195fe3df7ae8592fed8360efd10e14cb57118dfc9b543dfd3f66f",
+        "platforms": {
+          "linux/amd64": "sha256:19f94a8cec0139f2d285cfba46cab87daf4c62d5f6356d7d02ba6b342be905c2",
+          "linux/arm64": "sha256:c671517e759e68f056d3f3b286b1393cd610afeeb6ef98f40a9aeb5eb6156e41"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "content_readback": false
+    }
+  ],
+  "ext_images_reuse": {
+    "original_evidence": "tests/evidence/publisher-ga.json",
+    "original_sha256": "25d8fb76811c89ef22ecb36d493530c9f74f844c86dcc00085289e103488e19c",
+    "execution_source_commit": "8c90d788b77d926f8ccf99933ef413a1b0a9c831",
+    "unchanged_qualified_inputs": [
+      "scripts/check_artifact_size.py",
+      "scripts/image_release.py",
+      "scripts/run_logged.sh",
+      "scripts/release_tag.py",
+      "scripts/validate_catalog.py",
+      "tests/test_redis_asm_artifact.py",
+      "tests/test_elasticsearch_artifacts.py",
+      "tests/test_release_tag.py",
+      "tests/test_longhorn_raid_status_artifact.py",
+      "tests/test_incremental_release.py",
+      "tests/test_kubernetes_135_artifacts.py",
+      "tests/test_longhorn_manager_linked_eviction_artifact.py",
+      "tests/test_ingress_1151_artifacts.py",
+      "tests/test_redis_patch_format.py",
+      "tests/test_longhorn_manager_pending_artifact.py",
+      "tests/test_process_supervision.py",
+      "tests/test_publication_live.py",
+      "tests/test_artifact_storage.py",
+      "tests/test_rocketmq_cgroups.py",
+      "tests/test_flannel_02810_artifacts.py",
+      "tests/test_longhorn_1122_artifacts.py",
+      "tests/test_longhorn_linked_tls_rebuild_artifact.py",
+      "tests/test_harbor_official.py",
+      "tests/build_source_images.sh",
+      "tests/test_longhorn_linked_tls_artifact.py",
+      "tests/test_native_prepare.py",
+      "tests/qualify_publication_live.py",
+      "tests/test_cilium_upgrade_artifacts.py",
+      "catalog.json",
+      "build-policy.json"
+    ],
+    "workflows": [
+      {
+        "path": ".github/workflows/official-build.yml",
+        "source_sha256": "6d4477d688a444f048e2f2c5556a74327ddb5734957dda0902918350400f74a5",
+        "current_sha256": "289c0169b108d590d4fdb25407dfe7b76ed2ad7de652756c9b48650e3202c816",
+        "execution_semantics": "identical except display names and comments"
+      },
+      {
+        "path": ".github/workflows/build.yml.self",
+        "source_sha256": "e4c65458c96cf5514b0bfa60f06aaee238bcc99f1934271f011bb92279fa363b",
+        "current_sha256": "dd39fa5772f99bfe4b068b7113d38be3d3aa3b7c2cbca28d50f731be1eefd030",
+        "execution_semantics": "identical except display names and comments"
+      }
+    ],
+    "test_delta": "workflow display names and dynamic official/self layout lookup; 150 contracts passed"
+  },
+  "stable_defaults": [
+    {
+      "repository": "kubeauto",
+      "branch": "master",
+      "source_commit": "1d04f342beb65f6f554be3a79ea867f809312dd0"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "branch": "main",
+      "source_commit": "ee0cc3b72c5b4afd7024d33a8d7a51e9f28aa512"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "branch": "main",
+      "source_commit": "84bb1059e760b1698fed9df00b06dd7f4e9ea545"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "branch": "main",
+      "source_commit": "88fa29ac8c16301fb96d8bcddc7b3921bc9fcb2e"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "branch": "main",
+      "source_commit": "1e57116ee832e975cca0ac926de3e88ee85b3016"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "branch": "main",
+      "source_commit": "dcf51c0e6892ba364690bcf5a0065d81a6247539"
+    }
+  ],
+  "stable_semantics": [
+    {
+      "repository": "kubeauto-dockerfile",
+      "original_sha": "1d0a154b25e2efe5418b3fcdb9ba1f40ff6b6e89",
+      "business_parameters": "unchanged",
+      "official_self_parity": "pass",
+      "action_runtime_update": false
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "original_sha": "84941c23e5c2ab690afcd240a598398c4e5f387b",
+      "business_parameters": "unchanged",
+      "official_self_parity": "pass",
+      "action_runtime_update": false
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "original_sha": "ca5defe53817289a96b09396749c1977fe09b45c",
+      "business_parameters": "unchanged",
+      "official_self_parity": "pass",
+      "action_runtime_update": false
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "original_sha": "d5acb70a6c0a827dd4b2a1cb33b253905e47052a",
+      "business_parameters": "unchanged",
+      "official_self_parity": "pass",
+      "action_runtime_update": true
+    }
+  ],
+  "static": {
+    "workflows": [
+      {
+        "repository": "kubeauto",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-dockerfile",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-dockerfile",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-k8s-bin-dockerfile",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-k8s-bin-dockerfile",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-bin-dockerfile",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-bin-dockerfile",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-bin-sp1-dockerfile",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-bin-sp1-dockerfile",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-images-dockerfile",
+        "context": "dev",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      },
+      {
+        "repository": "kubeauto-ext-images-dockerfile",
+        "context": "default",
+        "active": "official-build.yml",
+        "backup": "build.yml.self",
+        "templates": 2,
+        "actionlint": "pass",
+        "step_comments": "pass",
+        "tag_only": "pass"
+      }
+    ],
+    "stable_handoff_functions": "exact qualified AST"
+  },
+  "contract_evidence": [
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-qualified-workflow-contracts.log",
+      "sha256": "6d886b9ae5bd7daab84439a979ac73df6ce8a2d743397099e604f82b87838abd"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-dockerfile-qualified-workflow-contracts.log",
+      "sha256": "a2e87de5f27715756ad29d26d1ed1a0a4022f3e908c389f540ae410cfab2b51f"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-k8s-bin-dockerfile-qualified-workflow-contracts.log",
+      "sha256": "6c7ad66be59d39a15e6169eabe79d9b6948b89c4f1eccc2310db5f13388cc1be"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-dockerfile-qualified-workflow-contracts.log",
+      "sha256": "6d5160aaf9307c6a069c3a00f1ca1eabc9fd545d50b7cd1ebcc83661a7346f0d"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-sp1-dockerfile-qualified-workflow-contracts.log",
+      "sha256": "d38f4689c60d407ce9b7596f79e7cfe2d4e8db1451305b2c0241ff7e8447e859"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/ext-images-final-unified-contracts.log",
+      "sha256": "471b4a2b96582076df1e65efde13972d626cbf0384b0e517d53b450b28a92278"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stable-final-workflow-contracts.log",
+      "sha256": "c3890f617091ec3f4da34a01a733cd12d6bef000039a5f14d1c673379bd2a3d8"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stable-ext-images-official-final-contracts.log",
+      "sha256": "2b2d6abe97ab11e044d561684bec5810713910e8a1aa6dcef1ce70c55ed0db77"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stable-ext-images-self-final-contracts.log",
+      "sha256": "6aeb69a59e394e687306b9ba186d2e01c6facfae374a79912d2bb0ca50dfbb04"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/dev-documentation-final.log",
+      "sha256": "4f28a1b4a02a3555ec668b6af650a0daa116faaf9f74b0fe9f3c71f4b2ab21df"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stable-documentation-final.log",
+      "sha256": "aa82c637607a5c93a1763a5c665ab182bc607335e27ad54c0f63b7a030de06ec"
+    }
+  ],
+  "runner_runtime_evidence": {
+    "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/self-runner-python-runtime.log",
+    "sha256": "a2afe30e27aa4913b2942c8286c1e9318a6bdc38189eb88d7d0474ad4fce44a6"
+  },
+  "runtime_applicability": {
+    "product_tag": "v0.1.12",
+    "product_source": "35f4907175d741410747fc2c1f7c9f442434b155",
+    "maintenance_source": "7cf7d029f54388d325638a65199143b43fb9be1e",
+    "runtime_and_build_paths": [
+      "common",
+      "controller",
+      "model",
+      "service",
+      "conf",
+      "roles",
+      "playbooks",
+      "build.py",
+      "kubecli.py",
+      "kubecli-onefile.spec",
+      "runtime_hook.py",
+      "requirements",
+      "tools",
+      "tools-onefile.spec"
+    ],
+    "differences": [],
+    "gateway_and_upgrade_GA": "unchanged runtime inputs; retain original evidence identity"
+  },
+  "documentation": {
+    "authority": "docs/documentation-quality-standard.md",
+    "sources": "GitHub workflow/runner/Release REST official docs and action.yml sources; Docker QEMU/Buildx official source; PyInstaller 6.16 Linux compatibility manual",
+    "source_snapshots": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/workflow-official-sources",
+    "content_review": "Explains branch/product/request/image identities, six-repository consumption, runtime and secret prerequisites, mutually exclusive switch/restore, exact-scope verification, durable result and failure recovery. Stable documentation retains each baseline protocol.",
+    "reader_path": "README to development manual to owning repository exact request and result; local links and GFM contracts pass; Actions display names match actual workflows.",
+    "diagram_evidence": "tests/evidence/documentation-mermaid-release-workflows-20261209.json",
+    "customer_signoff": null
+  },
+  "verification_limits": [
+    "Binary qualification uses existing published v0.1.12 assets and GET-only readback; create-draft request behavior is covered by official API contract and deterministic tests, not a new production Release write.",
+    "Pack readback includes both architectures and content probes; publisher construction/recovery behavior reuses unchanged accepted contracts and real runs.",
+    "Legacy default four image workflows preserve their own protocol and parameters; no old-version image is rebuilt for naming maintenance."
+  ]
+}

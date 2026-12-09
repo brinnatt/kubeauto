@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "accepted": false,
-  "status": "source-qualified-publication-pending",
+  "accepted": true,
+  "status": "pass",
   "product_version": "v0.1.12",
   "kubernetes": "v1.36.6",
   "source_acceptance": "upgrade/v1.36.6/gateway-source-baseline.yaml",
@@ -14,5 +14,356 @@
     "extension_binary": "1.17.1",
     "extension_supplement": "1.3.1"
   },
-  "boundary": "Source acceptance does not claim binary/image publication; final execution identities and digests are recorded after successful release."
+  "boundary": "One new product image only; the product binary and image bind the same immutable v0.1.12 source commit and exact archive. Existing Kubernetes/binary packs and gateway images are reused under their original accepted identities. Gateway and upgrade GA retain original runs; this receipt does not claim customer production sign-off.",
+  "recorded_on": "2026-12-09",
+  "product_source": {
+    "tag": "v0.1.12",
+    "sha": "35f4907175d741410747fc2c1f7c9f442434b155",
+    "immutable_remote_tag_verified": true
+  },
+  "binary_release": {
+    "id": 474804421,
+    "url": "https://github.com/brinnatt/kubeauto/releases/tag/v0.1.12",
+    "build_run_id": 48250792072,
+    "build_orchestration_sha": "b834bd66b95e8f2eb87160954c16cb6e848bb332",
+    "source_sha": "35f4907175d741410747fc2c1f7c9f442434b155",
+    "assets": {
+      "kubecli-amd64": {
+        "sha256": "92dbe36c370f7f0ee14bcdffd07837b8e594f708c7587c83ca8ee5c5d6e20fb5",
+        "size": 36908200,
+        "asset_id": 854242360
+      },
+      "kubecli-amd64.sha256": {
+        "sha256": "f72f7bd39c78d1dd5398dcf6bea0bfd3386e70bd3c55e520fee77db2977ed84b",
+        "size": 85,
+        "asset_id": 854242830
+      },
+      "kubecli-amd64.tar.gz": {
+        "sha256": "b59ea935df7ec0b52561a77aa3a9a349dc4956353494411d96b6e1f62b9b6006",
+        "size": 36550694,
+        "asset_id": 854242913
+      },
+      "kubecli-amd64.tar.gz.sha256": {
+        "sha256": "7766e1def41823ca14a50b3d09b5e8a84b30af1969adb760933677ed303629af",
+        "size": 92,
+        "asset_id": 854243294
+      },
+      "kubecli-arm64": {
+        "sha256": "571da746f4448d4f70c5410b3498e45005cf51082fb5771eb50345a045ef1baa",
+        "size": 36194160,
+        "asset_id": 854232990
+      },
+      "kubecli-arm64.sha256": {
+        "sha256": "d3abd1cd2731be30ebd5cb20bfb624b91ad881eac1001374ad9916a182232327",
+        "size": 85,
+        "asset_id": 854233230
+      },
+      "kubecli-arm64.tar.gz": {
+        "sha256": "97b4ebb025f1d9ff642d00a741976d685a3a14718faf678bc35611b08c10d317",
+        "size": 35830047,
+        "asset_id": 854233291
+      },
+      "kubecli-arm64.tar.gz.sha256": {
+        "sha256": "cc9d8643b3ed2d30a270ad9da6a7b486efb6aa76fc9b344adf3d482f8e88b157",
+        "size": 92,
+        "asset_id": 854233546
+      }
+    },
+    "bundle_verification": {
+      "amd64": {
+        "data_files": {
+          "conf/config.yml": "0574d1275434e210a65ace2a2af6119d0d419f401b7e39aaf7ebaa54e358f897",
+          "roles/cluster-addon/files/gateway.py": "659e31f981ecbd7c1bc2702e1fe07feb13bdc48f9d0ce927da84b70b455fdffc",
+          "roles/cluster-addon/files/gateway/LICENSE.envoy": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "roles/cluster-addon/files/gateway/LICENSE.traefik": "c33e29340498ccde22ba0ab9537d6eb0aa3a2eae0dda61bb6df31df6a032fa5b",
+          "roles/cluster-addon/files/gateway/envoy-crds-v1.10.0.yaml": "8566df5b0d2e8d94de85d2b4ecaab91eb0b07f6d54b68338613c899be1551f28",
+          "roles/cluster-addon/files/gateway/envoy-gateway-v1.10.0.tgz": "efa76a4aeee82a04959cc29e70e14918b70ef3795be02b11b5a09bb8d2e3eaf1",
+          "roles/cluster-addon/files/gateway/gateway-api-v1.6.3-standard.yaml": "356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5",
+          "roles/cluster-addon/files/gateway/sources.json": "c5e6aa50ef9661ba24ef515b50ae249341ce9898ff766a0b29d76559ef87c87d",
+          "roles/cluster-addon/files/gateway/traefik-43.1.0.tgz": "301a57a778c4ad7130dfe6bd13a5ed6c546551b9a22df45cc90a3fb206acf53f",
+          "roles/cluster-addon/tasks/envoy-gateway.yml": "873099d2c92e714e1983a9e8b713c615b56ec2adeff9a0dd2b1ca70df49d1888",
+          "roles/cluster-addon/tasks/main.yml": "a29472fddf52c6c103f56e085d06a410a6a162c9a5443571a70b3ccca1a0221f",
+          "roles/cluster-addon/tasks/traefik.yml": "56f5d95d74c215cb87cba06bb2ff18ebf33b8ace4b34afa26add011cf1b1b7f2",
+          "upgrade/v1.36.6/release-policy.json": "5b9a2a75a86f22bbe06d356157b4536e82546645ee5b7da4acbd64d87ded2a8d"
+        },
+        "highest_bootloader_glibc": "2.14",
+        "bundle_reader_version": "6.16.0"
+      },
+      "arm64": {
+        "data_files": {
+          "conf/config.yml": "0574d1275434e210a65ace2a2af6119d0d419f401b7e39aaf7ebaa54e358f897",
+          "roles/cluster-addon/files/gateway.py": "659e31f981ecbd7c1bc2702e1fe07feb13bdc48f9d0ce927da84b70b455fdffc",
+          "roles/cluster-addon/files/gateway/LICENSE.envoy": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "roles/cluster-addon/files/gateway/LICENSE.traefik": "c33e29340498ccde22ba0ab9537d6eb0aa3a2eae0dda61bb6df31df6a032fa5b",
+          "roles/cluster-addon/files/gateway/envoy-crds-v1.10.0.yaml": "8566df5b0d2e8d94de85d2b4ecaab91eb0b07f6d54b68338613c899be1551f28",
+          "roles/cluster-addon/files/gateway/envoy-gateway-v1.10.0.tgz": "efa76a4aeee82a04959cc29e70e14918b70ef3795be02b11b5a09bb8d2e3eaf1",
+          "roles/cluster-addon/files/gateway/gateway-api-v1.6.3-standard.yaml": "356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5",
+          "roles/cluster-addon/files/gateway/sources.json": "c5e6aa50ef9661ba24ef515b50ae249341ce9898ff766a0b29d76559ef87c87d",
+          "roles/cluster-addon/files/gateway/traefik-43.1.0.tgz": "301a57a778c4ad7130dfe6bd13a5ed6c546551b9a22df45cc90a3fb206acf53f",
+          "roles/cluster-addon/tasks/envoy-gateway.yml": "873099d2c92e714e1983a9e8b713c615b56ec2adeff9a0dd2b1ca70df49d1888",
+          "roles/cluster-addon/tasks/main.yml": "a29472fddf52c6c103f56e085d06a410a6a162c9a5443571a70b3ccca1a0221f",
+          "roles/cluster-addon/tasks/traefik.yml": "56f5d95d74c215cb87cba06bb2ff18ebf33b8ace4b34afa26add011cf1b1b7f2",
+          "upgrade/v1.36.6/release-policy.json": "5b9a2a75a86f22bbe06d356157b4536e82546645ee5b7da4acbd64d87ded2a8d"
+        },
+        "highest_bootloader_glibc": "2.17",
+        "bundle_reader_version": "6.16.0"
+      }
+    }
+  },
+  "product_image": {
+    "run_id": 48266332471,
+    "job_id": 148172605954,
+    "orchestration_sha": "dac8049889476338ab76e9c66abd2356f8700ab1",
+    "mode": "selected",
+    "images": [
+      "brinnatt/kubeauto:v0.1.12"
+    ],
+    "image_count": 1,
+    "input_digest": "sha256:d4727f4145cb67e3a3d5069afe39ffbf27c90601f9c117ee1be2cafd567c5f21",
+    "action": "build",
+    "identity": {
+      "digest": "sha256:c3d0b51e675195fe3df7ae8592fed8360efd10e14cb57118dfc9b543dfd3f66f",
+      "platforms": {
+        "linux/amd64": "sha256:19f94a8cec0139f2d285cfba46cab87daf4c62d5f6356d7d02ba6b342be905c2",
+        "linux/arm64": "sha256:c671517e759e68f056d3f3b286b1393cd610afeeb6ef98f40a9aeb5eb6156e41"
+      }
+    },
+    "source_archive": {
+      "source_tag": "v0.1.12",
+      "source_sha": "35f4907175d741410747fc2c1f7c9f442434b155",
+      "archive_sha256": "7b26a7ee4d910c479709713abf8f3c2e721ef2b2580eb8279e10882bdd1429a2"
+    },
+    "registry_references": [
+      "hub.talkedu.cn/kubeauto/kubeauto:v0.1.12",
+      "docker.io/brinnatt/kubeauto:v0.1.12",
+      "ghcr.io/brinnatt/kubeauto:v0.1.12"
+    ],
+    "durable_job_rc": 0,
+    "durable_release_rc": 0,
+    "publication_failure_markers": 0,
+    "raw_log_sha256": "481e0b0fe56d8c470cbb263ddffe6477f510d72c178fb9d5fb0e4ecc3e468247",
+    "url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/48266332471"
+  },
+  "product_image_runtime": {
+    "image": "docker.io/brinnatt/kubeauto@sha256:c3d0b51e675195fe3df7ae8592fed8360efd10e14cb57118dfc9b543dfd3f66f",
+    "cases": [
+      {
+        "architecture": "amd64",
+        "entry": [
+          "version",
+          "--short"
+        ],
+        "rc": 0,
+        "output_sha256": "2570f6ed2b19c8d0fc5be93fcebf633159766087b6fa00e662dcc67263453ab3",
+        "bytes": 8,
+        "first_line": "v0.1.12"
+      },
+      {
+        "architecture": "amd64",
+        "entry": [
+          "version"
+        ],
+        "rc": 0,
+        "output_sha256": "a42ffed9a8f84dcda5fe7f6e9a7127a78f678edf9c3220776fe4332dc10ad15f",
+        "bytes": 3336,
+        "first_line": "kubeauto v0.1.12"
+      },
+      {
+        "architecture": "amd64",
+        "entry": [
+          "setup",
+          "--help"
+        ],
+        "rc": 0,
+        "output_sha256": "89067444ef65a36d47ee83b25603e9750c3700dea0a3bc8b2b5b736b4c80ceaa",
+        "bytes": 833,
+        "first_line": "usage: kubecli setup [-h] cluster step ..."
+      },
+      {
+        "architecture": "amd64",
+        "entry": [
+          "upgrade",
+          "--help"
+        ],
+        "rc": 0,
+        "output_sha256": "93eb198e8b01c11c0c7eef69eaff1a59a2fd6ce89c0ce459c1c2352dcc41c5bd",
+        "bytes": 1909,
+        "first_line": "usage: kubecli upgrade [-h] [--prepare] [--continuity JSON]"
+      },
+      {
+        "architecture": "arm64",
+        "entry": [
+          "version",
+          "--short"
+        ],
+        "rc": 0,
+        "output_sha256": "2570f6ed2b19c8d0fc5be93fcebf633159766087b6fa00e662dcc67263453ab3",
+        "bytes": 8,
+        "first_line": "v0.1.12"
+      },
+      {
+        "architecture": "arm64",
+        "entry": [
+          "version"
+        ],
+        "rc": 0,
+        "output_sha256": "a42ffed9a8f84dcda5fe7f6e9a7127a78f678edf9c3220776fe4332dc10ad15f",
+        "bytes": 3336,
+        "first_line": "kubeauto v0.1.12"
+      },
+      {
+        "architecture": "arm64",
+        "entry": [
+          "setup",
+          "--help"
+        ],
+        "rc": 0,
+        "output_sha256": "89067444ef65a36d47ee83b25603e9750c3700dea0a3bc8b2b5b736b4c80ceaa",
+        "bytes": 833,
+        "first_line": "usage: kubecli setup [-h] cluster step ..."
+      },
+      {
+        "architecture": "arm64",
+        "entry": [
+          "upgrade",
+          "--help"
+        ],
+        "rc": 0,
+        "output_sha256": "93eb198e8b01c11c0c7eef69eaff1a59a2fd6ce89c0ce459c1c2352dcc41c5bd",
+        "bytes": 1909,
+        "first_line": "usage: kubecli upgrade [-h] [--prepare] [--continuity JSON]"
+      }
+    ],
+    "pass": 8,
+    "total": 8,
+    "verified_version_pins": {
+      "kubeauto-k8s-bin": "v1.36.6",
+      "kubeauto-ext-bin": "1.17.1",
+      "kubeauto-ext-bin-sp1": "1.3.1",
+      "Gateway API (Standard)": "v1.6.3",
+      "Envoy Gateway": "v1.10.0",
+      "Envoy Proxy": "distroless-v1.40.2",
+      "Traefik": "v3.7.21",
+      "Traefik (chart)": "43.1.0"
+    },
+    "pulled_images": [
+      {
+        "architecture": "amd64",
+        "pull_rc": 0,
+        "local_architecture": "amd64",
+        "pull_output_sha256": "f829d0989d3f7b44d573b9b5f6723c6311f751f6ac220dbba1d6f5877888cdb9"
+      },
+      {
+        "architecture": "arm64",
+        "pull_rc": 0,
+        "local_architecture": "arm64",
+        "pull_output_sha256": "f829d0989d3f7b44d573b9b5f6723c6311f751f6ac220dbba1d6f5877888cdb9"
+      }
+    ],
+    "container_boundary": "No host mounts, no cluster config, network=none, each uniquely named container removed."
+  },
+  "reused_artifact_identities": {
+    "kubeauto-k8s-bin:v1.36.6": {
+      "digest": "sha256:edcdc1fd30e7e6b3adafa5400fcbe8c22603b77e2b12af229dd02c41f015b2da",
+      "platforms": {
+        "linux/amd64": "sha256:7e9c4d1b9802bd1d4d4f27596098b552570e0164def5f00bc4c82bd2065aafd1",
+        "linux/arm64": "sha256:f1d853ea9f3c3e6451a3e36d2a62f3af078b146f9923419a442c92783d40eb48"
+      }
+    },
+    "kubeauto-ext-bin:1.17.1": {
+      "digest": "sha256:05a317feab539479968bbbb1e8b7aea9df660a1b195bb926d111139a694ba1be",
+      "platforms": {
+        "linux/amd64": "sha256:e3caa6c4a60b7fcb9b7b0f7f9b12c3bb79d7195b7004d0d5826c38f7c46225a2",
+        "linux/arm64": "sha256:d978b5526891d224f07acd9ff0461cf2d78a540f9008c7b6397d5136c9363031"
+      }
+    },
+    "kubeauto-ext-bin-sp1:1.3.1": {
+      "digest": "sha256:37051f0e1720dd0f9973085bf4d4c49df14e163db88bc4cb85b092357bb9cd5c",
+      "platforms": {
+        "linux/amd64": "sha256:43525ca1026514e3fe285731e1a27bdc4b4c3e47b25b79803e57edc2169c1c15",
+        "linux/arm64": "sha256:226b732b05cdf102d392b807ff031cc3c01ad22d914b6549b35894abf265224f"
+      }
+    },
+    "envoy-gateway:v1.10.0": {
+      "digest": "sha256:adf06a6e22ca3fb2d7289758a21022702079657052f5946591a066c511c15fa0",
+      "platforms": {
+        "linux/amd64": "sha256:d3dcef10f6b492db7afb12f8cee7732ebbc3044675cec6acbffbe85800d1f7e9",
+        "linux/arm64": "sha256:45844402a50c728a3397379e218a3325c57ac7fab769c6e9c1ca4573bb141292"
+      }
+    },
+    "envoy:distroless-v1.40.2": {
+      "digest": "sha256:1d1696f8a7e7ef7d932c04c761f4da4cff16003ae2e045fc798927aced43e64f",
+      "platforms": {
+        "linux/amd64": "sha256:c571b5874015e323bf1ded512a0e349978a45e3ee2e9f85a9baf1586e13954cb",
+        "linux/arm64": "sha256:327166ee4cd5c22083a7ff8f2e71ec182829f7523fd153665a27d2afb85e8108"
+      }
+    },
+    "traefik:v3.7.21": {
+      "digest": "sha256:84fd1cca3b9541c2386301001ae242139843ba8baa9605043def052a567c3992",
+      "platforms": {
+        "linux/amd64": "sha256:b04a4c5a502fff2d27e7f29fb008f37a100dfc58737b5b4d19d473c561138ef3",
+        "linux/arm64": "sha256:508e32b3c517bf760753e06c153c150b12fe928c3f5e1c6912d457e4a5b239b7"
+      }
+    },
+    "json-mock:v1.3.1": {
+      "digest": "sha256:7bc7b57a6103959e2c7be3959eabcb13ad0e80a08e5b78538a9437f0faec7adb",
+      "platforms": {
+        "linux/amd64": "sha256:394616dc647ffb780c1325aea9f24833d6fbace8561280b5b30fb10acb301611",
+        "linux/arm64": "sha256:6068519101be231b8933d2c67a1441870e35d4cb87714642798e07b05db675db"
+      }
+    }
+  },
+  "reuse_evidence": {
+    "original_binary_pack_provenance": "upgrade/v1.36.6/gateway-source-baseline.yaml",
+    "gateway_dual_registry": "tests/evidence/gateway-images.json",
+    "latest_binary_pack_dual_registry": "upgrade/v1.36.6/evidence/workflow-entrypoints-ga.json",
+    "boundary": "Existing accepted dual-registry identities are retained; current China-registry readback matches them, and binary-pack readback has additional current hosted/self-hosted evidence. Development-machine Docker Hub connectivity is not used as proof of absence."
+  },
+  "six_repository_artifact_combination": {
+    "kubeauto": {
+      "product_tag": "v0.1.12",
+      "source_sha": "35f4907175d741410747fc2c1f7c9f442434b155"
+    },
+    "kubeauto-dockerfile": {
+      "recipe_sha": "dac8049889476338ab76e9c66abd2356f8700ab1",
+      "image": "brinnatt/kubeauto:v0.1.12",
+      "product_source_sha": "35f4907175d741410747fc2c1f7c9f442434b155"
+    },
+    "kubeauto-k8s-bin-dockerfile": {
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.6"
+    },
+    "kubeauto-ext-bin-dockerfile": {
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1"
+    },
+    "kubeauto-ext-bin-sp1-dockerfile": {
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1"
+    },
+    "kubeauto-ext-images-dockerfile": {
+      "images": [
+        "brinnatt/envoy-gateway:v1.10.0",
+        "brinnatt/envoy:distroless-v1.40.2",
+        "brinnatt/traefik:v3.7.21",
+        "brinnatt/json-mock:v1.3.1"
+      ],
+      "catalog_source_commit": "8c90d788b77d926f8ccf99933ef413a1b0a9c831"
+    }
+  },
+  "raw_verification": [
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/binary-verification.json",
+      "sha256": "5b149c18e6f4ba69a0a3c7e2c211d484e01ce267dd00881c6c584f54df7b041f"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/bundled-gateway-verification.json",
+      "sha256": "8f6262db74ec8b7784bc79d4de3904d0a8d9272fd023e090ba5bcab267da9ab5"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/image-verification.json",
+      "sha256": "0c1f7a61b62b5b7913955f572ac1808b4a049b559c29fb37c243ea7be10f2e35"
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/product-image-runtime-verification.json",
+      "sha256": "e2029e8df90fc90ff1e508118b5d82430ba8cf054db0d82e3cb4da31123cef38"
+    }
+  ]
 }
