@@ -202,7 +202,7 @@ sequenceDiagram
 以升级 Calico 为例：
 
 1. `common/constants.py`：`v_calico`（及依赖的镜像列表）。
-2. `kubeauto-ext-images-dockerfile`：`calico-node` / `calico-cni` / `calico-kube-controllers` 的 Dockerfile 与 `.github/workflows/build.yml` tag。
+2. `kubeauto-ext-images-dockerfile`：`calico-node` / `calico-cni` / `calico-kube-controllers` 的 Dockerfile 与 `catalog.json` 中的镜像 tag；发布入口及 runner 切换以该仓 `README.md` 为准。
 3. `kubeauto-ext-bin-dockerfile`：若 `CALICOCTL_VER` 需对齐，一并修改。
 4. 角色模板中勿写死旧 tag；用库存占位或常量渲染。
 5. 跑：
