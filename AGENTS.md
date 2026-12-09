@@ -222,8 +222,8 @@ Do not commit runtime logs, PID files, Python caches, remote cluster directories
 | 仓库（均位于 `/home/brinnatt/projects`） | 权威职责与依赖 |
 | --- | --- |
 | `kubeauto` | 产品配置、版本常量、安装与运维入口、测试矩阵和实验室运行手册；`common/constants.py`、`conf/config.yml`、`tests/README.md`、`tests/enterprise-test-matrix.yaml` |
-| `kubeauto-dockerfile` | 按 kubeauto release tag 构建产品运行镜像；Dockerfile、`.github/workflows/build_and_push.yml` |
-| `kubeauto-k8s-bin-dockerfile` | Kubernetes 六项二进制；Dockerfile、`multi-platform-download.sh`、`.github/workflows/build.yml` |
+| `kubeauto-dockerfile` | 按 kubeauto release tag 构建产品运行镜像；Dockerfile、`.github/workflows/official-build.yml` |
+| `kubeauto-k8s-bin-dockerfile` | Kubernetes 六项二进制；Dockerfile、`multi-platform-download.sh`、`.github/workflows/official-build.yml` |
 | `kubeauto-ext-bin-dockerfile` | `/extra` 扩展二进制及校验清单；Dockerfile、下载脚本、workflow；依赖 sp1 固定制品 |
 | `kubeauto-ext-bin-sp1-dockerfile` | `/ext-bin` 中 nginx、chrony、keepalived 编译制品；Dockerfile、workflow；由 ext-bin 消费 |
 | `kubeauto-ext-images-dockerfile` | 外部组件及其运维、升级、测试镜像目录；Dockerfile、CI matrix、catalog validator、发布证据 |
@@ -283,6 +283,7 @@ SHA，列出实际增量、排除项、证据复用或补测依据及合并方�
 - 同一仓库、同一 Kubernetes 版本只维护一个正式版本分支。同仓发布与只读核验复用既有通用 workflow 的模式/job，版本和组件选择使用清单或参数；不得为单个组件或版本新增专属 workflow、发布脚本及重复 Dockerfile。镜像制品仓的通用入口须完整提供 `selected/changed/full/verify/readback`；新增组件维护目录和所属配方，不缩减既有模式或另建发布通道。不为规避 workflow 触发而长期保留 `-readback`、`-verify` 等同版本分支。确需临时分支或 worktree 时先说明隔离原因和回收条件；收尾时核对独立提交、内容归属、活动任务及证据引用，将有效改动纳入正式分支，再删除本次临时的本地和远端引用、移除干净的临时 worktree。历史证据保留原 SHA/run 身份，不随分支整理重签。
 - 兄弟仓的组件行为夹具、模拟服务、故障注入和 smoke 归本仓 `tests/`；`upgrade/` 仅保留正式发布清单、配方、执行器及交付回读，不混入测试工具。主仓跨 minor 专用测试仍按 `upgrade/AGENTS.md` 归 `upgrade/tests/`；目录整理同步当前引用，历史证据保留原路径和身份。
 - `kubeauto` 与 `kubeauto-dockerfile` 是产品开发与打包的一对；每条在维护的 Kubernetes 版本分支必须同名配对，并核对打包源码与该基线的对应关系。Kubernetes 分支名不等于产品 release tag；正式打包必须使用属于该基线的已发布产品修订，不覆盖旧 tag，也不把旧 tag 打出的镜像声称为新基线。六仓均须维护与主仓一致的正式 Kubernetes 版本分支，即使制品未变也建立同名分支，指向该版本核验采用的兼容源码；后续版本从上一正式版本延续，不从可能含其它新特性的 dev 盲目取基线。分支对齐不等于组件升级或制品发布，未变制品继续复用。
+- 六仓默认官方 runner 优先：生效 `official-build.yml`、停用 `build.yml.official`；自建仅在官方配额不足时切换，生效 `self-build.yml`、停用 `build.yml.self`，始终只启用一条。两份配置须提供本仓相同能力并独立完成全部 job，所有步骤有用途注释；切换与前提见[开发手册](docs/development-manual.md#六仓发布与-runner-切换)。
 - 六仓 Actions 统一由显式推送匹配的 Git tag 触发，生效 workflow 及备用模板均只声明 `push.tags`；不保留分支 push、定时或手动 dispatch 旁路。普通提交、合并及分支对齐不得启动 Actions。发布与独立只读 workflow 使用不相交的 tag 前缀；共用 workflow 必须显式选择只读 mode，核验失败不转为发布。tag 只选择明确版本或冻结名单，禁止回落为隐式整仓构建。tag 删除不执行发布，既有 tag 不移动、不覆盖。具体命名及参数归所属仓入口，打 tag 仍须满足既有发布集合与验收前置。
 
 #### 交付以六仓处置和远端核验闭合

@@ -192,3 +192,11 @@ kubeauto/
 
 运维现场问题优先对照[操作手册](./docs/operations-manual.md)；架构与选型争议对照[技术白皮书](./docs/technical-whitepaper.md)。
 `)
+
+## 官方与自建 runner
+
+默认入口为 `.github/workflows/official-build.yml`，自建备用为
+`.github/workflows/build.yml.self`。两者保留本分支相同 tag、版本选择、双架构及发布目标，
+每条路径均独立完成全部 job。切换前核对 runner 在线状态和 Secrets，
+按[六仓切换说明](../kubeauto/docs/development-manual.md#六仓发布与-runner-切换)操作。
+本分支仍采用上文原有发布请求协议，不从较新分支复制镜像名单或组件 pin。

@@ -190,12 +190,13 @@ class TestSixRepoVersionSync(unittest.TestCase):
         k8s_bin = ROOT / "kubeauto-k8s-bin-dockerfile"
         df = (k8s_bin / "Dockerfile").read_text()
         self.assertIn("ARG K8S_VER", df)
-        ci = (k8s_bin / ".github/workflows/build.yml").read_text()
+        ci = next((k8s_bin/'.github/workflows').glob('*.yml')).read_text()
         import yaml
         workflow = yaml.safe_load(ci)
         events = workflow.get('on', workflow.get(True, {}))
         self.assertEqual(events, {'push': {'tags': ['v[0-9]*.[0-9]*.[0-9]*']}})
-        script = workflow['jobs']['plan']['steps'][0]['run']
+        script = next(step['run'] for step in workflow['jobs']['plan']['steps']
+                      if step.get('name') == 'Select publication scope')
         source = script.split('\n', 1)[1].rsplit('\nPY', 1)[0]
         ast.parse(source)
         upgrade_gate = (ROOT / "kubeauto" / "tests" / "helpers" / "delivery-upgrade-smoke.sh").read_text()

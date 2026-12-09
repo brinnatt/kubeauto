@@ -202,7 +202,7 @@ sequenceDiagram
 以升级 Calico 为例：
 
 1. `common/constants.py`：`v_calico`（及依赖的镜像列表）。
-2. `kubeauto-ext-images-dockerfile`：`calico-node` / `calico-cni` / `calico-kube-controllers` 的 Dockerfile 与 `.github/workflows/build.yml` tag。
+2. `kubeauto-ext-images-dockerfile`：`calico-node` / `calico-cni` / `calico-kube-controllers` 的 Dockerfile、catalog 与有效 workflow 的 tag。
 3. `kubeauto-ext-bin-dockerfile`：若 `CALICOCTL_VER` 需对齐，一并修改。
 4. 角色模板中勿写死旧 tag；用库存占位或常量渲染。
 5. 跑：
@@ -379,11 +379,11 @@ kubecli destroy demo
 
 ```mermaid
 flowchart TD
-  A[合并 kubeauto 逻辑] --> B[构建并推送 ext-images]
-  B --> C[构建 sp1 → ext-bin → k8s-bin]
-  C --> D[构建 kubeauto 产品镜像]
-  D --> E[打 git tag / 写 Release Note]
-  E --> F[用新制品跑企业矩阵冒烟]
+  A[固定六仓源码与受影响范围] --> B[核验已有制品并确定可复用集合]
+  B --> C[按依赖顺序发布确需变化的外部及二进制镜像]
+  C --> D[发布精确源码的产品二进制与必要产品镜像]
+  D --> E[核对六仓版本组合及实际制品身份]
+  E --> F[完成受影响范围验收并保存发布证据]
 ```
 
 ### 3.12.3、文档同步
@@ -603,3 +603,58 @@ bash tests/helpers/verify-node-reserved.sh clusters/demo/kubectl.kubeconfig
 
 **示例 C：新增 addon 开关**  
 按 §3.7 闭环；PR 必须含：constants、component_images、role task、config 默认 false、单测、操作手册一行、白皮书第 12 章一行。
+
+## 六仓发布与 runner 切换
+
+默认使用 GitHub 官方 runner；自建是官方配额不足时的备用路径。两份配置调用本仓实现，
+独立执行全部 job，保留本分支的源码、版本与目标仓库。稳定分支继续使用各仓 README
+声明的原发布请求协议；不能把较新分支的 `artifacts-*` 请求或镜像名单照搬进来。
+
+| 状态 | 官方文件 | 自建文件 |
+| --- | --- | --- |
+| 默认 | `.github/workflows/official-build.yml` | `.github/workflows/build.yml.self` |
+| 自建启用 | `.github/workflows/build.yml.official` | `.github/workflows/self-build.yml` |
+
+维护者在目标仓库根目录操作。先确认工作树干净、当前分支正确、该仓现有请求均已结束。
+在 GitHub Settings → Actions → Runners 确认备用 runner online；主仓需要 X64 与 ARM64，
+四个制品镜像仓需要 X64 和 kubeauto-pack 标签，ext-images 需要 X64 和 ext-images 标签。
+服务实际 PATH 中 `python3 --version` 须为 3.12，Docker、QEMU/Buildx、磁盘、网络与
+本仓 registry Secrets 均须就绪；主仓自建构建环境还须不高于 glibc 2.28。
+
+启用自建时按顺序执行两个改名，并审查整个提交：
+
+```bash
+git status --short
+git branch --show-current
+git mv .github/workflows/official-build.yml .github/workflows/build.yml.official
+git mv .github/workflows/build.yml.self .github/workflows/self-build.yml
+git diff --cached --stat
+```
+
+检查只剩 self-build.yml 生效、YAML 与本仓适用合同通过后提交，以明确分支 refspec 推送。
+普通分支推送不启动 Actions；仅按该仓 README 创建已审查范围的新请求 tag，不移动旧 tag。
+镜像构建前核对版本、镜像名单和实际构建数量；已有制品按本分支支持的只读入口验证。
+没有只读请求模式的旧入口使用原 Registry 诊断步骤，不伪造新 tag 来触发构建。
+
+官方配额恢复后执行相反改名，合同通过再提交推送：
+
+```bash
+git mv .github/workflows/self-build.yml .github/workflows/build.yml.self
+git mv .github/workflows/build.yml.official .github/workflows/official-build.yml
+git diff --cached --stat
+```
+
+切换不转移运行中的任务，也不取消或重复发布同一镜像。失败时停在首个未满足前提，
+保留 tag、run URL、源码 SHA、日志和已完成制品，再恢复入口；不删除旧制品或重建集群。
+镜像成功以实际退出码、双端或三端双架构身份及该仓规定的内容检查为准，不能只看任务开始。
+
+主仓两条入口使用同一 Release 草稿交接和八项资产校验，不依赖 Actions Artifact；
+官方路径在固定 Rocky 8.10 容器构建，保持 glibc 2.28 边界，独立 tools 不随 kubecli 发布。
+`verify-product-vX.Y.Z-操作编号` 只重建/验证该已发布产品的双架构 kubecli 并回读资产，
+绝不创建、上传或公开 Release；产品版本 tag 的源码身份仍以其精确提交为准。
+ext-images 使用受限制的 job output 交接冻结计划，Artifact 是可选诊断；
+其它镜像仓沿用其现有交付协议。自建计算资源不会清空账号共享的 Artifact 存储配额。
+
+依据：[GitHub workflow 语法](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)、
+[自建 runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)、
+[PyInstaller GNU/Linux 兼容说明](https://pyinstaller.org/en/v6.16.0/usage.html#making-gnu-linux-apps-forward-compatible)。

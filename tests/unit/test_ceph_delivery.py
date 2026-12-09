@@ -4345,7 +4345,7 @@ stage_cephadm_artifact
         self.assertEqual(self.constants.v_cephadm_sha256, "5b78c8d5772ef7c5c8619dac6ee0b36716b829338ea7a11c9f2b896626ab354f")
         self.assertIn(f"CEPHADM_VER={self.constants.v_ceph}", ext_bin)
         self.assertIn(f"CEPHADM_SHA256={self.constants.v_cephadm_sha256}", ext_bin)
-        ext_workflow = (PROJECTS / "kubeauto-ext-bin-dockerfile/.github/workflows/build.yml").read_text()
+        ext_workflow = next((PROJECTS/'kubeauto-ext-bin-dockerfile/.github/workflows').glob('*.yml')).read_text()
         self.assertIn("kubeauto/kubeauto-ext-bin", ext_workflow)
         self.assertIn("brinnatt/kubeauto-ext-bin", ext_workflow)
         self.assertIn("linux/amd64,linux/arm64", ext_workflow)
