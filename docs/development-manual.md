@@ -335,7 +335,10 @@ GitHub 只执行 `.github/workflows/` 下的 `.yml` 或 `.yaml` 文件，因此�
 PyInstaller 不打包 glibc，因此不能直接用新版 Ubuntu 的系统 glibc 编译后声称兼容 Rocky 8。
 
 四个制品镜像仓自建需要本仓可调度的 `self-hosted / Linux / X64 / kubeauto-pack` runner，
-Python 3.12、Git、Docker 和可运行特权 binfmt/QEMU 的权限。官方与自建均用 QEMU 打包双架构。
+Python 3.12、Git、Docker 和可运行特权 binfmt/QEMU 的权限。必须在 runner 服务的实际
+PATH 中执行 `python3 --version` 并确认是 3.12；只安装了 `python3.12` 不代表
+`python3` 已指向它。各仓每次运行使用独立 Docker 登录目录，避免共享主机上的
+登录与登出互相影响。官方与自建均用 QEMU 打包双架构。
 runner 是仓库级注册；仅在 ext-images 中 online，不能证明其它四仓也可用。
 ext-images 的固定 Python、QEMU、源码准备和 `ext-images` 标签前提以其
 [Runner 说明](../../kubeauto-ext-images-dockerfile/README.md#6-runner)为准。
@@ -511,11 +514,11 @@ kubecli destroy demo
 
 ```mermaid
 flowchart TD
-  A[合并 kubeauto 逻辑] --> B[构建并推送 ext-images]
-  B --> C[构建 sp1 → ext-bin → k8s-bin]
-  C --> D[构建 kubeauto 产品镜像]
-  D --> E[打 git tag / 写 Release Note]
-  E --> F[用新制品跑企业矩阵冒烟]
+  A[固定六仓源码与受影响范围] --> B[核验已有制品并确定可复用集合]
+  B --> C[按依赖顺序发布确需变化的外部及二进制镜像]
+  C --> D[发布精确源码的产品二进制与必要产品镜像]
+  D --> E[核对六仓版本组合及实际制品身份]
+  E --> F[完成受影响范围验收并保存发布证据]
 ```
 
 ### 3.12.3、文档同步

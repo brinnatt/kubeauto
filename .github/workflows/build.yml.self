@@ -64,7 +64,7 @@ jobs:
           python3 -c 'import platform; assert tuple(map(int, platform.libc_ver()[1].split("."))) <= (2, 28), "build ABI exceeds glibc 2.28"'
           python3 build.py --kubecli-only
           mv dist/kubecli dist/kubecli-amd64
-          
+
           tar -czf dist/kubecli-amd64.tar.gz -C dist kubecli-amd64
           sha256sum dist/kubecli-amd64 > dist/kubecli-amd64.sha256
           sha256sum dist/kubecli-amd64.tar.gz > dist/kubecli-amd64.tar.gz.sha256
@@ -117,7 +117,7 @@ jobs:
           python3 -c 'import platform; assert tuple(map(int, platform.libc_ver()[1].split("."))) <= (2, 28), "build ABI exceeds glibc 2.28"'
           python3 build.py --kubecli-only
           mv dist/kubecli dist/kubecli-arm64
-          
+
           tar -czf dist/kubecli-arm64.tar.gz -C dist kubecli-arm64
           sha256sum dist/kubecli-arm64 > dist/kubecli-arm64.sha256
           sha256sum dist/kubecli-arm64.tar.gz > dist/kubecli-arm64.tar.gz.sha256

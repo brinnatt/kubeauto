@@ -1,0 +1,27 @@
+{
+  "renderer": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+  "renderer_sha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+  "files": [
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "sha256": "4f1a804be0d95cc2fe9a4127235d386e3909df1bb1977b3530d08165d21d740c"
+    }
+  ],
+  "total": 1,
+  "failed": 0,
+  "results": [
+    {
+      "repository": "kubeauto",
+      "path": "docs/development-manual.md",
+      "index": 5,
+      "line": 515,
+      "sha256": "f2542d82b56a1f8e1b7b48d83d1f3688e3cfef3ef821393a8e12a0ff86023841",
+      "ok": true,
+      "viewBox": "0 0 276 710",
+      "svg_sha256": "9bff7cd8aaac7788aa3c469f8ce27e6ecee44e0a18e8a94e35411930b27c3732",
+      "png_sha256": "b68a1ce6911883cbe28ccaec824eeb67104fab30a112e5c355b64e4577432097",
+      "png_path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/workflow-document-render/f2542d82b56a1f8e1b7b48d83d1f3688e3cfef3ef821393a8e12a0ff86023841.png"
+    }
+  ]
+}
