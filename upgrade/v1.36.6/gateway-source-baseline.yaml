@@ -1,0 +1,118 @@
+schema_version: 1
+kind: accepted-maintenance-source-baseline
+recorded_on: '2026-12-09'
+kubernetes: v1.36.6
+status: accepted-scoped-maintenance
+scope: 独立 Envoy Gateway、Traefik 与配套外部镜像目录、已验收官方/自建发布器；保留原 Kubernetes 及 ingress-nginx GA 基线。
+repositories:
+- repository: kubeauto
+  branch: v1.36.6
+  source_commit: 81356f02187ad152fddc1678789d10577e5a279f
+  source_tree: d9d7fd554469ebc989ee7dfa8aedf9d3acca9313
+  change: accepted-gateway-source
+- repository: kubeauto-dockerfile
+  branch: v1.36.6
+  source_commit: b893fbb238a33d98507046d57426be2ddd3a38e5
+  source_tree: ba5a4e1b9017a5a21cea61b1b05760c21dede57c
+  change: unchanged-reused
+- repository: kubeauto-k8s-bin-dockerfile
+  branch: v1.36.6
+  source_commit: 155ff84c412c96fca809f540786b90daa20ba4e1
+  source_tree: 4231c15871460bfe6014d04a6c5da911cf82167b
+  change: unchanged-reused
+- repository: kubeauto-ext-bin-dockerfile
+  branch: v1.36.6
+  source_commit: 47f5e7b0298dc3a3d76d4285989a8bf8256085b9
+  source_tree: 0483f6cdeb9c39eb0e6bf1366a234eae2056e9e4
+  change: unchanged-reused
+- repository: kubeauto-ext-bin-sp1-dockerfile
+  branch: v1.36.6
+  source_commit: 3ef14281bdf245c22045c4b54fb47d2270674ab0
+  source_tree: b6d9b7869b6e693f3f72228ea82df625d1de78de
+  change: unchanged-reused
+- repository: kubeauto-ext-images-dockerfile
+  branch: v1.36.6
+  source_commit: 8c90d788b77d926f8ccf99933ef413a1b0a9c831
+  source_tree: 863f1cec7ed4927fdd0fb3b4b0a1776eb14f5b09
+  change: accepted-gateway-catalog-and-publisher
+source_identity_boundary:
+  kubeauto: source_commit 固定已验收功能树；本记录提交仅增加本文件和 upgrade/AGENTS.md 导航，不改运行、测试或发布输入。
+  ext_images: 正式合并保留双方等价回移历史，结果树与已验收 0ed464e11e577955ed6b775e6441bffc626e7066 完全相同。
+  branches: 仅接收至 v1.36.6 并向 dev 快进承接；master/main、其它正式版本和专项/自动化分支保持各自基线。
+accepted_versions:
+  envoy_gateway: v1.10.0
+  envoy_proxy: distroless-v1.40.2
+  traefik: v3.7.21
+  traefik_chart: 43.1.0
+  gateway_api_standard: v1.6.3
+acceptance:
+  gateway:
+    matrix: tests/gateway-test-matrix.yaml
+    pass: 16
+    total: 16
+    completed_groups: 9
+    total_groups: 9
+    run_id: 20261209-123636-1487aa0ac241407d894b31d66bddd06e
+    final: GATEWAY_FULL_PASS; GATEWAY_GATE_EXIT rc=0; LAB_CLEAN_VERIFY_PASS scope=gateway-restored-initial-boundary
+    reuse: 正式分支运行、测试及证据输入与原验收树一致；保留原 run 和观察记录，本次不重复现场。
+  publisher:
+    evidence: ../kubeauto-ext-images-dockerfile/tests/evidence/publisher-ga.json
+    pass: 10
+    total: 10
+    qualified_inputs: 33
+    accepted_contracts: 150
+    reuse: 33 项 qualified_inputs SHA256 一致；复用真实五模式、双端双架构、故障恢复和限定清理证据。
+  branch_checks:
+    six_repo_version_contracts: 13
+    catalog_entries: 253
+    catalog_dockerfiles: 253
+    publication_trigger: 官方与自建配置均仅 push.tags images-*；普通分支推送不启动发布。
+  original_ga:
+    matrix: upgrade/v1.36.6/test-matrix.yaml
+    evidence_root: /home/brinnatt/.local/share/kubeauto/upgrade-workspaces/v1.36.6
+    status_command: upgrade/validate.py <原验收checkout>/upgrade/v1.36.6/test-matrix.yaml --evidence-root <原验收checkout>
+      --status --component ingress
+    pass: 15
+    total: 15
+    unclosed_case_ids: []
+    boundary: 按原始 checkout、组件 pin 和运行身份只读核验；不是本次重跑升级或重签旧 GA。
+evidence:
+- repository: kubeauto
+  path: tests/gateway-test-matrix.yaml
+  sha256: 7bc3cfebe6a31980b82f7c97959290a7a4d4d5e0c5fba8ed01e8bf4471d1d07a
+- repository: kubeauto
+  path: tests/evidence/gateway-full.json
+  sha256: 4710c7e745b42130170cb9b81526c69c487471d13b0ee59411abc3606cd24dd4
+- repository: kubeauto
+  path: tests/evidence/gateway-images.json
+  sha256: d03d43a71587db701bb7d94d1bced45058f4822a72f4ad3ab07ab3f8cdab2083
+- repository: kubeauto
+  path: tests/evidence/gateway-sources.json
+  sha256: 27f8e287eec528d597e2831bb907975f7210f28f6fb8092e3ed653c5fd94ba00
+- repository: kubeauto-ext-images-dockerfile
+  path: tests/evidence/publisher-ga.json
+  sha256: 25d8fb76811c89ef22ecb36d493530c9f74f844c86dcc00085289e103488e19c
+reused_images:
+- brinnatt/envoy-gateway:v1.10.0
+- brinnatt/envoy:distroless-v1.40.2
+- brinnatt/traefik:v3.7.21
+- brinnatt/json-mock:v1.3.1
+publication:
+  build_images: []
+  publish_images: []
+  new_tags: []
+  boundary: 本记录接受源码及既有制品组合；未新增产品修订、二进制包或运行镜像。既有 v0.1.11 仍绑定原发布源码，不声称包含新增网关。
+preserved_records:
+- repository: kubeauto
+  path: upgrade/v1.36.6/maintenance-baseline.yaml
+  sha256: 6e44990b72b0698682f5dc3b197b944bf85f54334148b64b87d8fe6dd0d8bd11
+- repository: kubeauto
+  path: upgrade/v1.36.6/release.yaml
+  sha256: 7f28c189975edf9449b6e4a933b55f188ea836e4ae592f4a6f93ec9cd414f708
+- repository: kubeauto
+  path: upgrade/v1.36.6/test-matrix.yaml
+  sha256: 430ca49e0e72b52cf24f8950c979fc32777877401d4261a4e43b7b97b349af8b
+- repository: kubeauto
+  path: upgrade/v1.36.6/evidence/harbor-maintenance-product-publication-20261203.json
+  sha256: 7fdd37e3a38ea7431396aeee494dc12854fbb5aee16e59d3a3ac00d616b20206
+acceptance_boundary: 仅签已声明的网关新增范围、发布器维护及正式源码组合，不代替客户生产实装签收。
