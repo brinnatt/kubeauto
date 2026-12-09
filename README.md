@@ -31,6 +31,12 @@ kubeauto 用于快速部署 Kubernetes 集群及云原生周边组件：安装�
 
 全部中间件的统一交付要求、状态定义和组件导航见[中间件文档入口](./docs/middleware/README.md)。组件“已交付”表示当前专项矩阵、供应链、幂等、清理和企业文档门禁均已通过；具体版本和适用边界以各组件手册及其专项矩阵为准。
 
+独立网关分路：Envoy Gateway 主选、Traefik 备选，分别安装和维护。使用入口见
+[用户与运维手册](./docs/networking/gateway/operations-manual.md)、
+[技术白皮书](./docs/networking/gateway/technical-whitepaper.md)和
+[开发手册](./docs/networking/gateway/development-manual.md)；验收范围与当前状态以
+[网关专项矩阵](./tests/gateway-test-matrix.yaml)为准。
+
 独立存储分路：
 
 | 存储技术栈 | 文档入口 | 当前范围 |

@@ -44,6 +44,137 @@ def config(component):
 
 
 class Static(unittest.TestCase):
+    def test_observability_waits_for_current_successful_structured_access_log(self):
+        for valid in (True, False):
+            with self.subTest(valid=valid), tempfile.TemporaryDirectory() as temp:
+                lab = live.Lab.__new__(live.Lab); lab.output = Path(temp); lab.run_id = 'current-run'
+                calls = {}
+                def get(kind, name='', ns=''):
+                    if kind == 'services':
+                        return {'items': [{'metadata': {'name': 'metrics'}, 'spec': {'ports': [{'name': 'metrics', 'port': 9100}]}}]}
+                    return {'items': [{'metadata': {'name': 'proxy'}, 'status': {'phase': 'Running'}}]}
+                def kubectl(*args):
+                    if args[0] == 'get': return subprocess.CompletedProcess([], 0, 'envoy_gateway_up 1\ntraefik_up 1', '')
+                    ns = args[2]; calls[ns] = calls.get(ns, 0) + 1
+                    path_key, code_key = ('x-envoy-origin-path', 'response_code') if ns == live.NAMESPACES['envoy-gateway'] else ('RequestPath', 'DownstreamStatus')
+                    rows = ['not JSON', '[]', json.dumps({path_key: '/observability-old-run', code_key: 200}),
+                            json.dumps({path_key: '/observability-current-run', code_key: 503})]
+                    if valid and calls[ns] > 1: rows.append(json.dumps({path_key: '/observability-current-run', code_key: 200}))
+                    return subprocess.CompletedProcess([], 0, '\n'.join(rows), '')
+                lab.get, lab.kubectl = get, kubectl
+                with patch.object(lab, 'assert_backend') as request, patch.object(live.time, 'sleep'), \
+                        patch.object(live.time, 'monotonic', side_effect=range(0, 1000, 10)):
+                    if valid:
+                        lab.observability()
+                        self.assertEqual(request.call_count, 6)
+                        self.assertEqual(set(calls), set(live.NAMESPACES.values()))
+                        self.assertTrue(all(count == 2 for count in calls.values()))
+                        self.assertTrue((lab.output / 'traefik-access-logs.txt').exists())
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'missing from access logs: envoy-gateway'):
+                            lab.observability()
+                        self.assertEqual(set(calls), {live.NAMESPACES['envoy-gateway']})
+
+    def test_protocol_handoff_uses_exclusive_routes_and_restores_http(self):
+        for reject in (False, True):
+            with self.subTest(reject=reject), tempfile.TemporaryDirectory() as temp:
+                lab = live.Lab.__new__(live.Lab); lab.output = Path(temp); lab.product = product
+                lab.owner = {'token': 'owned'}
+                raw = raw_config()
+                for component in live.COMPONENTS: raw[component.replace('-', '_') + '_install'] = 'yes'
+                lab.config = lambda: raw
+                http, grpc, probes = set(live.NAMESPACES.values()), set(), []
+                def delete(kind, name, ns):
+                    (http if kind == 'httproute' else grpc).discard(ns)
+                def apply(objects):
+                    obj = objects[0]; ns = obj['metadata']['namespace']
+                    if obj['kind'] == 'GRPCRoute':
+                        self.assertNotIn(ns, http); grpc.add(ns)
+                    else:
+                        self.assertNotIn(ns, grpc); http.add(ns)
+                def get(kind, name='', ns=''):
+                    if kind == 'pods': return {'items': [{'metadata': {'name': 'backend', 'labels': {'gateway-backend': 'a'}}}]}
+                    self.assertEqual(kind, 'grpcroute'); self.assertIn(ns, grpc)
+                    return {'metadata': {'generation': 1}, 'status': {'parents': [{'conditions': [
+                        {'type': kind, 'status': 'False' if reject else 'True', 'reason': 'HostnameConflict' if reject else kind,
+                         'observedGeneration': 1} for kind in ('Accepted', 'ResolvedRefs')]}]}}
+                def execute(*args, **kw):
+                    ns, mode = args[2], args[7]
+                    self.assertIn(ns, http if mode == 'ws' else grpc)
+                    self.assertNotIn(ns, grpc if mode == 'ws' else http)
+                    probes.append((ns, mode))
+                    marker = 'WEBSOCKET' if mode == 'ws' else 'GRPC'
+                    return subprocess.CompletedProcess([], 0, 'GATEWAY_' + marker + '_ROUNDTRIP_PASS', '')
+                lab.delete, lab.apply, lab.get, lab.kubectl = delete, apply, get, execute
+                lab.route = lambda component: {'kind': 'HTTPRoute', 'metadata': {'namespace': live.NAMESPACES[component]}}
+                with patch.object(lab, 'wait_route'), patch.object(lab, 'wait_response') as restored:
+                    if reject:
+                        with self.assertRaisesRegex(ValueError, 'GRPCRoute rejected.*HostnameConflict'): lab.protocols()
+                        self.assertEqual(len(probes), 1); self.assertEqual(probes[0][1], 'ws')
+                        restored.assert_not_called()
+                    else:
+                        lab.protocols()
+                        self.assertEqual([mode for _, mode in probes], ['ws', 'grpc', 'ws', 'grpc'])
+                        self.assertEqual(http, set(live.NAMESPACES.values())); self.assertFalse(grpc)
+                        self.assertEqual(restored.call_count, 2)
+
+    def test_cross_provider_denial_requires_current_permission_reason_and_dropped_route(self):
+        for reason, generation, accepted in [('RefNotPermitted', 4, True), ('BackendNotFound', 4, False),
+                                               ('RefNotPermitted', 3, False)]:
+            with self.subTest(reason=reason, generation=generation):
+                lab = live.Lab.__new__(live.Lab); lab.owner = {'token': 'owned'}
+                route = {'metadata': {'generation': 4}, 'status': {'parents': [{
+                    'controllerName': 'traefik.io/gateway-controller', 'conditions': [{
+                        'type': 'ResolvedRefs', 'status': 'False', 'reason': reason,
+                        'observedGeneration': generation, 'message': 'not in crossProviderNamespaces'}]}]}}
+                with patch.object(lab, 'route', return_value={}), patch.object(lab, 'apply'), \
+                        patch.object(lab, 'delete'), patch.object(lab, 'wait_route'), \
+                        patch.object(lab, 'assert_backend'), patch.object(lab, 'get', return_value=route), \
+                        patch.object(lab, 'wait_response') as wait:
+                    if accepted:
+                        lab.isolation()
+                        self.assertIn(unittest.mock.call('traefik', codes=(404,)), wait.call_args_list)
+                        self.assertEqual(wait.call_args_list[-1], unittest.mock.call('traefik'))
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'permission-denial reason'):
+                            lab.isolation()
+                        self.assertNotIn(unittest.mock.call('traefik', codes=(404,)), wait.call_args_list)
+
+    def test_declaration_handoff_waits_for_payload_after_status_acceptance(self):
+        lab = live.Lab.__new__(live.Lab)
+        good = (200, json.dumps({'backend': 'a', 'path': '/new/item', 'header': 'rewritten'}))
+        responses = [(404, '404 page not found'), (200, 'not json'),
+                     (200, json.dumps({'backend': 'b'})), good, (404, 'old replica'), good, good, good]
+        with patch.object(lab, 'request', side_effect=responses) as request, patch.object(live.time, 'sleep'):
+            lab.wait_response('traefik', '/prefix/item', returned='/new/item', header='rewritten', tls_enabled=True)
+        self.assertEqual(request.call_count, len(responses))
+        request.assert_called_with('traefik', '/prefix/item', True)
+
+    def test_declaration_handoff_is_bounded_and_does_not_accept_arbitrary_failure(self):
+        lab = live.Lab.__new__(live.Lab)
+        for response in [(200, '{"backend":"a"}'), (404, 'not found')]:
+            with self.subTest(response=response), patch.object(lab, 'request', return_value=response), \
+                    patch.object(live.time, 'monotonic', side_effect=[0, 0, 61]), patch.object(live.time, 'sleep'):
+                with self.assertRaisesRegex(ValueError, 'response did not converge'):
+                    lab.wait_response('traefik', codes=(500, 503))
+
+    def test_declaration_handoff_checks_negative_response_and_connection_recovery(self):
+        lab = live.Lab.__new__(live.Lab)
+        with patch.object(lab, 'request', side_effect=[RuntimeError('curl rc=7'),
+                (200, '{"backend":"a"}'), (503, 'unavailable'), (503, 'unavailable'), (503, 'unavailable')]) as request, \
+                patch.object(live.time, 'sleep'):
+            lab.wait_response('envoy-gateway', codes=(500, 503))
+        self.assertEqual(request.call_count, 5)
+
+    def test_fault_probe_stays_immediate_and_never_uses_handoff_retry(self):
+        lab = live.Lab.__new__(live.Lab)
+        with patch.object(lab, 'request', return_value=(503, 'unavailable')) as request, \
+                patch.object(lab, 'wait_response') as wait:
+            with self.assertRaisesRegex(ValueError, 'wrong status/backend'):
+                lab.assert_backend('traefik', tls_enabled=True)
+        request.assert_called_once()
+        wait.assert_not_called()
+
     def test_control_requires_forward_coordinator_before_taking_any_lease(self):
         lab = live.Lab.__new__(live.Lab)
         lab.run_id = 'owned-run'

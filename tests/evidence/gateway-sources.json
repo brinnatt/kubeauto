@@ -6,7 +6,7 @@
     "traefik_chart": "43.1.0",
     "gateway_api": "v1.6.3"
   },
-  "status": "pending",
+  "status": "source_research_and_author_delivery_review_complete",
   "policy": "目录盘点不等于阅读完成；仅记录确已完成的消化，不自动排除未封装能力。",
   "manual_equivalents": {
     "envoy": {
@@ -23,7 +23,7 @@
     }
   },
   "dependency_boundary": {
-    "gateway_api": "固定 Standard bundle schema；Gateway/Class/Route/ReferenceGrant/versioning 安全与兼容语义须补齐官方资料记录。",
+    "gateway_api": "已按固定 v1.6.3 Standard schema 及所列官方 Gateway/Class/Route/ReferenceGrant/versioning 资料理解；现场差异组合仍归新增矩阵验证。",
     "helm_charts": "安装、values/schema、RBAC、删除与升级语义，固定实际交付包。",
     "envoy_proxy": "Envoy Gateway 消费的数据面镜像、xDS 与连接故障语义，不把底层代理独立扩为全部 API 产品面。"
   },
@@ -398,10 +398,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "5e2ed26d142f36e0de2e08b3c1c64c3a6fa5821d1de70b4403baed3dd2bfbaf7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "历史限流设计含旧RateLimitFilter/ExtensionRef和未来local描述；当前v1.10改用BackendTrafficPolicy且已支持local。descriptor送外部服务判定的机制仍成立，示例单位与计数不一致不照搬。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -542,9 +542,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "38cec4031479a1f3390389f081c400e99196f3dd57bad1c4f8b826bbb7a167d9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "已阅读全文及全部字段描述：EnvoyGateway 启动与 EnvoyProxy 层级/替换、资源 patch 权限、三类策略目标/跨命名空间 selector 授权及合并、mergeBackends 实际去重前提、上下游协议与超时、请求缓冲/负载/健康/限流/准入、TLS 身份和会话、认证/授权/CORS/CSRF/OIDC、过滤器时序、控制面 hook 与代理扩展、指标/日志/追踪均按当前 API 理解。直接 targetRefs 同命名空间与 selector+ReferenceGrant 跨命名空间不同；BackendTLSPolicy 可覆盖 Backend 重叠 TLS 字段；EnvoyProxy 客户端证书不可借 Grant 跨命名空间；JWT optional 与 failOpen、BufferAndLimit 与 LimitOnly、令牌桶与成功率准入分别解释。不把所有字段当作本项目开放或实测能力。",
+      "content_mapping": "technical-whitepaper.md#路由与协议、#安全边界、#故障与容量、#生命周期与扩展；development-manual.md#标准与扩展、#配置到资源",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -578,9 +578,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a74c2f1db2f07a7f9fc7060b17cf04aa72d2a2649cbc4198895b039c85eb4a9b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "BackendTLSPolicy 自 v1.4 Standard GA；与目标 Service 同 namespace，CA引用不跨 namespace；caCertificateRefs 与 System CA互斥。hostname 用作SNI，subjectAltNames 可另校验URI/DNS身份，不能由该字段推定已出示客户端证书。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -596,9 +596,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "fb3754279a3ba9f104bb0d22ce27eb7aede4aaa8d02fc724e94afffd8d5b3c61",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Gateway 声明监听器、期望地址及Class，具体基础设施实现由控制器选择；status addresses是实际绑定地址，listener与全局conditions分别检查。不能从标准对象存在推定基础设施已编程。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#声明和状态",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -614,9 +614,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "45fceeedaf446afe07d415594419a68fff5c143ec663c26d576f415645817f83",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "GatewayClass 是集群级实施选择，controllerName与parametersRef分开；Accepted反映控制器校验。正文末旧spec.controller称谓与前文/固定schema不一致，项目用controllerName，不把Class当命名空间资源。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#声明和状态",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -632,9 +632,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6ff526197e920a0bfe59983fa2c431747787be8ba934ffd231de372411c8f4ca",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "GRPCRoute 按服务/方法和头匹配，各match为OR，单match条件AND；无后端且无响应filter返回UNIMPLEMENTED。HTTP/gRPC共域可能冲突，推荐独立hostname；HTTPRoute可做基础gRPC但不能据此推定gRPC策略。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -650,9 +650,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "5f5cdb46b7b242810199103d9d3a92d637b065b58e20cd88b89806d2f2c24732",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTPRoute parentRefs.sectionName绑定listener比port更便于端口维护；matches为OR、字段为AND，默认/前缀。Rewrite与Redirect不组合，未配置后端/响应filter返回500；request总预算覆盖backendRequest，0s关闭超时，状态须看每parent。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -668,9 +668,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "07fd70e710b5b54bfaff9c01d4e7ff6b98cbcd9bd605215078dea2a277ee6916",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "ReferenceGrant由被引用namespace创建，from不按资源名授权，to可限name；权限可叠加，删除一条不撤销其它grant。控制器须随授权变更重算，无grant不应泄露目标存在性；Route到Gateway另走allowedRoutes握手。旧API组未来变化只作演进风险。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1046,10 +1046,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "cd42aa92f9d6df8019da2ec671170f938730cd5172c84ccb1884feb91c1316ef",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "excluded",
+      "understanding": "核对完整附加Chart目录/依赖和values作用：安装Prometheus/Grafana/Loki/Tempo/FluentBit/OTel/Alloy，不是网关主Chart。未采用这一观测后端部署：默认Grafana匿名Admin/默认密码、Loki无认证、Prometheus无持久卷及LoadBalancer仅为示例，不能照搬生产。嵌入dashboard与重复kube-state-metrics字段不属于当前消费接口；共享遥测/权限/日志安全已由观测专题消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "未采用的独立观测栈部署排除；不排除网关指标、日志、追踪通用机制",
       "matrix": [
         "GW-15"
       ]
@@ -1064,9 +1064,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "44eb88bfa1aabba09f9be3fe2b3ac47411d9ae3e4fbf4d245ebfc8790c3ef736",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "CRD Chart默认Envoy及GatewayAPI均不启用，GatewayAPI channel默认experimental；项目显式固定Standard bundle并独立管理共享API，不照搬默认。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1082,9 +1082,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3c6ceaefd5c31506f93beae4c4652b1058904b58a88a3e40e78e18f1623235e5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "控制器Chart默认单副本，crds/topologyInjector默认启用，certgen不覆盖已有证书且不应随意关闭。global.images控制面与代理镜像独立；项目显式双副本/分散/安全上下文/固定镜像，关闭随Chart装共享CRD。生成文档latest占位不作为实际包版本。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#配置到资源",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1316,9 +1316,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "096aba50196fea5fa0380a7a9878b12aece734cc277bdd7d338135e1de69cb46",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "ext_proc经gRPC处理请求/响应，默认不发送，processingMode.request={}传头，response.body=Streamed流式正文；TLS依赖单独BackendTLSPolicy，旧v1alpha3示例按schema校正。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1370,9 +1370,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e4508bc78bd58a68056d6c2c21a8725bb40837f4533c3ca9d58dea296a3f915a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Lua默认关闭、代理进程内弱隔离，Inline/ConfigMap与filterContext按路由参数化；Route优先Gateway。须RBAC/准入审查，不信任脚本可沙箱隔离，当前未启用。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1388,9 +1388,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2e016d0d0a14a241c1966cb541e93ca1679eef3140d94790fcb6317df6a36f87",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "OPA sidecar共享Unix socket，需Backend API、卷权限、健康及资源；JWT先验签、claimToHeaders后ext_authz，filterOrder影响安全。示例头是可信验签结果而非客户端自报；不引入OPA依赖。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1556,6 +1556,29 @@
       "project_scope": "官方观测机制知识；不新增监控/追踪后端或主动健康检查策略验收",
       "matrix": [
         "GW-15"
+      ],
+      "implementation_notes": [
+        {
+          "version": "Envoy v1.40.2",
+          "files": {
+            "source/common/access_log/access_log_manager_impl.cc": {
+              "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/access_log/access_log_manager_impl.cc",
+              "snapshot": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-120420-610b435263d4466c8891a1e987265e32/official-source/source_common_access_log_access_log_manager_impl.cc",
+              "sha256": "dc0db22c2c7306edc1bca4701b8b115c94de99e82a929b132caf2f687f49e1b1"
+            },
+            "source/server/options_impl.cc": {
+              "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/server/options_impl.cc",
+              "snapshot": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-120420-610b435263d4466c8891a1e987265e32/official-source/source_server_options_impl.cc",
+              "sha256": "6f1609c8dd3959bcbb5d83b81c6decf04054bae4a1fe37a7d78bf7dbb81dc10e"
+            }
+          },
+          "understanding": "AccessLogFileImpl.write 先放入缓冲；独立刷新线程由阈值或定时器唤醒。固定 options 默认 file-flush-interval-msec=10000，HTTP 请求完成不保证日志已通过 kubelet API 可读。现场原3次200记录稍后全部可读；门禁以本轮唯一路径、结构化200和有界30秒读取验证，不改代理刷新配置或重试业务请求。",
+          "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
+          "matrix": [
+            "GW-12",
+            "GW-15"
+          ]
+        }
       ]
     },
     {
@@ -1676,10 +1699,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "683dfbbb5b00a5d82180830aac42548e0e84dd9734d5ad2e01db067d6fcd12cd",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "EnvoyProxy先建后引用；Gateway/Class参数作用域、部署/Service/卷/资源/priority/patch/filterOrder与IPFamily均已读。HPA省略replicas；外部伸缩器不设replicas，撤销已管理字段会redefault1，需先准备接管；旧latest示例不作项目pin。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "官方维护机制已消化；本项目不新增egctl、HPA或其它部署接口",
       "matrix": [
         "GW-15"
       ]
@@ -1712,10 +1735,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "07b4a81303012cd99ae7a6f64399f9bd11d5d6a44764c2e9f49fc8223ea7ba2e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "egctl config读取运行或内存配置，experimental status/dashboard/install/uninstall/translate不同路径；离线add-missing生成dummy并非现场验证，旧字符串Bootstrap由固定类型校正；不把上游CRD删除选项引入项目共享删除面。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "官方维护机制已消化；本项目不新增egctl、HPA或其它部署接口",
       "matrix": [
         "GW-15"
       ]
@@ -1802,9 +1825,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "c9d17d476fb88414e9179cbb350513b4647b4c444d99a5f802516456c615185f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Quickstart Helm会引入共享CRD，已有兼容provider管理时须禁用其重复管理；无LB可port-forward。特权listener端口映射内部非特权端口，Ready/对象存在不足以业务成功。项目不采用latest示例或安装MetalLB。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#独立安装",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1838,10 +1861,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "da8e7434da7efbbd5c76d587666d65ee153945c4dbe0e290bd93688926c54b7e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "APIKey Secret保存clientID/key，明确extractFrom及sanitize。教程Bearer说法自相矛盾；固定EG internal/gatewayapi/securitypolicy.go与internal/xds/translator/api_key_auth.go原样传密钥/来源，Envoy v1.40.2 source/extensions/filters/http/api_key_auth/api_key_auth.cc Source::getKey明确移除头值精确Bearer前缀，再匹配裸密钥。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -1856,9 +1879,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "d91d080bd9b35242fa17dcca000533927e7b1fa67228204ad2603a8d29a964ac",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "SPIRE 经 SDS 自动轮换客户端身份与信任包，需 CSI socket、注册身份、共同信任域及 SAN/ALPN 条件；Secret 不含密钥但引用者可请求代理身份获准资源，须分离不互信租户代理。默认关闭，项目不部署 SPIRE/Istio/CSI。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1874,9 +1897,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "0a3b9a288e05478e4cab53d76c615fcd9a0948bdd81d5561c6442de13b792ec9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "回源 mTLS 先依赖 BackendTLSPolicy 建立服务端信任，再由 EnvoyProxy 全局或 Backend 每后端配置客户端证书，后者 TLS 优先；Backend API 默认关闭。不能从入口 TLS 推定回源 mTLS。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1892,9 +1915,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6e80393cff23b8450f9e50d4f1013d309a7cbdb72068840fe17f5987e70e13ef",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Backend API 默认关闭；tls.insecureSkipVerify 跳过后端证书校验，存在中间人风险，官方仅建议开发/测试。示例 400 是明文请求 TLS 后端的具体结果，不当作所有信任错误的通用状态码。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1910,9 +1933,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ba628be1057e8ad195d177953356b2fadc2f42ea03d4a0303c607aed285d5fef",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "BackendTLSPolicy 指定 CA 与校验名称，证书必须带 DNS SAN，targetRefs.sectionName 对 Service 为端口名、Backend 为端口号；EnvoyProxy.backendTLS 可设协议参数。旧 v1alpha3 示例须按本项目固定 v1.6.3 schema 校正，未封装回源 TLS。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1928,9 +1951,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f9d83b02d31ff6cedfb6afe63b21710aa7356a72e4cbb8d1c5b1800141b8a171",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "BasicAuth 的 Secret键为.htpasswd，当前任务参考限定 SHA哈希，须HTTPS；缺凭据401。与Traefik密码格式支持区别对待，当前未封装。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1946,9 +1969,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e9ccc20f49d6f28ccee8cc8618d0795e5282b01fcfd94fa721302bd64fad1d13",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "SecurityPolicy CORS可匹配完整origin/RE2正则，HTTPRoute也可CORS filter；含scheme和端口，OPTIONS需匹配Route，浏览器实施而非服务端身份拒绝。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1964,9 +1987,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "235697317e61ad359c8883b5e4c0781db5164240e7fec963c713cea6610dc556",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTPRouteFilter从Secret credential注入，默认Authorization、不覆盖已有头，overwrite改变信任；HTTP可规则/后端级，gRPC只规则级。上游示例有名称不一致及演示token，项目不照搬。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -1982,9 +2005,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "e31d5d590faa7b12d23d43e000d0a14b99c65136983c25409e0256c8b5ce3530",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "CSRF仅检查mutating方法，比较host/port忽略scheme，额外来源支持子域通配；shadowFraction是观察比例，默认0为强制，100为不阻断。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2000,9 +2023,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "db4eb8bec567c582272ac1c7ad76baa4848a696df0601b7aee73c7b0988f58e0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "SecurityPolicy可调用HTTP/gRPC外部鉴权，headersToBackend传播身份须保护TLS与信任。bodyToExtAuth默认32KiB，超限413；packAsBytes仅gRPC。当前不部署服务，旧v1alpha3后端TLS示例不直接套用。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2018,9 +2041,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "49fef650e6c3348f0d459e3cc55fcb1f047668887175d609106d9c78ba4903d9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "GeoIP需EnvoyProxy本地MaxMind数据库挂载、ClientTrafficPolicy来源检测与SecurityPolicy授权；trusted hops/custom header/direct source按拓扑选，数据库分类不等于认证。示例库非生产依赖。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2036,9 +2059,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "5ed171e3b83d618e84778fb58653f4d412fe4907b6c5a7b31aeba65f48df2541",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "头部与method是授权不是认证，单规则条件AND，按序求值及defaultAction处理未匹配；不信任客户端自报身份头。当前未封装。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2054,9 +2077,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "21e3fd69fad084a3d1e777835d25fb126fd78193b66079a96df1f0b44bad366b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "JWT按路由/策略验签，远端JWKS依赖TLS/Backend与重试，也可ConfigMap本地JWKS；decode不是验签，未target的Route仍可匿名。旧开头仅header描述与后续cookie提取API须按固定参考校正，不承诺项目交付。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2072,9 +2095,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "84f956425b45765464b16b7151b149c53c6f8cfe0e49ce4af3a148a9dbaae535",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "JWT claim授权要求同SecurityPolicy先配置JWT认证，按provider、scope、字符串/数组claim和defaultAction判断；有效签名不等于有权限，缺claim示例403。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2090,9 +2113,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "61dbf5a7557c3d7d8b9501e7b4f2e1418efbfcb7918cc8b09f4ae86150b462b0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "入口 mTLS 使用 ClientTrafficPolicy.tls.clientValidation.caCertificateRefs；服务端证书与客户端信任 CA 是独立材料，须同时验证携带有效证书和缺证书拒绝。自签示例不作为生产 PKI；本次未启用该策略。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2108,9 +2131,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "5176d1930f4fc7ab5b6649ff117f2d09e35f9c7999d1d671ecfc395b3c00e6e8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "OIDC回调/退出必须匹配target Route，生产HTTPS；cookieDomain扩大共享域，默认suffix绑定Policy身份、重建可登出，显式名称须唯一。大令牌至多8分块、超限503，旧Envoy<1.40不读分块；退出Cookie不等于OP登出，endSession及postLogout URI须注册且落非保护页。上游自签示例http回调与前置HTTPS不一致、不照搬；Azure cookie样例应按实际名称校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2126,9 +2149,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6670026545e414e1c2b28dca6503c620f0f370510fb4c3cd4a2ceb2c58311086",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "QAT/CryptoMB是contrib镜像的专属硬件加速，需设备/指令调度、驱动与EnvoyPatchPolicy；fallback可回软件，不提供HSM密钥绝不外泄保证。演示前后负载并发不同，倍数不作为项目性能结论。项目distroless镜像不切contrib、不安装硬件依赖。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2144,9 +2167,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f534ef2c0af026601fe1ef7efb5cc253179fb02a78da18c138379ec0d9405d5a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "IP allow/deny依赖真实client IP，HTTP trusted hops可配置，L4只CIDR、不支持JWT/headers/CEL/operation；TCP拒绝关闭连接、UDP丢弃，非HTTP403。XFF不影响L4，UDP不支持PROXY protocol。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2162,9 +2185,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "27ab0314801d27fa7f5375209eacec6301a7569059a95a66be77347a65e8c2b6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTPS Listener 引用 TLS Secret，SNI 支持多域名、多证书及 RSA/ECDSA；跨 namespace Secret 需目标 ReferenceGrant，tls.ocsp-staple 可附 OCSP。ClientTrafficPolicy 管入口协议最低值；示例 CN-only 证书不照搬，项目使用 SAN 并校验域名。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2198,9 +2221,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "dd10a337e8584eeb8a4868b04826ace967fe9e8de76652138f708e4c91e56ce5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "cert-manager独立签发/续期后写Listener Secret，需Gateway API支持及hostname，HTTP01须公网DNS/80可达；Issuer/ClusterIssuer作用域不同，证书链/Issuer/Request/Order/Challenge逐层定位。旧单certificateRef说明与Secure Gateways多证书参考不一致，固定版本后者/API为准。当前项目预置Secret，不安装自动签发或ExternalDNS。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2216,9 +2239,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "f2b1b83fcd8b772efa2f2306dbeed52b83161a284d914ea29d0d665f0f2bb85f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "TLS Passthrough按SNI分流密文，证书留在应用，区别于HTTPS终止；不能检查HTTP路径，不进入当前Standard HTTP/HTTPS配置面。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2234,9 +2257,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "13e452fe7c07dd809007c088f00d2c36807642a616225591e3c2de159c316f88",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "TLS Listener 终止 TCP 后可用 TCPRoute 单后端或 TLSRoute 按 SNI 分流，区别于 HTTPS/HTTPRoute 与密文 Passthrough；证书覆盖所有主机。SDS 引用默认关闭，须另挂 socket并按代理身份授权；示例 SDS 服务仅 E2E 夹具。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2270,10 +2293,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "bddac75124c8a3c4b320107a5f15004e96dc17be1d9bc2b5e8ee886583459376",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ORCA本地WRR；缺有效指标等权，blackout10s/expire3m/update1s且>=100ms；带外补充带内，报告周期小于expire，sidecar复用TLS。preferLocal不支持，weightedZones支持。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2342,10 +2365,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3935d777725cd50b652e5b9a19d3b6908a2ed1c63cfbc0ac904d401355afcb32",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "客户端连接策略区分TCP keepalive、PROXY/XFF信任、超时、软buffer和header上限；开启PROXY后无前导连接reset，disableAppend不清洗输入。接收超时示例输出408，正文428为笔误；header默认60Ki、1Ki至8192Ki向上KiB、超限431，同端口明文合并约束Gateway级字段。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2378,9 +2401,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3b6660b5bdb2629f6dcd08c3aced93f110feeefbc694350f43c036f97e47dff9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTPRouteFilter直接响应支持Inline/ConfigMap response.body，无固定大小但占代理内存；gRPC补status trailers，不能从HTTP status判断RPC。扩展未封装。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2396,10 +2419,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "a163e5d7ee065d1cd8a65203c00432d1404d63bef14362c7039c39c37da72c35",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "fallback Backend依赖被动健康观察，首请求可失败，不能承诺瞬时无损接管。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2414,10 +2437,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "422c065d2bf8b753a1ae4abaad7cda41f4f8028292d334519a79704e273f09ea",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "BTP按概率delay/abort注入HTTP/gRPC故障，是测试机制而非默认生产保护；当前不新增故障注入操作面。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2432,9 +2455,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "9a1ab388fd89cd1145955388b8e2dffe5c27dc38770c2895ab2b73bbaf9e24a7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Gateway.spec.addresses依Service类型映射externalIP或clusterIP，显式值会成为status唯一地址；不自动提供路由/BGP/LB实现，项目NodePort规划独立。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#上线规划",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2450,10 +2473,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3b78f90a41bb12a0ab17e642df4cbc37a70aef2e795176c32c031bc0365aabee",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "全局限流依赖外部RLS+Redis；url/urlRef互斥，Secret在控制器namespace；Exact CIDR共享桶、Distinct按值；多副本共享不等于默认跨Route共享，shared显式跨路由，StrategicMerge保留父规则。JWTclaim先验签；示例master镜像不成为本项目pin。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2468,9 +2491,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6376c25fc56ada7c1f6434617761d586b1ca4f25b9ff01e385cf6ab54d613869",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "转码只HTTPRoute规则级，descriptor含imports，同namespace ConfigMap；自动HTTP/2回源，不能useClientProtocol沿HTTP/1。保持HTTPRoute策略、改路径过滤冲突，错误500/非法descriptor可能代理拒绝。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2594,9 +2617,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "32051521ce0b2011beb551a1425d172a88835d63a419cbd302de8e45a7a18b47",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "RequestMirror复制请求且忽略镜像响应，多后端仍保持主流量分权；需要独立核查镜像副作用、数据和权限，不能拿主响应证明镜像完成。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2630,9 +2653,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "d16ff0d19b20d320be409a21ed5e8b727566236765170d20fd0376557d2053c1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Host优先、header/path匹配，未匹配404；JWT claim分流需recomputeRoute、兜底与最终路由同时保护防伪造；Cookie匹配为专属HTTPRouteFilter。旧仅Service/Ready描述按新版API校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2666,9 +2689,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "26953157e4638c88429ce8924cb4020559e77373d05a00a8d43b1329ca49462f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "权重比例为weight/sum、默认1，无效backend按分配份额500而非自动健康接管；未授权namespace/缺Service端口等ResolvedRefs失效。旧仅Service文字不否定当前Backend扩展。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2702,10 +2725,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "2c0a1551e42ce10c81a41b9dda572c13361161633b566976dbffb6f9fc317b3b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "下游QUIC与回源HTTP3分别启用；advertisedPort为外部端口。上游verifiedTLS，Auto竞速TCP并可回退，Always无回退但health仍TCP；AltSvc要求endpoint targetPort且无host，受appProtocol/PROXY/useClientProtocol及头过滤次序约束。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2720,10 +2743,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "1c47b90c97ccf54484019c5325945d31235ed17ba19e9b48f5ca14c6403db76e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "默认LeastRequest按活动请求，不按历史累计最少；RR/random/hash/ORCA不同。endpointOverride仅有效endpoint否则回退，hash不会复制应用状态。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2738,10 +2761,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "7164713058da08be08133db97314ffcc5c7bd5f5c615687b920774b520c02f2f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "local限流按route/replica；Distinct每rule/route10000LRU，重启及淘汰重建满桶，高基数churn可超过用户额度；IPv4CIDR不含IPv6，严格跨副本额度须global。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2756,10 +2779,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "0898fe1585a9ded97fc46aa8eb23879fd7504fdfb2b44f5e1179a7d942f01f17",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ServiceImport依赖MCS与Submariner等发现/网络，官方KIND示例不是创建单个CR即能跨集群；共享机制已解释，当前不交付跨集群基础设施。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2774,9 +2797,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "3d71de69863c19f6c97785fd4d88869835cb6f703960f474e53110ea5214ca69",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "BufferAndLimit默认全量缓冲超限413，不适合gRPC流/WebSocket可挂起；LimitOnly不插buffer过滤器，仅限制后续实际buffer，不限制流式总正文。区别于连接缓冲/背压。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2792,9 +2815,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "90afb4be839dbe42da76d38d035304e928154e01374ee3e880458655425b48d2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "compressor替代已弃用compression，Brotli/Gzip/Zstd按Accept-Encoding q协商，minContentLength最低/默认30；去强ETag留弱ETag，CPU换带宽，未开启。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2810,10 +2833,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "ca294e8c454aeee5c8577bf60f022472076f92af639323b96360bdf0c55fad4d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ResponseOverride All默认含本地与后端，Local/Backend限定；状态码OR、其余条件AND，本地可能缺requestHeaders；内部重定向取目标正文，不同于HTTPRoute客户端redirect。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2864,9 +2887,9 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "db86ba8c76694f9416fa522922658855a3b1ff40908a60b9b7588612763278b2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Cookie/Header持久化仅选backend；Cookie Path=/同host规则sessionName须唯一，省略生成唯一名，过期需应用恢复；不复制状态，当前未验收。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -2882,10 +2905,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "4a9fab6adef0940c77475a3b23b2e9e44fac932ebd949d64fe63a7dea014b681",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP按Listener端口/sectionName绑定而非HTTP头路径，旧v1alpha2示例按固定schema校正；当前不交付TCP入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2900,10 +2923,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "6f5f7b3c1a3cc226f98569ecf80c9fb994093d4200ca6308e146d3c49e5d576d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "UDP非透明代理，上游看到代理地址端口；旧v1alpha2示例按固定schema校正，不把UDP路由与QUIC混同，当前不交付UDP入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -2918,10 +2941,10 @@
       "source_commit_prefix": "ad44e2c",
       "access_date": "2026-12-08",
       "sha256": "b11e2e8868d51535d8e07c93a24bacd5fc95fbe743be810fed1b23a939fdc3ea",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "zone选择需标签与至少两区，Policy优先Service，preferLocal/weightedZones互斥，hash/ORCA仅weighted，dynamic无；阈值强制仍可回退不构成硬隔离。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已消化官方机制与接口约束；未启用扩展不新增实现、依赖或GA测试面",
       "matrix": [
         "GW-15"
       ]
@@ -3312,11 +3335,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/expose/kubernetes/advanced.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "fb56ecec0e4d8cb318473a8681e7ac7ad9f0a9d09c5b2c3edc2523c6413108b6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "ExtensionRef引用Middleware和TraefikService后端仍为专属扩展；内建ACME不自动给Gateway Listener签发，需外部证书控制器。cookie粘滞不复制会话，多层路由仅IngressRoute，父路由不选service，服务中间件晚于路由中间件。教程保留旧HeadersRegexp/sslRedirect与重复backendRefs等示例，不作为当前schema依据，当前参考与源码另核对；本项目均不启用这些扩展。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3330,11 +3353,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/expose/kubernetes/basic.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "5a6591d8f54e70bb341c5395c23d17256af7610874439fbf39285fbe2fbdaac5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "前提是已安装Traefik和业务Service，HTTPRoute以parentRefs/hostname/path选服务，HTTPS必须先有含证书Secret的Listener并可按sectionName绑定。样例IngressRoute、All和curl -k不是本项目生产主线；项目以CA+域名验证代替跳过认证，Path/PathPrefix须按各自API语义解释。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#接入一个业务",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3348,11 +3371,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/expose/overview.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "505b75c95d881925f09657ec01315c86eea51426e582a8d491afeccd0af51b75",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Gateway API与IngressRoute是两条配置面；gRPC可用h2c或TLS HTTP/2，回源TLS由ServersTransport单独管理；WS/WSS自动Upgrade并保留Origin，TLS终止不自动加密回源。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3420,11 +3443,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/features/index.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "caf90e7b7b8606ca6ce597e704d6b583829ab71fcaeef3d0dd18252e2154f3a1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "开源Proxy的路由、发现、遥测、canary、ACME及插件与Hub/API管理/AI产品不同；官方表中JWT/OIDC/LDAP/API-key/OPA/WAF/Vault/分布式ACME/限流/缓存/FIPS不是开源内建能力，外部扩展不等同本项目已交付。 后续RateLimit参考及同版本源码已证实Redis共享令牌实现，故不采信本页Distributed Rate Limit一行对开源版的笼统排除；正文已按实际版本校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3474,11 +3497,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/getting-started/faq.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "d213093cfed37cb015829ed5828e47d53cf547acaff11d37a670eaee0792318a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "动态provider决定路由，EntryPoint开放不说明路由存在；未匹配router返回404，访问上游错误502，已匹配但无就绪server返回503。TLS按SAN集合标识证书，重复SAN配置处理顺序不确定；SNI选择缓存在配置更新时重置。file provider内容变化与Kubernetes Secret事件不同，不混用touch操作。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#巡检与排障",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3492,11 +3515,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/getting-started/index.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "344fd1ffe490a7dc5e7f4a5b7373cf37e4d2bd4b824aacdee3621186ddbdb006",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Kubernetes安装路线要求现有集群、Helm3与kubectl；入口依次为安装、受保护的dashboard和样例业务。Docker路线是替代部署后端，不改变Kubernetes路由机制。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#独立安装",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3510,11 +3533,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/getting-started/kubernetes.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "2f052af7079892c3960768375a9efb5ad463d0a3e1da7dfe1f12c6fad60616fd",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "教程以k3d+Helm+whoami演示HTTPRoute与IngressRoute，显式开启Gateway provider，默认CRD provider/dashboard及from All不符合项目最小入口。项目复用既有集群、关闭dashboard/CRD provider并限定Same；固定1.6.3 schema且等待真实业务，不照搬在线apply与latest镜像。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#独立安装",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3546,11 +3569,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/https/include-acme-multiple-domains-example.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "15489ee697eb4166a27ba555ad90e791248bba22968ed9c30db6ee193ddbf48d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "tls.domains.main与sans显式定义申请域名及通配符，均关联静态resolver；不代表跨副本共享ACME状态，本项目不启用自动签发。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3564,11 +3587,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/https/include-acme-multiple-domains-from-rule-example.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "9dd0ffaeeae1c81939a13ddbaaf9f61b9cedacd2f05d0218765e5041ec62cbf2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "多个Host OR规则可推导多个申请域名，并关联静态resolver；规则派生域名与副本间ACME协调是不同问题，本项目采用TLS Secret。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3582,11 +3605,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/https/include-acme-single-domain-example.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "bb09fad97d72795b4be2b0fb7513842d77b4282d54a1c9e51d6a82d43e5d0c01",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "静态certResolver由动态router引用，Host与Path匹配决定路由；多个部署格式展示相同机制。本项目使用预置Kubernetes TLS Secret，未部署ACME。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3600,11 +3623,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/includes/kubernetes-requirements.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "ab3c53759df0abfe98edc638c76de4ef3dd7de6f0f9ff0c170c563b5ce57597f",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "官方至少跟随Kubernetes最近三个minor，更老版本不保证所有功能；该政策不能替代本项目1.36.6组合的现场验收。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3654,11 +3677,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/index.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "fa0902429cbb45c94b8fb54a62390ab6d66c366e11f274380f825c01aa6907fa",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "EntryPoint接收传输、Router匹配并调用middleware、Service选后端、Provider持续发现动态配置；官方首页自动重载宣传不构成本项目连接不中断保证，Hub商业产品独立。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#控制与请求路径",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3672,11 +3695,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/migrate/nginx-to-traefik.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "86784fe8ba9ce1b40d5552eeaad4cef147bd2d882979ac69f352061a94f13691",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "已核对目录、前提和公共TLS/HA/删除约束；本章要求启用NGINX兼容provider、双LoadBalancer切流并卸载旧控制器。用户明确排除迁移与既有功能退役，本项目禁用该provider，因此排除该操作分支；不执行文中保留IngressClass或删除webhook的命令。公共TLS、配置归属和副本知识分别在当前部署/安全章节消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3690,11 +3713,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/migrate/v1-to-v2.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "f7d02a8b02a832a92a5942058cd35dcd2edd2c942074fd1e80fddeb41cac038e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "明确属于旧v1至v2的破坏性迁移，工具转换Ingress、acme.json和traefik.toml；本轮固定v3.7新部署且用户明确不执行旧现场迁移。公共路由和TLS机制单独保留阅读。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3708,11 +3731,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/migrate/v2-to-v3-details.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "fcb31f044d8a4628765725836268ce78476d91b797590a6e50bb4c98dfcb28f2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "v3规则语法默认v3，PathPrefix不解释正则/占位符；旧Headers改Header，原CRD group移除；HTTP3不再使用experimental.http3。Content-Type不自动检测；连接指标为全局traefik_open_connections，gRPC以Grpc-Status计量，tracing使用OTel，内部资源观测默认关闭。旧部署后端被移除/拆分不意味着当前Gateway provider退役；experimental资源按当前1.6 schema校正。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3726,11 +3749,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/migrate/v2-to-v3.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "1938d5205a135a5accb41841fe2f145e8be95d4e74dcd1b8b23fe4011c4ebb2e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "旧v2到v3迁移分三阶段：配置兼容、生产滚动、逐路由语法更新。本轮为固定v3.7新部署且用户排除迁移，排除旧实例迁移操作和defaultRuleSyntax=v2；当前v3行为由details页及固定参考消化。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3744,11 +3767,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/migrate/v2.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "85f678df1f899f6676eaa93a0b10f1987c5b957b62c245ddbd2c1f07e5450070",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "excluded",
+      "understanding": "本页为旧v2 minor迁移索引并链接2.11资料，不适用本轮v3.7新部署，且用户排除旧现场迁移；不排除当前版本兼容和TLS知识。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3764,10 +3787,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5e5869220dc06089043a5bea6c995be4c988322da07da5acb4affb860188fed0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整v3升级目录已读：3.7.21插件mount/CA错误与GoTLS，3.7.15所有CONNECT501且Gateway回源不按443/https名推断，3.7.14同等规则确定优先级；3.7.10 Standard1.6+experimentalChannel会整个provider不启动而非只跳TCP。aliasHeaders默认keep、旧underscore弃用；路径规范化/清理、头值500及路由前拒绝不进accesslog；旧版本默认用后续修订校正，不执行旧现场迁移。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#版本维护",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -3852,11 +3875,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/operations/include-api-examples.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "998edbece02cf40c6b89dbf6faff78c01f3cb6ea88b2caf334e2be992c11a1d5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "与API主文合并：api@internal路由配认证Middleware的Kubernetes示例；同字段替代provider格式不重复，项目不开放该服务。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3870,11 +3893,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/operations/include-dashboard-custom-path-examples.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "c0dbd6c43ec13e66499d3e9c38329e99566427e6c0664c08ba715e310f4c04e9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "与API主文合并：自定义basePath需同步匹配路由前缀且认证，不能与insecure一起使用；项目不添加管理面路由。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3888,11 +3911,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/operations/include-dashboard-examples.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "d78e7193487fa31587f9e961ba8a559477a4e129c00426123c097f5ae8cfdef1",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "与API主文合并：Host及/api、/dashboard两个前缀必须覆盖且认证；不能只保护页面不保护API。项目关闭dashboard。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3906,11 +3929,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/api-dashboard.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "2365fa5ff154ccaccb4d04eaf31a30df5d982589a3a60e6dec4061db28a66d0d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "API暴露router/service/middleware配置和rawdata/debug/pprof，生产建议不启用或至少认证授权且内网隔离；dashboard依赖API和末尾斜线，basePath不兼容insecure。本项目均关闭，不靠公开管理端口诊断。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -3944,10 +3967,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "f311a6ab94a1afbbf8d3bad856c1e41fd4250079c19bf649f0a11799ae2d6393",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整安装配置字段已读并与专题合并：入口/超时/PROXY/XFF/TLS/路径/headers，telemetry与redaction，ACME存储，插件权限，全部provider开关/认证/隔离/限速与preference，回源连接池/SPIFFE。只启用Gateway，qps50/burst100，空crossProviderNamespaces拒绝；其它provider字段不变项目支持。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -3962,10 +3985,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "ac4375579090d3c4e8d51a71d9f8e48e7cfc14cf2fa3410341fd277f4282c54b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整EntryPoint配置/示例/约束：asDefault与UDP不同、http3自动占同号UDP需TLS，trustedIPs与PROXY可选前导，middleware次序，alias策略与编码/规范化，header1Mi/500计数/431仅H1H2，graceAccept与graceFinish不同，reusePort平台限制和内核风险，systemd socket非Docker；未采用能力保留边界。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -4176,11 +4199,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/providers/kubernetes/kubernetes-crd.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "e9a1c4484395e9d1de819a55ed879886cfca4ba213a75ab1451021b75665a1a5",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Helm默认开启CRD provider但项目显式关闭；labelSelector不约束Secret/Service/EndpointSlice。跨namespace与跨provider是独立授权，crossProviderNamespaces未设全允许、[]全拒绝。default TLS资源可跨namespace，safeNaming消除拼接及共享服务选项碰撞但改变日志/指标/引用名、每引用独立探测。未来开启需RBAC与全部CRD版本一并评审，当前不扩大产品面。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4202,6 +4225,25 @@
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
+      ],
+      "implementation_notes": [
+        {
+          "version": "v3.7.21",
+          "source_commit_prefix": "0590e9b",
+          "files": {
+            "pkg/provider/kubernetes/gateway/httproute.go": "8b1fd3155bdfd8ef7d9403c7d234094b4a49ff48a61ee5bf59eaf04f0a968b23",
+            "pkg/provider/kubernetes/gateway/kubernetes.go": "8480bf7c67c37e2bd938742f1465b3383c7a35263324a9ee56a1ee7280cea6fe",
+            "pkg/provider/kubernetes/gateway/kubernetes_test.go": "d684d6499771ea1ce7cfb99ec54e8d58bf6bd607093d96682b0c5c8d492e854e"
+          },
+          "understanding": "HTTPRoute 状态在 loadConfigurationFromGateways 内更新，返回动态配置后才交给 configurationChan；Accepted 当前代不等于所有数据面已切换。声明交接须有界等待业务结果，故障/负载探针仍即时计错。 固定 httproute.go 与 TestCrossProviderNamespaces_HTTPRoute 确认跨 provider 被拒绝时报告 RefNotPermitted 并丢弃路由，无其它规则时为404，不能套用普通缺失 Service 的500/503。",
+          "content_mapping": "docs/networking/gateway/technical-whitepaper.md#声明和状态",
+          "matrix": [
+            "GW-06",
+            "GW-08",
+            "GW-11",
+            "GW-15"
+          ]
+        }
       ]
     },
     {
@@ -4410,11 +4452,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/tls/certificate-resolvers/acme.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "30c9bce849eaf3f2db1a8e6cd637c1fcd291e4f68b17bceaaa85082055945b94",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "HTTP01需外部80、TLSALPN01需443，通配符仅DNS01；TXT传播与DNS凭据是额外依赖。acme.json不用于多副本共享，90天默认证书提前30天续，certificatesDuration仅控制续期计算、不改变CA签发时长；失败可能继续服务过期/默认证书，必须客户端验证。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4428,11 +4470,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/tls/certificate-resolvers/overview.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "1434cc5e30564adc842af86066f00fca0e181734980295f8102fe4e94fb83df8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "resolver静态定义不自动被路由使用，需router/entrypoint显式引用；ACME文件存储不分布式，Tailscale另依赖其daemon。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4446,11 +4488,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/tls/certificate-resolvers/tailscale.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "0b912c13f6191a507e9a79058a96de965e45d69f39f199f7ffa99fc40c72a90e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "仅适用machine-name.alias.ts.net，需Tailscale daemon提供证书；显式tls.domains优先于Host/HostSNI推导，提前14天续期。未选Tailscale部署依赖，公共resolver机制已合并消化，不安装daemon。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4464,11 +4506,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/tls/ocsp.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "5cdbccbaaa0d267256ab4a7bb8515829a3f9746aa943c775e3a2c201c0cf6321",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "启用时加载含responder URL证书进行stapling，小时重试和更新；响应仅内存缓存不跨重启，移除证书后24小时缓存TTL。不是自动撤销阻断保证，项目未启用。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4482,11 +4524,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/install-configuration/tls/spiffe.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "eee71452fe7e9726fc2e10495fdf2d4d45bc888fabb88b5e99e00c9b3b75a88c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Workload API取得X509-SVID，首次SVID前会阻塞启动；全局启用还需每个ServersTransport明确选择IDs/trustDomain，不自动给回源启用mTLS。项目不引入该身份服务。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4518,11 +4560,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/load-balancing/serverstransport.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "04f7c9c2d2c4911ea78fa0bd35bf2ed444e6ca78bdc890a2a65acd12951f53a7",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "回源SNI/根CA/客户端证书与下游TLS独立；dial默认30s、responseHeader默认0、idle90s，HTTP2 ping各自计时。SPIFFE空段允许任意ID，ids优先trustDomain，不能把insecureSkipVerify示例当生产主线。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4538,10 +4580,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "81bc7888fcae452a967fefe500ba0f5216d0cdcf107c5f96a265f2d85a382fb0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "完整HTTPservice机制：wrr EDF/P2C/HRW/leasttime、端点与service层分开；主动HTTP2xx3xx或gRPC SERVING、被动窗口及恢复、父子health传播；多层cookie亲和，router middleware先service；mirror/failover缓冲与超限区别。通用页HRW仅File说法与CRD专页有差异，当前不启用，不承诺不支持CRD。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -4554,11 +4596,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/addprefix.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "df28b17b1611c158f9b0a688e755f93113b57d921b66ea5728ca0de56cfab631",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "添加带前导斜线的路径前缀，修改回源请求而非浏览器URL；和标准URLRewrite区分。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4590,11 +4632,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/basicauth.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "c1a874f21f23f623167be1006ffa8a62d85638095dd8adef34661c0ef4fb1c83",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Kubernetes引用Secret而非usersFile，支持哈希用户；basic-auth Secret的username/password未哈希。removeHeader默认false，headerField可传认证用户名，需控制身份材料。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4608,11 +4650,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/buffering.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "2986c38c83fab96c5a9a954a5dbbfe7dbab20a737a74b4be03c2b2bdfd30020d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "先完整读请求可转固定Content-Length，大于内存阈值可能落盘；请求超过max返回413，响应过大返回500，0不限，retryExpression可重放需幂等。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4626,11 +4668,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/chain.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "b4ebc36fdacc9819268ed4fa764d52b88059e64749bd8baf2389223a85941e27",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "可复用有序中间件组合，引用须同命名空间；顺序改变安全/改写结果。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4644,11 +4686,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/circuitbreaker.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "d132fa92d4b81f70ee1ed1541fdddbba34bc9996bc58525aefac19a3355ab03a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "只分析链位置之后结果，各router独立状态；网络错误/状态码比例/延迟可触发Open默认503，经fallbackDuration再线性恢复，不能视为共享主动健康检查。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4662,11 +4704,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/compress.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "7a3ffe84b8a8b353b3332dcf8f2420e637bf4a336373f1e51a8900515ade23f6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "支持gzip/br/zstd，协商、已压缩状态、类型和默认1024字节阈值共同决定压缩；include/exclude互斥，缺少Content-Type会探测，不压application/grpc。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4680,11 +4722,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/contenttype.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "a8a18a9c17350bf2a4de735161163f1d396ba5263101ce9c854aa2c262c7300b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "只在后端未设置Content-Type时按内容探测；其它中间件已设置则不起作用，不能把v3默认行为当自动探测。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4698,11 +4740,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/digestauth.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "dd1f20f54b8c25b0f1a3133d6bc82b907773da938ae926d2ad8d07a1761612c6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "Kubernetes引用Secret，Opaque users按name:realm:encoded-password组织；非Kubernetes users优先于usersFile，认证头默认不移除，不能将Secret编码等同加密。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4734,11 +4776,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/encodedcharacters.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "7f945a149b9272f6d35bdeb7a423137f33e4f36e453730d489a5890113138ebb",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "限制编码斜线、反斜线、分号、百分号、问号、井号，选项默认false；放开前核对RFC3986及后端解码，避免split-view。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4752,11 +4794,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/errorpages.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "b6730ab739f5417d62a105477c0cb3b9ba8c9abc9fff291ff9fb36e440e18b93",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "指定状态范围取外部错误页，可改状态及query变量；passHostHeader控制错误服务Host，ServersTransport不能靠Ingress Service注解替代。errorRequestHeaders未设置默认含认证/cookie，显式空列表不转头。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4770,11 +4812,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/forwardauth.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "d541f9ec94b8397fe1875c7a7430c55d2b12d72e8b132724a97d6c9ddee50843",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "认证服务2xx放行，否则回复认证响应；默认请求头全转，响应头可覆盖，forwardBody破坏流式，body/response默认不限需约束。trustForwardHeader已弃用，信任根应设EntryPoint trustedIPs并审查认证TLS。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4788,11 +4830,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/grpcweb.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "aaecd07e2ed7ba5fc2e8fcbe548d61001cf00dae140c849b6ba8a55dfbec30f4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "将gRPC-Web转换成HTTP/2 gRPC，后端需h2c或TLS HTTP/2；allowOrigins是浏览器来源策略，原生unary验收不证明该扩展。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4806,11 +4848,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/headers.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "927ff47137cfdd9796103aabb45358ace7e73f2cdda5c50790a245e5bbf64aa6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "自定义头覆盖同名、空值删除；CORS预检由代理直接响应不进后端，允许Origin非认证；HSTS/CSP等仅浏览器策略，Origin null不支持、正则可部分匹配须谨慎。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4842,14 +4884,26 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/inflightreq.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "23e77f58214a31a5505dbeb3f17299a9ae8cdc44997f7b6bc0efac455ee21aed",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "同来源并发进行中请求超amount返回429，默认Host（已按inflight_req.go核对）；分组策略互斥，XFF追加发生于其后，IPv6可按子网聚合。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
+      ],
+      "source_verification": [
+        {
+          "path": "pkg/middlewares/inflightreq/inflight_req.go",
+          "url": "https://github.com/traefik/traefik/blob/v3.7.21/pkg/middlewares/inflightreq/inflight_req.go",
+          "sha256": "946d20a7a5e16c07e588a01e99c4d640eef8effa4f54c5e3e2d715e134ea23d4"
+        },
+        {
+          "path": "pkg/middlewares/extractor.go",
+          "url": "https://github.com/traefik/traefik/blob/v3.7.21/pkg/middlewares/extractor.go",
+          "sha256": "c7366a4c0bc60af65ada8709d88d59772a2c1922d89372dbb0716dcf5d1d5290"
+        }
       ]
     },
     {
@@ -4860,11 +4914,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/ipallowlist.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "5aad2e7aea23341b09044f27b471c2d2bea72d7d23b94ada90db61199d8bcfd9",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "默认按RemoteAddr匹配CIDR拒绝403；depth从XFF右计，越界空来源，正depth优先于excludedIPs；IPv6子网范围1..128。前置跳追加在中间件之后，须建立可信头来源。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -4986,11 +5040,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/overview.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "60d47cd61b9f927d514175c685e8f44610afca2a0d02d4195cb51eb45d5c89fb",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "路由级先于服务级执行，同协议可链式组合但provider命名空间仍成立；索引中的认证、改写、限流、内容处理分别在白皮书解释，均未自动开放GA。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5004,11 +5058,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/passtlsclientcert.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "da379d52e3edfa395c5e3e897caec6901f8f402d80c07374bc96dfd6f504ce2e",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "按mTLS clientAuth已有政策提取PEM或URL转义证书信息到两种头，不能替代认证；完整证书链头可能超过4..8KiB后端限制。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5022,14 +5076,26 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/ratelimit.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "dd2fe180a71b02c2632e7187fb72d45f184de5b1000bbe0902ce6937084ae960",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "令牌桶average/period+burst，0不限；v3.7.21参考及rate_limiter.go/redis_limiter.go包含开源Redis共享令牌，和features商业比较表冲突，按固定实现校正。默认IP分组，本地不跨实例，Redis错误500，超量429；excludedIPs选来源而非豁免。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#故障与容量",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
+      ],
+      "source_verification": [
+        {
+          "path": "pkg/middlewares/ratelimiter/rate_limiter.go",
+          "url": "https://github.com/traefik/traefik/blob/v3.7.21/pkg/middlewares/ratelimiter/rate_limiter.go",
+          "sha256": "2a89aa75528ab53e6670d6df6d3bc93b3c89cb15371d0062f4c0caabf0187169"
+        },
+        {
+          "path": "pkg/middlewares/ratelimiter/redis_limiter.go",
+          "url": "https://github.com/traefik/traefik/blob/v3.7.21/pkg/middlewares/ratelimiter/redis_limiter.go",
+          "sha256": "97e7bad886529cb9b995518de3ae72b36d83189abc12280f4af1747e1c49ba4d"
+        }
       ]
     },
     {
@@ -5040,11 +5106,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/redirectregex.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "d44072df77866210ef2a14b90461d9e92c738ac72bf65bd5b31b5950bf4f549c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "正则匹配整URL返回重定向，permanent默认false，Go变量展开需${1}，不同于回源改写。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5058,11 +5124,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/redirectscheme.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "830d09e8138f4fc42e9a31ae56bb4dd999baab965a9cab5aa327348ceb052575",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "按scheme及字符串port重定向，permanent默认false；存在前置代理时最后一跳须可信，否则转发头清洗会改变协议判断。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5076,11 +5142,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/replacepath.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "caf85c5666b984d46ebbcba1466a75f7398dec1e49b2feb561f4784de131a6d2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "完整替换回源路径，原路径写X-Replaced-Path，不是客户端redirect。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5094,11 +5160,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/replacepathregex.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "3cb1c0b3b2ed50cd1e3e05b6cf300aeef90aaf1723afd58bc99d7d3b4041317c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "按Go正则替换并写X-Replaced-Path，${1}x不同于$1x；双引号YAML需双重转义。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5112,14 +5178,21 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/retry.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "dc4facab63202e18dd0f019b2c13b7e727dd7b4aef8c744b6764b0a6404d5cfd",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "默认网络错误重试，显式status可按状态重试；固定retry.go核对默认不重放POST/PATCH/LOCK的状态码重试，超体积关闭状态重放而非413，禁网错且无status拒绝。首页旧概括不能覆盖新字段。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
+      ],
+      "source_verification": [
+        {
+          "path": "pkg/middlewares/retry/retry.go",
+          "url": "https://github.com/traefik/traefik/blob/v3.7.21/pkg/middlewares/retry/retry.go",
+          "sha256": "44f7bf6d8e0d53360847cf0f52a92cc3115e527bdf02ec9c904798365ec7f19d"
+        }
       ]
     },
     {
@@ -5130,11 +5203,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/stripprefix.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "2836b047a80bc7f1c4450efa3c17adbe79766bd92848ff9d410454c184d4bc1b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "剥离匹配前缀并写X-Forwarded-Prefix，后端静态资源URL须识别外部挂载前缀。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5148,11 +5221,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/middlewares/stripprefixregex.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "f7776d5555b92834e332f10fd61e1386d97d7b2db692f0e0139554087d9fb138",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "正则匹配前缀剥离并写X-Forwarded-Prefix，不是整段路径替换；后端链接生成和YAML转义仍需管理。 合并阅读公共机制、完整字段说明及Kubernetes声明；相同字段的TOML/labels/tags替代后端示例不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5184,11 +5257,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/routing/multi-layer-routing.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "52a01b9306ee72196b7a430d0f615efc020d1667c481ddba5715d12d2a919525",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "File/KV/IngressRoute支持，Gateway API不支持；root可设TLS/entrypoints/observability，中间层无service，leaf选service，非root不得设入口/TLS/观测。父middleware更改请求再对子匹配；勿混淆标准parentRefs。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#生命周期与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5220,11 +5293,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/routing/router.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "3d7df4953bb594027bb1b95ec3d6a17ab5117beb89fa0bcf8c37b85f6215649c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "router规则后执行有序middlewares选服务，未指定entrypoints可绑定所有；通用优先级默认规则长度、0忽略且负值有效。Gateway provider须按标准匹配优先级翻译，不能照搬通用规则长度到HTTPRoute。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5238,11 +5311,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/routing/rules-and-priority.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "e5ad0a4da34892f4566dad47188c6ba26c6744c5b58bbb533257edc0dccab463",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "v3通用matcher包括Header/Host/Method/Path/Query/ClientIP；PathPrefix为字符前缀可匹配products-for-sale，区别Gateway段前缀。Host单标签wildcard不匹配根及多级，ClientIP不用XFF。Go regex及引号、默认长度/显式priority/provider precedence区分标准Route优先级；ruleSyntax弃用。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5256,11 +5329,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/tls/overview.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "e3de0c5ceae8b6b9a3cea8d1e8e2f697b8e7b9d9dc0686504a0f4dd64bf4deb2",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "router定义任意tls段会整体替代entrypoint默认，不逐字段合并；HTTP TLS终止后回源独立。resolver显式引用且domains优先规则域名，不能套为Gateway Listener自动签发。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5274,11 +5347,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/tls/tls-certificates.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "9aec58c27e15cdc202d558822e7f8d6c80a8c618d9987c3c78454152effac79c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "握手按SNI选证书，Host规则在之后；无匹配可退default生成证书，sniStrict才拒绝。仅全局default store，TLSStore default跨namespace影响，项目关闭CRD provider，不使用多store隔离假设。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5292,11 +5365,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/http/tls/tls-options.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "4d7b828c7ee3b32ea11de69c20ec572b697905bcff32d970563e2b62d09db35a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "TLSOption以SNI握手前生效，同entrypoint同host冲突默认回退default、可能削弱mTLS；strictTLSOptions拒建冲突router，非sniStrict。TLS1.3密码套件不可配置，curvePreferences替换Go默认。RequireAnyClientCert只要求不验证，RequireAndVerify才校验；ticket禁用增加完整握手成本。 公共正文、字段及YAML/Kubernetes示例已合并阅读，替代后端的重复表达不重复展开。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#安全边界",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -5312,10 +5385,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5e07adf274036262083b587222e20c6aae7311d88fd8f797f7088cdf627a93d0",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "IngressRoute匹配/中间件次序/服务/TLS和分层parentRefs；根入口TLS，中间无service，叶必须service。TLSOptions按主机跨namespace/provider冲突，strict规则用通用参考校正；旧HeadersRegexp不用。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5330,10 +5403,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1d86c26c54998ac1f2bc0bb16093b8a503f1759334a1d9b0c8b849805997dd83",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Middleware引用的Kubernetes namespace与provider namespace不同；跨namespace须allowCrossNamespace，不能当标准Grant。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5348,10 +5421,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5c4d00a93a54247fb800c3e828c446b167cf3b74e744e9dc0ac1cec3ae272033",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "HTTP ServersTransport回源TLS/SNI/CA/mTLS/HTTP2与连接超时，跨namespace格式及safeNaming；CA键tls.ca或ca.crt，示例skipVerify不作安全默认。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5366,10 +5439,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "eddeb85a2aa5c34eed52999cb86b09dfaeeed166c76a5e0011f85195b652ba7d",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "Service是IngressRoute/TraefikService字段非独立CRD；直接Pod/NativeLB/NodePortLB、scheme、粘性、多层选择、服务级middleware不同。ExternalName端口冲突取Route值；NativeLB连接复用可能不均衡。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5384,10 +5457,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "bbacbb0567cf4548861647b4b0f53fc4780088c706fc38fa0ab7c5a61b93299c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TraefikService组合WRR/HRW/mirror/failover；多层粘性每层cookie，HRW按客户端地址；mirror默认无限正文缓存超限跳过镜像，状态failover无限缓冲可设maxRequestBodyBytes超限413，仍需幂等。httpOnly表误说允许JS，按通用cookie语义校正。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5402,10 +5475,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "5223fd17bb5d2c8bc5b6cf5fd489776c01bdcda647b90fcc83190300f78b4e78",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "IngressRouteTCP先于HTTP、SNI/TLS/passthrough与回源transport分离；namespace/nativeLB/nodePortLB/ExternalName端口，旧Host例按HostSNI校正。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5420,10 +5493,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "6a18f93cc1565537e0f0ee846526895f5a0a20e16582501fcfa458a3aff104da",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "MiddlewareTCP引用需区分namespace与provider标识；仅TCP策略，不能处理HTTP头。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5438,10 +5511,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "35f2e62283a4eae6a4c64afa718f19b133af81cbe2f561fddcc44fb12fac5a49",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "ServersTransportTCP默认internal，跨namespace/safeNaming；dial/keepalive/半关闭、PROXY、TLS/SPIFFE独立；rootCAs支持Secret/ConfigMap取tls.ca/ca.crt，旧rootCAsSecrets弃用。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5456,10 +5529,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c00b1a948242f51e44fe0a43574f3aa8c60318ce80d22b1c5d5eb6964e1cfd7c",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TLSOption默认对象实例级且只能一个，namespace限制可约束来源；多default回内部默认，clientAuth模式、TLS1.3不自定义套件、ALPN/票据与sniStrict不同。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5474,10 +5547,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "19f4cd08b34ca3c7eda19b749d2fdfc7c1044781b7794b7508c211cf13cd5472",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TLSStore仅default实例级；冲突namespace不能隔离，默认显式证书优先自动生成，defaultTLSResourcesNamespace限制来源。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5492,10 +5565,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "b776ace7287b28bde24a899f14216fb8fb102ede4254a4c015140e53c03e00b6",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "IngressRouteUDP按入口到Service，NativeLB/NodePortLB与ExternalName端口；默认直连Pod，不等同HTTP路由或QUIC。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
+      "project_scope": "已消化CRD接口和生产边界；当前关闭CRD provider，不新增此专属操作面或回归",
       "matrix": [
         "GW-15"
       ]
@@ -5508,14 +5581,30 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/reference/routing-configuration/kubernetes/gateway-api.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "44d74aef98c4c98019dc411f33e0529c0873e0f804b94e7e3f8a546858a3d33a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "固定页声明1.6.3，Listener端口须匹配EntryPoint；多个certificateRefs任一无效会使Listener无效。HTTP/HTTPS需分别按sectionName附着，ExtensionRef须CRD provider；backend filters晚于route filters。默认直接Pod并复用连接，可NativeLB改Service IP。本页TCPRoute/TLSRoute仍留v1alpha2/Experimental表述，与同版本发布说明和1.6固定schema不符，按当前schema校正，不启用旧示例。",
+      "content_mapping": "docs/networking/gateway/development-manual.md#标准与扩展",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
+      ],
+      "implementation_notes": [
+        {
+          "version": "v3.7.21 / Gateway API v1.6.3",
+          "files": {
+            "pkg/provider/kubernetes/gateway/kubernetes.go": "8480bf7c67c37e2bd938742f1465b3383c7a35263324a9ee56a1ee7280cea6fe",
+            "pkg/provider/kubernetes/gateway/grpcroute.go": "26e633c700ac2abd6ff155941af2add3a426d293860820c16e67e38a4a52106c"
+          },
+          "standard_schema": "roles/cluster-addon/files/gateway/gateway-api-v1.6.3-standard.yaml",
+          "understanding": "固定 Standard 的 GRPCRoute hostnames 契约要求同 Listener 上主机名相交的 HTTPRoute/GRPCRoute 只接纳较早创建者，同时间以 namespace/name 决胜；Traefik loadHTTPAndGRPCRoutes 按该序协调，冲突者 Accepted=False/HostnameConflict。协议夹具顺序使用互斥声明并在完成后恢复 HTTP，不以 Gateway Programmed 代替 GRPCRoute Accepted/ResolvedRefs。",
+          "content_mapping": "docs/networking/gateway/technical-whitepaper.md#长连接与协议转换",
+          "matrix": [
+            "GW-09",
+            "GW-15"
+          ]
+        }
       ]
     },
     {
@@ -5708,10 +5797,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "948d4e96d94f9e433a548c5422134ccae8593a9f657e2c1e9b36e09a0a20f2aa",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "按IP限制同时连接，超限关闭连接而非HTTP429，amount必填。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5726,10 +5815,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "6d601bccabaf12933854331404d4c4f62c728a04a53ad51ee0200234abc36b1a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP IPAllowList按连接客户端IP/CIDR限制，不读取HTTP头。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5744,10 +5833,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7fcc8e0a0395f4704cb7ffdcb388ebd211eec96c46c42ace7cc178801d92d271",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP中间件按声明次序串联，只能同协议；overview例错误Host matcher按TCP规则页HostSNI校正。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5762,10 +5851,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "7b259071b9e2168249871779fd759b81a0f41138526e179899a597074719129a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP先于同EntryPoint HTTP匹配，未声明EntryPoint附着所有TCP入口，priority0采用规则长度，负值支持；专属接口不进入当前Gateway入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5780,10 +5869,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "c3f9235b4e908d09e9512d31faebbc9070459acd54877fd80d238b166d49200b",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "SNI仅TLS，非TLS全匹配HostSNI(*)；v3单级wildcard非根/嵌套域；ALPN禁匹配ACME-TLS/1，规则长度与provider precedence分层。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5798,10 +5887,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "19cb75aa1f35cd102543e97995cf4f790dcc0badc4be03848c3b8f47820393a4",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "后端TCP transport拨号/keepalive/半关闭deadline与PROXYv1/v2、TLS及SPIFFE分离；terminationDelay负值无限等待，insecureSkipVerify不作为安全模板。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5816,10 +5905,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "1fba7c34cd6a1df17a59792c2154f22bcdbd9f150501f1a1c321e7b90bd7d0c3",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP service选单类LB/WRR，健康可仅dial或send/expect；父层传播需全子树health；权重零退出、负数失效，连接级WRR不同于端点/请求权重。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5834,10 +5923,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "481ce563239b00b015c5f9aaf261fe5231b8e556f58cad10dc7511f35b11f86a",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "TCP TLS默认终止，passthrough保持加密；TLSOptions按路由可同SNI不同选项，与HTTP主机冲突机制不同；PostgresSTARTTLS受sslmode影响，上游推荐require。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5852,10 +5941,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "bafbc3a402e888f96765cfd42bed467c695207ec639720e8d234cf3003afd2b8",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "UDP无URL/SNI，router到单一UDPservice；无EntryPoint限制则所有UDP入口，代理保持session等待回包并按空闲超时回收。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5870,10 +5959,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "943ecbaeb2da83e58fce3e49762d02890d03f85de95fe1043e32cbf04f548133",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "UDP无HTTP/TCP规则匹配或HostSNI，只能指向一个UDPservice；session timeout在entrypoint。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5888,10 +5977,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "4f8df951c3d032ff59b0e9702df3591fecc0dfb104a2240aa90990bce35ea009",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "UDP LB与子service WRR区分，File/CRD可配WRR；零权重退出，负权重禁用关联路由，非本项目当前入口。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "已理解通用L4机制；当前仅标准HTTP/HTTPS/WebSocket/gRPC，不新增TCP/UDP测试面",
       "matrix": [
         "GW-15"
       ]
@@ -5906,10 +5995,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "固定官方源码此CLI参考文件为空占位；实际参数与默认复用同版本configuration-options及安装配置专题，不能声称空文件含完整CLI正文。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -5924,10 +6013,10 @@
       "source_commit_prefix": "0590e9b",
       "access_date": "2026-12-08",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
-      "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
+      "state": "digested",
+      "understanding": "固定官方源码此环境变量参考文件为空占位；同一配置schema复用configuration-options与安装配置专题，环境变量覆盖机制见已读configuration overview，不虚构参考正文。",
+      "content_mapping": "docs/networking/gateway/technical-whitepaper.md#路由与协议",
+      "project_scope": "官方通用配置与版本边界已消化；不启用额外provider/协议/部署工具，也不迁移旧现场",
       "matrix": [
         "GW-15"
       ]
@@ -6120,11 +6209,11 @@
       "url": "https://github.com/traefik/traefik/blob/v3.7.21/docs/content/setup/kubernetes.md",
       "version": "v3.7.21",
       "source_commit_prefix": "0590e9b",
-      "access_date": "2026-12-08",
+      "access_date": "2026-12-09",
       "sha256": "b5a3ee63554cd753de6b7124d15152bf589a0922c90a48f3e9394f0f1ff89317",
-      "state": "pending",
-      "understanding": "目录已盘点；尚未完成逐项正文消化，不据此声明来源覆盖通过。",
-      "content_mapping": "待正文阅读后确认具体章节",
+      "state": "digested",
+      "understanding": "固定Helm部署、独立namespace、HTTPS证书须先准备，Gateway端口匹配EntryPoint、Route引用parent；教程All、dashboard、默认CRD provider、k3d和latest不照搬项目。明确Gateway API不自动ACME签发需独立证书控制器，metrics/tracing只开启出口不等同后端系统；本项目通过既有config+kubecli及Same收敛。",
+      "content_mapping": "docs/networking/gateway/operations-manual.md#独立安装",
       "project_scope": "参见三份手册；上游能力与候选接入/现场验证分别判断",
       "matrix": [
         "GW-15"
@@ -6149,9 +6238,6 @@
       ]
     }
   ],
-  "open_gaps": [
-    "目录剩余 pending 正文及 API 参考须逐项消化或有依据排除。",
-    "发布说明、安全公告、支持状态和 Gateway API 依赖资料尚须完整绑定。",
-    "三份手册仍需与新增现场证据核对，未完成文档签收。"
-  ]
+  "open_gaps": [],
+  "acceptance_boundary": "固定官方四类资料研究及作者内容/读者路径检查完成；新增组合GA仍须所属矩阵全部适用项及GW-16通过，不代替客户签收。"
 }

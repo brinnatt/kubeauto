@@ -5,7 +5,7 @@ meta:
   scope: Independent Envoy Gateway and Traefik additions only; existing ingress, storage,
     CNI and middleware are excluded
   runner: bash tests/run_gateway_regression.sh
-  result: pending
+  result: PASS
 versions:
   envoy_gateway: v1.10.0
   envoy_proxy: distroless-v1.40.2
@@ -79,8 +79,8 @@ cases:
   group: delivery
   desc: Each controller independently installs two replicas on distinct nodes through
     kubecli
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-install.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_INSTALL_PASS
@@ -95,8 +95,8 @@ cases:
   group: traffic
   desc: Host, Exact/Prefix, headers, rewrite, redirect, weighted backends and invalid
     backend status
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-routing.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_ROUTING_PASS
@@ -110,8 +110,8 @@ cases:
   module: tls
   group: security
   desc: HTTPS trust, hostname and protocol rejection; live certificate rotation
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-tls.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_TLS_PASS
@@ -125,8 +125,8 @@ cases:
   module: isolation
   group: security
   desc: Class and namespace attachment isolation; denied/allowed ReferenceGrant
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-isolation.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_ISOLATION_PASS
@@ -140,8 +140,8 @@ cases:
   module: protocols
   group: traffic
   desc: WebSocket bidirectional echo and GRPCRoute unary round trip over HTTP/2
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-protocols.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_PROTOCOLS_PASS
@@ -155,8 +155,8 @@ cases:
   module: ha
   group: recovery
   desc: Control/data Pod faults, rolling reconciliation and two-domain service recovery
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-ha.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_HA_PASS
@@ -170,8 +170,8 @@ cases:
   module: lifecycle
   group: recovery
   desc: Idempotence, replica scale, declaration backup/restore and guarded uninstall/reinstall
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-lifecycle.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_LIFECYCLE_PASS
@@ -185,8 +185,8 @@ cases:
   module: observability
   group: operations
   desc: Independent metrics and actual request access logs; no Prometheus deployment
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-observability.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_OBSERVABILITY_PASS
@@ -201,8 +201,8 @@ cases:
   group: operations
   desc: Bounded 10-minute HTTPS traffic per controller, latency/errors and restart
     observations
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-load.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_LOAD_PASS
@@ -216,8 +216,8 @@ cases:
   module: coexistence
   group: delivery
   desc: Both controllers coexist; retiring one preserves the other and shared CRDs
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-coexistence.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_COEXISTENCE_PASS
@@ -232,8 +232,8 @@ cases:
   group: documentation
   desc: Official directory research, three manuals, reader paths and executable task
     evidence
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-documentation.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_DOCUMENTATION_PASS
@@ -248,8 +248,8 @@ cases:
   group: final
   desc: One clean complete run of all added-component live cases, durable rc=0 and
     scoped cleanup
-  status: pending
-  evidence: ''
+  status: pass
+  evidence: tests/evidence/gateway-full.json
   product_entry: kubecli setup gateway-gate 07 --tags envoy-gateway; kubecli setup
     gateway-gate 07 --tags traefik
   success_marker: GATEWAY_FULL_PASS

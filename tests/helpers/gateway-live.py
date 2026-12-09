@@ -297,6 +297,7 @@ class Lab:
         for backend in ('a', 'b'):
             self.kubectl('rollout', 'status', '-n', ns, 'deployment/gate-' + backend, '--timeout=180s')
         self.wait_route(component)
+        self.wait_response(component, tls_enabled=True)
 
     def wait_route(self, component, name='gate-main', condition='Accepted', status='True', ns=None):
         deadline = time.monotonic() + 120
@@ -325,6 +326,37 @@ class Lab:
         code, body = self.request(component, path, tls_enabled)
         if code != 200 or json.loads(body)['backend'] != expected:
             raise ValueError('gateway returned wrong status/backend: ' + str(code) + '/' + body[:200])
+
+    def wait_response(self, component, path='/', *, codes=(200,), expected='a', returned=None,
+                      header=None, tls_enabled=False):
+        # Route status is published before every proxy has applied the configuration.
+        # Use only at declaration handoffs, never inside fault or stability probes.
+        start = time.monotonic(); deadline = start + 60; attempts = 0; consecutive = 0
+        last = 'no response'
+        while time.monotonic() < deadline:
+            attempts += 1
+            try:
+                code, body = self.request(component, path, tls_enabled)
+                last = str(code) + '/' + body[:200]
+                matches = code in codes
+                if matches and code == 200:
+                    try:
+                        data = json.loads(body)
+                    except json.JSONDecodeError:
+                        matches = False
+                    else:
+                        matches = (isinstance(data, dict) and data.get('backend') == expected and
+                                   (returned is None or data.get('path') == returned) and
+                                   (header is None or data.get('header') == header))
+            except RuntimeError as exc:
+                matches = False; last = str(exc)
+            consecutive = consecutive + 1 if matches else 0
+            if consecutive == 3:
+                print(f'GATEWAY_RESPONSE_CONVERGED component={component} path={path} attempts={attempts} '
+                      f'elapsed_s={time.monotonic()-start:.2f}', flush=True)
+                return
+            time.sleep(.5)
+        raise ValueError('gateway response did not converge: ' + component + ' ' + path + ' last=' + last)
 
     def baseline(self):
         for component in COMPONENTS:
@@ -358,22 +390,21 @@ class Lab:
                     'backendRefs': [{'name': 'gate-a', 'port': 8080}]}], 'a', '/new/item')]
             for path, rules, backend, returned in tests:
                 self.apply([self.route(component, rules=rules)]); self.wait_route(component)
-                code, body = self.request(component, path); data = json.loads(body)
-                if code != 200 or data['backend'] != backend or data['path'] != returned:
-                    raise ValueError('routing/rewrite assertion failed')
-                if '/prefix/' in path and data['header'] != 'rewritten': raise ValueError('header modifier not applied')
+                self.wait_response(component, path, expected=backend, returned=returned,
+                                   header='rewritten' if '/prefix/' in path else None)
                 excluded = '/exact-child' if path == '/exact' else '/prefix-other'
                 if self.request(component, excluded)[0] == 200: raise ValueError('path boundary incorrectly matched')
             self.apply([self.route(component, rules=[{'backendRefs': [{'name': 'gate-a', 'port': 8080, 'weight': 70}, {'name': 'gate-b', 'port': 8080, 'weight': 30}]}])])
-            self.wait_route(component); observed = [json.loads(self.request(component)[1])['backend'] for _ in range(100)]
+            self.wait_route(component); self.wait_response(component)
+            observed = [json.loads(self.request(component)[1])['backend'] for _ in range(100)]
             if set(observed) != {'a', 'b'}: raise ValueError('weighted backends did not both receive traffic')
             self.apply([self.route(component, rules=[{'filters': [{'type': 'RequestRedirect', 'requestRedirect': {'scheme': 'https', 'statusCode': 301}}]}])])
             self.wait_route(component)
-            if self.request(component)[0] != 301: raise ValueError('redirect did not take effect')
+            self.wait_response(component, codes=(301,))
             self.apply([self.route(component, rules=[{'backendRefs': [{'name': 'absent-service', 'port': 8080}]}])])
             self.wait_route(component, condition='ResolvedRefs', status='False')
-            if self.request(component)[0] == 200: raise ValueError('invalid backend still served a successful response')
-            self.apply([self.route(component)]); self.wait_route(component); self.assert_backend(component)
+            self.wait_response(component, codes=(500, 503))
+            self.apply([self.route(component)]); self.wait_route(component); self.wait_response(component)
             if self.request(component, host='unmatched.test')[0] == 200: raise ValueError('unmatched Host received business response')
 
     def tls(self):
@@ -409,22 +440,44 @@ class Lab:
     def protocols(self):
         for component in COMPONENTS:
             ns = NAMESPACES[component]; c = self.product.configuration(self.config(), component)
+            self.delete('grpcroute', 'gate-grpc', ns)
             pod = self.get('pods', ns=ns)['items']
             pod = next(p['metadata']['name'] for p in pod if p['metadata'].get('labels', {}).get('gateway-backend') == 'a')
-            self.apply([{'apiVersion': 'gateway.networking.k8s.io/v1', 'kind': 'GRPCRoute',
-                'metadata': {'name': 'gate-grpc', 'namespace': ns, 'labels': {LABEL: self.owner['token']}},
-                'spec': {'parentRefs': [{'name': 'kubeauto', 'sectionName': 'https'}], 'hostnames': ['gateway.test'],
-                         'rules': [{'matches': [{'method': {'service': 'echo.Echo', 'method': 'Ping'}}], 'backendRefs': [{'name': 'gate-a', 'port': 8081}]}]}}])
-            self.product.wait_current(self.product.Commands(self.root, self.cluster), 'gateway', 'kubeauto', 'Programmed', ns)
             for mode, args, marker in [('ws', [WORKERS['worker-01'], str(c['http_node_port'])], 'WEBSOCKET'),
                                       ('grpc', [f'https://{WORKERS["worker-01"]}:{c["https_node_port"]}', '/fixture/ca.crt'], 'GRPC')]:
+                if mode == 'grpc':
+                    # HTTPRoute/GRPCRoute hostnames must not intersect on one listener.
+                    self.delete('httproute', 'gate-main', ns)
+                    self.apply([{'apiVersion': 'gateway.networking.k8s.io/v1', 'kind': 'GRPCRoute',
+                        'metadata': {'name': 'gate-grpc', 'namespace': ns, 'labels': {LABEL: self.owner['token']}},
+                        'spec': {'parentRefs': [{'name': 'kubeauto', 'sectionName': 'https'}], 'hostnames': ['gateway.test'],
+                                 'rules': [{'matches': [{'method': {'service': 'echo.Echo', 'method': 'Ping'}}],
+                                            'backendRefs': [{'name': 'gate-a', 'port': 8081}]}]}}])
+                    deadline = time.monotonic() + 90
+                    while time.monotonic() < deadline:
+                        route = self.get('grpcroute', 'gate-grpc', ns)
+                        conditions = [condition for parent in route.get('status', {}).get('parents', [])
+                                      for condition in parent.get('conditions', [])
+                                      if condition.get('observedGeneration') == route['metadata']['generation']]
+                        denied = next((c for c in conditions if c['status'] == 'False'), None)
+                        if denied:
+                            raise ValueError('GRPCRoute rejected: ' + json.dumps(denied))
+                        if all(any(c['type'] == kind and c['status'] == 'True' for c in conditions)
+                               for kind in ('Accepted', 'ResolvedRefs')): break
+                        time.sleep(2)
+                    else: raise ValueError('GRPCRoute current conditions did not converge')
                 deadline = time.monotonic() + 90
                 while time.monotonic() < deadline:
                     result = self.kubectl('exec', '-n', ns, pod, '--', 'node', '/fixture/server.js', mode, *args, check=False)
-                    if result.returncode == 0 and 'GATEWAY_' + marker + '_ROUNDTRIP_PASS' in result.stdout: break
+                    (self.output / (component + '-' + mode + '-probe.log')).write_text(
+                        'rc=' + str(result.returncode) + '\n' + result.stdout + result.stderr)
+                    if result.returncode == 0 and 'GATEWAY_' + marker + '_ROUNDTRIP_PASS' in result.stdout:
+                        print(f'GATEWAY_{marker}_ROUNDTRIP_PASS component={component}', flush=True)
+                        break
                     time.sleep(2)
                 else: raise ValueError('protocol round trip failed: ' + mode)
             self.delete('grpcroute', 'gate-grpc', ns)
+            self.apply([self.route(component)]); self.wait_route(component); self.wait_response(component, tls_enabled=True)
 
     def ha(self):
         for component in COMPONENTS:
@@ -465,25 +518,49 @@ class Lab:
             clean = {k: backup[k] for k in ('apiVersion', 'kind', 'spec')}
             clean['metadata'] = {k: backup['metadata'][k] for k in ('name', 'namespace', 'labels')}
             path = self.output / (component + '-declaration-backup.yaml'); path.write_text(yaml.safe_dump(clean))
-            self.delete('httproute', 'gate-main', ns); self.apply([clean]); self.wait_route(component); self.assert_backend(component)
+            self.delete('httproute', 'gate-main', ns); self.apply([clean]); self.wait_route(component); self.wait_response(component)
             self.update(component, install='no', uninstall='yes'); self.product_cli(component, refusal=True)
             self.update(component, install='yes', uninstall='no')
 
     def observability(self):
         for component in COMPONENTS:
             ns = NAMESPACES[component]
-            for _ in range(3): self.assert_backend(component, '/observability', tls_enabled=True)
+            path = '/observability-' + self.run_id
+            for _ in range(3): self.assert_backend(component, path, tls_enabled=True)
             services = self.get('services', ns=ns)['items']
             service = next(s for s in services if 'metrics' in s['metadata']['name'] or s['metadata']['name'] == 'envoy-gateway')
             port = next(p['port'] for p in service['spec']['ports'] if p['name'] == 'metrics')
             metrics = self.kubectl('get', '--raw', f'/api/v1/namespaces/{ns}/services/http:{service["metadata"]["name"]}:{port}/proxy/metrics').stdout
+            (self.output / (component + '-metrics.txt')).write_text(metrics)
             if not any(x in metrics for x in ('envoy_gateway_', 'traefik_', 'controller_runtime_')):
                 raise ValueError('controller metrics not readable')
-            logs = []
-            for pod in self.get('pods', ns=ns)['items']:
-                if pod['status']['phase'] == 'Running' and not pod['metadata'].get('labels', {}).get('gateway-backend'):
-                    logs.append(self.kubectl('logs', '-n', ns, pod['metadata']['name'], '--all-containers', '--tail=200').stdout)
-            if '/observability' not in '\n'.join(logs): raise ValueError('actual request missing from access logs')
+            # Envoy file access logs are flushed asynchronously; HTTP completion
+            # does not promise immediate visibility through the kubelet log API.
+            deadline = time.monotonic() + 30
+            while True:
+                logs = []
+                for pod in self.get('pods', ns=ns)['items']:
+                    if pod['status']['phase'] == 'Running' and not pod['metadata'].get('labels', {}).get('gateway-backend'):
+                        logs.append(self.kubectl('logs', '-n', ns, pod['metadata']['name'], '--all-containers', '--tail=200').stdout)
+                text = '\n'.join(logs)
+                (self.output / (component + '-access-logs.txt')).write_text(text)
+                matched = False
+                for line in text.splitlines():
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if not isinstance(entry, dict): continue
+                    path_key, code_key = ('x-envoy-origin-path', 'response_code') if component == 'envoy-gateway' else ('RequestPath', 'DownstreamStatus')
+                    if entry.get(path_key) == path and entry.get(code_key) == 200:
+                        matched = True
+                        break
+                if matched:
+                    print(f'GATEWAY_OBSERVABILITY_COMPONENT_PASS component={component} path={path}', flush=True)
+                    break
+                if time.monotonic() >= deadline:
+                    raise ValueError('actual successful request missing from access logs: ' + component + ' ' + path)
+                time.sleep(1)
 
     def load(self):
         def exercise(component):
@@ -530,20 +607,29 @@ class Lab:
             self.assert_backend(other, tls_enabled=True)
             reference = self.route(component, rules=[{'backendRefs': [{'name': 'gate-b', 'namespace': ns, 'port': 8080}]}])
             self.apply([reference]); self.wait_route(component, condition='ResolvedRefs', status='False')
+            self.wait_response(component, codes=(500, 503))
             grant = {'apiVersion': 'gateway.networking.k8s.io/v1beta1', 'kind': 'ReferenceGrant',
                      'metadata': {'name': 'gate-grant', 'namespace': ns, 'labels': {LABEL: self.owner['token']}},
                      'spec': {'from': [{'group': 'gateway.networking.k8s.io', 'kind': 'HTTPRoute', 'namespace': NAMESPACES[component]}],
                               'to': [{'group': '', 'kind': 'Service', 'name': 'gate-b'}]}}
-            self.apply([grant]); self.wait_route(component, condition='ResolvedRefs'); self.assert_backend(component, expected='b')
-            self.apply([self.route(component)]); self.wait_route(component)
+            self.apply([grant]); self.wait_route(component, condition='ResolvedRefs'); self.wait_response(component, expected='b')
+            self.apply([self.route(component)]); self.wait_route(component); self.wait_response(component)
             self.delete('referencegrant', 'gate-grant', ns)
             if component == 'traefik':
                 denied = self.route(component, rules=[{'backendRefs': [
                     {'name': 'api@internal', 'group': 'traefik.io', 'kind': 'TraefikService'}]}])
                 self.apply([denied]); self.wait_route(component, condition='ResolvedRefs', status='False')
-                if self.request(component)[0] == 200:
-                    raise ValueError('cross-provider internal service unexpectedly served')
-                self.apply([self.route(component)]); self.wait_route(component); self.assert_backend(component)
+                rejected = self.get('httproute', 'gate-main', NAMESPACES[component])
+                if not any(c['type'] == 'ResolvedRefs' and c['status'] == 'False' and
+                           c.get('observedGeneration') == rejected['metadata']['generation'] and
+                           c.get('reason') == 'RefNotPermitted' and 'crossProviderNamespaces' in c.get('message', '')
+                           for p in rejected.get('status', {}).get('parents', [])
+                           if p.get('controllerName') == 'traefik.io/gateway-controller'
+                           for c in p.get('conditions', [])):
+                    raise ValueError('cross-provider rejection lacks the current permission-denial reason')
+                # Fixed Traefik drops this router, rather than creating a 500 backend.
+                self.wait_response(component, codes=(404,))
+                self.apply([self.route(component)]); self.wait_route(component); self.wait_response(component)
 
     def coexistence(self):
         initial = {x['metadata']['name']: x['metadata']['uid'] for x in self.get('crds')['items'] if x['spec']['group'] == 'gateway.networking.k8s.io'}
@@ -561,7 +647,7 @@ class Lab:
         for component in COMPONENTS:
             self.update(component, install='yes', uninstall='no', replicas=2)
             self.product_cli(component); self.apply([self.route(component)]); self.wait_route(component)
-            self.assert_backend(component, tls_enabled=True)
+            self.wait_response(component, tls_enabled=True)
             ns = NAMESPACES[component]
             for kind, name in [('httproute', 'gate-denied'), ('grpcroute', 'gate-grpc'), ('referencegrant', 'gate-grant')]:
                 self.delete(kind, name, ns)

@@ -22,15 +22,15 @@
     "tests/fixtures/gateway/server.js": "2b2371b836d3222f35b8b84c16a7859333795bf392710311bccbd699966cc244",
     "tests/helpers/gateway-coordinator.sh": "56b456d9c8e4e4891ac0375dacd14a15619922462d8f3810538ea4939534ad5c",
     "tests/helpers/gateway-evidence.py": "ce7c81fa4a8007e9a5e6e918ae14b734b8398cad1fa61cad231567bf712c3724",
-    "tests/helpers/gateway-live.py": "c4a90fe40dae0677553504784496047e193fdea4daa85126ea7d662d6370f2cd",
+    "tests/helpers/gateway-live.py": "bf2e60ef03244113f52175bfd07d7e0c9f106625f05d91791d476374a3a514b2",
     "tests/helpers/gateway-runner.py": "a3e749716fe31aa410553a4bff854b1de07d4e4f75308eb7f3d3a00dfcc73a37",
     "tests/run_gateway_regression.sh": "3f6b037e65aa48aaee4df3122b20d18b5bd3dedd61b7b967f760cc1bb56a5101",
-    "tests/unit/test_gateway_delivery.py": "f8754bbe362737e5e5a9abd362f82f07434d7862835f44443dd8d6ed2c9359c5"
+    "tests/unit/test_gateway_delivery.py": "8febfcb373132ab272c58da4f68d583fa7598994555d25fe69e8c4392f8f289d"
   },
-  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101634-4392ebe6b1a748c6b1e0707ee2f0f4f9/console.log",
-  "log_sha256": "edd0e93b78b305c66d3f7c61da73df8fb90e926af26367506efc93f786dce215",
+  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121216-3bc161f14b304bd5842bca716a29b985/console.log",
+  "log_sha256": "a86afe63dd4b55143d090926b26c99acf5d8f7d66aa79c3c1f19990666b8c1b3",
   "durable": {
-    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101634-4392ebe6b1a748c6b1e0707ee2f0f4f9/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-101634-4392ebe6b1a748c6b1e0707ee2f0f4f9/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121216-3bc161f14b304bd5842bca716a29b985/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-121216-3bc161f14b304bd5842bca716a29b985/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
   }
 }

@@ -2,7 +2,7 @@
 
 本手册面向 Kubernetes 平台管理员、应用维护人员和发布负责人，提供两套独立网关的规划、配置、业务接入、巡检与恢复路径。需具备 kubeconfig、Service、TLS 和命名空间权限基础。[白皮书](technical-whitepaper.md)解释转发机制，[开发手册](development-manual.md)解释固定版本与维护接口。
 
-**新增接入尚未取得本项目现场 GA；本文是候选功能的操作契约。** 生产使用须等待[验证边界](#验证边界)中新增组件适用项全部接受。Kubernetes 1.36.6 原有 GA 和既有 ingress-nginx 功能保留，本文不要求迁移或升级任何旧现场。
+生产准入以[验证边界](#验证边界)中新增组件适用项全部接受为前提；文档、单项测试或上游支持均不能单独代替组合验收。Kubernetes 1.36.6 原有 GA 和既有 ingress-nginx 功能保留，本文不要求迁移或升级任何旧现场。
 
 目录：[方案与版本](#方案与版本) · [上线规划](#上线规划) · [配置入口](#配置入口) · [独立安装](#独立安装) · [接入一个业务](#接入一个业务) · [常用路由](#常用路由) · [巡检与排障](#巡检与排障) · [证书与副本维护](#证书与副本维护) · [备份与恢复](#备份与恢复) · [卸载](#卸载) · [参数速查](#参数速查) · [验证边界](#验证边界)。
 
@@ -117,7 +117,7 @@ kubectl get gateway kubeauto -n envoy-gateway-system -o yaml
 kubectl get deployments,pods,services,pdb -n envoy-gateway-system -o wide
 ```
 
-下载入口仅准备 Envoy Gateway 和 Envoy 的固定镜像。安装缺失的标准/扩展 CRD，安装本套控制器，创建本套 GatewayClass/Gateway/EnvoyProxy，并等待当前代状态。出现 `GATEWAY_INSTALL_PASS component=envoy-gateway` 才表示产品安装入口收敛；还须确认控制器与数据面 Ready、副本分布和端口，再接入业务。
+下载入口仅准备 Envoy Gateway 和 Envoy 的固定镜像。下载写入执行管理机的本地仓库；已有集群若从另一台仓库主机拉取，须按现场既有分发流程补齐这些精确 tag，并从节点使用的实际地址核验 manifest。管理机拉取成功不等于节点仓库已有该镜像。安装缺失的标准/扩展 CRD，安装本套控制器，创建本套 GatewayClass/Gateway/EnvoyProxy，并等待当前代状态。出现 `GATEWAY_INSTALL_PASS component=envoy-gateway` 才表示产品安装入口收敛；还须确认控制器与数据面 Ready、副本分布和端口，再接入业务。
 
 已有标准 schema 不匹配时入口停止，不自动升级 CRD；资源已有外来所有权或 NodePort 冲突时也停止。此时保留当前资源，按[排障表](#巡检与排障)定位，不删除其它控制器或修改共享 schema 来强行通过。
 
@@ -192,13 +192,13 @@ kubectl apply --server-side -f orders-route.yaml
 kubectl get httproute orders -n envoy-gateway-system -o yaml
 ```
 
-在对应 parent 下检查当前代 `Accepted=True` 和 `ResolvedRefs=True`。不要只检查 kubectl 的 apply 成功。随后在可达节点地址上验证完整 HTTPS 链；`192.0.2.10` 是文档示例地址，替换为真实可达且符合入口策略的节点，`/secure/customer-ca.pem` 为证书信任链对应 CA：
+在对应 parent 下检查当前代 `Accepted=True` 和 `ResolvedRefs=True`，每次读取同时比较条件中的 observedGeneration 与 metadata.generation；120 秒仍未收敛时停止，按 reason 和事件排障。不要只检查 kubectl 的 apply 成功。随后在可达节点地址上验证完整 HTTPS 链；`192.0.2.10` 是文档示例地址，替换为真实可达且符合入口策略的节点，`/secure/customer-ca.pem` 为证书信任链对应 CA：
 
 ```bash
 curl --fail --show-error --cacert /secure/customer-ca.pem   --resolve orders.example.com:30443:192.0.2.10   https://orders.example.com:30443/health
 ```
 
-必须得到客户应用定义的健康响应，且证书域名和 CA 校验通过。再从正式入口设备路径验证 `https://orders.example.com/health`，确认 DNS、443→30443 转发和 Host/SNI。不能用 `curl -k` 作为上线证据。
+必须得到客户应用定义的健康响应，且证书域名和 CA 校验通过。声明交接后允许在 60 秒内重复探针确认数据面生效；超过窗口仍不正确时停止并恢复原 Route，不能继续压流量。此等待只用于配置变更，不从业务错误统计中排除失败请求。再从正式入口设备路径验证 `https://orders.example.com/health`，确认 DNS、443→30443 转发和 Host/SNI。不能用 `curl -k` 作为上线证据。
 
 采用 Traefik 时，Grant 的来源 namespace、Route namespace 改为 `traefik-system`，Grant 名改为 `orders-from-traefik`，验证端口改为 31443；Gateway 名仍是各自命名空间内的 `kubeauto`。各自保留独立声明，不要求改动另一套已有路由。
 
@@ -235,7 +235,11 @@ kubectl get deployments -n envoy-gateway-system
 
 从 Deployment 列表取实际控制器/数据面名称后查看日志，例如 `kubectl logs -n envoy-gateway-system deployment/<实际名称> --all-containers --tail=100`。Traefik 使用自己的命名空间。metrics Service 仅供受控管理网络访问；本次不自动安装 Prometheus 或 ServiceMonitor。访问日志应可定位实际请求，采集系统需脱敏 URL、身份及业务数据，不能因输出 JSON 就视为已完成审计。
 
+### 内部端口与访问权限
+
 Envoy 的业务端口与管理端口必须区分：控制器的 xDS 使用 18000（代理配置）和 18001（限速服务配置），指标使用 19001，管理 19000 和健康 8081 默认绑定 localhost；数据面的管理 19000 默认也只绑定 localhost，另有指标 19001、关闭管理 19002 和就绪 19003。具体 Service 仍以本版本实际资源为准，不能把这些内部端口增设为公网 NodePort 来排障。管理 API 可改变代理运行状态，临时诊断只允许经过管理机身份校验的局部访问，并在结束后关闭转发。
+
+### Envoy 指标、日志与追踪
 
 Envoy 的指标分三类读取，避免把“监控页面可访问”当作网关健康：
 
@@ -249,6 +253,8 @@ Envoy 的指标分三类读取，避免把“监控页面可访问”当作网�
 
 Envoy 的默认 JSON 访问日志可从 `response_code`、`response_flags`、`response_code_details` 与 `upstream_transport_failure_reason` 区分应用响应、代理拒绝与上游连接失败，再用 `route_name`、`upstream_cluster` 和 `x-request-id` 关联具体请求。后者若由客户端提供，并不天然可信。自定义 accessLog settings 会取代默认文件日志；若需要同时保留原有 Route 日志，必须显式声明相应设置。当前版本支持 File、OpenTelemetry 与 gRPC ALS，还能用 CEL 过滤，已不同于早期设计的能力清单；没有日志时先检查 sink、类型与过滤条件，不能直接推断没有流量。
 
+文件访问日志异步刷新，固定 Envoy 1.40.2 的默认刷新间隔为 10 秒。因此请求完成后立即读取 `kubectl logs` 可能暂时没有记录。用无敏感信息的唯一请求路径或请求标识，在限定观察窗口内查找对应 `x-envoy-origin-path` 和 `response_code`；应查看全部代理副本，单个 Deployment 日志默认选中的 Pod 不一定处理了该请求。超过窗口仍缺失时，再检查日志输出、过滤及采集链路，不能用历史同路径记录代替本次请求证据，也不要为让日志出现而重启代理。
+
 主动健康检查日志又是独立信号，必须先有实际运行的 active healthcheck。EnvoyProxy 级设置覆盖路由目的地及其观测后端，不自动覆盖 ext-auth、ext-proc、JWT/OIDC 等技术后端；后者有各自 backendSettings。省略 matches 会记录全部探测结果，选择性记录时至少保留一种失败与一种成功事件，才能观察恢复。业务访问日志、主动探测事件与 Kubernetes Ready 各有边界，本项目尚未开放主动探测策略操作面。
 
 Envoy 默认不输出 trace。若以后评审开启，当前版本有 OpenTelemetry、Zipkin 和 Datadog 三种 provider，不能沿用历史“仅支持 OTel”的设计结论；普通采样以百分数或分数表达，配置 OTel sampler 后由该 sampler 作决定。OTel 后端使用 gRPC，Service 的协议提示、证书及连通性都须匹配，不能把 Collector 接收失败诊断为业务路由失败。本项目没有部署这些追踪后端。
@@ -258,6 +264,8 @@ Envoy 默认不输出 trace。若以后评审开启，当前版本有 OpenTeleme
 全局限速服务另有 total_hits、within_limit、over_limit、near_limit 和 shadow_mode 指标，只有部署该服务且请求实际经过它才有意义。先检查 `/metrics` 的类型：默认映射可能产生 `_count/_sum/_bucket`，不能把不存在的裸指标直接写进告警。按 IP、用户或任意请求头细分会制造大量时间序列，标签维度须有界。本项目未部署此服务或其 tracing；不能用代理请求计数推断限速已执行。
 
 性能剖析也与日常指标不同。上游 pprof 可采样 CPU、堆、阻塞和 goroutine，配置 dump 可能暴露完整路由及敏感上下文；采样本身还会带来负载。仅在有明确诊断问题、受控管理连接和授权的数据保留位置时临时开启，结束后恢复配置并复验业务。本项目没有开放一键剖析或公网管理接口。
+
+### Traefik 日志、指标与追踪
 
 Traefik 的进程日志用于启动、配置加载与运行错误，访问日志用于已经进入请求链的流量，两者分别配置。当前使用标准输出，由现场采集器和容器运行时管理保留与轮转；若以后改为文件输出，`log.filePath` 会使进程日志离开标准输出，访问日志文件又不会自动轮转。`USR1` 只让访问日志重新打开文件，不能据此设计进程日志轮转。访问日志异步缓冲是持续写出的内存行队列，不提供持久化保证。
 
@@ -274,6 +282,8 @@ Traefik 的进程日志用于启动、配置加载与运行错误，访问日志
 
 OTLP 日志仍是上游实验能力，本项目未启用。若另行评审，须注意进程日志默认仍写标准输出，而访问日志 OTLP 默认关闭标准输出，需 dualOutput 才保留双路；因此 `kubectl logs` 没有访问日志并不等于没有请求。OTLP HTTP 默认使用 HTTPS 的 4318 端口，各信号路径不同；gRPC 使用 4317，必须配置可信证书，不用跳过校验解决连通问题。Tracing 的默认 sampleRate 为 1；ParentBased 会继承入站父 span 的采样决定，降低本地根采样率不能限制所有已采样入站流量。详细 traceVerbosity 增加中间件 span 成本，未启用 tracing 时也不会产生 trace_id/span_id。采集头、查询参数及自动发现的 Kubernetes 资源属性均需审查，hostNetwork 等条件还可能使属性发现失败。
 
+### 按症状定位与恢复
+
 若 Envoy 仍 Ready、真实请求却出现 `503 envoy overloaded`，先查看代理的堆压力和 `envoy_overload_envoy_overload_actions_stop_accepting_requests_active`，再核对请求率、连接、容器内存和后端延迟；不能仅凭 Ready 持续把新流量压向该副本。默认阈值及容器内存的区别见[故障与容量](technical-whitepaper.md#故障与容量)。若以后单独评审 HPA，应按 envoy 容器的请求量、限制、采集口径及新副本就绪时间留足余量，不能等到拒绝流量才扩容，也不能把整个 Pod 平均内存直接当作代理堆压力。
 
 | 现象 | 最小只读检查与分叉 | 处置与复验 |
@@ -282,8 +292,9 @@ OTLP 日志仍是上游实验能力，本项目未启用。若另行评审，须
 | 命名空间/Class 外来所有权 | 读取 UID、labels、controllerName 和 namespace 标签 | 不改标签接管；确认正确集群及专属资源名称后再执行 |
 | NodePort 冲突 | `kubectl get services -A -o yaml` 查实际占用者 | 仅修改本套空闲端口和对应入口设备，重复产品入口及业务验证 |
 | Pod Pending | describe Pod 的事件、selector、节点 taint、资源和拓扑约束 | 修复本组件资源/合格节点，保留两故障域；不顺带修改 CNI/存储 |
-| ImagePullBackOff | describe Pod、完整 image:tag、节点拉取路径和固定镜像 manifest | 重新执行本组件 download，排除网络/认证问题，不以不存在版本重打标签 |
+| ImagePullBackOff | describe Pod、完整 image:tag、节点域名解析/containerd 拉取路径，以及该实际仓库的 manifest | 区分认证/网络失败和目标仓库缺镜像；仅补齐本组件固定制品并核对摘要，不覆盖既有 tag 或修改全局仓库配置来绕过问题 |
 | Gateway 已就绪但 404 | Route parent/sectionName、Host、路径与 generation | 修复声明；验证正常和不匹配 Host/路径两个方向 |
+| Traefik 返回 502 / 503 | 502 先看代理联系上游时的连接/TLS错误；503 先查已匹配服务的就绪端点和健康检查 | 按实际日志恢复后端，再测业务；不把所有 5xx 都归因于路由未匹配，未匹配通常是 404 |
 | Route 引用错误 / 5xx | ResolvedRefs reason、Service/EndpointSlice、Grant 及目标端口 | 恢复精确后端或最小授权，再检查当前代状态和真实业务 |
 | HTTPS 失败 | 不加 `-k` 检查域名、SNI、有效期、CA、Secret 类型和 Listener | 替换正确证书；等候实际证书切换并重做客户端校验 |
 | 单节点入口失败 | Local 策略下本节点是否有 Ready 数据面端点 | 修入口设备健康节点集合；恢复时同时测其它入口与业务 |
@@ -358,6 +369,17 @@ kubectl get crds
 
 新增组件的验收入口为 `bash tests/run_gateway_regression.sh status`，矩阵为 [gateway-test-matrix.yaml](../../../tests/gateway-test-matrix.yaml)。它只覆盖两套网关的新增影响面，不调用既有产品全量回归。
 
-当前本地已验证固定 schema、两 Chart 实际渲染、Ansible tag 隔离、默认关闭、参数/所有权拒绝、陈旧状态拒绝、卸载引用保护、镜像准备调用范围、UID 清理及 durable 终态拒绝合同。HTTP/WebSocket/gRPC 夹具只完成本地协议往返，不代表流量已经通过现场网关。
+本地已验证固定 schema、两 Chart 实际渲染、Ansible tag 隔离、默认关闭、参数/所有权拒绝、陈旧状态拒绝、卸载引用保护、镜像准备调用范围、UID 清理及 durable 终态拒绝合同。三个新增运行镜像与复用协议夹具已完成 TalkEdu、Docker Hub 两端 amd64/arm64 manifest 回读，摘要一致；现场为 amd64，镜像清单不能代替 ARM 原生运行结论。
 
-三个新增运行镜像与复用的协议夹具已完成 TalkEdu、Docker Hub 两端 amd64/arm64 manifest 回读，摘要一致；这仅证明制品身份。现场安装/路由/TLS/隔离/协议/故障/生命周期/观测/稳定性/并存、完整官方资料研究与文档签收、最终干净完整回归仍未完成。本文不包含实测性能数字，不对外宣称新增组合 GA。最终回归的完整范围仅为新增网关适用项，从新增组件干净安装开始，复用原有 1.36.6 集群。
+现场聚焦验收复用七节点 Kubernetes 1.36.6，网关副本分布在两个 worker。主要结果及客户判断方式如下：
+
+| 任务 | 已观察的结果 | 客户使用边界 |
+| --- | --- | --- |
+| 独立安装与路由（GW-05/06） | 两套真实 download/setup 入口分别收敛；Exact/Prefix 边界、改写与头部、重定向、双后端权重和无效后端拒绝均通过 | 应用上线仍需自己的域名、端口和载荷探针；权重样本不保证任意小窗口恰好70/30 |
+| TLS 与授权（GW-07/08） | 有效信任/域名成功，错误信任/域名和 TLS 1.1 被拒绝；Secret 内容轮换后客户端读到新证书；缺失 Grant 被拒绝，精确授权后后端恢复 | 不等于已验收客户端 mTLS、回源 TLS、身份认证或任意租户隔离 |
+| 协议与故障（GW-09/10） | 两套实际网关均完成 WebSocket 双向回显和 unary gRPC 回传；单Pod故障与滚动重启后业务复验通过 | 故障样本及时间口径见[白皮书](technical-whitepaper.md#故障与容量)，不承诺所有连接无损 |
+| 生命周期（GW-11） | 重复安装保持 Pod UID；副本2→3→2、Local/Cluster往返、Route备份/删除/恢复成功；带Route引用卸载被精确拒绝 | 备份与恢复针对声明及业务路由，不是应用数据库恢复 |
+| 观测与稳定性（GW-12/13） | 各自指标可读，本轮唯一请求出现在JSON成功访问日志；每套600秒HTTPS载荷检查无错误，Pod身份/重启计数未变 | [白皮书](technical-whitepaper.md#请求处理与资源预算)给出测量条件与分位数；不包含监控后端部署或容量上限 |
+| 并存与独立下线（GW-14） | 分别卸载一套时，另一套的HTTPS业务仍通过，共享Standard CRD名称/UID保持一致；随后各自复装恢复业务 | 不代表自动切流，不要求迁移旧Ingress，不替现场入口设备验证流量摘除 |
+
+逐项原始身份由专项矩阵的 evidence 绑定。文档检查、聚焦结果和最终组合准入分别验收；**只有该矩阵全部适用项（含 GW-16）当前 PASS，才可确认新增组合完成 GA 准备**。最终干净回归从新增组件安装开始，覆盖本表全部现场能力并恢复自有测试初始边界，复用原有1.36.6集群。客户仍需验证正式入口设备、自己的应用与生产容量，不把实验室通过冒称客户签收。
