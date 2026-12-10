@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "shared-runner-scoped-acceptance",
-  "accepted": false,
-  "status": "pending",
+  "accepted": true,
+  "status": "pass",
   "recorded_on": "2026-12-10",
   "scope": "五镜像仓共享 runner 的构建准入、资源隔离、凭据隔离、取消及恢复；六仓官方优先发布合同与文档。",
   "boundary": "只验收本次发布机制影响面，不重签产品安装、网关业务、Kubernetes 升级或全目录冷构建；SIGINT/SIGTERM 通过真实 Docker/QEMU 编译进程验证，不声称执行过 GitHub UI 取消或主机断电。",
@@ -245,7 +245,7 @@
     {
       "id": "RUNNER-08",
       "name": "失败、进程/容器限定清理、分支与远端收尾",
-      "status": "pending",
+      "status": "pass",
       "evidence": {
         "cleanup": {
           "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/cleanup-verification.json",
@@ -259,7 +259,68 @@
           "IMAGE_STAGE_RESUME_PASS",
           "DUAL_PUSH_MANIFEST_PASS"
         ],
-        "remote_refs": "待逐仓核验",
+        "remote_refs": [
+          {
+            "repository": "kubeauto",
+            "dev": "7e5df9c8080b27ab39a7e5b76b2f80f071b6bdbe",
+            "v1.36.6": "7e5df9c8080b27ab39a7e5b76b2f80f071b6bdbe",
+            "stable_branch": "master",
+            "stable_sha": "1d04f342beb65f6f554be3a79ea867f809312dd0",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          },
+          {
+            "repository": "kubeauto-dockerfile",
+            "dev": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+            "v1.36.6": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+            "stable_branch": "main",
+            "stable_sha": "ee0cc3b72c5b4afd7024d33a8d7a51e9f28aa512",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          },
+          {
+            "repository": "kubeauto-k8s-bin-dockerfile",
+            "dev": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+            "v1.36.6": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+            "stable_branch": "main",
+            "stable_sha": "84bb1059e760b1698fed9df00b06dd7f4e9ea545",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          },
+          {
+            "repository": "kubeauto-ext-bin-dockerfile",
+            "dev": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+            "v1.36.6": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+            "stable_branch": "main",
+            "stable_sha": "88fa29ac8c16301fb96d8bcddc7b3921bc9fcb2e",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          },
+          {
+            "repository": "kubeauto-ext-bin-sp1-dockerfile",
+            "dev": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+            "v1.36.6": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+            "stable_branch": "main",
+            "stable_sha": "1e57116ee832e975cca0ac926de3e88ee85b3016",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          },
+          {
+            "repository": "kubeauto-ext-images-dockerfile",
+            "dev": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+            "v1.36.6": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+            "stable_branch": "main",
+            "stable_sha": "dcf51c0e6892ba364690bcf5a0065d81a6247539",
+            "default_workflow": "official-build.yml",
+            "backup_workflow": "build.yml.self",
+            "remote_verified": true
+          }
+        ],
         "remote_image_repositories": [
           {
             "repository": "kubeauto-dockerfile",
@@ -296,7 +357,8 @@
             "method": "ff-only / atomic push",
             "status": "pass"
           }
-        ]
+        ],
+        "cleanup_and_qa": "SHARED_RUNNER_CLEAN_VERIFY_PASS；五个临时分支与worktree已回收。"
       }
     }
   ],
@@ -522,11 +584,9 @@
     }
   ],
   "acceptance": {
-    "pass": 7,
+    "pass": 8,
     "total": 8,
-    "pending": [
-      "RUNNER-08"
-    ],
+    "pending": [],
     "total_contracts": 324
   },
   "contracts": [
@@ -567,5 +627,85 @@
       "sha256": "31eee80dba79215a604b2729cce04edfcc5fa565503e9466bb25b58b6ccd5509"
     }
   ],
-  "source_identity_boundary": "source_commit 和 qualified_inputs 冻结已验收可执行输入；其后的导航与验收记录提交不改变这些输入。dev 与 v1.36.6 的对应执行文件按字节相同复用证据。"
+  "source_identity_boundary": "source_commit 和 qualified_inputs 冻结已验收可执行输入；其后的导航与验收记录提交不改变这些输入。dev 与 v1.36.6 的对应执行文件按字节相同复用证据。",
+  "raw_gate_evidence": [
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/resources.jsonl",
+      "sha256": "15cff859f11a3206658789a5415e95834a6622dfbe79f70c9ccb8833e1b2509e",
+      "bytes": 553401
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/slot_live.py",
+      "sha256": "ccbb8b83d6d0b7f2a9e3b3570b3fb0209485a36fa442056dc47614894e73b109",
+      "bytes": 5125
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/slot-live.log",
+      "sha256": "f38ff3b130375b26d2c3a4d546d876b058958389f854dacb83a0c770214c738a",
+      "bytes": 45
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/sp1.live.log",
+      "sha256": "3e66ac17561b046e10205a5731bda981e72d3cf168e1027feff088ac74469f62",
+      "bytes": 243
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/ext-bin.live.log",
+      "sha256": "9d8a496aef6adb2f136e35bdd31ade71483df12d3b41f0e9600778426be0d182",
+      "bytes": 298
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/ext-images.live.log",
+      "sha256": "c8dbdbf7813278e94ed3593ed3484eda5c2a966319f316615c734bf1fdfcf2e0",
+      "bytes": 433
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/live-qualification.json",
+      "sha256": "6a9b202a7b95c3c62b27d009555b5537dd7e7b484613e3d7a224b59668933ef2",
+      "bytes": 918
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/client-qualification.json",
+      "sha256": "3e300527d2a7779ce43618cadf8ce7acbc3254947fd9ab40d4fc40b95169af4d",
+      "bytes": 1725
+    },
+    {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/cleanup-verification.json",
+      "sha256": "bda163d44e0808795f4d287d8243866adf1a42463eedb1ade5a9b6db9e83f867",
+      "bytes": 198
+    }
+  ],
+  "temporary_resources": {
+    "qa_branches_removed": 5,
+    "qa_worktrees_removed": 5,
+    "request_tags": "保留原始请求和已发布验收制品身份；未移动或覆盖。",
+    "qa_source_snapshots": [
+      {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-dockerfile-qa-snapshot.tar",
+        "sha256": "b1128e0a15d93820a0366b11f9e67baeca8fc3770357db6aee7fe93185108ddb",
+        "bytes": 102400
+      },
+      {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-qa-snapshot.tar",
+        "sha256": "89ce393a010370ad5a9b6c56e0f91098dc3a375dba85e9972440fe8160410d2a",
+        "bytes": 358400
+      },
+      {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-qa-snapshot.tar",
+        "sha256": "f093c3ef3818b90177e3a1db0e0d7ac8330f33e1c87305371efcc5c19d02a85e",
+        "bytes": 163840
+      },
+      {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-images-dockerfile-qa-snapshot.tar",
+        "sha256": "74ffe6122e5de3e322bd7d302f24a4b924836311bb2c1388e78811a7998dcc18",
+        "bytes": 1320960
+      },
+      {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-k8s-bin-dockerfile-qa-snapshot.tar",
+        "sha256": "f636ac14e433087ee3a8f4e145dd4dfc118bf45fc5bd72e3f50d2fd93344ba49",
+        "bytes": 102400
+      }
+    ]
+  },
+  "closeout_record_boundary": "远端ref记录绑定验收源码；本记录及最终导航提交只修改文档/evidence，最终提交推送后再次读取真实远端，结果保存在原证据目录 remote-closeout-final.json。"
 }
