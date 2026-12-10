@@ -910,5 +910,9 @@
     "Binary qualification uses existing published v0.1.12 assets and GET-only readback; create-draft request behavior is covered by official API contract and deterministic tests, not a new production Release write.",
     "Pack readback includes both architectures and content probes; publisher construction/recovery behavior reuses unchanged accepted contracts and real runs.",
     "Legacy default four image workflows preserve their own protocol and parameters; no old-version image is rebuilt for naming maintenance."
-  ]
+  ],
+  "maintenance_acceptance": {
+    "path": "upgrade/v1.36.6/evidence/shared-runner-ga.json",
+    "scope": "共享自建 runner 构建准入、凭据与合同隔离及对应 workflow；原验收身份保留。"
+  }
 }

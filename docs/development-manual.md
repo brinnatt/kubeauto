@@ -343,6 +343,36 @@ runner 是仓库级注册；仅在 ext-images 中 online，不能证明其它四
 ext-images 的固定 Python、QEMU、源码准备和 `ext-images` 标签前提以其
 [Runner 说明](../../kubeauto-ext-images-dockerfile/README.md#6-runner)为准。
 
+五个镜像仓共用一台自建主机时，各自的 runner 服务、工作目录和 Docker 登录目录独立，
+Docker daemon 和物理 CPU、内存、磁盘仍然共享。GitHub 的 concurrency 仅在本仓内生效，
+同名组不会形成跨仓队列；同仓默认只保留一个 pending 请求，不能连续提交大量请求当作 FIFO。
+
+自建路径在实际编译和 BuildKit 构建前，使用主机相同用户下
+`$HOME/.local/share/kubeauto-build-slots/0.lock`、`1.lock` 的内核文件锁，
+最多同时准入两个重构建。`KUBEAUTO_BUILD_SLOT_DIR` 由 workflow 的 step 设置；
+五个 runner 必须使用同一目录，ARM 准备容器将该目录原路径挂载，不能各自另建队列。
+等待每 30 秒输出 `BUILD_SLOT_WAIT`，最多等待两小时；取得和释放分别输出
+`BUILD_SLOT_ACQUIRED`、`BUILD_SLOT_RELEASED`。失败、取消和进程退出会释放文件锁，
+锁文件存在不表示锁仍被持有，不要删除锁文件来“解锁”，否则会破坏互斥。
+只读核验、完整制品复用和单端补推不占重构建槽；它们仍受本仓任务调度约束。
+
+该自建配置按 16 vCPU、32 GiB 内存及至少 300 GB 可用构建盘规划；
+每个独立 BuildKit builder 限制为 7 CPU、12 GiB，ARM 源码准备容器采用相同上限，
+为宿主机及并行回读保留余量。容量不足先停止接收新构建，保存当前 run 和日志，
+不要通过移除限额或清空共享缓存绕过失败。任务结束由各自 action 回收自己的 builder；
+禁止共享主机全局 `docker system prune`。若主机失电或强杀，先核对旧 run、容器及
+builder 已结束，再提交恢复请求；内核锁释放本身不能证明远端构建已回收。
+官方路径不设置槽目录，不依赖此主机；产品版本、制品范围及官方优先规则保持一致。
+
+在本轮 16 vCPU / 约 31 GiB 实机验收中，sp1 双架构 chrony 编译及发布约 10 分钟，
+ext-bin 的单组件双架构打包及回读约 3 分钟；两仓任务重叠时均成功。
+专项负载还验证了两个 ARM 编译同时运行、第三项等待、等待者取消、持槽者取消后
+后继任务继续，以及任务结束后的容器、builder、临时载荷和凭据清理。
+这组负载的 962 个资源样本中，宿主已用内存峰值约 2.71 GiB，最低剩余盘空间
+447.5 GiB，未观察到容器 OOM；它验证本次负载的资源隔离，不代表所有镜像的性能上限。
+源码、实际 run、摘要、测量口径与验收边界见
+[共享 runner 验收证据](../upgrade/v1.36.6/evidence/shared-runner-ga.json)。
+
 镜像仓登录凭据都配置在本仓 **Settings → Secrets and variables → Actions**，
 沿用本仓 README 的 Secret 名称；不用另一仓的登录态，也不把密码写入 workflow。
 产品镜像仓额外保留 GHCR，使用该仓 `GITHUB_TOKEN` 的 packages 写权限。

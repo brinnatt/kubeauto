@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "kind": "shared-runner-scoped-acceptance",
+  "accepted": false,
+  "status": "pending",
+  "recorded_on": "2026-12-10",
+  "scope": "五镜像仓共享 runner 的构建准入、资源隔离、凭据隔离、取消及恢复；六仓官方优先发布合同与文档。",
+  "boundary": "只验收本次发布机制影响面，不重签产品安装、网关业务、Kubernetes 升级或全目录冷构建；SIGINT/SIGTERM 通过真实 Docker/QEMU 编译进程验证，不声称执行过 GitHub UI 取消或主机断电。",
+  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210",
+  "product_pins_unchanged": true,
+  "repositories": [
+    {
+      "repository": "kubeauto",
+      "branch": "dev",
+      "source_commit": "c71a0a57ea86863164e51dc871da53f50c3db00b",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "5a3a6d08131b86e8bc792d0f3356d674e427e49c7fbe317fbd3d598319315075",
+        ".github/workflows/build.yml.self": "84f3929d9c65994ddc800126e7c927930a57d1f2fbb9b07e7c9e0ef4649a7461"
+      }
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "branch": "dev",
+      "source_commit": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "5c08ff8a1635e8d93e7c5d5259bbbf1dda70171acdebd4c8b7762beee0a09c75",
+        ".github/workflows/build.yml.self": "9380377ae16eb2984fc8750e9a48d7aa3a65ff7de3ef731fb3d7d7d737b9fcdc",
+        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
+      }
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "branch": "dev",
+      "source_commit": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "68cb4d38f2cb69c379e7a20e771eeb28cb7f9bf37047d1e2a7ccb4af4aa4eff5",
+        ".github/workflows/build.yml.self": "d788ee797def1d184435e8fc2eb1bc8cf1ec4a4e3a546b2bc10972c7d75c5cc6",
+        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
+      }
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "branch": "dev",
+      "source_commit": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "4d3f37390f72af5320e128999064b04016759b62e660f1492c3e21fe42863e38",
+        ".github/workflows/build.yml.self": "a3cab3c181e6a45a0e6d4422a38061bf43959899a48666cc4eae61b49f121c04",
+        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
+      }
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "branch": "dev",
+      "source_commit": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "4d3f37390f72af5320e128999064b04016759b62e660f1492c3e21fe42863e38",
+        ".github/workflows/build.yml.self": "a3cab3c181e6a45a0e6d4422a38061bf43959899a48666cc4eae61b49f121c04",
+        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
+      }
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "branch": "dev",
+      "source_commit": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+      "qualified_inputs": {
+        ".github/workflows/official-build.yml": "9b213d9492cd5d7d96f17e4a4f06941cd0a8bee383484f51f155abd26c5ada1a",
+        ".github/workflows/build.yml.self": "566426113a37ce992d831f10ebd770fbf2ee5126e4b38f43213223ea4ee0b16f",
+        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        "scripts/image_release.py": "9e9f807c506911c0d4e2f391b4ea2d657f9ed1da11433695a57b333c1a39060b"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "RUNNER-01",
+      "name": "六仓入口、精确名单与官方/自建静态合同",
+      "status": "pass",
+      "evidence": {
+        "contracts": 289,
+        "main_contracts": 35,
+        "catalog_entries": 253,
+        "equivalence": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/qualified-input-equivalence.json",
+          "sha256": "ef98aad1354ba36afb339c70f3f467d51e156ee2764e11f389e5a9510789dc6a",
+          "bytes": 3028
+        },
+        "all_repositories_contract_total": 324
+      }
+    },
+    {
+      "id": "RUNNER-02",
+      "name": "真实官方与自建凭据隔离及源码准备",
+      "status": "pass",
+      "evidence": {
+        "official_run": 48463890863,
+        "self_runs": [
+          48463506310,
+          48463522759,
+          48466341237,
+          48466367658,
+          48466394632
+        ],
+        "cleanup": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/cleanup-verification.json",
+          "sha256": "bda163d44e0808795f4d287d8243866adf1a42463eedb1ade5a9b6db9e83f867",
+          "bytes": 198
+        }
+      }
+    },
+    {
+      "id": "RUNNER-03",
+      "name": "两个真实双架构编译构建重叠",
+      "status": "pass",
+      "evidence": {
+        "workflow_runs": [
+          48466367658,
+          48466394632
+        ],
+        "real_arm_compiler": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/live-qualification.json",
+          "sha256": "6a9b202a7b95c3c62b27d009555b5537dd7e7b484613e3d7a224b59668933ef2",
+          "bytes": 918
+        },
+        "note": "双架构 sp1 编译与 zlib ARM 源码准备/载体构建的时段重叠；独立专项负载补证跨发布器持槽行为。"
+      }
+    },
+    {
+      "id": "RUNNER-04",
+      "name": "第三个真实构建等待、取消及重新提交恢复",
+      "status": "pass",
+      "evidence": {
+        "evidence": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/live-qualification.json",
+          "sha256": "6a9b202a7b95c3c62b27d009555b5537dd7e7b484613e3d7a224b59668933ef2",
+          "bytes": 918
+        },
+        "log": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/ext-images.live.log",
+          "sha256": "c8dbdbf7813278e94ed3593ed3484eda5c2a966319f316615c734bf1fdfcf2e0",
+          "bytes": 433
+        },
+        "scope": "真实 ARM 编译进程：等待者 SIGTERM、持槽者 SIGINT/SIGTERM、后继完成；内核锁 SIGKILL 释放另由合同覆盖。"
+      }
+    },
+    {
+      "id": "RUNNER-05",
+      "name": "只读回读绕过重构建排队且不改制品",
+      "status": "pass",
+      "evidence": {
+        "runs": [
+          48463506310,
+          48463522759
+        ],
+        "overlap_with_build": 48463119881,
+        "contract": "只读/复用/补推分支不调用 build_slot；原制品摘要由冻结计划复核。"
+      }
+    },
+    {
+      "id": "RUNNER-06",
+      "name": "产物版本、双端双架构摘要与业务最小运行",
+      "status": "pass",
+      "evidence": {
+        "artifact_count": 3,
+        "zlib_client": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/client-qualification.json",
+          "sha256": "3e300527d2a7779ce43618cadf8ce7acbc3254947fd9ab40d4fc40b95169af4d",
+          "bytes": 1725
+        },
+        "pack_readback": true
+      }
+    },
+    {
+      "id": "RUNNER-07",
+      "name": "CPU/内存/磁盘峰值、构建耗时与资源上限",
+      "status": "pass",
+      "evidence": {
+        "samples": 962,
+        "duration_seconds": 2399.4617187976837,
+        "peak_host_used_gib": 2.708507537841797,
+        "minimum_free_disk_gib": 447.51639556884766,
+        "max_load_1m": 3.36,
+        "oom_containers": [],
+        "limits": {
+          "/buildx_buildkit_builder-494faf39-9d36-4fac-977c-4876fd307b9b0": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-8485f6d0-55d3-4d46-addd-699c94c632d60": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-2f31647a-24a3-4f74-a5bd-bd5fff6ae7ee0": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-c2ee4d7c-5a83-4fab-80cc-7321345a8f270": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-c495d13d-f085-4538-a5ec-8da0e5be65d50": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-ca883f81-3b58-43aa-a5fc-9cb3abccf5030": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-76291f73-d3a0-46c1-902d-4626246307880": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-480fa9c2-3c10-454c-8a40-77f77e441b200": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          },
+          "/buildx_buildkit_builder-2a0a58be-944d-4ea5-a527-4464b8af68230": {
+            "Memory": 12884901888,
+            "CpuPeriod": 100000,
+            "CpuQuota": 700000,
+            "NanoCpus": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "RUNNER-08",
+      "name": "失败、进程/容器限定清理、分支与远端收尾",
+      "status": "pending",
+      "evidence": {
+        "cleanup": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/cleanup-verification.json",
+          "sha256": "bda163d44e0808795f4d287d8243866adf1a42463eedb1ade5a9b6db9e83f867",
+          "bytes": 198
+        },
+        "recovery_run": 48466394632,
+        "recovery_attempt": 2,
+        "recovery_markers": [
+          "IMAGE_PREPARE_REUSE_PASS",
+          "IMAGE_STAGE_RESUME_PASS",
+          "DUAL_PUSH_MANIFEST_PASS"
+        ],
+        "remote_refs": "待逐仓核验",
+        "remote_image_repositories": [
+          {
+            "repository": "kubeauto-dockerfile",
+            "dev_sha": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+            "v1.36.6_sha": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+            "method": "ff-only / atomic push",
+            "status": "pass"
+          },
+          {
+            "repository": "kubeauto-k8s-bin-dockerfile",
+            "dev_sha": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+            "v1.36.6_sha": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+            "method": "ff-only / atomic push",
+            "status": "pass"
+          },
+          {
+            "repository": "kubeauto-ext-bin-dockerfile",
+            "dev_sha": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+            "v1.36.6_sha": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+            "method": "ff-only / atomic push",
+            "status": "pass"
+          },
+          {
+            "repository": "kubeauto-ext-bin-sp1-dockerfile",
+            "dev_sha": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+            "v1.36.6_sha": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+            "method": "ff-only / atomic push",
+            "status": "pass"
+          },
+          {
+            "repository": "kubeauto-ext-images-dockerfile",
+            "dev_sha": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+            "v1.36.6_sha": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+            "method": "ff-only / atomic push",
+            "status": "pass"
+          }
+        ]
+      }
+    }
+  ],
+  "workflow_runs": [
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48463506310,
+      "job_id": 148869571232,
+      "mode": "readback",
+      "url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/48463506310",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-dockerfile-job-148869571232.log",
+        "sha256": "7f8cad07a6acc97e8da51df7145c3bd014d3c6cc8843bc76eaafb4c2ae515200",
+        "bytes": 54718
+      },
+      "conclusion": "success",
+      "source_sha": "bc66ca810b26d3a1b6f55296e0bd2b2b4094830d"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48463522759,
+      "job_id": 148869628343,
+      "mode": "readback",
+      "url": "https://github.com/brinnatt/kubeauto-k8s-bin-dockerfile/actions/runs/48463522759",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-k8s-bin-dockerfile-job-148869628343.log",
+        "sha256": "4522813e4e18ba16eeae2b90c171a2a4dc2491e666629b44af053f11393b9845",
+        "bytes": 51822
+      },
+      "conclusion": "success",
+      "source_sha": "c6315e32a0ef36033024c423b5f14e51de4afa4b"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48466341237,
+      "job_id": 148879223607,
+      "mode": "selected",
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-dockerfile/actions/runs/48466341237",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-dockerfile-job-148879223607.log",
+        "sha256": "5088175889b7d1b6a87aa124bebcc324a4eebcee56fdf91b8c0bccbce0423bc8",
+        "bytes": 291035
+      },
+      "conclusion": "success",
+      "source_sha": "f338faf3e7b8784c71685cbe976798ed0ad319f8"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48466367658,
+      "job_id": 148879313361,
+      "mode": "selected",
+      "url": "https://github.com/brinnatt/kubeauto-ext-bin-sp1-dockerfile/actions/runs/48466367658",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-sp1-dockerfile-job-148879313361.log",
+        "sha256": "0b549627ed4b2685ec3226673d9c0bed4955cb819a6b605eb15dadc168d38966",
+        "bytes": 190667
+      },
+      "conclusion": "success",
+      "source_sha": "fb8c15112b1bf94e29be2c20f6f00392fcd2af78"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48466394632,
+      "job_id": 148883826533,
+      "mode": "selected",
+      "url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/48466394632",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-images-dockerfile-job-148883826533.log",
+        "sha256": "4a368e5aedc8cd243c71c8e1fb713ffd5d62a5d49751030064775524f406814f",
+        "bytes": 66142
+      },
+      "conclusion": "success",
+      "source_sha": "b15b4e1899fe723fb4022fa86192b0adcdbe6ccc"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48463890863,
+      "job_id": 148871230353,
+      "mode": "readback",
+      "url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/48463890863",
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-images-dockerfile-job-148871230353.log",
+        "sha256": "2003f6f6dfaf93bfacaac2ff387ef9f178326f35d3bfb7518d2905943271c639",
+        "bytes": 73131
+      },
+      "conclusion": "success",
+      "source_sha": "b2e849a423e38af0f00ef4e18a6f7000ee0ca867"
+    }
+  ],
+  "artifacts": [
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-runner-ga.20261210.2",
+      "identity": {
+        "digest": "sha256:7e9f5bd7cf560912b12d344088ef0e0dd410b837ec41fac58a7cbcdbee1707f8",
+        "platforms": {
+          "linux/amd64": "sha256:29ebdee7f33030ac642ed87d5e84dd707234549d08e8462c0a120c0b89fb10e5",
+          "linux/arm64": "sha256:3321c5472613963ac40724fb08497a6cff4f385a000470fb3b4b5b6c206c4dfe"
+        }
+      },
+      "content_probe_count": 0,
+      "evidence": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-job-148879223607.log.plan.json",
+        "sha256": "af6de016e31a7d35f5f7a82b7023aa3e645d0a2c60995edcd95e84de5a5599f5",
+        "bytes": 65843
+      }
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-runner-ga.20261210.2",
+      "identity": {
+        "digest": "sha256:7dc7d5def364452871ea1bb7b0c38771378d66571d145ff8d4c589549ef0913d",
+        "platforms": {
+          "linux/amd64": "sha256:2b9eccec9cc6acd3faf535cd08b334a5beced5f78f227f6f505030e6cea903b3",
+          "linux/arm64": "sha256:fe6c01aa4d9f892f8feeca7340d71c716ff5cfc7285caf420a697a63a796cf63"
+        }
+      },
+      "content_probe_count": 2,
+      "evidence": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148879313361.log.plan.json",
+        "sha256": "c1806f021666e58ae81ee8d443cc5dfdb6722b85279d031c1f162445e49ea01c",
+        "bytes": 7047
+      }
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "image": "brinnatt/zlib-publication:1.3.1-runner-ga.20261210.1",
+      "identity": {
+        "digest": "sha256:038a072b79b401ccc7bbabad66c5124062af920a2932552b65ea2f2e61a98e1a",
+        "platforms": {
+          "linux/amd64": "sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
+          "linux/arm64": "sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a"
+        }
+      },
+      "client_cases": [
+        {
+          "registry": "talkedu",
+          "platform": "linux/amd64",
+          "reference": "hub.talkedu.cn/kubeauto/zlib-publication@sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
+          "output": "x86_64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
+          "rc": 0
+        },
+        {
+          "registry": "talkedu",
+          "platform": "linux/arm64",
+          "reference": "hub.talkedu.cn/kubeauto/zlib-publication@sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a",
+          "output": "aarch64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
+          "rc": 0
+        },
+        {
+          "registry": "dockerhub",
+          "platform": "linux/amd64",
+          "reference": "docker.io/brinnatt/zlib-publication@sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
+          "output": "x86_64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
+          "rc": 0
+        },
+        {
+          "registry": "dockerhub",
+          "platform": "linux/arm64",
+          "reference": "docker.io/brinnatt/zlib-publication@sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a",
+          "output": "aarch64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
+          "rc": 0
+        }
+      ],
+      "evidence": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/client-qualification.json",
+        "sha256": "3e300527d2a7779ce43618cadf8ce7acbc3254947fd9ab40d4fc40b95169af4d",
+        "bytes": 1725
+      }
+    }
+  ],
+  "resource_boundary": "约40分钟观测、962个样本；轻量代表配方与编译负载，未测容量饱和，不将均值/峰值外推为全目录耗时或生产 SLA。",
+  "reuse": {
+    "product_and_cluster": "Kubernetes v1.36.6 原升级矩阵15/15与网关16/16保留原始输入及运行身份；本次没有更改 product pin、Dockerfile 或业务实现。",
+    "official_paths": "未改动的四仓官方 workflow 复用已接受验收；ext-images 凭据初始化变化由48463890863真实核验。最终增加的空槽环境只隔离合同替身。",
+    "same_publisher": "四制品仓 upgrade/release.py 字节相同，真实构建用ext-bin/sp1代表补证；其余入口独立只读回归。",
+    "original_matrix_status": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/current-component-status.json",
+      "sha256": "cae981274b01a3f3264c7d23def06ec60ec6f9e35af2bbdf87753886dff6641e",
+      "bytes": 21642
+    }
+  },
+  "official_sources": [
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/official-sources/contexts.txt",
+        "sha256": "2158a4c81afc3c5156b6a3b27bcbc3c8c1df3d284573cf9c640f92a1fc3c0e12",
+        "bytes": 1024729
+      }
+    },
+    {
+      "url": "https://docs.docker.com/build/builders/drivers/docker-container/",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/official-sources/docker-container.md",
+        "sha256": "0475be67c1e9ef1de935ee244e447ccc60504bc163cdf7a056b0dfeee8495d50",
+        "bytes": 7621
+      }
+    },
+    {
+      "url": "https://docs.python.org/3/library/fcntl.html",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/official-sources/flock.txt",
+        "sha256": "8a5960464953dfa26ea17c318f4f50e02543a4eac48064d799d09a59471853b4",
+        "bytes": 43068
+      }
+    },
+    {
+      "url": "https://github.com/docker/setup-qemu-action",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/official-sources/qemu-source.txt",
+        "sha256": "ebf94819960fdd2de41df6e07e30ff2588c688c9b8f2faeae036656666fe3934",
+        "bytes": 2370
+      }
+    },
+    {
+      "url": "https://github.com/docker/setup-buildx-action",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/official-sources/buildx-source.txt",
+        "sha256": "c7f262db8c8c27e13d2da851b3a6f032812a8e687bfbae3fba1b5f96c74efa9d",
+        "bytes": 13109
+      }
+    }
+  ],
+  "acceptance": {
+    "pass": 7,
+    "total": 8,
+    "pending": [
+      "RUNNER-08"
+    ],
+    "total_contracts": 324
+  },
+  "contracts": [
+    {
+      "repository": "kubeauto-dockerfile",
+      "count": 27,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-dockerfile-isolated-contracts.log",
+      "sha256": "28286c05f3440a2afaf6bcf499267841b840b5bdf45698c5cedfce9ea6ed8772"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "count": 27,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-k8s-bin-dockerfile-isolated-contracts.log",
+      "sha256": "1e158dcaf8f75374695d07dff71802e6ce725a2866e7975b1a68b11505e4b440"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "count": 40,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-isolated-contracts.log",
+      "sha256": "a0fd8b5e42bd5ff0191a3926b65cd04364b9ae205ef98d7cf107c8c47a575aa3"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "count": 40,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-isolated-contracts.log",
+      "sha256": "405e82d638ef2cb0502223d2874839467067118310d519416d170fd4bc033a08"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "count": 155,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-images-dockerfile-isolated-contracts.log",
+      "sha256": "b256dae1f743741727a4edf626918b4f344f7f157e4786f89ba7dcebc34cf780"
+    },
+    {
+      "repository": "kubeauto",
+      "count": 35,
+      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/main-scoped-contracts.log",
+      "sha256": "31eee80dba79215a604b2729cce04edfcc5fa565503e9466bb25b58b6ccd5509"
+    }
+  ],
+  "source_identity_boundary": "source_commit 和 qualified_inputs 冻结已验收可执行输入；其后的导航与验收记录提交不改变这些输入。dev 与 v1.36.6 的对应执行文件按字节相同复用证据。"
+}
