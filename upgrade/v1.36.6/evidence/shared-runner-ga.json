@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "shared-runner-scoped-acceptance",
-  "accepted": false,
-  "status": "pending",
+  "accepted": true,
+  "status": "pass",
   "recorded_on": "2026-12-10",
   "scope": "五镜像仓共享自建主机的5×3同时发布请求、真实双架构制品、自动排队、容量与恢复验收；六仓默认官方入口保持独立。",
   "boundary": "本次只签发布机制和执行环境的影响面；原始15请求含保留失败身份的六次定界恢复，不称一次干净冷构建。最终15请求为独立干净只读回验。覆盖实际Actions回读阶段取消与复用恢复；等待/持槽进程取消复用原内核锁证据；未执行主机断电，不重签产品安装、网关业务、全目录冷构建或时延SLA。",
@@ -485,7 +485,7 @@
     {
       "id": "RUNNER-12",
       "name": "真实Actions取消、后继请求接替及最终限定清理",
-      "status": "pending",
+      "status": "pass",
       "evidence": {
         "actual_actions_cancellation": {
           "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/cancellation-verification.json",
@@ -497,7 +497,32 @@
           "sha256": "8d5a0de324d5e0f6bb60c32c77d57c03a4f0cca6a5f51ee183236939cff02054",
           "bytes": 1845
         },
-        "remaining": "six-repository branch synchronization,remote persistence and QA branch/worktree cleanup"
+        "runners_online_idle": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/runner-online-final.json",
+          "sha256": "dab73cf4f172a5032867ef1e97ff89c7341adb6886989944e8b9934d9883e8d2",
+          "bytes": 976
+        },
+        "branch_sync": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/branch-sync-result.json",
+          "sha256": "5ba42f56c841b6cb866af6a473b648518337e761f505dc7638cbc62b751a2235",
+          "bytes": 11334
+        },
+        "qa_cleanup": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/qa-cleanup-result.json",
+          "sha256": "8b35cda85a794db7b1f0afb8fb7393bade29ea72e65d800b6ef19a77f499d1d6",
+          "bytes": 7483
+        },
+        "branch_switch_and_physical_check": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/branch-switch-physical-verification.json",
+          "sha256": "517f9ce9579bb8a8326e7a7389c2c325944463b51b39ad40e6309dc74415b137",
+          "bytes": 7406
+        },
+        "remote_persistence_checkpoint": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/remote-closeout-checkpoint.json",
+          "sha256": "5df19030e2841c66e343c867ff48eb99f7d0d52943b2277a08288df23fc2ddd5",
+          "bytes": 11988
+        },
+        "boundary": "Actions cancellation took effect after build slot release during final content/registry readback;original published artifact was reused at attempt2. No claim that this Actions run was cancelled while waiting. Separate original real-process tests cover waiting/held-slot cancellation. Immutable fixture/source tags and archived snapshots preserved;stable branches and unrelated accepted evidence worktrees unchanged."
       }
     }
   ],
@@ -1655,11 +1680,9 @@
     }
   ],
   "acceptance": {
-    "pass": 11,
+    "pass": 12,
     "total": 12,
-    "pending": [
-      "RUNNER-12"
-    ],
+    "pending": [],
     "total_contracts": 335,
     "customer_signoff": null
   },
@@ -1749,8 +1772,8 @@
     },
     {
       "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/documentation-review.json",
-      "sha256": "a168b31d766f4efcaf3c212ff0ebc1e485e6605ce12ed9a42c045c6a1357953b",
-      "bytes": 5112
+      "sha256": "cd3699180e8ce6b6ec26a4ae456bcf8586c9639381a6b4a077c0c194a52d020b",
+      "bytes": 5238
     },
     {
       "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/stress-input-equivalence.json",
@@ -1764,18 +1787,30 @@
     }
   ],
   "temporary_resources": {
-    "status": "pending",
+    "status": "pass",
+    "qa_branches_removed": 6,
+    "qa_worktrees_removed": 6,
+    "cleanup": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/qa-cleanup-result.json",
+      "sha256": "8b35cda85a794db7b1f0afb8fb7393bade29ea72e65d800b6ef19a77f499d1d6",
+      "bytes": 7483
+    },
+    "source_archives": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/qa-source-snapshots.json",
+      "sha256": "ec92fe5e2b4cd22ca9bcc0eab6bccc9c56c6751b96a9ba9e02c499c31812bc82",
+      "bytes": 3089
+    },
+    "source_bytecode_cleanup": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/source-cache-cleanup.json",
+      "sha256": "c1edcfee6806131a88b00c9a2f52fe7e8ba89f7aedf7d5f750423b5cf59fceed",
+      "bytes": 1231
+    },
     "host_cleanup": {
       "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/final-host-cleanup.json",
       "sha256": "8d5a0de324d5e0f6bb60c32c77d57c03a4f0cca6a5f51ee183236939cff02054",
       "bytes": 1845
     },
-    "qa_source_snapshots": {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/qa-source-snapshots.json",
-      "sha256": "ec92fe5e2b4cd22ca9bcc0eab6bccc9c56c6751b96a9ba9e02c499c31812bc82",
-      "bytes": 3089
-    },
-    "remaining": "six QA branches/worktrees to reclaim after source archive verification;immutable request/source tags and published fixture artifacts retained"
+    "preserved": "Immutable request/source tags,successful fixture images,shared caches,original failure logs and accepted detached-evidence worktrees retained. Existing developer virtualenv/IDE configuration and pre-campaign empty Kafka log retained with explicit ownership."
   },
   "closeout_record_boundary": "Remote closeout receipts bind executable source and branch-persistence checkpoints. Final evidence-only commit is subsequently pushed and read from actual SSH remote refs;its final receipt remains in the raw root,avoiding a self-referential commit hash.",
   "stress_qualification": {
@@ -1795,7 +1830,12 @@
   },
   "documentation": {
     "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/documentation-review.json",
-    "sha256": "a168b31d766f4efcaf3c212ff0ebc1e485e6605ce12ed9a42c045c6a1357953b",
-    "bytes": 5112
+    "sha256": "cd3699180e8ce6b6ec26a4ae456bcf8586c9639381a6b4a077c0c194a52d020b",
+    "bytes": 5238
+  },
+  "documentation_contracts_final": {
+    "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/documentation-contracts-final.log",
+    "sha256": "c81258d837a39c32a2cfa72ff112cd430c74d940a39f2f6ef5b9882d576a1de9",
+    "bytes": 2178
   }
 }
