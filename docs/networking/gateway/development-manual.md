@@ -157,3 +157,5 @@ bash tests/run_gateway_regression.sh artifacts
 正式手册为本文件、用户与运维手册和技术白皮书，官方来源覆盖与待处理主题在 `tests/evidence/gateway-sources.json` 同一记录增量维护。来源条目应标明四类官方手册的等价入口、版本/commit、正文去向、理解或排除依据；未读条目保持 pending，不能由关键词扫描自动标记已消化。
 
 新手路径从规划、证书、配置、产品安装、Route/Grant 直到实际业务响应闭合；熟练运维从症状或维护任务定位最小检查、停止条件和恢复。文档评审与产品 GA 是不同证据；文档静态通过不能替代现场操作，旧现场未改动也不要求为文档重跑部署。
+
+`bash tests/run_gateway_regression.sh status` 与文档验收分支共用检查：除评审记录本身，还校验其中引用的 README、技术栈索引及网关手册的实际 SHA256，并拒绝未关闭评审缺陷和未完成的来源目录。修改这些文档后，先按实际差异完成内容、读者路径与静态复核，再运行 `bash tests/run_gateway_regression.sh documentation` 更新 GW-15；不得只替换哈希。最终现场入口也使用同一检查，文档证据不一致时在访问实验室前停止。

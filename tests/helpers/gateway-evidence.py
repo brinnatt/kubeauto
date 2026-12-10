@@ -54,12 +54,30 @@ def inputs(module):
 
 
 def compatible_inputs(recorded, current):
-    """Reuse the accepted run for a qualified product-version-only release."""
+    """Reuse exact accepted inputs after qualified release/checker-only changes."""
     if recorded == current:
         return True
     path = ROOT / 'tests/evidence/gateway-release-applicability.json'
     try:
         proof = json.loads(path.read_text())
+        maintenance = proof.get('gate_maintenance')
+        if maintenance:
+            helpers = {'tests/helpers/gateway-evidence.py', 'tests/helpers/gateway-runner.py'}
+            if set(maintenance['before']) != helpers or set(maintenance['after']) != helpers:
+                return False
+            baseline = Path(maintenance['baseline_root'])
+            for name in helpers:
+                if (current.get(name) != maintenance['after'][name] or
+                        digest(baseline / name) != maintenance['before'][name]):
+                    return False
+            check = maintenance['contracts']
+            if (check['rc'] != 0 or digest(Path(check['path'])) != check['sha256'] or
+                    'GATEWAY_EVIDENCE_CONTRACTS_PASS' not in Path(check['path']).read_text() or
+                    digest(ROOT / check['test']) != check['test_sha256']):
+                return False
+            current = {**current, **maintenance['before']}
+            if recorded == current:
+                return True
         changes = {name for name in recorded.keys() | current.keys()
                    if recorded.get(name) != current.get(name)}
         allowed = {'common/constants.py', 'tests/helpers/gateway-evidence.py'}
@@ -85,6 +103,29 @@ def compatible_inputs(recorded, current):
         return False
 
 
+def documentation_check():
+    """Resolve the review's document references for both status and execution."""
+    try:
+        review = json.loads((ROOT / 'tests/evidence/gateway-documentation-review.json').read_text())
+        if (review.get('status') != 'author_review_pass' or review.get('open_defects') != [] or
+                review.get('reader_paths') != {'novice': 'pass', 'experienced': 'pass'}):
+            raise ValueError('documentation review incomplete or has open defects')
+        required = {'README.md', 'docs/technology-stack-index.md'}
+        required.update(str(p.relative_to(ROOT)) for p in (ROOT / 'docs/networking/gateway').glob('*.md'))
+        missing = required - review['documents'].keys()
+        if missing:
+            raise ValueError('missing reviewed documents: ' + ', '.join(sorted(missing)))
+        for path, sha in review['documents'].items():
+            if digest(ROOT / path) != sha:
+                raise ValueError('reviewed document changed: ' + path)
+        sources = json.loads((ROOT / 'tests/evidence/gateway-sources.json').read_text())
+        if (not sources.get('directories') or sources.get('open_gaps') != [] or
+                any(x['state'] not in ('digested', 'excluded') for x in sources['directories'])):
+            raise ValueError('official directory research incomplete')
+    except (KeyError, OSError, ValueError) as exc:
+        raise ValueError('GW-15: ' + str(exc)) from exc
+
+
 def validate(matrix):
     cases = matrix['cases']
     if tuple(c['module'] for c in cases) != MODULES:
@@ -106,6 +147,8 @@ def validate(matrix):
         if digest(log) != proof['log_sha256']:
             raise ValueError(c['id'] + ': raw log changed')
         if c['status'] == 'pass':
+            if c['module'] == 'documentation':
+                documentation_check()
             if proof.get('durable') != durable(log):
                 raise ValueError(c['id'] + ': durable terminal identity missing or changed')
             text = log.read_text()

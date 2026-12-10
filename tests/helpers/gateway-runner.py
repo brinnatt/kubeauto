@@ -101,15 +101,7 @@ def local(module):
     if module == 'artifacts':
         artifact_check(); return
     if module == 'documentation':
-        review = json.loads((ROOT / 'tests/evidence/gateway-documentation-review.json').read_text())
-        if review.get('open_defects') != [] or review.get('reader_paths') != {'novice': 'pass', 'experienced': 'pass'}:
-            raise ValueError('documentation review has open defects')
-        for path, digest in review['documents'].items():
-            if evidence.digest(ROOT / path) != digest:
-                raise ValueError('reviewed document changed: ' + path)
-        sources = json.loads((ROOT / 'tests/evidence/gateway-sources.json').read_text())
-        if not sources.get('directories') or any(x['state'] not in ('digested', 'excluded') for x in sources['directories']):
-            raise ValueError('official directory research incomplete')
+        evidence.documentation_check()
         print('GATEWAY_DOCUMENTATION_PASS', flush=True); return
     classes = {'static': 'Static', 'disabled': 'Disabled', 'validation': 'Validation'}
     with tempfile.TemporaryDirectory(prefix='kubeauto-gateway-logs-') as temp:

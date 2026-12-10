@@ -18,5 +18,36 @@
     "rc": 0,
     "tests": 83
   },
-  "scope": "Only product version display and qualified evidence compatibility checker differ from the original gateway acceptance. Original execution inputs, raw logs and run identities remain unchanged; no live rerun is claimed."
+  "scope": "Only product version display and qualified evidence compatibility checker differ from the original gateway acceptance. Original execution inputs, raw logs and run identities remain unchanged; no live rerun is claimed.",
+  "gate_maintenance": {
+    "kind": "documentation-dependency-validation",
+    "baseline_root": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-evidence-20261210/before",
+    "before": {
+      "tests/helpers/gateway-evidence.py": "aa1935fdd0af61ec958e273348a26ed66f0cebee245a0435f09af0cb31d48d66",
+      "tests/helpers/gateway-runner.py": "a3e749716fe31aa410553a4bff854b1de07d4e4f75308eb7f3d3a00dfcc73a37"
+    },
+    "after": {
+      "tests/helpers/gateway-evidence.py": "f048875bac82b59ccae821ddb17b24d8f1f82f6804437b63da728623e9a21a4c",
+      "tests/helpers/gateway-runner.py": "0ef574c7ccb8c3aedb1c82a92f90f3f8665e60f577084801280c5c73920f3f7c"
+    },
+    "contracts": {
+      "path": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-evidence-20261210/contracts.log",
+      "sha256": "d7608189a36307eb1658f860a4131dbe3d448840199b906348807df7ab02c212",
+      "rc": 0,
+      "tests": 52,
+      "test": "tests/unit/test_gateway_evidence.py",
+      "test_sha256": "2874f61c36dbb1d7fa21df8bdada9f689cc6a3bf22e9d8c7e19d300d184a1f8c"
+    },
+    "scope": "Only documentation review dependency validation and its qualified reuse are changed. The runner differs solely in its local documentation branch; launch_live, main, live helper, product implementation, charts, CRDs and component pins are unchanged. Current status, documentation and final prerequisites use one document check. No live rerun or new publication is claimed.",
+    "reused_live_evidence": "tests/evidence/gateway-full.json",
+    "original_documentation_evidence": {
+      "path": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-evidence-20261210/before/tests/evidence/gateway-documentation.json",
+      "sha256": "97ec4bd1b89056654102e91508dd5964104f92bbf65bbe619bfaafe6ebda16af"
+    },
+    "original_documentation_review": {
+      "path": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-evidence-20261210/before/tests/evidence/gateway-documentation-review.json",
+      "sha256": "352cb77aacb7f89881895b0b9d320144612546f7fad2bf87910e53723a9f8b54"
+    },
+    "official_reference": "https://docs.python.org/3.11/library/hashlib.html"
+  }
 }

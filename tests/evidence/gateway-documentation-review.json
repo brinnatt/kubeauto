@@ -1,10 +1,10 @@
 {
   "status": "author_review_pass",
   "documents": {
-    "docs/networking/gateway/development-manual.md": "3b6b82b286b564e17275fb17615eb07c99bb4b739403eb74f04b2d3a416eaf88",
+    "docs/networking/gateway/development-manual.md": "1735730a10bd7078793dd720b847238f75885c3de231dc7c003766b6d15054ee",
     "docs/networking/gateway/operations-manual.md": "2723d30bf7dff71f7073c015af0af8b8f9934abe5cbc9f9977d93f4d3c039d4e",
     "docs/networking/gateway/technical-whitepaper.md": "b886814785a0c5278452e7ad8242c9fee5b88f14ba866e084009cdcb0695583b",
-    "README.md": "ff9cf77102c43128fc674e4ec5fe32df6235c5b313ea4fc54073bc731f069235",
+    "README.md": "42e32685da2f7e8054781eeee5a90dcd08af791316093caf8ab4be20297e61b9",
     "docs/technology-stack-index.md": "800a8dfd08ef3147bb0c59f1a1cfdc7134564ea987d376d616ff3f8974ce9d8c"
   },
   "reader_paths": {
@@ -31,6 +31,11 @@
       "requirement": "图形与可机械验证的格式",
       "location": "tests/evidence/documentation-mermaid-gateway-20261208.json",
       "result": "文档合同10/10通过，包含全仓本地链接/锚点与图源码身份检查；本次1个Mermaid图源码未变，复用既有Mermaid 11.12.0 / Chrome 131实际渲染及布局核验。固定schema示例与Chart/Ansible合同保持有效；正文与来源记录18个不同锚点映射通过。静态检查不代替以上作者内容和路径检查。"
+    },
+    {
+      "requirement": "文档引用一致性与维护入口",
+      "location": "README.md#文档入口；development-manual.md#文档维护",
+      "result": "README 的发布导航准确指向六仓发布与 runner 切换，原网关入口、三手册与使用范围保持一致。开发手册明确 status、documentation 与 full 共用引用文档校验；文档变动先做内容及新手/熟练维护者路径检查，再执行固定文档分支。本文只说明校验与更新入口，不增加现场操作或扩大原负载、架构与客户签收主张。"
     }
   ],
   "open_defects": [],
@@ -48,11 +53,11 @@
     }
   ],
   "static_validation": {
-    "command": ".venv/bin/python -B -m unittest -v test_documentation_contract",
+    "command": ".venv/bin/python -B -m unittest -v test_gateway_evidence test_gateway_delivery test_release_assets test_documentation_contract",
     "rc": 0,
-    "tests": 10,
-    "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-review-20261209/documentation-contracts.log",
-    "sha256": "be9f308db1495f956317f307aff3ed4808af874559d0ef7c330d265d5417c31e",
+    "tests": 52,
+    "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/documentation-evidence-20261210/contracts.log",
+    "sha256": "d7608189a36307eb1658f860a4131dbe3d448840199b906348807df7ab02c212",
     "source_body_mapping": {
       "directory_items": 340,
       "states": {
@@ -60,7 +65,8 @@
         "excluded": 70
       },
       "distinct_anchors": 18
-    }
+    },
+    "documentation_tests": 10
   },
   "operation_evidence": {
     "install": {

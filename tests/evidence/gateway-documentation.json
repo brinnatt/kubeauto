@@ -3,20 +3,20 @@
   "rc": 0,
   "cleanup_verified": true,
   "inputs": {
-    "docs/networking/gateway/development-manual.md": "3b6b82b286b564e17275fb17615eb07c99bb4b739403eb74f04b2d3a416eaf88",
+    "docs/networking/gateway/development-manual.md": "1735730a10bd7078793dd720b847238f75885c3de231dc7c003766b6d15054ee",
     "docs/networking/gateway/operations-manual.md": "2723d30bf7dff71f7073c015af0af8b8f9934abe5cbc9f9977d93f4d3c039d4e",
     "docs/networking/gateway/technical-whitepaper.md": "b886814785a0c5278452e7ad8242c9fee5b88f14ba866e084009cdcb0695583b",
-    "tests/evidence/gateway-documentation-review.json": "352cb77aacb7f89881895b0b9d320144612546f7fad2bf87910e53723a9f8b54",
+    "tests/evidence/gateway-documentation-review.json": "2256ba789a74ab114035719323481d66e06c02661bde79df46cf486dcfb7ec33",
     "tests/evidence/gateway-sources.json": "27f8e287eec528d597e2831bb907975f7210f28f6fb8092e3ed653c5fd94ba00",
     "tests/helpers/gateway-coordinator.sh": "56b456d9c8e4e4891ac0375dacd14a15619922462d8f3810538ea4939534ad5c",
-    "tests/helpers/gateway-evidence.py": "ce7c81fa4a8007e9a5e6e918ae14b734b8398cad1fa61cad231567bf712c3724",
-    "tests/helpers/gateway-runner.py": "a3e749716fe31aa410553a4bff854b1de07d4e4f75308eb7f3d3a00dfcc73a37",
+    "tests/helpers/gateway-evidence.py": "f048875bac82b59ccae821ddb17b24d8f1f82f6804437b63da728623e9a21a4c",
+    "tests/helpers/gateway-runner.py": "0ef574c7ccb8c3aedb1c82a92f90f3f8665e60f577084801280c5c73920f3f7c",
     "tests/run_gateway_regression.sh": "3f6b037e65aa48aaee4df3122b20d18b5bd3dedd61b7b967f760cc1bb56a5101"
   },
-  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-123607-2adcf4545da4443e8ada9bc10c024db0/console.log",
+  "log": "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261210-174456-efd3aaf12da1483eb3253cb44adac303/console.log",
   "log_sha256": "c8955e873ad5a02abdcdc68216fd288aea550bfcd786bb73ad6a90430cbb590c",
   "durable": {
-    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-123607-2adcf4545da4443e8ada9bc10c024db0/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261209-123607-2adcf4545da4443e8ada9bc10c024db0/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261210-174456-efd3aaf12da1483eb3253cb44adac303/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/home/brinnatt/.local/share/kubeauto/gateway-runs/20261210-174456-efd3aaf12da1483eb3253cb44adac303/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
   }
 }
