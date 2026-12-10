@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "kind": "shared-runner-scoped-acceptance",
-  "accepted": true,
-  "status": "pass",
+  "accepted": false,
+  "status": "pending",
   "recorded_on": "2026-12-10",
-  "scope": "五镜像仓共享 runner 的构建准入、资源隔离、凭据隔离、取消及恢复；六仓官方优先发布合同与文档。",
-  "boundary": "只验收本次发布机制影响面，不重签产品安装、网关业务、Kubernetes 升级或全目录冷构建；SIGINT/SIGTERM 通过真实 Docker/QEMU 编译进程验证，不声称执行过 GitHub UI 取消或主机断电。",
-  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210",
+  "scope": "五镜像仓共享自建主机的5×3同时发布请求、真实双架构制品、自动排队、容量与恢复验收；六仓默认官方入口保持独立。",
+  "boundary": "本次只签发布机制和执行环境的影响面；原始15请求含保留失败身份的六次定界恢复，不称一次干净冷构建。最终15请求为独立干净只读回验。覆盖实际Actions回读阶段取消与复用恢复；等待/持槽进程取消复用原内核锁证据；未执行主机断电，不重签产品安装、网关业务、全目录冷构建或时延SLA。",
+  "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210",
   "product_pins_unchanged": true,
   "repositories": [
     {
       "repository": "kubeauto",
       "branch": "dev",
-      "source_commit": "c71a0a57ea86863164e51dc871da53f50c3db00b",
+      "source_commit": "362d79530e2c06b66b024fc8f451779fccfa2bfb",
       "qualified_inputs": {
         ".github/workflows/official-build.yml": "5a3a6d08131b86e8bc792d0f3356d674e427e49c7fbe317fbd3d598319315075",
         ".github/workflows/build.yml.self": "84f3929d9c65994ddc800126e7c927930a57d1f2fbb9b07e7c9e0ef4649a7461"
@@ -21,56 +21,58 @@
     {
       "repository": "kubeauto-dockerfile",
       "branch": "dev",
-      "source_commit": "7c8bd8c2cf3e06d79d83e738c4f18bcc9682ea25",
+      "source_commit": "ba10e21a1f093fa41dcf37e2ce4738d6b27ba3ab",
       "qualified_inputs": {
-        ".github/workflows/official-build.yml": "5c08ff8a1635e8d93e7c5d5259bbbf1dda70171acdebd4c8b7762beee0a09c75",
-        ".github/workflows/build.yml.self": "9380377ae16eb2984fc8750e9a48d7aa3a65ff7de3ef731fb3d7d7d737b9fcdc",
-        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        ".github/workflows/official-build.yml": "0487bce257aa484b43d65ee5b416ece018c23e802813a95f87b1e8a7e6c4c512",
+        ".github/workflows/build.yml.self": "0ba153e26ecc15ff129b3f854bff456485ac6a9d32dbac39f9bb0e42518c9c3d",
+        "tests/test_build_slots.py": "a414898f091c2a964bf85594d794cea374588b9ac9b84b6b1ea94ee5164a1191",
         "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
       }
     },
     {
       "repository": "kubeauto-k8s-bin-dockerfile",
       "branch": "dev",
-      "source_commit": "65f7a174e9ca3c69740f87610b3ef328b2496624",
+      "source_commit": "3b0f4441f51e33e316702ba1c71d0ecfa79b3f02",
       "qualified_inputs": {
-        ".github/workflows/official-build.yml": "68cb4d38f2cb69c379e7a20e771eeb28cb7f9bf37047d1e2a7ccb4af4aa4eff5",
-        ".github/workflows/build.yml.self": "d788ee797def1d184435e8fc2eb1bc8cf1ec4a4e3a546b2bc10972c7d75c5cc6",
-        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        ".github/workflows/official-build.yml": "297ab32e10e670e751020c86deeccb53520b6fe851d61436138efac5ebddab23",
+        ".github/workflows/build.yml.self": "d983d419a4035f5b33d53a3d607e568db77359a2b634a07178cc50404b4b3bce",
+        "tests/test_build_slots.py": "a414898f091c2a964bf85594d794cea374588b9ac9b84b6b1ea94ee5164a1191",
         "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
       }
     },
     {
       "repository": "kubeauto-ext-bin-dockerfile",
       "branch": "dev",
-      "source_commit": "5e4dddf01de7d415ac2ca3f2dfb04dbb05b61259",
+      "source_commit": "8178529a25da14936795809839ffca8ab46ed0c4",
       "qualified_inputs": {
-        ".github/workflows/official-build.yml": "4d3f37390f72af5320e128999064b04016759b62e660f1492c3e21fe42863e38",
-        ".github/workflows/build.yml.self": "a3cab3c181e6a45a0e6d4422a38061bf43959899a48666cc4eae61b49f121c04",
-        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        ".github/workflows/official-build.yml": "dff562ade20414d32889d20ab0c8517186af6bc0764592c77999c22e7b0e4856",
+        ".github/workflows/build.yml.self": "099fc30f6c1b46e221baa61d7b2c645b71be4b9905b2ab88ffd065206c29c452",
+        "tests/test_build_slots.py": "a414898f091c2a964bf85594d794cea374588b9ac9b84b6b1ea94ee5164a1191",
         "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
       }
     },
     {
       "repository": "kubeauto-ext-bin-sp1-dockerfile",
       "branch": "dev",
-      "source_commit": "2fc271783a09252c5faa7fb81a51ac704f49b5c0",
+      "source_commit": "8ff43116823bfd191aee151a95db2987899b873a",
       "qualified_inputs": {
-        ".github/workflows/official-build.yml": "4d3f37390f72af5320e128999064b04016759b62e660f1492c3e21fe42863e38",
-        ".github/workflows/build.yml.self": "a3cab3c181e6a45a0e6d4422a38061bf43959899a48666cc4eae61b49f121c04",
-        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
+        ".github/workflows/official-build.yml": "dff562ade20414d32889d20ab0c8517186af6bc0764592c77999c22e7b0e4856",
+        ".github/workflows/build.yml.self": "099fc30f6c1b46e221baa61d7b2c645b71be4b9905b2ab88ffd065206c29c452",
+        "tests/test_build_slots.py": "a414898f091c2a964bf85594d794cea374588b9ac9b84b6b1ea94ee5164a1191",
         "upgrade/release.py": "f5c7d6e582693119b45db20348c0e57ae77a1747a3fdd9abf7172349c4e77c92"
       }
     },
     {
       "repository": "kubeauto-ext-images-dockerfile",
       "branch": "dev",
-      "source_commit": "64c4a0ed046654f7c60fca8b73d5d487ee714765",
+      "source_commit": "e5bb1e1860b9cdf1614bf606cca8f4c26a1b4c1a",
       "qualified_inputs": {
-        ".github/workflows/official-build.yml": "9b213d9492cd5d7d96f17e4a4f06941cd0a8bee383484f51f155abd26c5ada1a",
-        ".github/workflows/build.yml.self": "566426113a37ce992d831f10ebd770fbf2ee5126e4b38f43213223ea4ee0b16f",
-        "tests/test_build_slots.py": "e406f36d6d73bc9f717dbc289034b1d2dcd62dd10c51c4736d8041efdd828e9a",
-        "scripts/image_release.py": "9e9f807c506911c0d4e2f391b4ea2d657f9ed1da11433695a57b333c1a39060b"
+        ".github/workflows/official-build.yml": "7f76cd42bce7aa16b8a45a50aeeed244201aef4aefd78f42c46a31622c62efdd",
+        ".github/workflows/build.yml.self": "f4f749acdef533e671cd84f39a6708a3ebe99d3fe6d0e3c51fe0df9c16f6f00e",
+        "tests/test_build_slots.py": "a414898f091c2a964bf85594d794cea374588b9ac9b84b6b1ea94ee5164a1191",
+        "scripts/image_release.py": "9e9f807c506911c0d4e2f391b4ea2d657f9ed1da11433695a57b333c1a39060b",
+        "tests/qualify_shared_runner.py": "623dac9e3f413757fa82d7d2d84c31295a2e7089f2adbd6b955d6fca18ee8348",
+        "tests/test_shared_runner_capacity.py": "aaf46938356cf6f2432db33a8a0427614f4a33304e683b1036f9b700d54389d3"
       }
     }
   ],
@@ -360,185 +362,1246 @@
         ],
         "cleanup_and_qa": "SHARED_RUNNER_CLEAN_VERIFY_PASS；五个临时分支与worktree已回收。"
       }
+    },
+    {
+      "id": "RUNNER-09",
+      "name": "五仓各三个请求同时到达，全部保留并排队",
+      "status": "pass",
+      "evidence": {
+        "request_receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/real-requests.json",
+          "sha256": "99711d4d1a86793572d2c7210c9dd8476ac1c4c52590377d6a22e2608e0dc5c7",
+          "bytes": 8364
+        },
+        "admission": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/admission-verification.json",
+          "sha256": "51a44847b6a0f868b6d2257bc39d4608171697747e7df356f94fea82069862c2",
+          "bytes": 12704
+        },
+        "queue_official_source": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/official-sources/github-concurrency.html",
+          "sha256": "978c78d17d80153ebbea16293e32f015a10f551005cfb6b63b855f2df9f253e3",
+          "bytes": 358724
+        },
+        "root_cause": "Official default single pending replaced one of three read-only admission requests; exact run 48482029987 was cancelled before queue:max fix. Five official/self templates now use queue:max, cancel-in-progress:false.",
+        "regression": "15 immutable selected requests submitted across five repositories within measured submission interval; retained and executed under native repository concurrency plus shared kernel slots. This signs admission only, not incomplete artifact acceptance."
+      }
+    },
+    {
+      "id": "RUNNER-10",
+      "name": "十五个真实双架构构建、发布及逐制品内容回读",
+      "status": "pass",
+      "evidence": {
+        "publication_verification": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/publication-verification.json",
+          "sha256": "1b95f0f6cb32c762bffa8d3759eb5606260eb1b050c87fb616890e9c16f77dfc",
+          "bytes": 37472
+        },
+        "client_verification": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/strict-client-verification.json",
+          "sha256": "641dd7aaf344797e67387ad3f609f2e8846b9148f1e0f28d2b377d91d4979ec8",
+          "bytes": 10703
+        },
+        "request_receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/real-requests.json",
+          "sha256": "99711d4d1a86793572d2c7210c9dd8476ac1c4c52590377d6a22e2608e0dc5c7",
+          "bytes": 8364
+        },
+        "clean_readonly_receipt": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/final-readback-requests.json",
+          "sha256": "5cb91ed30004872645fe3fb28538dd46f027fd9226c8ff5c50b262442e21fe11",
+          "bytes": 8181
+        },
+        "source_equivalence": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/product-source-equivalence.json",
+          "sha256": "e55b6e32bc41ba11c6bdea1e864d45701579a13aa9ef86ff67bfa9a395b182d8",
+          "bytes": 490
+        },
+        "recovery_allowlist": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/recovery-allowlist.json",
+          "sha256": "36e57e5d79ba86b2fa979b7f1699777b58233afd3af0b85fff1d76008c2f6e4d",
+          "bytes": 1786
+        },
+        "recovery_submission": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/recovery-submission.json",
+          "sha256": "573ff444b7636ba1ffdb23ef31c4b9b106f509874e87bbfac5febecb8279c3b0",
+          "bytes": 2527
+        },
+        "boundary": "Real construction qualification combines original successful attempts and six explicitly scoped recovery attempts, preserving failed/cancelled attempts. Final read-only15 is a separate clean campaign, never presented as fifteen cold builds. Diagnostic upload storage quota errors remain optional-copy failures; publication, manifests, content and durable release rc are mandatory."
+      }
+    },
+    {
+      "id": "RUNNER-11",
+      "name": "持续资源压力、排队耗时与负载结束后恢复",
+      "status": "pass",
+      "evidence": {
+        "accepted_capacity": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/accepted-capacity-verification.json",
+          "sha256": "4f345fd047a84e50680bee9eb0af4fe07daec7683f5a07e102da46ad962dd0fe",
+          "bytes": 5623
+        },
+        "resource_samples": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/resources.jsonl",
+          "sha256": "29f5cce325db555fe63decfa7a5d878ac4d42033e05e3ffb279621683a38e434",
+          "bytes": 4285687
+        },
+        "cleanup": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/final-host-cleanup.json",
+          "sha256": "8d5a0de324d5e0f6bb60c32c77d57c03a4f0cca6a5f51ee183236939cff02054",
+          "bytes": 1845
+        },
+        "deterministic_cleanup_bug_reproduction": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/capacity-cleanup-defect.log",
+          "sha256": "49a01eb9aa6e1d664a5008a8691f909fd0abf0b5b707715cad2e071a0b8023e6",
+          "bytes": 3756
+        },
+        "final_capacity_contracts": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/capacity-contracts-final.log",
+          "sha256": "b97f8af5c513df3109e095615010cf772ef24e227da9f90fde6dae2867d74112",
+          "bytes": 1408
+        },
+        "request_timings": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/request-timings.json",
+          "sha256": "83aa35cca55d5304d9e575320ede3f575e55f2bc940cc66f4427db25a6f995dd",
+          "bytes": 6710
+        },
+        "measurement": {
+          "samples": 71,
+          "start_epoch": 1796891241.6877158,
+          "end_epoch": 1796891533.2084908,
+          "overlap_seconds": 291.5207750797272,
+          "cpu_sum_peak_percent": 1495.23,
+          "cpu_sum_mean_percent": 1377.3997183098593,
+          "host_memory_total_GiB": 31.138408660888672,
+          "host_used_peak_GiB": 22.698333740234375,
+          "host_available_min_GiB": 8.440074920654297,
+          "disk_free_min_GiB": 435.0119094848633,
+          "oom_containers": []
+        },
+        "boundary": "Accepted exact final helper input after deterministic cleanup-timeout fix; both normal publisher slots acquired before pressure. Two ARM64 containers, 7 CPU/12GiB each, 10GiB verified memory,2GiB hash-verified disk,seven actual compiler workers >=300s. Distinct from preserved failed overlapping fixtures; not fifteen simultaneous heavy compilations or a long-term performance SLA.",
+        "failed_attempts": "Earlier ad-hoc overlapping fixtures caused global host OOM and five failed Actions attempts. Preserve kernel logs and attempt1 records;failed fixtures and missing-input/lease-rejected attempts are not accepted as passing capacity. Final accepted helper exact source/rc/cleanup independently qualified."
+      }
+    },
+    {
+      "id": "RUNNER-12",
+      "name": "真实Actions取消、后继请求接替及最终限定清理",
+      "status": "pending",
+      "evidence": {
+        "actual_actions_cancellation": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/cancellation-verification.json",
+          "sha256": "29507da2dd257de2e311e3a611f160259ee60f5d103ef0e14f798ff5eed3cbff",
+          "bytes": 969
+        },
+        "host_cleanup": {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/final-host-cleanup.json",
+          "sha256": "8d5a0de324d5e0f6bb60c32c77d57c03a4f0cca6a5f51ee183236939cff02054",
+          "bytes": 1845
+        },
+        "remaining": "six-repository branch synchronization,remote persistence and QA branch/worktree cleanup"
+      }
     }
   ],
   "workflow_runs": [
     {
       "repository": "kubeauto-dockerfile",
-      "run_id": 48463506310,
-      "job_id": 148869571232,
-      "mode": "readback",
-      "url": "https://github.com/brinnatt/kubeauto-dockerfile/actions/runs/48463506310",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-dockerfile-job-148869571232.log",
-        "sha256": "7f8cad07a6acc97e8da51df7145c3bd014d3c6cc8843bc76eaafb4c2ae515200",
-        "bytes": 54718
-      },
+      "run_id": 48486952453,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-1",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.1",
+      "readonly": false,
       "conclusion": "success",
-      "source_sha": "bc66ca810b26d3a1b6f55296e0bd2b2b4094830d"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-148971797452.log",
+          "sha256": "675c0e1cb32f8b8ee50037c93f27bef9a08edb485a900484f9635d5b15eb2d3a"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:a3b88a2d7f5dba35b84079f76d222267df6759b14fd3a069bc5d713f4624b66b",
+        "platforms": {
+          "linux/amd64": "sha256:ec750edab16420d28498a7365985fb939393d8f8177eef008fa988f08a2a5d2d",
+          "linux/arm64": "sha256:d918dc19c2293c29ce8f9455ec3b78cfba8074e1f5478286a318aa353e59f288"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48486951902,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-2",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.2",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-148956660923.log",
+          "sha256": "8b939b8306dbd5bd4065c33a108e6f55d569bc9742370f514f1d89984eb1f80c"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:5aa6b327015e597ae5b27bbe24f9bf5952f929ed3800ecd72518e0ed5504f1dc",
+        "platforms": {
+          "linux/amd64": "sha256:8b8fb7917db1395adad089d3bb7c7023d41bde25d3a664a709c5b7df658136a5",
+          "linux/arm64": "sha256:6219ce9e7234746ad6dc55ede42ae148b08f2938167ddc210294d0dcf7cc47cb"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48486951610,
+      "attempt": 2,
+      "tag": "artifacts-stress15-real-20261210-3",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.3",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-148987442395.log",
+          "sha256": "22c9801644b016a1b472a1a9a2e744cbabd7c8e2f980dbf583a17a4568a6b6b1"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:4c2d2044cfc8d3b00d4fb90916d0a2027745b1020f354931254f2c174e81f872",
+        "platforms": {
+          "linux/amd64": "sha256:6146d2c9ecb1e2fead682d214acd36a5d3f2038a309098c640819850c06b266f",
+          "linux/arm64": "sha256:fe963427942bcfe1dda9dfdd0b585f6ca7eb1b1f5c8812aaf90355a7aa1e6a62"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
     },
     {
       "repository": "kubeauto-k8s-bin-dockerfile",
-      "run_id": 48463522759,
-      "job_id": 148869628343,
-      "mode": "readback",
-      "url": "https://github.com/brinnatt/kubeauto-k8s-bin-dockerfile/actions/runs/48463522759",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-k8s-bin-dockerfile-job-148869628343.log",
-        "sha256": "4522813e4e18ba16eeae2b90c171a2a4dc2491e666629b44af053f11393b9845",
-        "bytes": 51822
-      },
+      "run_id": 48486950464,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-1",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.3",
+      "readonly": false,
       "conclusion": "success",
-      "source_sha": "c6315e32a0ef36033024c423b5f14e51de4afa4b"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148950469052.log",
+          "sha256": "a00470bc3f3e14ce963529c80061a1883d820d2c745bd659363402e4686ab773"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:fbbf5932152bdb8f1a8ac5f5049767650d9b519910631f3a439bd21e6b4e2665",
+        "platforms": {
+          "linux/amd64": "sha256:560e10aa6a09872616e79f53f621a745c47faf610651f01727e73038d963a6ae",
+          "linux/arm64": "sha256:c3ee4b375d8bc46cc47a46f7f9bda65dd38e2f0174968ca557d23ae1f54b2d0d"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48486950251,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-2",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.4",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148948091972.log",
+          "sha256": "64c99ff8c7ff05a50fa210d4b2c4e2b2634efa4e92d52bb6e7f1ad92d7a8922f"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:692e87ddb1de8a60ced9e7a5227a1e55b6a1421a152103a5d5b8d0056b75f160",
+        "platforms": {
+          "linux/amd64": "sha256:74b59e212884ee1acf6884881e5ee3fb712b75a59a6ebcf95242b4b0ed8a1e63",
+          "linux/arm64": "sha256:6e7edb82d3abf9ecf2122da4e91134f92bfe22f693b4c64d408cfb9820e60e48"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48486950691,
+      "attempt": 2,
+      "tag": "artifacts-stress15-real-20261210-3",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.5",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148961395651.log",
+          "sha256": "e1c79dffaf22ab83b1696dde6be78dd9b569fb4f08a610d2eec926135d814013"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:ef40223f30758822fe88faba72592486d22d4750555cd1564780fcccb88c9cc9",
+        "platforms": {
+          "linux/amd64": "sha256:e93391a9a350861c020065bafff1d8def123703e01a1c77755480d1c023d186d",
+          "linux/arm64": "sha256:dd71803de21baca5a33cf1062b94d471ecbf3eb6ab5cd53bee64d89d542817e9"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
     },
     {
       "repository": "kubeauto-ext-bin-dockerfile",
-      "run_id": 48466341237,
-      "job_id": 148879223607,
+      "run_id": 48486951585,
+      "attempt": 2,
+      "tag": "artifacts-stress15-real-20261210-1",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
       "mode": "selected",
-      "url": "https://github.com/brinnatt/kubeauto-ext-bin-dockerfile/actions/runs/48466341237",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-dockerfile-job-148879223607.log",
-        "sha256": "5088175889b7d1b6a87aa124bebcc324a4eebcee56fdf91b8c0bccbce0423bc8",
-        "bytes": 291035
-      },
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.1",
+      "readonly": false,
       "conclusion": "success",
-      "source_sha": "f338faf3e7b8784c71685cbe976798ed0ad319f8"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148961384471.log",
+          "sha256": "c910f5dcfea421702c7397ae97cc0d00fb1ec04b8cf8b682907e04662c3ff406"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:c2090980e0fc5509e4455da6f5cfe3fdbd681e3217d72c003a5e525ec09fbab2",
+        "platforms": {
+          "linux/amd64": "sha256:aeeff6a174bab8f6e2571ae584e098d6fd78884e990f5f42900ccd83b1b54c93",
+          "linux/arm64": "sha256:292c1335bafc31e147f146e1e17e931f956b63f39a0931e52bc95ae1e03a99ca"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48486951874,
+      "attempt": 2,
+      "tag": "artifacts-stress15-real-20261210-2",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.2",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148961893903.log",
+          "sha256": "b2acf0e5f22aa12aecd10569ee55abc5b9be913d25256bad27198d5a97a8ca3c"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:2f6c755736821b8fe21fc6ad563ce5c4d9270034fcb4bd8ba2664853dcd6a2b9",
+        "platforms": {
+          "linux/amd64": "sha256:d3ddeb5e4c3bc5949359a2bdc647d1761b3afffceaad47d470387636754420bb",
+          "linux/arm64": "sha256:4a84cd75d9f3953324cb07337f79d62f80f005dd2f62b3ba2c874955b0d6795c"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48486951303,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-3",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.3",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148948095215.log",
+          "sha256": "e834ef5eb8ce7b8f8ff831fa69f3526bf7fd4c10609eac4d71f9d59a6dbc6c0a"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:5cf2b520ab91367f8b9eace3e44e20de11e22543ddb0df5da9c71ef5409ac438",
+        "platforms": {
+          "linux/amd64": "sha256:b29c70aba1d0d59dae518864af138023a6acbcf6d4e1e8dc50c6a3e059144902",
+          "linux/arm64": "sha256:9db3bb052658c7a1e963ce1777e4971fca129320420729bc03fa1ab490eeeacc"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
     },
     {
       "repository": "kubeauto-ext-bin-sp1-dockerfile",
-      "run_id": 48466367658,
-      "job_id": 148879313361,
+      "run_id": 48486953931,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-1",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
       "mode": "selected",
-      "url": "https://github.com/brinnatt/kubeauto-ext-bin-sp1-dockerfile/actions/runs/48466367658",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-bin-sp1-dockerfile-job-148879313361.log",
-        "sha256": "0b549627ed4b2685ec3226673d9c0bed4955cb819a6b605eb15dadc168d38966",
-        "bytes": 190667
-      },
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.1",
+      "readonly": false,
       "conclusion": "success",
-      "source_sha": "fb8c15112b1bf94e29be2c20f6f00392fcd2af78"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148956663737.log",
+          "sha256": "ca30d79b5a27a017b48a65180ac89c27bdc338c0afb42e29636a67acfee13311"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:ca32f71a26d88df6676fb12d9382fdb98ae2ff8444e4ca67b583a814dee03b88",
+        "platforms": {
+          "linux/amd64": "sha256:658908d8ff6908ae21140b3ebc2e0e58cf72b873174a221c01f2d1467527ccab",
+          "linux/arm64": "sha256:b997c261a760c2ef2008b8e3c82f500a471e56276afe36e451a22ccfa0918907"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48486953697,
+      "attempt": 2,
+      "tag": "artifacts-stress15-real-20261210-2",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.2",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148961436960.log",
+          "sha256": "210d7e41de13e1b376a2cfbe99678fa9cf052d79a2f1e2ad1bdf07556e1a26ad"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:b7c80a6d0c88d88af0caa5c3881299f7b26fde04f8f63e849ee04ed16f06f6d2",
+        "platforms": {
+          "linux/amd64": "sha256:311095401a9bb38f958089c5c9ee7421d1d7319ad3163c7540d9ede3e8a57326",
+          "linux/arm64": "sha256:6528a1b92bb13de7e36c3b35b429fb8e12c443a7a0ec1ada273e8087c6c35ede"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48486953552,
+      "attempt": 1,
+      "tag": "artifacts-stress15-real-20261210-3",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
+      "mode": "selected",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.3",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148948102325.log",
+          "sha256": "6e8f21c8185f3a2a37a2fb9f1152ca2b91d83c290a674a0a23ca14c8c6199699"
+        }
+      ],
+      "action": "build",
+      "identity": {
+        "digest": "sha256:36afbcd2eea863a0d2de27c329af3ad9167ff13174bfcedf6112245d1fcc919e",
+        "platforms": {
+          "linux/amd64": "sha256:43f5b8bcbbe41031db1a27eaf775d3bf2ea68a289ad8733bad09ed4d3e7e3d98",
+          "linux/arm64": "sha256:8a492f0a10c1acdbc2be0e8cf6fd88be02de2490da14486a3988955195b61850"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
     },
     {
       "repository": "kubeauto-ext-images-dockerfile",
-      "run_id": 48466394632,
-      "job_id": 148883826533,
+      "run_id": 48486952450,
+      "attempt": 1,
+      "tag": "images-stress15-real-20261210-1",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
       "mode": "selected",
-      "url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/48466394632",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-images-dockerfile-job-148883826533.log",
-        "sha256": "4a368e5aedc8cd243c71c8e1fb713ffd5d62a5d49751030064775524f406814f",
-        "bytes": 66142
-      },
+      "image": "brinnatt/busybox:1.37-stress.20261210.1",
+      "readonly": false,
       "conclusion": "success",
-      "source_sha": "b15b4e1899fe723fb4022fa86192b0adcdbe6ccc"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148956754153.log",
+          "sha256": "b9fcbf0533758473a9ea931a693b6e76d9e0fd5477142da110393fb36cbaa2d5"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148957448165.log",
+          "sha256": "6355056faa258e08bacd4b03ce482bea53bcdc949270e02ad9073a3fc835d86e"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148961719500.log",
+          "sha256": "ac2504951fb116eb42b60e0e6a38af5b1dff2aa84e64b1a0f430659f9f4e9658"
+        }
+      ],
+      "durable_release_status": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/ext-images-durable/48486952450-1/release-0.status",
+      "identity": {
+        "digest": "sha256:11a0468a36a86106e543de1248a8b0a5880e89d7121c558b6115fd7ee950db4a",
+        "platforms": {
+          "linux/amd64": "sha256:2c98a75c69563bf1ff4fa1d4a532170c5bf8e7076bcd92f7e926d5e3df3283ec",
+          "linux/arm64": "sha256:04dbeabb772ba7896a25a07deb6aba19aa2ed09b64c912cac20d5c8c5c8cea5b"
+        }
+      }
     },
     {
       "repository": "kubeauto-ext-images-dockerfile",
-      "run_id": 48463890863,
-      "job_id": 148871230353,
+      "run_id": 48486952419,
+      "attempt": 2,
+      "tag": "images-stress15-real-20261210-2",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
+      "mode": "selected",
+      "image": "brinnatt/busybox:1.37-stress.20261210.2",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148961811053.log",
+          "sha256": "0af8e0bccda24f340195ce1313889ac6fe1aa09898462df6392a1fc4d7c50de6"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148961853073.log",
+          "sha256": "bed6211bb78afb1f5458b3f845df4914ff98ab2dbf0821e90962dcb85e469091"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148964155328.log",
+          "sha256": "fa1342dbe8587eee6f479efccfd9a7df3d4b251e5b623676de3f6def855a90d2"
+        }
+      ],
+      "durable_release_status": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/ext-images-durable/48486952419-2/release-0.status",
+      "identity": {
+        "digest": "sha256:d8e93ab50d92f7fdf0050a5622c084038be15ebaf478c07033bca4faaa6da3aa",
+        "platforms": {
+          "linux/amd64": "sha256:2837a848db4c09ca7c1ef3d307f4ba842b68b441e1d84596cdfdf9733f7d7ba3",
+          "linux/arm64": "sha256:5bf821c8faac3c43c51c5f4950afceb38e902e0f8be320e276012253ea1ce2c2"
+        }
+      }
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48486952163,
+      "attempt": 1,
+      "tag": "images-stress15-real-20261210-3",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
+      "mode": "selected",
+      "image": "brinnatt/busybox:1.37-stress.20261210.3",
+      "readonly": false,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148948098102.log",
+          "sha256": "a168befb50f8392dfba9a247191ecd73422b09b1d5b241b99eb8adb6f4ea0f16"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148948831256.log",
+          "sha256": "8f1c6fe60cddd40c6515eb877e1f8d8ebe0613e852d986b9877d53b9bb72058e"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148955233717.log",
+          "sha256": "ef663616007d385008f2815d8b6d20a448fd01b952b0efaf2dfb16ac33ae09f5"
+        }
+      ],
+      "durable_release_status": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/ext-images-durable/48486952163-1/release-0.status",
+      "identity": {
+        "digest": "sha256:97ef9a89bca17c7110f57a33bc3b97cbd742f95c155be9908a675b16f7dd2361",
+        "platforms": {
+          "linux/amd64": "sha256:85810587fdc548e4983b297fa55fd743bd7dd5626fa71eec4ef59d88e7eff70b",
+          "linux/arm64": "sha256:26f5f8964850f4f59a84d87c0954e93a8b8896ae2829a78f72e415a2c29d3c06"
+        }
+      }
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48498924217,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-1",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
       "mode": "readback",
-      "url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/48463890863",
-      "log": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/kubeauto-ext-images-dockerfile-job-148871230353.log",
-        "sha256": "2003f6f6dfaf93bfacaac2ff387ef9f178326f35d3bfb7518d2905943271c639",
-        "bytes": 73131
-      },
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.1",
+      "readonly": true,
       "conclusion": "success",
-      "source_sha": "b2e849a423e38af0f00ef4e18a6f7000ee0ca867"
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-149008961288.log",
+          "sha256": "c463adcce67f44804322cb31d3e934b2dd5f9b166fe0753c074e2ba18b552999"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:a3b88a2d7f5dba35b84079f76d222267df6759b14fd3a069bc5d713f4624b66b",
+        "platforms": {
+          "linux/amd64": "sha256:ec750edab16420d28498a7365985fb939393d8f8177eef008fa988f08a2a5d2d",
+          "linux/arm64": "sha256:d918dc19c2293c29ce8f9455ec3b78cfba8074e1f5478286a318aa353e59f288"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48498924253,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-2",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.2",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-149008223559.log",
+          "sha256": "24853e02a2eff0709d11c45188c36e7fc6b2e33d0bff5f856ef3d8b7463bc0de"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:5aa6b327015e597ae5b27bbe24f9bf5952f929ed3800ecd72518e0ed5504f1dc",
+        "platforms": {
+          "linux/amd64": "sha256:8b8fb7917db1395adad089d3bb7c7023d41bde25d3a664a709c5b7df658136a5",
+          "linux/arm64": "sha256:6219ce9e7234746ad6dc55ede42ae148b08f2938167ddc210294d0dcf7cc47cb"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
+    },
+    {
+      "repository": "kubeauto-dockerfile",
+      "run_id": 48498923863,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-3",
+      "sha": "08d7463f65a77e9fc5dd14343c787208ddb09303",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.3",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-job-149007573694.log",
+          "sha256": "a3526974a9e2f25061db85df843166aeb9e1df4388459a819151c8cf2b141318"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:4c2d2044cfc8d3b00d4fb90916d0a2027745b1020f354931254f2c174e81f872",
+        "platforms": {
+          "linux/amd64": "sha256:6146d2c9ecb1e2fead682d214acd36a5d3f2038a309098c640819850c06b266f",
+          "linux/arm64": "sha256:fe963427942bcfe1dda9dfdd0b585f6ca7eb1b1f5c8812aaf90355a7aa1e6a62"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:122b46a4b0c6a908a8a2987d59934edbf527a515cceaaafa844f94365a8f9e26"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48498923910,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-1",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.3",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148988669285.log",
+          "sha256": "ebfcf375a506eac6bb80ada09d2121baf980fd4475450d965372b2af383eb7b3"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:fbbf5932152bdb8f1a8ac5f5049767650d9b519910631f3a439bd21e6b4e2665",
+        "platforms": {
+          "linux/amd64": "sha256:560e10aa6a09872616e79f53f621a745c47faf610651f01727e73038d963a6ae",
+          "linux/arm64": "sha256:c3ee4b375d8bc46cc47a46f7f9bda65dd38e2f0174968ca557d23ae1f54b2d0d"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48498923955,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-2",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.4",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148988073352.log",
+          "sha256": "c8037bbcd5f05048fa5da8ae0f9471b86d4e4be10c8dafd85a71a5d93695426b"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:692e87ddb1de8a60ced9e7a5227a1e55b6a1421a152103a5d5b8d0056b75f160",
+        "platforms": {
+          "linux/amd64": "sha256:74b59e212884ee1acf6884881e5ee3fb712b75a59a6ebcf95242b4b0ed8a1e63",
+          "linux/arm64": "sha256:6e7edb82d3abf9ecf2122da4e91134f92bfe22f693b4c64d408cfb9820e60e48"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
+    },
+    {
+      "repository": "kubeauto-k8s-bin-dockerfile",
+      "run_id": 48498924527,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-3",
+      "sha": "081ff1cb2721a828eb732a9fbf5eaf940ab7091d",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.5",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-job-148989303489.log",
+          "sha256": "0ea43041646eb15d47ef0aa6f3b086015cd6d996bd74d0916bea73899e189f60"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:ef40223f30758822fe88faba72592486d22d4750555cd1564780fcccb88c9cc9",
+        "platforms": {
+          "linux/amd64": "sha256:e93391a9a350861c020065bafff1d8def123703e01a1c77755480d1c023d186d",
+          "linux/arm64": "sha256:dd71803de21baca5a33cf1062b94d471ecbf3eb6ab5cd53bee64d89d542817e9"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:be3ed7a121aede5928ffb00d4000f79f96d6669c8eaad5ca15dcbb335bff8b8a"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48498925486,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-1",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.1",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148988078853.log",
+          "sha256": "0378c81875e8b068fe19bbaeb9135ad98cc90a6153b2ae9e2822fab01a4bc83a"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:c2090980e0fc5509e4455da6f5cfe3fdbd681e3217d72c003a5e525ec09fbab2",
+        "platforms": {
+          "linux/amd64": "sha256:aeeff6a174bab8f6e2571ae584e098d6fd78884e990f5f42900ccd83b1b54c93",
+          "linux/arm64": "sha256:292c1335bafc31e147f146e1e17e931f956b63f39a0931e52bc95ae1e03a99ca"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48498925818,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-2",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.2",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148990318503.log",
+          "sha256": "2419f8c133e12bcf349f78d3b1657fc9c6eacf061c404372c60019924047a549"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:2f6c755736821b8fe21fc6ad563ce5c4d9270034fcb4bd8ba2664853dcd6a2b9",
+        "platforms": {
+          "linux/amd64": "sha256:d3ddeb5e4c3bc5949359a2bdc647d1761b3afffceaad47d470387636754420bb",
+          "linux/arm64": "sha256:4a84cd75d9f3953324cb07337f79d62f80f005dd2f62b3ba2c874955b0d6795c"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
+    },
+    {
+      "repository": "kubeauto-ext-bin-dockerfile",
+      "run_id": 48498925850,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-3",
+      "sha": "66718d9c814a931a7162ccf9aa95b1ab085283f6",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.3",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-job-148989222575.log",
+          "sha256": "379db6d5014d63fec4e27e4e6141b4ad12192e2bd748721eed563aa474f11ddf"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:5cf2b520ab91367f8b9eace3e44e20de11e22543ddb0df5da9c71ef5409ac438",
+        "platforms": {
+          "linux/amd64": "sha256:b29c70aba1d0d59dae518864af138023a6acbcf6d4e1e8dc50c6a3e059144902",
+          "linux/arm64": "sha256:9db3bb052658c7a1e963ce1777e4971fca129320420729bc03fa1ab490eeeacc"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f586ed33c5f23745a1b3a52b085dc937ba2f4621a84adc6f2a6e0ed62d3e62b7"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48498937002,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-1",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.1",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148989147253.log",
+          "sha256": "f9b87e212753b006cb5ac4ae7994c27f3bc325bb55a8e18bb82d216bdf588950"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:ca32f71a26d88df6676fb12d9382fdb98ae2ff8444e4ca67b583a814dee03b88",
+        "platforms": {
+          "linux/amd64": "sha256:658908d8ff6908ae21140b3ebc2e0e58cf72b873174a221c01f2d1467527ccab",
+          "linux/arm64": "sha256:b997c261a760c2ef2008b8e3c82f500a471e56276afe36e451a22ccfa0918907"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48498936892,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-2",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.2",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148990256541.log",
+          "sha256": "d8c84cad9634739c81f36d2193309be65d5877134cedf01456dc92f7fc6044c3"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:b7c80a6d0c88d88af0caa5c3881299f7b26fde04f8f63e849ee04ed16f06f6d2",
+        "platforms": {
+          "linux/amd64": "sha256:311095401a9bb38f958089c5c9ee7421d1d7319ad3163c7540d9ede3e8a57326",
+          "linux/arm64": "sha256:6528a1b92bb13de7e36c3b35b429fb8e12c443a7a0ec1ada273e8087c6c35ede"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
+    },
+    {
+      "repository": "kubeauto-ext-bin-sp1-dockerfile",
+      "run_id": 48498936824,
+      "attempt": 1,
+      "tag": "verify-artifacts-stress15-final-20261210-3",
+      "sha": "43731d8a05b5b2f28d1be4fc4532ac07d7572121",
+      "mode": "readback",
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.3",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148988117673.log",
+          "sha256": "eeeec58e861ed1e25028faeddef28d739f8effb2b86e778dc45e4a97ca4e848e"
+        }
+      ],
+      "action": "reuse",
+      "identity": {
+        "digest": "sha256:36afbcd2eea863a0d2de27c329af3ad9167ff13174bfcedf6112245d1fcc919e",
+        "platforms": {
+          "linux/amd64": "sha256:43f5b8bcbbe41031db1a27eaf775d3bf2ea68a289ad8733bad09ed4d3e7e3d98",
+          "linux/arm64": "sha256:8a492f0a10c1acdbc2be0e8cf6fd88be02de2490da14486a3988955195b61850"
+        }
+      },
+      "durable_job_rc": 0,
+      "durable_release_rc": 0,
+      "input_digest": "sha256:f28219f09be6f762f02e0ef5ffaf7e73476bb7839977a157514a8ba7092a1e2f"
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48498924363,
+      "attempt": 1,
+      "tag": "images-stress15-final-20261210-1",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
+      "mode": "readback",
+      "image": "brinnatt/busybox:1.37-stress.20261210.1",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148989173576.log",
+          "sha256": "cb4008f201a2f11d7b3e5852d289d36e3fe5e6e437fdf80191bbb45b30376e65"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148990230599.log",
+          "sha256": "be82e573fe94a6ddad8b69a28191de583041d29ec6347c20d3f4f7af9f2e8370"
+        }
+      ],
+      "identity": {
+        "digest": "sha256:11a0468a36a86106e543de1248a8b0a5880e89d7121c558b6115fd7ee950db4a",
+        "platforms": {
+          "linux/amd64": "sha256:2c98a75c69563bf1ff4fa1d4a532170c5bf8e7076bcd92f7e926d5e3df3283ec",
+          "linux/arm64": "sha256:04dbeabb772ba7896a25a07deb6aba19aa2ed09b64c912cac20d5c8c5c8cea5b"
+        }
+      }
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48498924131,
+      "attempt": 1,
+      "tag": "images-stress15-final-20261210-2",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
+      "mode": "readback",
+      "image": "brinnatt/busybox:1.37-stress.20261210.2",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148990324937.log",
+          "sha256": "202bdcd4c444406e19057c6cfc8fab320cf93684d0e2bc608c94fd2a93d999eb"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148991135591.log",
+          "sha256": "b8d5241b9a8133bb5adb99c92a468462db3c1b698196be8e7e72419fb20f34e8"
+        }
+      ],
+      "identity": {
+        "digest": "sha256:d8e93ab50d92f7fdf0050a5622c084038be15ebaf478c07033bca4faaa6da3aa",
+        "platforms": {
+          "linux/amd64": "sha256:2837a848db4c09ca7c1ef3d307f4ba842b68b441e1d84596cdfdf9733f7d7ba3",
+          "linux/arm64": "sha256:5bf821c8faac3c43c51c5f4950afceb38e902e0f8be320e276012253ea1ce2c2"
+        }
+      }
+    },
+    {
+      "repository": "kubeauto-ext-images-dockerfile",
+      "run_id": 48498924102,
+      "attempt": 1,
+      "tag": "images-stress15-final-20261210-3",
+      "sha": "e39e216750f7bea85f1fbbd28f2a7ae1c046d69d",
+      "mode": "readback",
+      "image": "brinnatt/busybox:1.37-stress.20261210.3",
+      "readonly": true,
+      "conclusion": "success",
+      "logs": [
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148988074013.log",
+          "sha256": "46874904068f134ba1a31d13f883507e6308b7b688a25589d778376ed4bbd2d8"
+        },
+        {
+          "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-images-dockerfile-job-148989070538.log",
+          "sha256": "f220f8a239b73b3e384ae442e4fff49e2c571efdc67e8c052e5c889ea8eb35df"
+        }
+      ],
+      "identity": {
+        "digest": "sha256:97ef9a89bca17c7110f57a33bc3b97cbd742f95c155be9908a675b16f7dd2361",
+        "platforms": {
+          "linux/amd64": "sha256:85810587fdc548e4983b297fa55fd743bd7dd5626fa71eec4ef59d88e7eff70b",
+          "linux/arm64": "sha256:26f5f8964850f4f59a84d87c0954e93a8b8896ae2829a78f72e415a2c29d3c06"
+        }
+      }
     }
   ],
   "artifacts": [
     {
-      "repository": "kubeauto-ext-bin-dockerfile",
-      "image": "brinnatt/kubeauto-ext-bin:1.17.1-runner-ga.20261210.2",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.3",
+      "status": "pass",
+      "cases": 4,
       "identity": {
-        "digest": "sha256:7e9f5bd7cf560912b12d344088ef0e0dd410b837ec41fac58a7cbcdbee1707f8",
+        "digest": "sha256:fbbf5932152bdb8f1a8ac5f5049767650d9b519910631f3a439bd21e6b4e2665",
         "platforms": {
-          "linux/amd64": "sha256:29ebdee7f33030ac642ed87d5e84dd707234549d08e8462c0a120c0b89fb10e5",
-          "linux/arm64": "sha256:3321c5472613963ac40724fb08497a6cff4f385a000470fb3b4b5b6c206c4dfe"
+          "linux/amd64": "sha256:560e10aa6a09872616e79f53f621a745c47faf610651f01727e73038d963a6ae",
+          "linux/arm64": "sha256:c3ee4b375d8bc46cc47a46f7f9bda65dd38e2f0174968ca557d23ae1f54b2d0d"
         }
       },
-      "content_probe_count": 0,
-      "evidence": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-job-148879223607.log.plan.json",
-        "sha256": "af6de016e31a7d35f5f7a82b7023aa3e645d0a2c60995edcd95e84de5a5599f5",
-        "bytes": 65843
-      }
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
     },
     {
-      "repository": "kubeauto-ext-bin-sp1-dockerfile",
-      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-runner-ga.20261210.2",
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.4",
+      "status": "pass",
+      "cases": 4,
       "identity": {
-        "digest": "sha256:7dc7d5def364452871ea1bb7b0c38771378d66571d145ff8d4c589549ef0913d",
+        "digest": "sha256:692e87ddb1de8a60ced9e7a5227a1e55b6a1421a152103a5d5b8d0056b75f160",
         "platforms": {
-          "linux/amd64": "sha256:2b9eccec9cc6acd3faf535cd08b334a5beced5f78f227f6f505030e6cea903b3",
-          "linux/arm64": "sha256:fe6c01aa4d9f892f8feeca7340d71c716ff5cfc7285caf420a697a63a796cf63"
+          "linux/amd64": "sha256:74b59e212884ee1acf6884881e5ee3fb712b75a59a6ebcf95242b4b0ed8a1e63",
+          "linux/arm64": "sha256:6e7edb82d3abf9ecf2122da4e91134f92bfe22f693b4c64d408cfb9820e60e48"
         }
       },
-      "content_probe_count": 2,
-      "evidence": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-job-148879313361.log.plan.json",
-        "sha256": "c1806f021666e58ae81ee8d443cc5dfdb6722b85279d031c1f162445e49ea01c",
-        "bytes": 7047
-      }
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
     },
     {
-      "repository": "kubeauto-ext-images-dockerfile",
-      "image": "brinnatt/zlib-publication:1.3.1-runner-ga.20261210.1",
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.1",
+      "status": "pass",
+      "cases": 4,
       "identity": {
-        "digest": "sha256:038a072b79b401ccc7bbabad66c5124062af920a2932552b65ea2f2e61a98e1a",
+        "digest": "sha256:c2090980e0fc5509e4455da6f5cfe3fdbd681e3217d72c003a5e525ec09fbab2",
         "platforms": {
-          "linux/amd64": "sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
-          "linux/arm64": "sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a"
+          "linux/amd64": "sha256:aeeff6a174bab8f6e2571ae584e098d6fd78884e990f5f42900ccd83b1b54c93",
+          "linux/arm64": "sha256:292c1335bafc31e147f146e1e17e931f956b63f39a0931e52bc95ae1e03a99ca"
         }
       },
-      "client_cases": [
-        {
-          "registry": "talkedu",
-          "platform": "linux/amd64",
-          "reference": "hub.talkedu.cn/kubeauto/zlib-publication@sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
-          "output": "x86_64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
-          "rc": 0
-        },
-        {
-          "registry": "talkedu",
-          "platform": "linux/arm64",
-          "reference": "hub.talkedu.cn/kubeauto/zlib-publication@sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a",
-          "output": "aarch64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
-          "rc": 0
-        },
-        {
-          "registry": "dockerhub",
-          "platform": "linux/amd64",
-          "reference": "docker.io/brinnatt/zlib-publication@sha256:f7ff0aadbc982b0c79ec0ca64749cf6a252843fdec8a81ddc992c38013b5f652",
-          "output": "x86_64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
-          "rc": 0
-        },
-        {
-          "registry": "dockerhub",
-          "platform": "linux/arm64",
-          "reference": "docker.io/brinnatt/zlib-publication@sha256:178f44cd28957cb30b69ace3f3dcd65c798e3e766767d45dd4d46649e3c24f0a",
-          "output": "aarch64\nac8b0a5e8f7e29a73fcf5968cd78744da2a6a8d8dc28d4a026d3b30fc8ff7997  /tmp/actual\n",
-          "rc": 0
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.2",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:2f6c755736821b8fe21fc6ad563ce5c4d9270034fcb4bd8ba2664853dcd6a2b9",
+        "platforms": {
+          "linux/amd64": "sha256:d3ddeb5e4c3bc5949359a2bdc647d1761b3afffceaad47d470387636754420bb",
+          "linux/arm64": "sha256:4a84cd75d9f3953324cb07337f79d62f80f005dd2f62b3ba2c874955b0d6795c"
         }
-      ],
-      "evidence": {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/client-qualification.json",
-        "sha256": "3e300527d2a7779ce43618cadf8ce7acbc3254947fd9ab40d4fc40b95169af4d",
-        "bytes": 1725
-      }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-ext-bin:1.17.1-stress.20261210.3",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:5cf2b520ab91367f8b9eace3e44e20de11e22543ddb0df5da9c71ef5409ac438",
+        "platforms": {
+          "linux/amd64": "sha256:b29c70aba1d0d59dae518864af138023a6acbcf6d4e1e8dc50c6a3e059144902",
+          "linux/arm64": "sha256:9db3bb052658c7a1e963ce1777e4971fca129320420729bc03fa1ab490eeeacc"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-k8s-bin:v1.36.5",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:ef40223f30758822fe88faba72592486d22d4750555cd1564780fcccb88c9cc9",
+        "platforms": {
+          "linux/amd64": "sha256:e93391a9a350861c020065bafff1d8def123703e01a1c77755480d1c023d186d",
+          "linux/arm64": "sha256:dd71803de21baca5a33cf1062b94d471ecbf3eb6ab5cd53bee64d89d542817e9"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.1",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:ca32f71a26d88df6676fb12d9382fdb98ae2ff8444e4ca67b583a814dee03b88",
+        "platforms": {
+          "linux/amd64": "sha256:658908d8ff6908ae21140b3ebc2e0e58cf72b873174a221c01f2d1467527ccab",
+          "linux/arm64": "sha256:b997c261a760c2ef2008b8e3c82f500a471e56276afe36e451a22ccfa0918907"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.2",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:b7c80a6d0c88d88af0caa5c3881299f7b26fde04f8f63e849ee04ed16f06f6d2",
+        "platforms": {
+          "linux/amd64": "sha256:311095401a9bb38f958089c5c9ee7421d1d7319ad3163c7540d9ede3e8a57326",
+          "linux/arm64": "sha256:6528a1b92bb13de7e36c3b35b429fb8e12c443a7a0ec1ada273e8087c6c35ede"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/busybox:1.37-stress.20261210.1",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:11a0468a36a86106e543de1248a8b0a5880e89d7121c558b6115fd7ee950db4a",
+        "platforms": {
+          "linux/amd64": "sha256:2c98a75c69563bf1ff4fa1d4a532170c5bf8e7076bcd92f7e926d5e3df3283ec",
+          "linux/arm64": "sha256:04dbeabb772ba7896a25a07deb6aba19aa2ed09b64c912cac20d5c8c5c8cea5b"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto-ext-bin-sp1:1.3.1-stress.20261210.3",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:36afbcd2eea863a0d2de27c329af3ad9167ff13174bfcedf6112245d1fcc919e",
+        "platforms": {
+          "linux/amd64": "sha256:43f5b8bcbbe41031db1a27eaf775d3bf2ea68a289ad8733bad09ed4d3e7e3d98",
+          "linux/arm64": "sha256:8a492f0a10c1acdbc2be0e8cf6fd88be02de2490da14486a3988955195b61850"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/busybox:1.37-stress.20261210.3",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:97ef9a89bca17c7110f57a33bc3b97cbd742f95c155be9908a675b16f7dd2361",
+        "platforms": {
+          "linux/amd64": "sha256:85810587fdc548e4983b297fa55fd743bd7dd5626fa71eec4ef59d88e7eff70b",
+          "linux/arm64": "sha256:26f5f8964850f4f59a84d87c0954e93a8b8896ae2829a78f72e415a2c29d3c06"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/busybox:1.37-stress.20261210.2",
+      "status": "pass",
+      "cases": 4,
+      "identity": {
+        "digest": "sha256:d8e93ab50d92f7fdf0050a5622c084038be15ebaf478c07033bca4faaa6da3aa",
+        "platforms": {
+          "linux/amd64": "sha256:2837a848db4c09ca7c1ef3d307f4ba842b68b441e1d84596cdfdf9733f7d7ba3",
+          "linux/arm64": "sha256:5bf821c8faac3c43c51c5f4950afceb38e902e0f8be320e276012253ea1ce2c2"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/readback/result.json",
+      "raw_sha256": "171118890e44afe761bbb3376a8a8b15ad1105095ed55c80398ed018f76d704a"
+    },
+    {
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.1",
+      "status": "pass",
+      "cases": 6,
+      "identity": {
+        "digest": "sha256:a3b88a2d7f5dba35b84079f76d222267df6759b14fd3a069bc5d713f4624b66b",
+        "platforms": {
+          "linux/amd64": "sha256:ec750edab16420d28498a7365985fb939393d8f8177eef008fa988f08a2a5d2d",
+          "linux/arm64": "sha256:d918dc19c2293c29ce8f9455ec3b78cfba8074e1f5478286a318aa353e59f288"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/product-readback-1/result.json",
+      "raw_sha256": "68d7a3be08f95e310c8236c4e78b04b70a521db602b1c6a5cb89784fad5ef425"
+    },
+    {
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.2",
+      "status": "pass",
+      "cases": 6,
+      "identity": {
+        "digest": "sha256:5aa6b327015e597ae5b27bbe24f9bf5952f929ed3800ecd72518e0ed5504f1dc",
+        "platforms": {
+          "linux/amd64": "sha256:8b8fb7917db1395adad089d3bb7c7023d41bde25d3a664a709c5b7df658136a5",
+          "linux/arm64": "sha256:6219ce9e7234746ad6dc55ede42ae148b08f2938167ddc210294d0dcf7cc47cb"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/product-readback-2/result.json",
+      "raw_sha256": "fcaff7e3ce4d0515ec8cd3bbb5de74c4f6cd1dadfc6606e720f1520f73740cd9"
+    },
+    {
+      "image": "brinnatt/kubeauto:v0.1.12-stress.20261210.3",
+      "status": "pass",
+      "cases": 6,
+      "identity": {
+        "digest": "sha256:4c2d2044cfc8d3b00d4fb90916d0a2027745b1020f354931254f2c174e81f872",
+        "platforms": {
+          "linux/amd64": "sha256:6146d2c9ecb1e2fead682d214acd36a5d3f2038a309098c640819850c06b266f",
+          "linux/arm64": "sha256:fe963427942bcfe1dda9dfdd0b585f6ca7eb1b1f5c8812aaf90355a7aa1e6a62"
+        }
+      },
+      "raw_result": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/product-readback-3/result.json",
+      "raw_sha256": "577ebebe9940f9d64cc9e77db1b39bf4268849b2cf4c04ed3355133c2fe875ac"
     }
   ],
-  "resource_boundary": "约40分钟观测、962个样本；轻量代表配方与编译负载，未测容量饱和，不将均值/峰值外推为全目录耗时或生产 SLA。",
+  "resource_boundary": {
+    "host": "16 vCPU;31.138GiB visible memory;about493GiB system disk",
+    "admission": "per-repository native queue:max/cancel-in-progress:false;shared two kernel-flock heavy-build slots;no cross-repo FIFO",
+    "limits_per_heavy_container": "7CPU/12GiB;two capacity workers verified10GiB memory and2GiB disk each,seven compiler workers>=300s",
+    "accepted_capacity": {
+      "samples": 71,
+      "start_epoch": 1796891241.6877158,
+      "end_epoch": 1796891533.2084908,
+      "overlap_seconds": 291.5207750797272,
+      "cpu_sum_peak_percent": 1495.23,
+      "cpu_sum_mean_percent": 1377.3997183098593,
+      "host_memory_total_GiB": 31.138408660888672,
+      "host_used_peak_GiB": 22.698333740234375,
+      "host_available_min_GiB": 8.440074920654297,
+      "disk_free_min_GiB": 435.0119094848633,
+      "oom_containers": []
+    },
+    "boundary": "Accepted exact final helper input after deterministic cleanup-timeout fix; both normal publisher slots acquired before pressure. Two ARM64 containers, 7 CPU/12GiB each, 10GiB verified memory,2GiB hash-verified disk,seven actual compiler workers >=300s. Distinct from preserved failed overlapping fixtures; not fifteen simultaneous heavy compilations or a long-term performance SLA."
+  },
   "reuse": {
-    "product_and_cluster": "Kubernetes v1.36.6 原升级矩阵15/15与网关16/16保留原始输入及运行身份；本次没有更改 product pin、Dockerfile 或业务实现。",
-    "official_paths": "未改动的四仓官方 workflow 复用已接受验收；ext-images 凭据初始化变化由48463890863真实核验。最终增加的空槽环境只隔离合同替身。",
-    "same_publisher": "四制品仓 upgrade/release.py 字节相同，真实构建用ext-bin/sp1代表补证；其余入口独立只读回归。",
-    "original_matrix_status": {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/current-component-status.json",
-      "sha256": "cae981274b01a3f3264c7d23def06ec60ec6f9e35af2bbdf87753886dff6641e",
-      "bytes": 21642
+    "original_acceptance": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/previous-scoped-acceptance.json",
+      "sha256": "3d555a572ef50d6243c20c52f88c5ebaa8cffec0c9a905f26486b7b54f135021",
+      "bytes": 31676
+    },
+    "unchanged_cases": "RUNNER01–08 retain original input/run identities. Queue delta independently verified by RUNNER09–12. Identical publishers and frozen QA/production execution inputs bound below.",
+    "product_and_cluster": "No production pin or business change;original v1.36.6 product/upgrade and gateway evidence retained under their original acceptance roots.",
+    "official_paths": "Official default preserved. Earlier official acceptance retained;five mirror-repository templates change only concurrency queue semantics,with contracts and actual GitHub-native queue acceptance. No new official cold-build qualification claimed.",
+    "current_component_status": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/current-component-status.json",
+      "sha256": "681be35cc3b512163b9bd161ca83d4f739244605484ced29adc0b0b7f4015ef6",
+      "bytes": 20560
     }
   },
   "official_sources": [
@@ -581,131 +1644,158 @@
         "sha256": "c7f262db8c8c27e13d2da851b3a6f032812a8e687bfbae3fba1b5f96c74efa9d",
         "bytes": 13109
       }
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+      "snapshot": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/official-sources/github-concurrency.html",
+        "sha256": "978c78d17d80153ebbea16293e32f015a10f551005cfb6b63b855f2df9f253e3",
+        "bytes": 358724
+      }
     }
   ],
   "acceptance": {
-    "pass": 8,
-    "total": 8,
-    "pending": [],
-    "total_contracts": 324
+    "pass": 11,
+    "total": 12,
+    "pending": [
+      "RUNNER-12"
+    ],
+    "total_contracts": 335,
+    "customer_signoff": null
   },
   "contracts": [
     {
       "repository": "kubeauto-dockerfile",
-      "count": 27,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-dockerfile-isolated-contracts.log",
-      "sha256": "28286c05f3440a2afaf6bcf499267841b840b5bdf45698c5cedfce9ea6ed8772"
+      "count": 28,
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-dockerfile-qa-contracts.log",
+        "sha256": "0277e7204bbf999cae813840e688c7977955697581620870439f39963b0a939d",
+        "bytes": 4496
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     },
     {
       "repository": "kubeauto-k8s-bin-dockerfile",
-      "count": 27,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-k8s-bin-dockerfile-isolated-contracts.log",
-      "sha256": "1e158dcaf8f75374695d07dff71802e6ce725a2866e7975b1a68b11505e4b440"
+      "count": 28,
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-k8s-bin-dockerfile-qa-contracts.log",
+        "sha256": "9bed95b5afdca4001444c17f9d668f1a6c69143df0a6461c8dd2b579fb1c2cc3",
+        "bytes": 4496
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     },
     {
       "repository": "kubeauto-ext-bin-dockerfile",
-      "count": 40,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-isolated-contracts.log",
-      "sha256": "a0fd8b5e42bd5ff0191a3926b65cd04364b9ae205ef98d7cf107c8c47a575aa3"
+      "count": 41,
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-dockerfile-qa-contracts.log",
+        "sha256": "d095a536e3db7b543dcff952d782d7eded5f01e2a53b8fa62eeae944ebbbd4e6",
+        "bytes": 6654
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     },
     {
       "repository": "kubeauto-ext-bin-sp1-dockerfile",
-      "count": 40,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-isolated-contracts.log",
-      "sha256": "405e82d638ef2cb0502223d2874839467067118310d519416d170fd4bc033a08"
+      "count": 41,
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/kubeauto-ext-bin-sp1-dockerfile-qa-contracts.log",
+        "sha256": "6f05b7ddf0b52ea2edcb87ba982c7d404394f59c2d4e4bb1090cdccd58bc98dd",
+        "bytes": 6654
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     },
     {
       "repository": "kubeauto-ext-images-dockerfile",
-      "count": 155,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-images-dockerfile-isolated-contracts.log",
-      "sha256": "b256dae1f743741727a4edf626918b4f344f7f157e4786f89ba7dcebc34cf780"
+      "count": 162,
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/ext-images-final-contracts.log",
+        "sha256": "100c2ee79fddc958bf8b23cb820b2e367c518c60fd71981875f33cddcd39e6f9",
+        "bytes": 31201
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     },
     {
       "repository": "kubeauto",
       "count": 35,
-      "log": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/main-scoped-contracts.log",
-      "sha256": "31eee80dba79215a604b2729cce04edfcc5fa565503e9466bb25b58b6ccd5509"
+      "log": {
+        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/main-scoped-contracts-final.log",
+        "sha256": "2cdfcca1a8ba939517cbc48d044a40f173228f8e77f433e3eae79ed478f395a4",
+        "bytes": 9698
+      },
+      "boundary": "negative-path error markers are expected contract assertions;unittest final OK is required"
     }
   ],
-  "source_identity_boundary": "source_commit 和 qualified_inputs 冻结已验收可执行输入；其后的导航与验收记录提交不改变这些输入。dev 与 v1.36.6 的对应执行文件按字节相同复用证据。",
+  "source_identity_boundary": "source_commit freezes accepted execution inputs;subsequent documentation/evidence-only commits do not change their hashes. Frozen QA catalog and workflow filenames are isolated and excluded from product branches. Capacity helper separately binds final exact source snapshot. Per-run input fingerprints are not cross-run rebuild triggers.",
   "raw_gate_evidence": [
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/resources.jsonl",
-      "sha256": "15cff859f11a3206658789a5415e95834a6622dfbe79f70c9ccb8833e1b2509e",
-      "bytes": 553401
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/publication-verification.json",
+      "sha256": "1b95f0f6cb32c762bffa8d3759eb5606260eb1b050c87fb616890e9c16f77dfc",
+      "bytes": 37472
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/slot_live.py",
-      "sha256": "ccbb8b83d6d0b7f2a9e3b3570b3fb0209485a36fa442056dc47614894e73b109",
-      "bytes": 5125
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/accepted-capacity-verification.json",
+      "sha256": "4f345fd047a84e50680bee9eb0af4fe07daec7683f5a07e102da46ad962dd0fe",
+      "bytes": 5623
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/slot-live.log",
-      "sha256": "f38ff3b130375b26d2c3a4d546d876b058958389f854dacb83a0c770214c738a",
-      "bytes": 45
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/strict-client-verification.json",
+      "sha256": "641dd7aaf344797e67387ad3f609f2e8846b9148f1e0f28d2b377d91d4979ec8",
+      "bytes": 10703
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/sp1.live.log",
-      "sha256": "3e66ac17561b046e10205a5731bda981e72d3cf168e1027feff088ac74469f62",
-      "bytes": 243
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/request-timings.json",
+      "sha256": "83aa35cca55d5304d9e575320ede3f575e55f2bc940cc66f4427db25a6f995dd",
+      "bytes": 6710
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/ext-bin.live.log",
-      "sha256": "9d8a496aef6adb2f136e35bdd31ade71483df12d3b41f0e9600778426be0d182",
-      "bytes": 298
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/documentation-review.json",
+      "sha256": "a168b31d766f4efcaf3c212ff0ebc1e485e6605ce12ed9a42c045c6a1357953b",
+      "bytes": 5112
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/ext-images.live.log",
-      "sha256": "c8dbdbf7813278e94ed3593ed3484eda5c2a966319f316615c734bf1fdfcf2e0",
-      "bytes": 433
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/stress-input-equivalence.json",
+      "sha256": "60bfe914db4d0c02d4fd6bcfb144bd9694a41f31db38166e25d1532f2ca86103",
+      "bytes": 3491
     },
     {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/live-qualification.json",
-      "sha256": "6a9b202a7b95c3c62b27d009555b5537dd7e7b484613e3d7a224b59668933ef2",
-      "bytes": 918
-    },
-    {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/client-qualification.json",
-      "sha256": "3e300527d2a7779ce43618cadf8ce7acbc3254947fd9ab40d4fc40b95169af4d",
-      "bytes": 1725
-    },
-    {
-      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/host-evidence/cleanup-verification.json",
-      "sha256": "bda163d44e0808795f4d287d8243866adf1a42463eedb1ade5a9b6db9e83f867",
-      "bytes": 198
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence.tar",
+      "sha256": "b4076f034b36bd072bca83474e44b7ee5fabca47ca62588e1170afa81ecad208",
+      "bytes": 6256640
     }
   ],
   "temporary_resources": {
-    "qa_branches_removed": 5,
-    "qa_worktrees_removed": 5,
-    "request_tags": "保留原始请求和已发布验收制品身份；未移动或覆盖。",
-    "qa_source_snapshots": [
-      {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-dockerfile-qa-snapshot.tar",
-        "sha256": "b1128e0a15d93820a0366b11f9e67baeca8fc3770357db6aee7fe93185108ddb",
-        "bytes": 102400
-      },
-      {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-dockerfile-qa-snapshot.tar",
-        "sha256": "89ce393a010370ad5a9b6c56e0f91098dc3a375dba85e9972440fe8160410d2a",
-        "bytes": 358400
-      },
-      {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-bin-sp1-dockerfile-qa-snapshot.tar",
-        "sha256": "f093c3ef3818b90177e3a1db0e0d7ac8330f33e1c87305371efcc5c19d02a85e",
-        "bytes": 163840
-      },
-      {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-ext-images-dockerfile-qa-snapshot.tar",
-        "sha256": "74ffe6122e5de3e322bd7d302f24a4b924836311bb2c1388e78811a7998dcc18",
-        "bytes": 1320960
-      },
-      {
-        "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/shared-runner-20261210/kubeauto-k8s-bin-dockerfile-qa-snapshot.tar",
-        "sha256": "f636ac14e433087ee3a8f4e145dd4dfc118bf45fc5bd72e3f50d2fd93344ba49",
-        "bytes": 102400
-      }
-    ]
+    "status": "pending",
+    "host_cleanup": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/host-evidence/final-host-cleanup.json",
+      "sha256": "8d5a0de324d5e0f6bb60c32c77d57c03a4f0cca6a5f51ee183236939cff02054",
+      "bytes": 1845
+    },
+    "qa_source_snapshots": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/qa-source-snapshots.json",
+      "sha256": "ec92fe5e2b4cd22ca9bcc0eab6bccc9c56c6751b96a9ba9e02c499c31812bc82",
+      "bytes": 3089
+    },
+    "remaining": "six QA branches/worktrees to reclaim after source archive verification;immutable request/source tags and published fixture artifacts retained"
   },
-  "closeout_record_boundary": "远端ref记录绑定验收源码；本记录及最终导航提交只修改文档/evidence，最终提交推送后再次读取真实远端，结果保存在原证据目录 remote-closeout-final.json。"
+  "closeout_record_boundary": "Remote closeout receipts bind executable source and branch-persistence checkpoints. Final evidence-only commit is subsequently pushed and read from actual SSH remote refs;its final receipt remains in the raw root,avoiding a self-referential commit hash.",
+  "stress_qualification": {
+    "raw_evidence_root": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210",
+    "previous_acceptance_sha256": "3d555a572ef50d6243c20c52f88c5ebaa8cffec0c9a905f26486b7b54f135021",
+    "boundary": "All15 requests preserved and eventually delivered;initial attempts,scoped recoveries,independent clean15 readback and final exact-input capacity run retain separate identities. Does not relabel the initial campaign as a single green cold-build run.",
+    "executable_input_equivalence": {
+      "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/stress-input-equivalence.json",
+      "sha256": "60bfe914db4d0c02d4fd6bcfb144bd9694a41f31db38166e25d1532f2ca86103",
+      "bytes": 3491
+    }
+  },
+  "previous_scoped_acceptance": {
+    "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/previous-scoped-acceptance.json",
+    "sha256": "3d555a572ef50d6243c20c52f88c5ebaa8cffec0c9a905f26486b7b54f135021",
+    "bytes": 31676
+  },
+  "documentation": {
+    "path": "/home/brinnatt/.local/share/kubeauto/product-v0.1.12/stress15-20261210/documentation-review.json",
+    "sha256": "a168b31d766f4efcaf3c212ff0ebc1e485e6605ce12ed9a42c045c6a1357953b",
+    "bytes": 5112
+  }
 }
