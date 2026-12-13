@@ -143,9 +143,13 @@ def tls_delta_compatible(name, expected, owner):
         fingerprint.append((str(path), info.st_dev, info.st_ino, info.st_size,
                             info.st_mtime_ns, info.st_ctime_ns, info.st_mode))
     key = tuple(fingerprint)
+    # A later accepted supplement may update shared inputs. Revalidate that
+    # supplement on cache hits too; the original TLS raw evidence stays exact.
+    for path, digest in proof.get('inputs', {}).items():
+        if sha(ROOT/path) != digest and not maintenance_delta_compatible(path, digest, TLS_DELTA):
+            raise ValueError('TLS_DELTA_STALE '+path)
     if key not in _STARCLI_VERIFIED:
-        # No compatibility recursion for this supplement: every byte is current.
-        for path, digest in dependencies.items():
+        for path, digest in proof.get('files', {}).items():
             if sha(ROOT/path) != digest:
                 raise ValueError('TLS_DELTA_STALE '+path)
         markers = {'MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0',
@@ -174,17 +178,20 @@ def maintenance_delta_compatible(name, expected, owner):
     states = {case['id']:case['status'] for case in matrix['test_cases']}
     if proof.get('rc') != 0 or set(proof.get('scope', [])) != {'TL-SR-09','TL-SR-10','TL-SR-11','TL-SR-12'} or any(states.get(i)!='pass' for i in proof['scope']):
         raise ValueError('STARCLI_MAINTENANCE_NOT_ACCEPTED')
+    final_name = 'tests/evidence/tools-starcli-maintenance-final-20261213.json'
+    final = read(final_name)
     dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
+    final_dependencies = {**final['inputs'], **final['files']}
     fingerprint = []
-    for path in [target,ROOT/'tests/tools-test-matrix.yaml',*(ROOT/n for n in sorted(dependencies))]:
+    for path in [target, ROOT/'tests/tools-test-matrix.yaml', ROOT/final_name,
+                 *(ROOT/n for n in sorted(set(dependencies) | set(final_dependencies)))]:
         info=path.stat()
         fingerprint.append((str(path),info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns))
     key=tuple(fingerprint)
     if key not in _STARCLI_VERIFIED:
         for path,digest in dependencies.items():
             if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_STALE '+path)
-        final=read('tests/evidence/tools-starcli-maintenance-final-20261213.json')
-        for path,digest in {**final['inputs'],**final['files']}.items():
+        for path,digest in final_dependencies.items():
             if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_FINAL_STALE '+path)
         logs=[ROOT/n for n in final['files'] if n.endswith('final.log')]
         if final.get('rc')!=0 or len(logs)!=1 or any(marker not in logs[0].read_text() for marker in (

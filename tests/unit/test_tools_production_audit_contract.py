@@ -33,6 +33,10 @@ class ProductionAuditContracts(unittest.TestCase):
                 reuse_bindings={'source.py':dict(previous_sha256=['old'], current_sha256=GATE.sha(source))})
             (root/'tests/evidence/tools-starcli-maintenance-20261213.json').write_text(json.dumps(proof))
             self.assertTrue(GATE.maintenance_delta_compatible('source.py', 'old', 'parent'))
+            raw.write_text('changed after cache hit')
+            with self.assertRaisesRegex(ValueError, 'FINAL_STALE'):
+                GATE.maintenance_delta_compatible('source.py', 'old', 'parent')
+            raw.write_text('STARCLI_MAINTENANCE_FINAL_PASS\nSTARCLI_MAINTENANCE_EXIT rc=0\nTOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance\n')
             self.assertFalse(GATE.maintenance_delta_compatible('source.py', 'unknown', 'parent'))
             cases[-1]['status'] = 'pending'
             matrix.write_text(json.dumps(dict(test_cases=cases)))
@@ -43,6 +47,53 @@ class ProductionAuditContracts(unittest.TestCase):
             raw.write_text('corrupted')
             with self.assertRaisesRegex(ValueError, 'FINAL_STALE'):
                 GATE.maintenance_delta_compatible('source.py', 'old', 'parent')
+
+    def test_tls_reuse_checks_accepted_maintenance_even_after_cache_hit(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            (root/'tests/evidence').mkdir(parents=True)
+            (root/'logs').mkdir()
+            name = 'tools/mysqltools/MigrationCli.py'
+            source = root/name
+            source.parent.mkdir(parents=True)
+            source.write_text('unchanged TLS product')
+            helper_name = 'tests/helpers/tools-production-audit.py'
+            helper = root/helper_name
+            helper.parent.mkdir(parents=True)
+            helper.write_text('accepted maintenance supplement')
+            raw = root/'logs/tls.log'
+            markers = ['MIGRATION_TLS_MODES_PASS', 'MIGRATION_TLS_REFUSAL_PASS auth_sent=0',
+                       'TOOLS_CLEAN_VERIFY_PASS scope=migration stage=full',
+                       'TOOLS_MIGRATION_EXIT rc=0', 'TOOLS_HELP_OPTIONS_PASS tools=11 pages=32 options=392']
+            raw.write_text('\n'.join(markers))
+            (root/'logs/tls.exit').write_text('0\n')
+            tls_scope = ['TL-MIG-%02d'%i for i in range(1, 6)]+['TL-PAR-04','TL-PAR-07','TL-X-10']
+            maintenance_scope = ['TL-SR-%02d'%i for i in range(9, 13)]
+            cases = [dict(id=i, status='pass') for i in tls_scope+maintenance_scope]
+            matrix = root/'tests/tools-test-matrix.yaml'
+            matrix.write_text(json.dumps(dict(test_cases=cases)))
+            tls = dict(rc=0, scope=tls_scope, markers=markers,
+                inputs={name:GATE.sha(source), helper_name:'original-helper'},
+                files={'logs/tls.log':GATE.sha(raw), 'logs/tls.exit':GATE.sha(root/'logs/tls.exit')},
+                reuse_bindings={name:dict(previous_sha256=['original-product'], current_sha256=GATE.sha(source))})
+            (root/('tests/evidence/'+GATE.TLS_DELTA+'.json')).write_text(json.dumps(tls))
+            final_raw = root/'logs/final.log'
+            final_raw.write_text('STARCLI_MAINTENANCE_FINAL_PASS\nSTARCLI_MAINTENANCE_EXIT rc=0\nTOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance\n')
+            final = root/'tests/evidence/tools-starcli-maintenance-final-20261213.json'
+            final.write_text(json.dumps(dict(rc=0, inputs={name:GATE.sha(source)}, files={'logs/final.log':GATE.sha(final_raw)})))
+            supplement = dict(rc=0, scope=maintenance_scope, inputs={helper_name:GATE.sha(helper)},
+                files={str(final.relative_to(root)):GATE.sha(final)},
+                reuse_bindings={helper_name:dict(previous_sha256=['original-helper'], current_sha256=GATE.sha(helper))})
+            (root/'tests/evidence/tools-starcli-maintenance-20261213.json').write_text(json.dumps(supplement))
+            self.assertTrue(GATE.tls_delta_compatible(name, 'original-product', 'other'))
+            cases[-1]['status']='pending'; matrix.write_text(json.dumps(dict(test_cases=cases)))
+            with self.assertRaisesRegex(ValueError, 'MAINTENANCE_NOT_ACCEPTED'):
+                GATE.tls_delta_compatible(name, 'original-product', 'other')
+            cases[-1]['status']='pass'; matrix.write_text(json.dumps(dict(test_cases=cases)))
+            self.assertTrue(GATE.tls_delta_compatible(name, 'original-product', 'other'))
+            final_raw.write_text('changed after cached TLS success')
+            with self.assertRaisesRegex(ValueError, 'MAINTENANCE_FINAL_STALE'):
+                GATE.tls_delta_compatible(name, 'original-product', 'other')
 
     def test_reopened_aggregate_preserves_old_delta_but_not_pending_product_or_changed_raw(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE,'ROOT',Path(directory)):
