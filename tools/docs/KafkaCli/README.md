@@ -1,6 +1,6 @@
 # KafkaCli：独立 Kafka KRaft 集群部署与运维
 
-[返回工具导航](../../README.md) · [源码](../../kafka/KafkaCli.py) · [JSON 模板](../../kafka/kafka.json.example)
+[返回工具导航](../../README.md) · [源码](../../kafka/KafkaCli.py) · [JSON 模板](../../kafka/kafka.json.example) · [生产维护实践](kafka-example.md)
 
 KafkaCli 调用 Kafka 发行包中的官方脚本，生成角色配置并可创建 systemd 服务。本文主线采用 Controller 与 Broker 分离的三加三布局，随后完成 Topic 和消息读写验证。它是独立二进制部署工具，与 Kubernetes 中间件安装入口分开。
 
@@ -24,6 +24,7 @@ KafkaCli 调用 Kafka 发行包中的官方脚本，生成角色配置并可创�
 | 任务 | 路径与组合 |
 | --- | --- |
 | 新建生产集群 | 下文逐台 Controller → 加入仲裁 → Broker → 消息验证 |
+| 启停、滚动重启、文件调参、动态调参和回退 | [生产维护实践](kafka-example.md)：先完整清单 check，再计划、执行、读回和恢复 |
 | 接管日常只读巡检 | status、topic/group 查询、metrics，显式 bootstrap 与认证 |
 | 新业务开通 | topic-create + 分区/副本 + describe + produce/consume |
 | 扩 Broker | 新的全局 node-id + 原 cluster-id + 原 Quorum，再独立规划分区迁移 |
@@ -170,6 +171,37 @@ KafkaCli --kafka-home /opt/kafka --bootstrap-server "$BROKERS" \
 文本/JSON 指标保留各段结果；任何段失败返回 1，不能丢弃失败段只引用成功字段。纯 Controller 阶段 Broker 相关指标失败可能符合拓扑现状，应先检查 Quorum，待 Broker 完成再验全部指标。没有 kafka-home 的 status 仅 TCP 检查，且 bootstrap 多地址仅对首项做 TCP 前置，不证明完整集群健康。
 
 JSON 中的显式 CLI 值优先于同名配置，再到默认。`--batch --config cluster.json` 按 nodes 顺序串行执行，预检全部目标，任一节点失败即停，已完成节点不回滚。附带模板含待替换 cluster ID，也没有替客户完成逐台 add-controller；**不能复制后直接整份执行**。先完成首台、登记 cluster ID，再组织各阶段节点集合，按本主线检查仲裁出口后推进 Broker。
+
+## 生产维护：先检查清单，再调参和管理生命周期
+
+Kafka 4.3.1、Linux amd64、systemd 的日常维护使用独立入口；已有部署、Topic、消息和卸载入口保留原语义。不要通过重复 `--deploy` 来重启，也不要用 `--clean` 代替 stop。
+
+完整步骤、所有输入 JSON、单机与三 Controller/三 Broker 案例、事务回退、失败恢复和真实结果集中在 [kafka-example.md](kafka-example.md)。维护清单与旧部署 JSON 分开，不与 `--deploy`、`--clean`、旧 `--status`、`--target-host` 等参数混用：
+
+```bash
+# maintenance.json 是客户填写的完整集群清单；格式和字段来源见实践第 5 节。
+KafkaCli --maintenance check --maintenance-inventory /etc/kafka/maintenance.json
+KafkaCli --maintenance status --maintenance-inventory /etc/kafka/maintenance.json
+KafkaCli --maintenance restart --maintenance-inventory /etc/kafka/maintenance.json \
+  --maintenance-node b1 --maintenance-timeout 300 --maintenance-dry-run
+KafkaCli --maintenance restart --maintenance-inventory /etc/kafka/maintenance.json \
+  --maintenance-node b1 --maintenance-timeout 300
+# 可选：去掉 --maintenance-node 后逐台滚动完整集群；不会同时重启所有节点。
+# 单机 restart/configure/rollback、整集群 stop：先安排业务停机窗口，显式加 --maintenance-outage。
+```
+
+维护检查包括全局 node.id、磁盘 cluster.id、服务与进程身份、同角色共同配置、动态覆盖、完整仲裁与 Broker 成员及 ISR。监听地址和数据路径等合法节点差异保留。部分历史文件格式、非 systemd 服务、纯 Controller 阶段及安全/身份/磁盘迁移不属于该入口；明确拒绝时按实践的恢复出口处理，不绕过检查。
+
+| 客户场景 | 参数与输入 | 结果与恢复 |
+| --- | --- | --- |
+| 停一台再启动 | `--maintenance stop/start --maintenance-node b1` | 仍核对完整清单与副本余量；不 format、不卸载 |
+| 整集群停机窗口 | `--maintenance stop --maintenance-outage`，随后 `start` | stop 明确中断业务；start 先 Controller 后 Broker 并等健康 |
+| 文件配置滚动生效 | `--maintenance configure --maintenance-change-file file-change.json`；例如 `{"broker":{"queued.max.requests":700}}` | 同角色一致变更，私有事务备份，原子写入，实际改动节点滚动恢复 |
+| 不重启动态调参 | `--maintenance reload --maintenance-change-file dynamic-change.json`；例如 `{"set":{"num.io.threads":4}}` | 写集群动态默认值并逐 Broker 读回；不会把文件强行当成动态配置重读 |
+| 撤销动态覆盖 | 同上，输入 `{"delete":["num.io.threads"]}` | 恢复文件/官方默认继承；须先核对继承值 |
+| 回退或恢复中断变更 | `--maintenance rollback --maintenance-transaction <实际输出路径>.json` | 使用工具生成的原备份；拒绝覆盖其它管理员的新修改 |
+
+上述动作均需 `--maintenance-inventory`。`--maintenance-dry-run` 只读预检；`--maintenance-timeout` 为每节点/健康等待的秒数，范围 10～3600，默认 300，超时停止后续节点且不强杀。文件层与动态层的已支持配置、单位、范围、优先级及保留策略风险见实践第 7 节；不能把未知配置任意塞入 JSON。
 
 ## 准备客户端认证文件，读懂巡检 JSON
 

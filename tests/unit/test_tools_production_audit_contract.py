@@ -14,6 +14,70 @@ spec.loader.exec_module(GATE)
 
 
 class ProductionAuditContracts(unittest.TestCase):
+    def test_physical_reuse_accepts_only_kafka_builder_selection_not_backup_changes(self):
+        spec=importlib.util.spec_from_file_location('physical_kafka_contract',ROOT/'tests/helpers/mysql80-physical-live.py')
+        gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
+        name='tests/helpers/build-tools-rocky8.sh'
+        before='if [[ "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == StarCli ]]; then\n  echo BUILD\nfi\n'
+        after=before.replace('== MyBackupCli','== MyBackupCli || "$TOOLS_SELECTED" == KafkaCli')
+        with tempfile.TemporaryDirectory() as directory,mock.patch.object(gate,'ROOT',Path(directory)):
+            root=Path(directory);path=root/name;path.parent.mkdir(parents=True);path.write_text(after)
+            expected=hashlib.sha256(before.encode()).hexdigest();saved=root/'logs/mysql80-execution-inputs'/(expected+'.sh');saved.parent.mkdir(parents=True);saved.write_text(before)
+            with mock.patch.object(gate,'inputs',side_effect=lambda:{name:gate.sha(path)}):
+                self.assertTrue(gate.compatible_inputs({name:expected}))
+                path.write_text(after.replace('echo BUILD','echo WRONG_BACKUP'))
+                self.assertFalse(gate.compatible_inputs({name:expected}))
+
+    def test_kafka_supplement_requires_exact_binding_clean_durable_and_current_scope(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root=Path(directory);(root/'tests/evidence').mkdir(parents=True);(root/'logs').mkdir()
+            source=root/'source.py';source.write_text('new Kafka input')
+            raw=root/'logs/final.log'
+            clean='KAFKA_MAINTENANCE_FINAL_PASS\nKAFKA_MAINTENANCE_EXIT rc=0\nTOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance\n'
+            raw.write_text(clean)
+            for suffix in ('exit','finalized'):(root/('logs/state.'+suffix)).write_text('0\n')
+            (root/'logs/single-stop-final.log').write_text('expected single service final stop\n')
+            final=root/'tests/evidence/tools-kafka-maintenance-final-20261213.json'
+            def save_final():
+                final.write_text(json.dumps(dict(rc=0,inputs={'source.py':GATE.sha(source)},
+                    files={str(p.relative_to(root)):GATE.sha(p) for p in (root/'logs').iterdir()})))
+            save_final()
+            cases=[dict(id='TL-KAF-%02d'%i,status='pass') for i in range(7,11)]
+            matrix=root/'tests/tools-test-matrix.yaml'
+            def save_matrix():matrix.write_text(json.dumps(dict(test_cases=cases)))
+            save_matrix()
+            proof=dict(rc=0,scope=[c['id'] for c in cases],inputs={'source.py':GATE.sha(source)},
+                files={},reuse_bindings={'source.py':dict(previous_sha256=['old'],current_sha256=GATE.sha(source))})
+            (root/'tests/evidence/tools-kafka-maintenance-20261213.json').write_text(json.dumps(proof))
+            self.assertTrue(GATE.maintenance_delta_compatible('source.py','old','older-run'))
+            self.assertFalse(GATE.maintenance_delta_compatible('source.py','unknown','older-run'))
+            self.assertFalse(GATE.maintenance_delta_compatible('source.py','old','tools-kafka-maintenance-20261213'))
+            cases[-1]['status']='pending';save_matrix()
+            with self.assertRaisesRegex(ValueError,'KAFKA_MAINTENANCE_NOT_ACCEPTED'):
+                GATE.maintenance_delta_compatible('source.py','old','older-run')
+            cases[-1]['status']='pass';save_matrix()
+            raw.write_text('tampered after cache hit')
+            with self.assertRaisesRegex(ValueError,'FINAL_STALE'):
+                GATE.maintenance_delta_compatible('source.py','old','older-run')
+            raw.write_text(clean);(root/'logs/state.exit').write_text('1\n');save_final()
+            with self.assertRaisesRegex(ValueError,'DURABLE_REFUSED'):
+                GATE.maintenance_delta_compatible('source.py','old','older-run')
+            (root/'logs/state.exit').write_text('0\n');raw.write_text(clean+'Traceback: error\n');save_final()
+            with self.assertRaisesRegex(ValueError,'FINAL_REFUSED'):
+                GATE.maintenance_delta_compatible('source.py','old','older-run')
+
+    def test_status_cannot_accept_kafka_extension_without_its_new_parameter_final(self):
+        cases=[dict(id='TL-MBK-%02d'%i,status='pending') for i in range(1,7)]
+        cases += [dict(id='TL-X-%02d'%i,status='pending') for i in range(6,11)]
+        cases += [dict(id='TL-KAF-%02d'%i,status='pass') for i in range(7,11)]
+        cases += [dict(id='TL-PAR-12',status='pass')]
+        with tempfile.TemporaryDirectory() as directory,mock.patch.object(GATE,'ROOT',Path(directory)):
+            path=Path(directory)/'tests/tools-test-matrix.yaml';path.parent.mkdir()
+            data=dict(test_cases=cases,kafka_maintenance=dict(accepted_delta='tests/evidence/tools-kafka-maintenance-20261213.json'))
+            path.write_text(json.dumps(data))
+            with mock.patch.object(GATE,'parameter_acceptance'),mock.patch.object(GATE,'verify_record',return_value=dict(scope=['TL-PAR-12'])):
+                with self.assertRaisesRegex(ValueError,'KAFKA_PARAMETER_FINAL_MISSING'):GATE.status()
+
     def test_maintenance_delta_requires_current_final_raw_and_all_product_cases(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
             root = Path(directory)

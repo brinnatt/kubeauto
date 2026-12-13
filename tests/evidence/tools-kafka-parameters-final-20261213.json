@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-13",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-PAR-12"
+  ],
+  "markers": [
+    "TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=409",
+    "TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance",
+    "TOOLS_PARAMETERS_FINAL_EXIT rc=0"
+  ],
+  "inputs": {
+    "tests/helpers/tools-production-audit.py": "5348b31fb575ea1024ccea68282052f5b4758edd377ed713ece5a0f44e751315",
+    "tests/run_tools_regression.sh": "8a2181e878dca825e26dcffe79c2b09bc3ff9080b029e8bb88e1ff5b5b69c461",
+    "tests/tools-parameter-coverage.json": "5e7cd3e99a237e9137ec5e5d35eafd9f1114cfef5257a0c028fa386aaede2449",
+    "tests/evidence/tools-kafka-maintenance-final-20261213.json": "25ca9af99a91671db8d59f74b38ee95a4918e99b37a3c85beb76e61a0cd353a8"
+  },
+  "files": {
+    "logs/kafka-maintenance-20261213/parameters-final.log": "3d0e430eb95638fb9ab94834c2e2e10d34e5f513b9ae89fb74a8ecccb359eb99",
+    "logs/kafka-maintenance-20261213/kubeauto-kafka-parameters-final.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/kafka-maintenance-20261213/kubeauto-kafka-parameters-final.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "tests/evidence/tools-parameters-StarMigrtCli.json": "e60e10f32744ffc2000e1d7274a38c3bdc3f700ca51242e7a22af85848f27c17",
+    "tests/evidence/tools-parameters-CalicoPolicyCli.json": "bc861333b6251ea33cb61a41530371234806c97567ea69dbbcce44e3fb8a3ad7",
+    "tests/evidence/tools-parameters-NetCheckCli.json": "c961f576f69cf2ba106bd857eb11fcab07b18cce8d023c4327e17420f25bc541",
+    "tests/evidence/tools-parameters-StarCli.json": "7789532ffd2c36d667eada97e6f8d733eba9391a974c54e52e1a82a60b80e6ac",
+    "tests/evidence/tools-parameters-KubeBackupCli.json": "eba436f0cbb274184ee908931d38ada5b3ddc85804f8cbffadafcb02532ac8a5",
+    "tests/evidence/tools-parameters-MyLogiBackupCli.json": "aac19f0064568fbb1eb668d5475c93bb76d2a995ff750b05574dfc0254c3db47",
+    "tests/evidence/tools-parameters-OvpnUserCli.json": "31d6daa0196c3a39ff4c93c0b82dbe68c9f33c1542523fbf898ee51d45bb0da8",
+    "tests/evidence/tools-parameters-KubePublishCli.json": "30e489196c196868acebeef1d3e217a22127b8623d55b79d48d7f2d4a16ca4bf",
+    "tests/evidence/tools-parameters-KafkaCli.json": "7ba2bff72dabe2797f15800a6af0b3b4050c1e7a079d76dab81a5542f205a2a4",
+    "tests/evidence/tools-parameters-MyBackupCli.json": "cdafcf9134ac0067c15cb2648c122c60b443ee660f4c3c364a2604b16ac6e89d",
+    "tests/evidence/tools-parameters-final-20261128.json": "0d3f9e1702da4753bb36ca6158c7caada3e714ca1120cc2b283defb869bfea76",
+    "tests/evidence/tools-parameters-MigrationCli.json": "42e1c8fb62446d1de98cd0e4ba818ee51452f89ca8fcbe60055dd4c2b39234ac"
+  },
+  "boundary": "Current 409 parser contexts and their exact behavioral contracts; all owning current business evidence and durable cleanup verified read-only. Kafka new maintenance real standalone/3C3B tested; unchanged other tools reuse accepted original business evidence, not a new all-tools production simulation."
+}

@@ -11,7 +11,7 @@ BUILD_GATE="/tmp/kubeauto-tools-build-gate"
 BUILD_LOG="/tmp/kubeauto-tools-build-live.log"
 TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
 if [[ -n "${TOOLS_SELECTED:-}" ]]; then
-  [[ ( "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == StarCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ) && "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+  [[ ( "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == KafkaCli || "$TOOLS_SELECTED" == StarCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ) && "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
   IFS=, read -r -a TOOLS <<<"$TOOLS_SELECTED"
 fi
 BUILD_SUDO="sudo"
@@ -50,6 +50,9 @@ usage() {
   --migration-live 在授权 122.2 控制机运行 MigrationCli MySQL 逻辑迁移回归
   --mybackup-live 在授权 122.2 控制机运行 MyBackupCli XtraBackup 全功能回归
   --mylogi-backup-live 在 131-134 并行运行 MySQL 8.0.46/8.4.4/9.2.0 逻辑备份回归
+  --kafka-maintenance-preflight  Kafka维护合同及独立边界
+  --kafka-maintenance-inventory  固定主机只读资源盘点
+  --kafka-maintenance-live qualification|final  独占租约4.3.1真实systemd维护闭环
   --star-maintenance-preflight  StarCli 新维护入口的静态、CLI、恢复与门禁合同
   --star-maintenance-live cluster|cn|final  固定3.5.14真实维护场景；final需当前资格证据
   --star-preflight  运行 StarCli 日志防护与原参数的隔离合同
@@ -863,6 +866,34 @@ PYMIGBUILD
     verify_mylogi_clean
     echo "MYLOGI_BACKUP_LIVE_REGRESSION_PASS hosts=131,132,133,134 versions=8.0.46,8.4.4,9.2.0 replay=8.4.4@134" | tee -a "$gate_log"
     echo "TOOLS_CLEAN_VERIFY_PASS scope=mylogi-backup hosts=131,132,133,134" | tee -a "$gate_log"
+    ;;
+  --kafka-maintenance-inventory)
+    "$PY" -B "$ROOT/tests/helpers/kafka-maintenance-live.py" inventory
+    ;;
+  --kafka-maintenance-preflight)
+    "$PY" -B "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
+    work="$(mktemp -d /tmp/kafka-maintenance-preflight.XXXXXXXX)"
+    trap 'rm -rf -- "$work"' EXIT
+    KUBEAUTO_LOG_DIR="$work" KAFKA_LOG_DIR="$work" PYTHONDONTWRITEBYTECODE=1 "$PY" -B -m unittest tests.unit.test_kafka_maintenance tests.unit.test_kafka_parameters tests.unit.test_kafka_cli_contract tests.unit.test_kafka_fixture_contract -v
+    rm -rf -- "$work"
+    test ! -e "$work"
+    trap - EXIT
+    echo "TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance-preflight"
+    echo KAFKA_MAINTENANCE_PREFLIGHT_PASS
+    ;;
+  --kafka-maintenance-live)
+    stage="${2:-final}"
+    [[ "$stage" == qualification || "$stage" == final ]] || { echo KAFKA_MAINTENANCE_STAGE_REFUSED >&2; exit 2; }
+    bash "$ROOT/tests/run_tools_regression.sh" --kafka-maintenance-preflight
+    state="${TMPDIR:-/tmp}/kubeauto-kafka-maintenance-$stage"
+    log_root="${KAFKA_MAINTENANCE_EVIDENCE_DIR:-$ROOT/logs/kafka-maintenance-$(date +%Y%m%d-%H%M%S)-$stage}"
+    mkdir -p "$log_root"
+    KAFKA_MAINTENANCE_EVIDENCE_DIR="$log_root" bash "$ROOT/tests/helpers/run-durable-gate.sh" "$state" KAFKA_MAINTENANCE_EXIT \
+      "$PY" -B "$ROOT/tests/helpers/kafka-maintenance-live.py" "$stage" 2>&1 | tee "$log_root/$stage.log"
+    test "$(cat "$state.exit")" = 0
+    test "$(cat "$state.finalized")" = 0
+    cp "$state.exit" "$state.finalized" "$log_root/"
+    "$PY" -B "$ROOT/tests/helpers/kafka-maintenance-live.py" record "$stage" "$log_root"
     ;;
   --star-maintenance-preflight)
     "$PY" -B "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"

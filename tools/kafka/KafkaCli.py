@@ -5223,6 +5223,520 @@ def _resolve_bootstrap_for_status(
     return bs, bc
 
 
+# Maintenance is deliberately isolated from the accepted deployment path.
+# Kafka 4.3.1: ConfigCommand / DynamicBrokerConfig and Operations -> KRaft.
+_KAFKA_MAINTENANCE_REMOTE = r'''
+import hashlib,json,os,pathlib,re,shlex,stat,subprocess,sys,tempfile,time
+q=json.load(sys.stdin)
+def digest(b): return hashlib.sha256(b).hexdigest()
+def command(args):
+ r=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True,timeout=30)
+ if r.returncode: raise ValueError('REMOTE_COMMAND_REFUSED '+args[0])
+ return r.stdout.strip()
+def props(text):
+ out={}
+ for line in text.splitlines():
+  s=line.strip()
+  if not s or s.startswith(('#','!')):continue
+  if s.endswith('\\') or '=' not in s:raise ValueError('PROPERTIES_SYNTAX_REQUIRES_REVIEW')
+  k,v=s.split('=',1);k=k.strip();v=v.strip()
+  if not re.fullmatch(r'[A-Za-z0-9_.-]+',k) or k in out:raise ValueError('PROPERTIES_DUPLICATE_OR_ESCAPED_KEY')
+  out[k]=v
+ return out
+try:
+ op=q['op']; lock=pathlib.Path('/var/lock/kafkacli-maintenance-'+q['cluster_id'])
+ if op in ('lock','unlock'):
+  if op=='lock':
+   lock.mkdir(mode=0o700);(lock/'owner').write_text(q['token'])
+  else:
+   if (lock/'owner').read_text()!=q['token']:raise ValueError('LOCK_OWNER_MISMATCH')
+   (lock/'owner').unlink();lock.rmdir()
+  result={'ok':True}
+ else:
+  n=q['node'];home=pathlib.Path(n['kafka_home']);path=pathlib.Path(n['config'])
+  if home.is_symlink() or path.is_symlink() or not path.is_file():raise ValueError('CONFIG_PATH_REFUSED')
+  jars={x.name for x in (home/'libs').glob('kafka-server-common-*.jar')}
+  if jars!={'kafka-server-common-4.3.1.jar'}:raise ValueError('MAINTENANCE_KAFKA_VERSION_NOT_QUALIFIED')
+  raw=path.read_bytes();p=props(raw.decode('utf-8'))
+  if p.get('remote.log.storage.system.enable','false').lower()=='true':raise ValueError('TIERED_STORAGE_NOT_QUALIFIED_KAFKA_20732')
+  expected={'controller':'controller','broker':'broker','standalone':'broker,controller'}[n['role']]
+  if p.get('node.id')!=str(n['node_id']) or set(p.get('process.roles','').split(','))!=set(expected.split(',')):raise ValueError('NODE_IDENTITY_MISMATCH')
+  roots=p.get('log.dirs','').split(',')
+  if p.get('metadata.log.dir'):roots.append(p['metadata.log.dir'])
+  if not roots or not all(x.strip().startswith('/') for x in roots):raise ValueError('DATA_ROOT_REFUSED')
+  directory_ids=[]
+  for root in dict.fromkeys(roots):
+   meta=props((pathlib.Path(root.strip())/'meta.properties').read_text())
+   if meta.get('cluster.id')!=q['cluster_id'] or meta.get('node.id')!=str(n['node_id']):raise ValueError('STORAGE_IDENTITY_MISMATCH')
+   directory_ids.append(meta.get('directory.id'))
+  service=n['service']+'.service'
+  state={}
+  for line in command(['systemctl','show',service,'--property=LoadState,ActiveState,SubState,MainPID,ExecStart,Restart,SuccessExitStatus,NeedDaemonReload']).splitlines():
+   k,_,v=line.partition('=');state[k]=v
+  expected_argv=str(home/'bin/kafka-server-start.sh')+' '+str(path)
+  match=re.search(r'argv\[\]=(.*?) ;',state.get('ExecStart',''))
+  exits=state.get('SuccessExitStatus','').split()
+  if exits==['[unprintable]']:
+   # systemd 239 cannot render (aiai), and an inactive unit can be GC'd
+   # between separate busctl calls. Read ordered unit/drop-in declarations
+   # only while systemd confirms their loaded definition is current.
+   if state.get('NeedDaemonReload')!='no':raise ValueError('UNIT_NEEDS_DAEMON_RELOAD')
+   section='';exits=[]
+   for line in command(['systemctl','cat','--no-pager',service]).splitlines():
+    text=line.strip()
+    if not text or text.startswith(('#',';')):continue
+    if text.endswith('\\'):raise ValueError('UNIT_POLICY_CONTINUATION_REQUIRES_REVIEW')
+    if text.startswith('[') and text.endswith(']'):section=text[1:-1];continue
+    key,separator,value=text.partition('=')
+    if section=='Service' and separator and key.strip()=='SuccessExitStatus':
+     if value.strip():exits.extend(shlex.split(value))
+     else:exits=[]
+   if command(['systemctl','show',service,'--property=NeedDaemonReload','--value'])!='no':raise ValueError('UNIT_NEEDS_DAEMON_RELOAD')
+  if (state.get('LoadState')!='loaded' or not match or shlex.split(match.group(1))!=shlex.split(expected_argv)
+      or state.get('Restart')!='on-failure' or '143' not in exits):raise ValueError('SERVICE_IDENTITY_OR_STOP_POLICY_MISMATCH')
+  pid=int(state.get('MainPID','0'));active=state.get('ActiveState')=='active'
+  if pid:
+   argv=pathlib.Path('/proc/'+str(pid)+'/cmdline').read_bytes().decode().split('\0')
+   if 'kafka.Kafka' not in argv or str(path) not in argv:raise ValueError('PROCESS_IDENTITY_MISMATCH')
+  if op!='inspect':
+   if (lock/'owner').read_text()!=q['token']:raise ValueError('LOCK_REQUIRED')
+   if digest(raw)!=q['expected_sha256']:raise ValueError('CONFIG_CONCURRENT_CHANGE')
+  if op=='write':
+   content=q['content'].encode();new=props(q['content']);info=path.stat()
+   mutable={'queued.max.requests','socket.request.max.bytes','log.retention.hours','auto.create.topics.enable'}
+   if {k:v for k,v in p.items() if k not in mutable}!={k:v for k,v in new.items() if k not in mutable}:raise ValueError('WRITE_IDENTITY_OR_UNSUPPORTED_CONFIG_CHANGE')
+   fd,tmp=tempfile.mkstemp(prefix='.kafkacli-',dir=str(path.parent))
+   try:
+    os.fchmod(fd,stat.S_IMODE(info.st_mode));os.fchown(fd,info.st_uid,info.st_gid)
+    with os.fdopen(fd,'wb') as f:f.write(content);f.flush();os.fsync(f.fileno())
+    if digest(path.read_bytes())!=q['expected_sha256']:raise ValueError('CONFIG_CONCURRENT_CHANGE')
+    os.replace(tmp,path)
+    fd=os.open(str(path.parent),os.O_RDONLY);os.fsync(fd);os.close(fd)
+   finally:
+    if os.path.exists(tmp):os.unlink(tmp)
+   raw=content;p=props(q['content'])
+  elif op=='stop' and active:
+   # An explicit SIGTERM avoids systemd's TimeoutStopSec -> SIGKILL escalation.
+   # The generated unit treats 143 as success and will not auto-restart it.
+   command(['systemctl','kill','--kill-who=main','--signal=SIGTERM',service])
+  elif op=='start' and not active:
+   command(['systemctl','start','--no-block',service])
+  elif op not in ('inspect','start','stop','write'):raise ValueError('REMOTE_OPERATION_REFUSED')
+  result={'ok':True,'sha256':digest(raw),'content':raw.decode(),'properties':p,'active':active,
+          'pid':pid,'state':state.get('ActiveState'),'directory_ids':directory_ids}
+ print(json.dumps(result))
+except Exception as e:
+ print(json.dumps({'ok':False,'error':str(e) if isinstance(e,ValueError) else type(e).__name__}));sys.exit(1)
+'''
+
+
+class KafkaMaintenance:
+    """Inventory-bound Kafka 4.3.1 maintenance; never formats storage or deploys."""
+
+    # Explicitly qualified knobs. Security, membership and storage relocation
+    # require their own migration procedure; do not silently accept arbitrary keys.
+    STATIC = {'queued.max.requests': (1, 2147483647),
+              'socket.request.max.bytes': (1, 2147483647),
+              'log.retention.hours': (-1, 2147483647),
+              'auto.create.topics.enable': 'bool'}
+    DYNAMIC = {'log.retention.ms': (-1, 9223372036854775807),
+               'log.retention.bytes': (-1, 9223372036854775807),
+               'log.segment.bytes': (14, 2147483647),
+               'message.max.bytes': (0, 2147483647),
+               'min.insync.replicas': (1, 2147483647),
+               'num.io.threads': (1, 2147483647),
+               'num.network.threads': (1, 2147483647),
+               'background.threads': (1, 2147483647)}
+    LOCAL_KEYS = {'node.id', 'listeners', 'advertised.listeners', 'log.dirs', 'metadata.log.dir'}
+
+    def __init__(self, inventory, timeout=300):
+        import hashlib
+        self.hash = lambda value: hashlib.sha256(value.encode()).hexdigest()
+        if not isinstance(inventory, dict) or set(inventory)-{'schema','cluster_id','client_home','bootstrap_server','command_config','ssh','nodes','state_dir'}:
+            raise ValueError('维护清单存在未知字段；见 kafka-example.md 完整输入')
+        if inventory.get('schema') != 1 or not re.fullmatch(r'[A-Za-z0-9_-]{20,30}', str(inventory.get('cluster_id',''))):
+            raise ValueError('维护清单 schema/cluster_id 无效')
+        if isinstance(timeout,bool) or not 10 <= timeout <= 3600:raise ValueError('维护等待秒数须为10～3600')
+        self.inventory=inventory;self.timeout=timeout;self.cluster_id=inventory['cluster_id']
+        self.home=self.absolute(inventory.get('client_home'))
+        self.bootstrap=inventory.get('bootstrap_server','')
+        if not _validate_bootstrap_server(self.bootstrap)[0]:raise ValueError('维护 bootstrap_server 无效')
+        self.command_config=inventory.get('command_config')
+        if self.command_config:
+            self.command_config=self.absolute(self.command_config)
+            if not Path(self.command_config).is_file():raise ValueError('维护认证输入文件不存在')
+        self.state_dir=Path(self.absolute(inventory.get('state_dir')))
+        self.ssh=inventory.get('ssh',{})
+        if not isinstance(self.ssh,dict) or set(self.ssh)-{'user','port','key','known_hosts'}:raise ValueError('维护ssh字段无效')
+        self.nodes=inventory.get('nodes',[])
+        if not isinstance(self.nodes,list) or not self.nodes:raise ValueError('维护清单必须登记完整集群 nodes')
+        ids=set();names=set();services=set()
+        for n in self.nodes:
+            if not isinstance(n,dict) or set(n)!={'name','host','role','node_id','kafka_home','config','service'}:raise ValueError('维护节点字段不完整或存在未知字段')
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',str(n['name'])) or n['name'] in names:raise ValueError('维护节点 name 重复或无效')
+            if type(n['node_id']) is not int or n['node_id']<0 or n['node_id'] in ids:raise ValueError('维护 node.id 必须全局唯一非负整数')
+            if n['role'] not in ('controller','broker','standalone'):raise ValueError('维护 role 无效')
+            if not InputValidator.validate_ssh_target_host(n['host']):raise ValueError('维护 host 无效')
+            n['kafka_home']=self.absolute(n['kafka_home']);n['config']=self.absolute(n['config'])
+            if (Path(n['kafka_home'])/'config') not in Path(n['config']).parents:raise ValueError('配置须在节点 kafka_home/config 内')
+            if not re.fullmatch(r'[A-Za-z0-9_-]+',n['service']) or (n['host'],n['service']) in services:raise ValueError('维护 service 重复或无效（不带.service）')
+            names.add(n['name']);ids.add(n['node_id']);services.add((n['host'],n['service']))
+        roles=[n['role'] for n in self.nodes]
+        if 'standalone' in roles and roles!=['standalone']:raise ValueError('standalone 清单只允许单个节点')
+        if 'standalone' not in roles and (roles.count('controller')<3 or roles.count('controller')%2!=1 or roles.count('broker')<2):
+            raise ValueError('集群维护要求完整的奇数且至少3 Controller、至少2 Broker清单')
+        self.token=os.urandom(16).hex();self.locked=[];self.journal=None;self.journal_path=None
+
+    @staticmethod
+    def absolute(value):
+        if not isinstance(value,str) or not value.startswith('/') or any(x in value for x in ('\n','\r','\0')) or '..' in Path(value).parts or any(c.isspace() for c in value):
+            raise ValueError('维护路径须为无空白、无上级跳转的绝对路径')
+        return value.rstrip('/') or '/'
+
+    def remote(self,n,op,**values):
+        user=self.ssh.get('user','root');port=self.ssh.get('port',22)
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]*',user) or type(port) is not int or not 1<=port<=65535:raise ValueError('维护ssh用户/端口无效')
+        key=Path(self.ssh.get('key','~/.ssh/id_rsa')).expanduser()
+        if not key.is_file() or key.stat().st_mode & 0o077:raise ValueError('维护SSH私钥须存在且权限0600')
+        request=dict(op=op,node=n,cluster_id=self.cluster_id,token=self.token,**values)
+        known_hosts=self.absolute(self.ssh.get('known_hosts',str(Path.home()/'.ssh/known_hosts')))
+        if not Path(known_hosts).is_file():raise ValueError('维护known_hosts须存在；先核验目标主机指纹')
+        argv=['ssh','-o','UserKnownHostsFile='+known_hosts,'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=10',
+              '-i',str(key),'-p',str(port),user+'@'+n['host'],'python3 -c '+shlex.quote(_KAFKA_MAINTENANCE_REMOTE)]
+        r=subprocess.run(argv,input=json.dumps(request),text=True,capture_output=True,timeout=45,env=_env_for_system_subprocess())
+        try:result=json.loads(r.stdout)
+        except (ValueError,TypeError):raise ValueError('维护SSH或远端Python失败 '+n['name']+'；检查认证、known_hosts与Python3')
+        if r.returncode or not result.get('ok'):raise ValueError('维护节点 '+n['name']+' '+result.get('error','REMOTE_REFUSED'))
+        return result
+
+    def inspect(self, consistency=True):
+        result={n['name']:self.remote(n,'inspect') for n in self.nodes}
+        for role in (('controller','broker','standalone') if consistency else ()):
+            members=[n for n in self.nodes if n['role']==role]
+            if not members:continue
+            baseline=None
+            for n in members:
+                p={k:v for k,v in result[n['name']]['properties'].items() if k not in self.LOCAL_KEYS}
+                if baseline is None:baseline=p
+                elif p!=baseline:raise ValueError('配置共同项不一致 role='+role+' node='+n['name']+'；先核对漂移，未执行变更')
+        return result
+
+    def native(self,script,args):
+        argv=[str(Path(self.home)/'bin'/script),'--bootstrap-server',self.bootstrap]
+        if self.command_config:argv+=['--command-config',self.command_config]
+        r=subprocess.run(argv+args,capture_output=True,text=True,timeout=min(self.timeout,90),env=_env_for_system_subprocess())
+        if r.returncode:raise ValueError('Kafka官方接口失败 '+script+'；检查端点、认证及权限（输出不含凭据）')
+        return r.stdout
+
+    @staticmethod
+    def config_values(text, inherited_keys=()):
+        values={};entries={}
+        for line in text.splitlines():
+            m=re.fullmatch(r'\s+([A-Za-z0-9_.-]+)=(.*?) sensitive=(true|false) synonyms=\{(.*)\}',line)
+            if m:
+                if m[1] in values:raise ValueError('动态配置输出重复键')
+                values[m[1]]=None if m[3]=='true' else m[2]
+                entries[m[1]]=(m[2],m[3],m[4])
+        for key in inherited_keys:
+            entry=entries.get(key)
+            factor=1
+            # Kafka exposes unset retention.ms/minutes as literal null with no
+            # synonyms; the effective duration then comes from minutes/hours.
+            if key=='log.retention.ms' and entry==('null','false',''):
+                entry=entries.get('log.retention.minutes');factor=60000
+                if entry==('null','false',''):
+                    entry=entries.get('log.retention.hours');factor=3600000
+            sources=re.findall(r'(?:^|,\s*)([A-Z_]+):',entry[2]) if entry else []
+            if (not entry or entry[1]!='false' or not sources
+                    or sources[0] not in ('STATIC_BROKER_CONFIG','DEFAULT_CONFIG')
+                    or any(x in ('DYNAMIC_BROKER_CONFIG','DYNAMIC_DEFAULT_BROKER_CONFIG') for x in sources)):
+                values[key]=None
+            elif factor!=1:
+                value=int(entry[0]);values[key]=str(value if value<0 else value*factor)
+        return values
+
+    def dynamic(self,entity=None,all_values=False,inherited_keys=()):
+        args=['--entity-type','brokers']+(['--entity-default'] if entity is None else ['--entity-name',str(entity)])+['--describe']
+        if all_values:args+=['--all']
+        text=self.native('kafka-configs.sh',args)
+        if not re.search(r'^(?:Default configs for brokers in the cluster|(?:All|Dynamic) configs for broker \d+) are:',text,re.M):raise ValueError('动态配置查询结果不能识别')
+        return self.config_values(text,inherited_keys)
+
+    def health(self,rolling=False,proposed_min_isr=None):
+        for n in self.nodes:
+            if n['role'] in ('controller','standalone'):
+                observed=self.remote(n,'inspect')
+                if not observed['active'] or observed['pid']<=0:raise ValueError('Controller进程未在线，不能以旧仲裁列表判健康 '+n['name'])
+        text=self.native('kafka-metadata-quorum.sh',['describe','--status'])
+        fields=dict(re.findall(r'^\s*([A-Za-z]+):\s*(.*?)\s*$',text,re.M))
+        voters=json.loads(fields.get('CurrentVoters','null'))
+        expected={n['node_id'] for n in self.nodes if n['role'] in ('controller','standalone')}
+        if (fields.get('ClusterId')!=self.cluster_id or int(fields.get('LeaderId','-1')) not in expected or not isinstance(voters,list)
+                or {v['id'] if isinstance(v,dict) else v for v in voters}!=expected or int(fields.get('MaxFollowerLag','-1'))!=0):raise ValueError('KRaft身份/成员/追平不满足维护条件')
+        brokers={n['node_id'] for n in self.nodes if n['role'] in ('broker','standalone')}
+        api=self.native('kafka-broker-api-versions.sh',[])
+        online={int(x) for x in re.findall(r'\(id:\s*(\d+)\s',api)}
+        if online!=brokers:raise ValueError('Broker清单不完整或成员未在线')
+        topics=self.native('kafka-topics.sh',['--describe'])
+        minima={n['node_id']:int(self.dynamic(n['node_id'],True).get('min.insync.replicas','1')) for n in self.nodes if n['node_id'] in brokers}
+        topic_min={}
+        partitions=0
+        for line in topics.splitlines():
+            if 'PartitionCount:' in line:
+                t=re.search(r'Topic:\s*(\S+)',line);mi=re.search(r'(?:Configs:\s*|,)min.insync.replicas=(\d+)',line)
+                if t and mi:topic_min[t[1]]=int(mi[1])
+            elif 'Partition:' in line:
+                m=re.search(r'Topic:\s*(\S+).*?Partition:\s*(\d+).*?Leader:\s*(-?\d+).*?Replicas:\s*([\d,]+).*?Isr:\s*([\d,]+)',line)
+                if not m:raise ValueError('分区健康输出不能识别')
+                replicas={int(x) for x in m[4].split(',')};isr={int(x) for x in m[5].split(',')}
+                if int(m[3]) not in brokers or replicas!=isr or not replicas<=brokers:raise ValueError('存在离线或ISR不足分区')
+                minimum=topic_min.get(m[1],proposed_min_isr if proposed_min_isr is not None else max(minima[i] for i in replicas))
+                if len(isr)<minimum:raise ValueError('现有ISR不能满足min.insync.replicas')
+                if rolling and len(replicas)-1 < minimum:raise ValueError('滚动停机后不能满足min.insync.replicas；需副本规划或明确停机窗口')
+                partitions+=1
+        if rolling and len(expected)<3:raise ValueError('单机维护需要 --maintenance-outage 明确停机窗口')
+        return {'leader_id':int(fields['LeaderId']),'voters':sorted(expected),'brokers':sorted(brokers),'partitions':partitions}
+
+    def wait_health(self):
+        until=time.monotonic()+self.timeout
+        while True:
+            try:return self.health()
+            except (ValueError,subprocess.TimeoutExpired):
+                if time.monotonic()>=until:raise ValueError('集群健康等待超时；停止后续节点，保留事务恢复')
+                print('KAFKA_MAINTENANCE_WAIT health',flush=True);time.sleep(3)
+
+    def service(self,n,action,snapshot):
+        self.remote(n,action,expected_sha256=snapshot['sha256'])
+        until=time.monotonic()+self.timeout
+        while True:
+            now=self.remote(n,'inspect')
+            if now['sha256']!=snapshot['sha256']:raise ValueError('维护期间配置发生外部变更，停止后续节点')
+            if action=='stop' and not now['active'] and now['pid']==0:return now
+            if action=='start' and now['active'] and now['pid']>0:return now
+            if time.monotonic()>=until:raise ValueError('服务'+action+'超时 '+n['name']+'；未强杀，停止后续节点')
+            print('KAFKA_MAINTENANCE_WAIT '+action+' '+n['name'],flush=True);time.sleep(2)
+
+    def lock(self):
+        for host in sorted({n['host'] for n in self.nodes}):
+            n=next(n for n in self.nodes if n['host']==host)
+            self.remote(n,'lock');self.locked.append(n)
+
+    def unlock(self):
+        failures=[]
+        for n in reversed(self.locked):
+            try:self.remote(n,'unlock')
+            except Exception:failures.append(n['name'])
+        self.locked=[]
+        if failures:raise ValueError('维护锁释放失败，需核对事务后人工处理 '+','.join(failures))
+
+    def save(self):
+        self.state_dir.mkdir(parents=True,exist_ok=True,mode=0o700)
+        if self.state_dir.is_symlink() or self.state_dir.stat().st_mode & 0o077:raise ValueError('state_dir须为私有目录0700，禁止符号链接')
+        fd,tmp=tempfile.mkstemp(dir=str(self.state_dir),prefix='.transaction-')
+        try:
+            with os.fdopen(fd,'w') as f:json.dump(self.journal,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
+            os.replace(tmp,str(self.journal_path))
+            fd=os.open(str(self.state_dir),os.O_RDONLY);os.fsync(fd);os.close(fd)
+        finally:
+            if os.path.exists(tmp):os.unlink(tmp)
+
+    @classmethod
+    def changes(cls,path,dynamic=False):
+        value=json.loads(Path(path).read_text())
+        if not isinstance(value,dict) or not value or set(value)-({'set','delete'} if dynamic else {'broker','controller','standalone'}):raise ValueError('变更JSON格式无效，见完整场景样例')
+        rules=cls.DYNAMIC if dynamic else cls.STATIC
+        groups=[value.get('set',{})] if dynamic else list(value.values())
+        for group in groups:
+            if not isinstance(group,dict):raise ValueError('变更set/角色必须是对象')
+            for key,v in group.items():
+                if key not in rules:raise ValueError('尚未封装的配置项 '+key+'；不可用于本维护入口')
+                if v is None and not dynamic:continue
+                rule=rules[key]
+                if rule=='bool':
+                    if type(v) is not bool:raise ValueError('配置布尔值须用JSON true/false '+key)
+                    group[key]='true' if v else 'false'
+                else:
+                    if type(v) is not int or not rule[0]<=v<=rule[1]:raise ValueError('配置整数超出官方范围 '+key)
+                    group[key]=str(v)
+        if dynamic:
+            delete=value.get('delete',[])
+            if not isinstance(delete,list) or len(delete)!=len(set(delete)) or any(k not in rules for k in delete) or set(delete)&set(value.get('set',{})):raise ValueError('动态delete必须是无重复、与set互斥的已支持配置键数组')
+            if not value.get('set') and not delete:raise ValueError('动态变更不能为空')
+        elif any(not g for g in value.values()):raise ValueError('角色变更不能为空')
+        return value
+
+    @staticmethod
+    def patch(text,updates):
+        lines=[];seen=set()
+        for line in text.splitlines():
+            key=line.split('=',1)[0].strip() if '=' in line and not line.lstrip().startswith(('#','!')) else None
+            if key in updates:
+                seen.add(key)
+                if updates[key] is not None:lines.append(key+'='+str(updates[key]))
+            else:lines.append(line)
+        lines.extend(k+'='+str(v) for k,v in updates.items() if k not in seen and v is not None)
+        return '\n'.join(lines)+'\n'
+
+    def guard_dynamic_delete(self,deletes):
+        if 'min.insync.replicas' not in deletes:return
+        text=self.native('kafka-features.sh',['describe'])
+        match=re.search(r'^Feature:\s*eligible\.leader\.replicas\.version\b.*?FinalizedVersionLevel:\s*(\d+)\b',text,re.M)
+        if not match:raise ValueError('不能确认ELR功能级别；拒绝删除min.insync.replicas')
+        if int(match[1])>0:raise ValueError('ELR已启用，Kafka禁止删除集群min.insync.replicas；用set恢复明确原值或回退原事务')
+
+    def alter(self,sets,deletes):
+        self.guard_dynamic_delete(deletes)
+        args=['--entity-type','brokers','--entity-default','--alter']
+        if sets:args+=['--add-config',','.join(k+'='+v for k,v in sorted(sets.items()))]
+        if deletes:args+=['--delete-config',','.join(sorted(deletes))]
+        if sets or deletes:self.native('kafka-configs.sh',args)
+
+    def rolling(self,selected,snapshots,outage=False):
+        controllers={n['node_id'] for n in self.nodes if n['role']=='controller'}
+        leader=self.health()['leader_id'] if not outage else None
+        # Brokers first; the active controller leader is last. One node at a time.
+        ordered=sorted(selected,key=lambda n:(n['node_id'] in controllers,n['node_id']==leader,n['node_id']))
+        for n in ordered:
+            observed=self.inspect()
+            if {k:v['sha256'] for k,v in observed.items()}!={k:v['sha256'] for k,v in snapshots.items()}:raise ValueError('滚动维护前发现集群配置外部变更，停止后续节点')
+            if not outage:self.health(rolling=True)
+            self.service(n,'stop',snapshots[n['name']]);self.service(n,'start',snapshots[n['name']])
+            self.wait_health()
+            print('KAFKA_MAINTENANCE_NODE_PASS '+n['name'],flush=True)
+
+    def execute(self,action,node=None,change_file=None,transaction=None,dry_run=False,outage=False):
+        if node and action not in ('start','stop','restart'):raise ValueError('节点筛选仅适用于start/stop/restart，配置必须检查和管理完整集群')
+        selected=[n for n in self.nodes if not node or n['name']==node]
+        if not selected:raise ValueError('维护节点不存在')
+        if bool(change_file)!=(action in ('configure','reload')) or bool(transaction)!=(action=='rollback'):raise ValueError('configure/reload须变更文件；rollback须事务文件；其它动作禁止附带这些输入')
+        if outage and action not in ('stop','restart','configure','rollback'):raise ValueError('停机窗口开关只适用于stop/restart/configure/rollback')
+        if action=='stop' and not outage and (len(selected)>1 or selected[0]['role']=='standalone'):raise ValueError('整集群/单机stop需要 --maintenance-outage 明确停机窗口')
+        if len(self.nodes)==1 and action in ('restart','configure') and not outage:raise ValueError('单机维护需要 --maintenance-outage 明确停机窗口')
+        updates=self.changes(change_file,action=='reload') if change_file else None
+        if action in ('configure','restart') and outage:self.health()
+        if updates and action=='configure' and set(updates)-{n['role'] for n in self.nodes}:raise ValueError('变更文件包含清单不存在的角色')
+        snapshots=self.inspect(consistency=action!='rollback')
+        if action in ('check','status','configure','restart','reload'):
+            self.check_dynamic_consistency()
+        if action=='status':
+            health=self.health();print(json.dumps({'action':action,'cluster_id':self.cluster_id,'health':health,
+                'nodes':[dict({k:n[k] for k in ('name','role','node_id')},active=snapshots[n['name']]['active'],config_sha256=snapshots[n['name']]['sha256']) for n in self.nodes]},ensure_ascii=False));return
+        if action=='check':
+            self.health();print('KAFKA_MAINTENANCE_CHECK_PASS nodes='+str(len(self.nodes)));return
+        if action in ('restart','configure') and not outage:self.health(rolling=True)
+        elif action in ('stop','reload') and not outage:self.health(rolling=action=='stop')
+        if action=='reload':self.guard_dynamic_delete(updates.get('delete',[]))
+        if action=='rollback':
+            loaded=json.loads(Path(transaction).read_text())
+            if loaded.get('action')=='configure' and len(self.nodes)==1 and not outage:raise ValueError('单机配置回退需要 --maintenance-outage 明确停机窗口')
+            if loaded.get('action')=='configure':
+                for group in ('before','after'):
+                    if set(loaded.get(group,{}))!={n['name'] for n in self.nodes}:raise ValueError('事务节点备份不完整')
+                    for saved in loaded[group].values():
+                        if self.hash(saved['content'])!=saved['sha256']:raise ValueError('事务备份摘要不匹配，禁止回退')
+            if loaded.get('inventory_sha256')!=self.hash(json.dumps(self.inventory,sort_keys=True)) or loaded.get('action') not in ('configure','reload') or loaded.get('state')=='rolled-back':raise ValueError('事务不属于该完整清单、动作无效或已回退')
+        if dry_run:
+            print(json.dumps({'action':action,'nodes':[n['name'] for n in selected],'dry_run':True,'writes':False,'restart':action in ('restart','configure','rollback'),'config_keys':sorted(updates.get('set',{})) if action=='reload' else {k:sorted(v) for k,v in (updates or {}).items()}},ensure_ascii=False));return
+        try:
+            self.lock()
+            # A read-only plan is not a lease. Fence again after all hosts lock.
+            if {k:v['sha256'] for k,v in self.inspect(consistency=action!='rollback').items()}!={k:v['sha256'] for k,v in snapshots.items()}:raise ValueError('取得锁前配置变化，拒绝执行')
+            if action in ('configure','reload'):
+                self.journal_path=self.state_dir/(time.strftime('%Y%m%dT%H%M%S')+'-'+self.token+'.json')
+                self.journal={'schema':1,'action':action,'state':'prepared','inventory_sha256':self.hash(json.dumps(self.inventory,sort_keys=True)),
+                              'before':snapshots,'after':{},'changes':updates}
+                if action=='configure':
+                    self.check_file_shadow(updates)
+                if action=='reload':
+                    defaults=self.dynamic();sets=updates.get('set',{});deletes=updates.get('delete',[]);keys=set(sets)|set(deletes)
+                    if 'min.insync.replicas' in sets:self.health(proposed_min_isr=int(sets['min.insync.replicas']))
+                    if int(sets.get('min.insync.replicas','1'))>sum(n['role'] in ('broker','standalone') for n in self.nodes):raise ValueError('min.insync.replicas大于Broker总数，拒绝使写入不可用')
+                    if any(k not in defaults for k in deletes):raise ValueError('delete指定的动态默认覆盖不存在；先describe核对')
+                    for n in self.nodes:
+                        if n['role'] in ('broker','standalone') and keys & set(self.dynamic(n['node_id'])):raise ValueError('存在优先级更高的单Broker动态覆盖，拒绝隐性不一致')
+                    self.journal['dynamic_before']={k:defaults.get(k) for k in keys}
+                    self.journal['dynamic_after']={k:sets.get(k) for k in keys}
+                else:
+                    for n in self.nodes:
+                        before=snapshots[n['name']]
+                        content=self.patch(before['content'],updates.get(n['role'],{}))
+                        self.journal['after'][n['name']]={'content':content,'sha256':self.hash(content)}
+                self.save();print('KAFKA_MAINTENANCE_TRANSACTION '+str(self.journal_path),flush=True)
+                if action=='reload':
+                    self.alter(sets,deletes)
+                    self.verify_dynamic(self.journal['dynamic_after'])
+                else:
+                    for n in self.nodes:
+                        self.remote(n,'write',expected_sha256=snapshots[n['name']]['sha256'],content=self.journal['after'][n['name']]['content'])
+                    selected=[n for n in selected if self.journal['before'][n['name']]['sha256']!=self.journal['after'][n['name']]['sha256']]
+                    snapshots=self.inspect();self.journal['state']='files-written';self.save()
+                    self.rolling(selected,snapshots,outage)
+                self.wait_health();self.journal['state']='applied';self.save()
+            elif action=='rollback':
+                self.journal=loaded;self.journal_path=Path(transaction)
+                if self.journal_path.parent.resolve()!=self.state_dir.resolve():raise ValueError('回退事务必须在清单state_dir中')
+                if loaded['action']=='reload':
+                    now=self.dynamic()
+                    for k,v in loaded['dynamic_after'].items():
+                        if now.get(k) not in (v,loaded['dynamic_before'][k]):raise ValueError('回退拒绝覆盖外部动态变更 '+k)
+                    before=loaded['dynamic_before'];self.alter({k:v for k,v in before.items() if v is not None},[k for k,v in before.items() if v is None]);self.verify_dynamic(before)
+                else:
+                    for n in self.nodes:
+                        key=n['name'];now=snapshots[key]
+                        if now['sha256'] not in (loaded['before'][key]['sha256'],loaded['after'][key]['sha256']):raise ValueError('回退拒绝覆盖外部变更 '+key)
+                    for n in self.nodes:
+                        self.remote(n,'write',expected_sha256=snapshots[n['name']]['sha256'],content=loaded['before'][n['name']]['content'])
+                    snapshots=self.inspect()
+                    for n in self.nodes:
+                        if not snapshots[n['name']]['active']:self.service(n,'start',snapshots[n['name']])
+                    self.wait_health();self.rolling([n for n in self.nodes if loaded['before'][n['name']]['sha256']!=loaded['after'][n['name']]['sha256']],snapshots,outage)
+                self.wait_health();self.journal['state']='rolled-back';self.save()
+            elif action=='restart':self.rolling(selected,snapshots,outage)
+            elif action=='stop':
+                for n in sorted(selected,key=lambda n:(n['role']=='controller',n['node_id'])):
+                    if not outage:self.health(rolling=True)
+                    self.service(n,'stop',snapshots[n['name']])
+            elif action=='start':
+                for n in sorted(selected,key=lambda n:(n['role'] not in ('controller','standalone'),n['node_id'])):self.service(n,'start',snapshots[n['name']])
+                self.wait_health()
+            self.inspect();print('KAFKA_MAINTENANCE_PASS action='+action,flush=True)
+        except BaseException:
+            if self.journal is not None:
+                self.journal['state']='needs-recovery';self.save()
+                print('KAFKA_MAINTENANCE_RECOVERY_REQUIRED '+str(self.journal_path),flush=True)
+            raise
+        finally:self.unlock()
+
+    def check_dynamic_consistency(self):
+        baseline=None
+        for n in self.nodes:
+            if n['role'] not in ('broker','standalone'):continue
+            values={k:v for k,v in self.dynamic(n['node_id']).items() if k not in self.LOCAL_KEYS}
+            if any(v is None for v in values.values()):raise ValueError('存在不可读的敏感动态覆盖；需专用安全维护流程')
+            if baseline is None:baseline=values
+            elif values!=baseline:raise ValueError('Broker动态覆盖不一致；先核对单节点测试覆盖是否已撤销')
+
+    def check_file_shadow(self,updates):
+        keys=set().union(*(set(v) for v in updates.values()))
+        if 'log.retention.hours' in keys:keys|={'log.retention.ms','log.retention.minutes'}
+        layers=[self.dynamic()]+[self.dynamic(n['node_id']) for n in self.nodes if n['role'] in ('broker','standalone')]
+        if any(keys & set(layer) for layer in layers):raise ValueError('文件配置被动态配置覆盖；先显式撤销对应动态覆盖再配置文件')
+
+    def verify_dynamic(self,expected):
+        deleted={k for k,v in expected.items() if v is None}
+        deadline=time.monotonic()+self.timeout
+        while True:
+            defaults=self.dynamic();good=all(defaults.get(k)==v for k,v in expected.items())
+            for n in self.nodes:
+                if n['role'] not in ('broker','standalone'):continue
+                explicit=self.dynamic(n['node_id']);effective=self.dynamic(n['node_id'],True,inherited_keys=deleted)
+                if set(expected)&set(explicit):raise ValueError('单Broker动态覆盖与维护目标冲突')
+                good=good and all((effective.get(k) is not None) if v is None else effective.get(k)==v for k,v in expected.items())
+            if good:return
+            if time.monotonic()>=deadline:raise ValueError('动态配置读回超时，结果未知；按事务核对，禁止盲目重发')
+            print('KAFKA_MAINTENANCE_WAIT dynamic',flush=True);time.sleep(3)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=KAFKACLI_PARSER_DESCRIPTION,
@@ -5650,6 +6164,16 @@ def main():
     )
     g_br.add_argument("--throttle", type=int, metavar="BYTES", help="迁移带宽上限（字节/秒）。")
 
+    g_maintenance = parser.add_argument_group("生产维护（独立于部署）", "完整清单与配置/恢复输入样例见 tools/docs/KafkaCli/kafka-example.md；Kafka 4.3.1、Linux systemd。")
+    g_maintenance.add_argument('--maintenance', choices=('check','status','start','stop','restart','configure','reload','rollback'), help='检查/状态/启停/滚动重启/文件配置及滚动生效/集群默认动态配置/事务回退')
+    g_maintenance.add_argument('--maintenance-inventory', metavar='JSON', help='完整集群清单输入文件（含单机、SSH、角色、身份、服务、路径和私有state_dir）')
+    g_maintenance.add_argument('--maintenance-node', metavar='NAME', help='仅start/stop/restart筛选清单节点；仍预检整个集群')
+    g_maintenance.add_argument('--maintenance-change-file', metavar='JSON', help='configure的角色配置对象，或reload的set/delete对象；是输入文件')
+    g_maintenance.add_argument('--maintenance-transaction', metavar='JSON', help='rollback使用工具生成的原始私有事务文件，包含配置备份')
+    g_maintenance.add_argument('--maintenance-timeout', type=int, default=300, metavar='SEC', help='每节点启停/恢复健康等待上限10～3600秒，默认300；超时停后续节点且不强杀')
+    g_maintenance.add_argument('--maintenance-dry-run', action='store_true', help='维护只读预检与计划，不写配置、不启停、不证明变更已生效')
+    g_maintenance.add_argument('--maintenance-outage', action='store_true', help='明确已安排业务停机窗口；整集群stop及单机restart/configure必需；不绕过身份/一致性检查')
+
     args = parser.parse_args()
 
     if args.help:
@@ -5659,6 +6183,19 @@ def main():
         print("分步示例与场景命令（可复制；与上方选项对应）")
         print("=" * 72)
         show_examples()
+        print("""
+生产维护（Kafka 4.3.1、Linux systemd；先准备完整清单，输入格式与恢复步骤见 kafka-example.md）：
+  KafkaCli --maintenance check --maintenance-inventory /etc/kafka/maintenance.json
+  KafkaCli --maintenance restart --maintenance-inventory /etc/kafka/maintenance.json --maintenance-node b1 --maintenance-dry-run
+  KafkaCli --maintenance restart --maintenance-inventory /etc/kafka/maintenance.json --maintenance-node b1 --maintenance-timeout 300
+  # 单机restart、整集群stop须已安排停机窗口，显式加 --maintenance-outage。
+  # file-change.json 是输入，例如 {"broker":{"queued.max.requests":700}}。
+  KafkaCli --maintenance configure --maintenance-inventory /etc/kafka/maintenance.json --maintenance-change-file /etc/kafka/file-change.json
+  # dynamic-change.json 是输入，例如 {"set":{"num.io.threads":4}}；撤销覆盖用 {"delete":["num.io.threads"]}。
+  KafkaCli --maintenance reload --maintenance-inventory /etc/kafka/maintenance.json --maintenance-change-file /etc/kafka/dynamic-change.json
+  # transaction.json 是上一步输出的私有事务备份，直接使用打印的真实路径，不自行编写。
+  KafkaCli --maintenance rollback --maintenance-inventory /etc/kafka/maintenance.json --maintenance-transaction /var/lib/kafkacli/transaction.json
+""")
         return
 
     config = {}
@@ -5684,6 +6221,24 @@ def main():
             except (TypeError, ValueError) as error:
                 parser.error(f'配置 {name} 无效: {error}')
             setattr(args, name, value)
+
+    maintenance_fields = {a.dest for a in g_maintenance._group_actions}
+    maintenance_requested = any(k in config for k in maintenance_fields) or bool(explicit_options & {option for a in g_maintenance._group_actions for option in a.option_strings})
+    if maintenance_requested:
+        try:
+            # Keep both accepted interfaces isolated. JSON cannot smuggle an old
+            # deploy/clean operation alongside a maintenance action.
+            allowed = maintenance_fields | {'help','config'}
+            used = {a.dest for a in parser._actions if explicit_options.intersection(a.option_strings)} | set(config)
+            if used-allowed:raise ValueError('生产维护与既有部署/业务/SSH参数互斥；连接参数写入维护清单')
+            if not args.maintenance or not args.maintenance_inventory:raise ValueError('须同时指定 --maintenance 与 --maintenance-inventory')
+            owner = KafkaMaintenance(json.loads(Path(args.maintenance_inventory).read_text()), args.maintenance_timeout)
+            owner.execute(args.maintenance, node=args.maintenance_node, change_file=args.maintenance_change_file,
+                transaction=args.maintenance_transaction, dry_run=args.maintenance_dry_run, outage=args.maintenance_outage)
+        except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError) as error:
+            print('KAFKA_MAINTENANCE_REFUSED '+str(error), file=sys.stderr)
+            sys.exit(EXIT_ERROR)
+        return
 
     # 远程部署：在前置机执行时，将命令转发到目标机并回显日志
     target_host = config.get("target_host") or args.target_host

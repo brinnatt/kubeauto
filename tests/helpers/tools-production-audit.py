@@ -93,6 +93,7 @@ def launcher_execution(text, branch):
 STARCLI_DELTA = 'tools-starcli-logs-20261205'
 TLS_DELTA = 'tools-tls-maintenance-20261207'
 _STARCLI_VERIFIED = set()
+_MAINTENANCE_INPUT_DELTAS = {}
 STARCLI_REUSE_INPUTS = {
     'tools/starrocks/StarCli.py', 'tools/operations-manual.md',
     'tools/starrocks/starrocks_mechanism.md', 'tests/helpers/tools-parameter-audit.py',
@@ -163,9 +164,22 @@ def tls_delta_compatible(name, expected, owner):
     return True
 
 
+def kafka_maintenance_delta_compatible(name, expected, owner):
+    return _maintenance_delta_compatible(name, expected, owner,
+        'tools-kafka-maintenance-20261213', 'KAFKA',
+        {'TL-KAF-07', 'TL-KAF-08', 'TL-KAF-09', 'TL-KAF-10'})
+
+
 def maintenance_delta_compatible(name, expected, owner):
-    """An exact, accepted maintenance supplement keeps original runs immutable."""
-    identity = 'tools-starcli-maintenance-20261213'
+    """Consume newer exact supplements before checking immutable older runs."""
+    if kafka_maintenance_delta_compatible(name, expected, owner):
+        return True
+    return _maintenance_delta_compatible(name, expected, owner,
+        'tools-starcli-maintenance-20261213', 'STARCLI',
+        {'TL-SR-09', 'TL-SR-10', 'TL-SR-11', 'TL-SR-12'})
+
+
+def _maintenance_delta_compatible(name, expected, owner, identity, prefix, scope):
     target = ROOT/('tests/evidence/'+identity+'.json')
     if owner == identity or not target.is_file():
         return False
@@ -175,7 +189,7 @@ def maintenance_delta_compatible(name, expected, owner):
     if (expected not in binding.get('previous_sha256', []) or not current
             or current != sha(ROOT/name) or proof.get('inputs', {}).get(name) != current):
         return False
-    final_name = 'tests/evidence/tools-starcli-maintenance-final-20261213.json'
+    final_name = 'tests/evidence/'+identity.replace('-20261213', '-final-20261213')+'.json'
     final = read(final_name)
     dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
     final_dependencies = {**final['inputs'], **final['files']}
@@ -185,21 +199,41 @@ def maintenance_delta_compatible(name, expected, owner):
         info=path.stat()
         fingerprint.append((str(path),info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns))
     key=tuple(fingerprint)
+    # The metadata fence covers all original inputs and raw bytes. Rehash only
+    # on a miss; later supplements must still be revalidated on cache hits.
+    changed_inputs=[]
     if key not in _STARCLI_VERIFIED:
-        # Matrix and all raw files participate in the metadata fence. Parse
-        # only on a cache miss; a changed acceptance state still invalidates it.
+        for source in (proof, final):
+            for path,digest in source.get('inputs', {}).items():
+                if sha(ROOT/path)!=digest:
+                    if prefix!='STARCLI' or not kafka_maintenance_delta_compatible(path,digest,identity):
+                        raise ValueError(prefix+'_MAINTENANCE_FINAL_STALE '+path)
+                    changed_inputs.append((path,digest))
+    else:
+        for path,digest in _MAINTENANCE_INPUT_DELTAS.get(key,[]):
+            if not kafka_maintenance_delta_compatible(path,digest,identity):
+                raise ValueError(prefix+'_MAINTENANCE_FINAL_STALE '+path)
+    if key not in _STARCLI_VERIFIED:
         matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
         states = {case['id']:case['status'] for case in matrix['test_cases']}
-        if proof.get('rc') != 0 or set(proof.get('scope', [])) != {'TL-SR-09','TL-SR-10','TL-SR-11','TL-SR-12'} or any(states.get(i)!='pass' for i in proof['scope']):
-            raise ValueError('STARCLI_MAINTENANCE_NOT_ACCEPTED')
-        for path,digest in dependencies.items():
-            if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_STALE '+path)
-        for path,digest in final_dependencies.items():
-            if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_FINAL_STALE '+path)
-        logs=[ROOT/n for n in final['files'] if n.endswith('final.log')]
+        if proof.get('rc') != 0 or set(proof.get('scope', [])) != scope or any(states.get(i)!='pass' for i in scope):
+            raise ValueError(prefix+'_MAINTENANCE_NOT_ACCEPTED')
+        for source in (proof, final):
+            for path,digest in source.get('files', {}).items():
+                if sha(ROOT/path)!=digest:raise ValueError(prefix+'_MAINTENANCE_FINAL_STALE '+path)
+        logs=[ROOT/n for n in final['files'] if Path(n).name=='final.log']
         if final.get('rc')!=0 or len(logs)!=1 or any(marker not in logs[0].read_text() for marker in (
-                'STARCLI_MAINTENANCE_FINAL_PASS','STARCLI_MAINTENANCE_EXIT rc=0','TOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance')):
-            raise ValueError('STARCLI_MAINTENANCE_FINAL_REFUSED')
+                prefix+'_MAINTENANCE_FINAL_PASS',prefix+'_MAINTENANCE_EXIT rc=0',
+                'TOOLS_CLEAN_VERIFY_PASS scope='+prefix.lower()+'-maintenance')):
+            raise ValueError(prefix+'_MAINTENANCE_FINAL_REFUSED')
+        if prefix == 'KAFKA':
+            for suffix in ('.exit', '.finalized'):
+                durable=[ROOT/n for n in final['files'] if n.endswith(suffix)]
+                if len(durable)!=1 or durable[0].read_text().strip()!='0':
+                    raise ValueError('KAFKA_MAINTENANCE_DURABLE_REFUSED')
+            if re.search(r'Traceback|_FAILED|_FAIL\b', logs[0].read_text()):
+                raise ValueError('KAFKA_MAINTENANCE_FINAL_REFUSED')
+        _MAINTENANCE_INPUT_DELTAS[key]=changed_inputs
         _STARCLI_VERIFIED.add(key)
     return True
 
@@ -494,6 +528,21 @@ def status():
             if (final.get('scope') != ['TL-PAR-12'] or
                     'TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools=11 contexts=392' not in final.get('markers', [])):
                 raise ValueError('TOOLS_PARAMETER_MAINTENANCE_FINAL_REFUSED')
+    kafka = matrix.get('kafka_maintenance', {})
+    kafka_scope = {'TL-KAF-07', 'TL-KAF-08', 'TL-KAF-09', 'TL-KAF-10'}
+    if any(cases.get(i) == 'pass' for i in kafka_scope):
+        if any(cases.get(i) != 'pass' for i in kafka_scope) or not kafka.get('accepted_delta'):
+            raise ValueError('KAFKA_MAINTENANCE_NOT_ACCEPTED')
+        verify_record(Path(kafka['accepted_delta']).stem)
+        if cases.get('TL-PAR-12') == 'pass':
+            if not kafka.get('parameter_final_evidence'):
+                raise ValueError('KAFKA_PARAMETER_FINAL_MISSING')
+            final = verify_record(Path(kafka['parameter_final_evidence']).stem)
+            inventory = read('tests/tools-parameter-coverage.json')['tools']
+            marker = 'TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools={} contexts={}'.format(
+                len(inventory), sum(len(t['parameters']) for t in inventory.values()))
+            if final.get('scope') != ['TL-PAR-12'] or marker not in final.get('markers', []):
+                raise ValueError('KAFKA_PARAMETER_FINAL_REFUSED')
     if cases['TL-X-09'] == 'pass':
         verify_record(FINAL)
         logical_evidence()

@@ -6730,6 +6730,238 @@
           "evidence": [
             "tests/evidence/tools-parameters-KafkaCli.json"
           ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance"
+            ],
+            "dest": "maintenance",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": [
+              "check",
+              "status",
+              "start",
+              "stop",
+              "restart",
+              "configure",
+              "reload",
+              "rollback"
+            ],
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-inventory"
+            ],
+            "dest": "maintenance_inventory",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-node"
+            ],
+            "dest": "maintenance_node",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-change-file"
+            ],
+            "dest": "maintenance_change_file",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            },
+            {
+              "test": "tests.unit.test_kafka_maintenance_parameters.KafkaMaintenanceParameters.test_change_and_transaction_files_reach_actual_dispatch",
+              "kind": "behavior",
+              "assertion": "configure/reload/rollback真实main交接输入变更文件与输出事务路径，计划模式和窗口不丢失"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-transaction"
+            ],
+            "dest": "maintenance_transaction",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            },
+            {
+              "test": "tests.unit.test_kafka_maintenance_parameters.KafkaMaintenanceParameters.test_change_and_transaction_files_reach_actual_dispatch",
+              "kind": "behavior",
+              "assertion": "configure/reload/rollback真实main交接输入变更文件与输出事务路径，计划模式和窗口不丢失"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-timeout"
+            ],
+            "dest": "maintenance_timeout",
+            "action": "_StoreAction",
+            "default": 300,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": "int"
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            },
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_service_timeout_never_kills_or_continues_to_next_node",
+              "kind": "rejection",
+              "assertion": "每节点超时后停止后续，不发送强杀；真实SIGSTOP场景另有live evidence"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-dry-run"
+            ],
+            "dest": "maintenance_dry_run",
+            "action": "_StoreTrueAction",
+            "default": false,
+            "required": false,
+            "nargs": 0,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--maintenance-outage"
+            ],
+            "dest": "maintenance_outage",
+            "action": "_StoreTrueAction",
+            "default": false,
+            "required": false,
+            "nargs": 0,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_kafka_maintenance.KafkaMaintenanceContracts.test_public_flags_reach_main_and_cannot_mix_old_actions",
+              "kind": "behavior",
+              "assertion": "真实main交接维护动作/清单/节点/时限/计划/窗口，并拒绝与旧动作混用"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-KafkaCli.json"
+          ]
         }
       ]
     },

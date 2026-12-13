@@ -1,0 +1,24 @@
+{
+  "renderer": "Mermaid 11.12.0 / Chrome 131.0.6778.204",
+  "renderer_sha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+  "total": 1,
+  "failed": 0,
+  "results": [
+    {
+      "path": "tools/docs/KafkaCli/kafka-example.md",
+      "index": 1,
+      "source_sha256": "4ae2a43ca38ef83828004227e73768b62655c6adaf418c1fde3746a84c210210",
+      "ok": true,
+      "width": 1584,
+      "height": 181.78125,
+      "svg_sha256": "7358a4421f83308b2333e9bee23dd6ba5a40e81487abb4fdee5dd168eb349504",
+      "png_sha256": "5ca3fe335f39f2631a767a016e8c69010c7247e135da7034aeec9ed27b116ee4",
+      "repository": "kubeauto",
+      "sha256": "4ae2a43ca38ef83828004227e73768b62655c6adaf418c1fde3746a84c210210"
+    }
+  ],
+  "platform": "local browser rendering; no claim of GitHub-page verification",
+  "run_id": "kafka-maintenance-doc-render-20261213",
+  "date": "2026-12-13",
+  "review": "Author visual inspection: labels and arrows visible, no clipping; local rendering only"
+}

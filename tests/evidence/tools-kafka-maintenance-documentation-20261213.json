@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-13",
+  "tool": "KafkaCli",
+  "scope": "既有KafkaCli维护能力及客户实践增量；不签其它tools的新现场测试，不签Kubernetes中间件Kafka。",
+  "review_type": "作者内容和两类读者路径检查；不是客户签收",
+  "result": "pass",
+  "official_research": {
+    "version": "Apache Kafka 4.3.1；官方4.3主题站按访问日2026-12-13保存，站点含4.3.2修复说明；配置/CLI行为用4.3.1源码校正。",
+    "reuse": [
+      "tests/evidence/tools-readme-documentation-20261206.json",
+      "tests/evidence/tools-readme-customer-20261207.json"
+    ],
+    "boundary": "Kafka是既有工具依赖。本次按文档标准1.2的实际配置/API/CLI依赖边界增量研究；完整官网目录作为盘点入口，不把下载页面或目录盘点冒称整套产品手册逐字通读。Connect/Streams SDK/插件、容器后端、MirrorMaker、TieredStorage及版本升级未进入本次新增实现或验收。",
+    "catalog": "logs/kafka-maintenance-20261213/official-sources/official-toc.json",
+    "four_equivalent_categories": [
+      {
+        "category": "官方用户手册",
+        "topics": "安装前提、node/cluster/directory身份、Broker配置类型与作用层、Topic及消息确认",
+        "sources": [
+          "43-getting-started-introduction.html",
+          "43-getting-started-quickstart.html",
+          "broker-configs.html"
+        ],
+        "mapped_to": "README生产规划及部署/业务主线；kafka-example第1、3、4、5、7节"
+      },
+      {
+        "category": "官方运维手册",
+        "topics": "3/5Controller多数派、分离角色、SIGTERM优雅停机、ISR追平、逐台变更、JDK/OS资源及保留风险",
+        "sources": [
+          "kraft.html",
+          "operations.html",
+          "43-operations-java-version.html",
+          "43-operations-hardware-and-os.html",
+          "43-getting-started-upgrade.html"
+        ],
+        "mapped_to": "kafka-example第1、2、5～10节；4.3.1分层存储拒绝边界"
+      },
+      {
+        "category": "官方技术白皮书等价专题",
+        "topics": "分区复制/leader/ISR、acks与minISR、网络超时结果未知、消费位点与幂等/事务边界",
+        "sources": [
+          "43-design-design.html",
+          "43-implementation-distribution.html",
+          "43-operations-transaction-protocol.html"
+        ],
+        "mapped_to": "kafka-example第2节机制图、第4/8节独立消息账本与第9节恢复"
+      },
+      {
+        "category": "官方开发手册等价接口",
+        "topics": "ConfigCommand输出/动态source过滤/incrementalAlter；DynamicBrokerConfig校验、优先级和线程倍率；上游stop脚本及systemd239属性",
+        "sources": [
+          "ConfigCommand.scala",
+          "DynamicBrokerConfig.scala",
+          "kafka-server-stop.sh",
+          "systemd-v239-dbus-service.c",
+          "python37-subprocess.html",
+          "ConfigurationControlManager.java",
+          "FeatureCommand.java"
+        ],
+        "mapped_to": "新维护API及合同；kafka-example第5～9节，Python3.6/3.12实测"
+      }
+    ],
+    "source_transport": "首次raw下载失败原样保留sources.json；successful-pinned-source-manifest.json登记实际成功的GitHub Contents API路径与解码源码SHA。"
+  },
+  "content_review": [
+    {
+      "requirement": "可连续实施的生产任务",
+      "section": "kafka-example第1～5节",
+      "basis": "官方KRaft初始化和既有deploy业务入口",
+      "defect": "初稿缺Controller完整quorum/metadata参数、集群服务名未带node.id",
+      "fix_and_recheck": "修正为真实部署必填组合与kafka-controller-N/kafka-broker-N；每角色实际main合同和真实fixture部署核对"
+    },
+    {
+      "requirement": "输入来源与输出用途",
+      "section": "第5～8节",
+      "basis": "维护解析器/清单校验/事务写入",
+      "defect": "初稿只有集群JSON，单机需自行删字段；status输出含义未展开",
+      "fix_and_recheck": "增加完整单机JSON、编号/身份来源、status字段、变更JSON类型、生成事务路径/0600保管，不要求客户拼源码"
+    },
+    {
+      "requirement": "配置机制与可恢复性",
+      "section": "第7～9节",
+      "basis": "Broker配置优先级、ConfigCommand、动态源/线程倍率",
+      "defect": "不能把文件一致等同有效值一致，也不能把reload当SIGHUP",
+      "fix_and_recheck": "解释作用层/白名单/单位/null删除、set/delete、逐Broker读回、外部变更拒绝、部分失败保留事务；明确保留删除不可恢复"
+    },
+    {
+      "requirement": "生产窗口与停止条件",
+      "section": "第2、6、8、9节",
+      "basis": "KRaft/ISR/SIGTERM与systemd属性",
+      "defect": "重启可能在无余量时中断；stop超时可能误用强杀",
+      "fix_and_recheck": "说明完整清单、维护余量、outage显式窗口、每节点超时、首错停止、不强杀、只读计划限制和恢复出口"
+    },
+    {
+      "requirement": "实测可判断且不外推",
+      "section": "第1、4、8、10节",
+      "basis": "当前source/frozen单机及3C3B日志与消息账本",
+      "defect": "临时实验路径/内存不能作为生产部署建议；计划不能冒称结果",
+      "fix_and_recheck": "列实测OS/资源/网络/目录映射；第10节须最终结果后签署，不声称TLS新验收、吞吐长稳或生产SLA"
+    },
+    {
+      "requirement": "版本已知缺陷",
+      "section": "第1节及官方依据",
+      "basis": "4.3升级说明KAFKA-20732",
+      "defect": "4.3.1分层存储保留删除缺陷不应被通用维护隐性覆盖",
+      "fix_and_recheck": "新维护入口提前拒绝remote.log.storage.system.enable=true，合同验证拒绝；文档明确专项评估不扩大升级范围"
+    },
+    {
+      "requirement": "撤销动态覆盖必须确认传播",
+      "section": "第7、10节",
+      "basis": "4.3.1 ConfigCommand配置来源与真实逐Broker读回",
+      "defect": "仅默认覆盖列表为空可能提前判定成功",
+      "fix_and_recheck": "检查每Broker已恢复STATIC_BROKER_CONFIG/DEFAULT_CONFIG，覆盖相同值尚未继承、超时和别名合同；最终8键逐Broker继承原值且PID不变"
+    },
+    {
+      "requirement": "ELR下minISR维护符合官方限制",
+      "section": "第7、10节",
+      "basis": "Kafka4.3.1 ConfigurationControlManager与FeatureCommand",
+      "defect": "普通delete组合可能包含ELR禁止删除的集群minISR",
+      "fix_and_recheck": "读取实际功能级别；在写事务和接口变更前拒绝；真实资格/最终轮均见ELR明确拒绝且无事务行。8键set/rollback与7键delete分别验收。"
+    }
+  ],
+  "reader_paths": [
+    {
+      "reader": "首次实施者",
+      "path": "README任务导航→example1环境/2机制→3新部署→4消息基线→5清单→6/7变更→8回退/账本→9异常",
+      "checks": "输入在哪里创建、哪些值真实替换、每阶段成功/停止条件、先新建还是接管已有集群"
+    },
+    {
+      "reader": "熟练运维",
+      "path": "README维护任务表→example5完整清单与一致性→6启停或7配置层→8事务→9故障表",
+      "checks": "不重跑deploy、不把clean当stop、参数作用层/覆盖来源、恢复后业务复验"
+    }
+  ],
+  "static": "logs/kafka-maintenance-20261213/document-static-final.json；既有文档合同10项通过；Mermaid图源未变，复用已渲染并目视检查的图。",
+  "static_environment_note": "仓外证据worktree没有兄弟仓，已有全仓文档合同的相邻仓链接检查曾失败。后仅临时复制被引用的配对兄弟仓文档形成相同六仓相对布局，不修改链接/产品；检查通过后所有临时副本回收。",
+  "inputs": {
+    "tools/docs/KafkaCli/README.md": "dd46921ccc166f11a3bf856a0af279eb2671c3c7039a7ea36b83212e6488f419",
+    "tools/docs/KafkaCli/kafka-example.md": "84c68670142eb15ac08e1edafd1e419a935812e6bb35844a5a9b7aa3ec037d14"
+  },
+  "rc": 0,
+  "live_evidence": "tests/evidence/tools-kafka-maintenance-final-20261213.json"
+}

@@ -290,7 +290,7 @@ test_cases:
     status: pass
     command: bash tests/run_tools_regression.sh --parameter-final
     expected: 全部参数上下文当前证据有效；所属工具业务证据及限定清理通过；不存在参数覆盖缺口
-    evidence: tests/evidence/tools-parameters-final-20261128.json；tests/evidence/tools-starcli-logs-20261205.json；tests/evidence/tools-tls-final-20261207.json
+    evidence: tests/evidence/tools-parameters-final-20261128.json；tests/evidence/tools-starcli-logs-20261205.json；tests/evidence/tools-tls-final-20261207.json；tests/evidence/tools-kafka-parameters-final-20261213.json；tests/evidence/tools-kafka-parameters-final-20261213.json
   # 每个工具均覆盖构建、CLI、成功、失败安全和恢复/清理五类证据。
   - {id: TL-OVPN-06, tool: OvpnUserCli, category: security, scenario: "服务端实际 TLS 密钥、方向与不支持模式的签发前拒绝", command: "bash tests/run_tools_regression.sh --ovpn-config-live", expected: "真实Easy-RSA3.0.7/OpenSSL1.1.1隔离PKI；自定义tls-auth/tls-crypt密钥正确打包；tls-crypt-v2在PKI及旧包变更前拒绝；缺密钥/不明确相对路径拒绝；durable双0及scoped clean", status: pass, official: "OpenVPN v2.6.12 tls-options.rst；Easy-RSA v3.0.7 easyrsa", fixture: "临时PKI/server.conf/client目录；不接触生产CA或VPN服务", cleanup: "本轮临时PKI、证书、日志及子进程", disproof: "python3 -B -m unittest tests.unit.test_tools_config_failure_contract.OvpnConfigContracts", evidence: "tests/evidence/tools-ovpn-parameters-20261128.json"}
   - {"id": "TL-CAL-09", "tool": "CalicoPolicyCli", "category": "recovery", "scenario": "delete 的 host/pod/both 执行失败传播与枚举失败拒绝", "command": "bash tests/run_tools_regression.sh --calico-delete-live", "expected": "真实CLI依次删除自有策略；执行器失败非0且停止后续删除；HEP枚举失败不伪装为空；缺失对象幂等；durable双0与scoped clean", "status": "pass", "official": "Calico v3.32.4 calicoctl commands/delete.go（逐blob核对）；Kubernetes v1.36.6 API及delete ignore-not-found仅豁免NotFound", "fixture": "243独占租约；两个loopback真实API及独立etcd前缀，固定官方CRD；kubectl/calicoctl故障包装器仅注入指定首错，其余委托真实客户端；不签CNI数据面", "cleanup": "仅本轮API/etcd进程组、临时PKI/数据目录、GNP/HEP/NetworkPolicy及包装器；保留诊断", "disproof": "python3 -B -m unittest tests.unit.test_tools_config_failure_contract.CalicoDeleteContracts", "evidence": "tests/evidence/tools-calico-api-parameters-20261128.json"}
@@ -333,6 +333,11 @@ test_cases:
   - {id: TL-KAF-03, tool: KafkaCli, category: functional, scenario: "官方 Kafka broker 生产/消费、topic/group 状态闭环", command: "隔离 broker 执行 create/produce/consume/describe", expected: "消息 key/value 可核对，offset/group 状态与 Kafka API 一致", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
   - {id: TL-KAF-04, tool: KafkaCli, category: security, scenario: "TLS/SASL 凭据保护、命令注入和错误 broker 隔离", command: "fake broker + 恶意 config/用户名/密码执行", expected: "凭据不进日志；拒绝注入；连接失败快速明确", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
   - {id: TL-KAF-05, tool: KafkaCli, category: recovery, scenario: "超时、重试、消费中断和临时文件清理", command: "在 produce/consume 各阶段断开 broker", expected: "退出码稳定；无孤儿进程/临时凭据；重试不重复错误副作用", status: pass, evidence: "tests/evidence/tools-kafka-parameters-20261128.json"}
+
+  - {"id": "TL-KAF-07", "tool": "KafkaCli", "category": "cli", "scenario": "维护清单、配置分层、拒绝与恢复合同", "command": "bash tests/run_tools_regression.sh --kafka-maintenance-preflight", "expected": "KAFKA_MAINTENANCE_PREFLIGHT_PASS; durable rc=0; TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance", "status": "pass", "official": "Apache Kafka 4.3 broker configs Dynamic Update Mode; KRaft operations; apache/kafka 4.3.1 ConfigCommand.scala, DynamicBrokerConfig.scala, kafka-server-stop.sh", "fixture": "独占租约192.168.47.137/131/132，官方4.3.1 SHA512固定tar，runner专属/tmp/kafka-maintenance-live及自有systemd unit；原GA业务证据复用", "cleanup": "仅本轮租约根、kafkacli-maintenance-* unit、明确PID和私有事务；保护外来服务/数据/cache", "disproof": "KUBEAUTO_LOG_DIR=<temporary> KAFKA_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kafka_maintenance", "evidence": "tests/evidence/tools-kafka-maintenance-preflight-20261213.json", "product_command": "KafkaCli --maintenance check|start|stop|restart|configure|reload|rollback --maintenance-inventory inventory.json [--maintenance-node b1] [--maintenance-change-file changes.json] [--maintenance-transaction generated.json] [--maintenance-dry-run] [--maintenance-outage] [--maintenance-timeout 300]"}
+  - {"id": "TL-KAF-08", "tool": "KafkaCli", "category": "functional", "scenario": "单机及3Controller/3Broker真实systemd启停、滚动维护与配置回退", "command": "bash tests/run_tools_regression.sh --kafka-maintenance-live qualification", "expected": "KAFKA_MAINTENANCE_QUALIFICATION_PASS; durable rc=0; TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance", "status": "pass", "official": "Apache Kafka 4.3 broker configs Dynamic Update Mode; KRaft operations; apache/kafka 4.3.1 ConfigCommand.scala, DynamicBrokerConfig.scala, kafka-server-stop.sh", "fixture": "独占租约192.168.47.137/131/132，官方4.3.1 SHA512固定tar，runner专属/tmp/kafka-maintenance-live及自有systemd unit；原GA业务证据复用", "cleanup": "仅本轮租约根、kafkacli-maintenance-* unit、明确PID和私有事务；保护外来服务/数据/cache", "disproof": "KUBEAUTO_LOG_DIR=<temporary> KAFKA_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kafka_maintenance", "product_command": "KafkaCli --maintenance check|start|stop|restart|configure|reload|rollback --maintenance-inventory inventory.json [--maintenance-node b1] [--maintenance-change-file changes.json] [--maintenance-transaction generated.json] [--maintenance-dry-run] [--maintenance-outage] [--maintenance-timeout 300]", "evidence": "tests/evidence/tools-kafka-maintenance-qualification-20261213.json"}
+  - {"id": "TL-KAF-09", "tool": "KafkaCli", "category": "recovery", "scenario": "跨节点漂移、动态覆盖、事务外部变更、首错停止及消息账本", "command": "bash tests/run_tools_regression.sh --kafka-maintenance-live qualification", "expected": "KAFKA_MAINTENANCE_QUALIFICATION_PASS; durable rc=0; TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance", "status": "pass", "official": "Apache Kafka 4.3 broker configs Dynamic Update Mode; KRaft operations; apache/kafka 4.3.1 ConfigCommand.scala, DynamicBrokerConfig.scala, kafka-server-stop.sh", "fixture": "独占租约192.168.47.137/131/132，官方4.3.1 SHA512固定tar，runner专属/tmp/kafka-maintenance-live及自有systemd unit；原GA业务证据复用", "cleanup": "仅本轮租约根、kafkacli-maintenance-* unit、明确PID和私有事务；保护外来服务/数据/cache", "disproof": "KUBEAUTO_LOG_DIR=<temporary> KAFKA_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kafka_maintenance", "product_command": "KafkaCli --maintenance check|start|stop|restart|configure|reload|rollback --maintenance-inventory inventory.json [--maintenance-node b1] [--maintenance-change-file changes.json] [--maintenance-transaction generated.json] [--maintenance-dry-run] [--maintenance-outage] [--maintenance-timeout 300]", "evidence": "tests/evidence/tools-kafka-maintenance-qualification-20261213.json"}
+  - {"id": "TL-KAF-10", "tool": "KafkaCli", "category": "functional", "scenario": "当前源码和Rocky8冻结产物的最终干净维护闭环及客户实践", "command": "bash tests/run_tools_regression.sh --kafka-maintenance-live final", "expected": "KAFKA_MAINTENANCE_FINAL_PASS; durable rc=0; TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance", "status": "pass", "official": "Apache Kafka 4.3 broker configs Dynamic Update Mode; KRaft operations; apache/kafka 4.3.1 ConfigCommand.scala, DynamicBrokerConfig.scala, kafka-server-stop.sh", "fixture": "独占租约192.168.47.137/131/132，官方4.3.1 SHA512固定tar，runner专属/tmp/kafka-maintenance-live及自有systemd unit；原GA业务证据复用", "cleanup": "仅本轮租约根、kafkacli-maintenance-* unit、明确PID和私有事务；保护外来服务/数据/cache", "disproof": "KUBEAUTO_LOG_DIR=<temporary> KAFKA_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kafka_maintenance", "product_command": "KafkaCli --maintenance check|start|stop|restart|configure|reload|rollback --maintenance-inventory inventory.json [--maintenance-node b1] [--maintenance-change-file changes.json] [--maintenance-transaction generated.json] [--maintenance-dry-run] [--maintenance-outage] [--maintenance-timeout 300]", "evidence": "tests/evidence/tools-kafka-maintenance-final-20261213.json"}
 
   - {id: TL-MIG-01, tool: MigrationCli, category: build, scenario: "MySQL 迁移工具独立构建与 pymysql 版本锁定", command: "python3 -m compileall -q tools/mysqltools/MigrationCli.py && build tools-only", expected: "产物可执行，构建 provenance/SHA256 完整", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
   - {id: TL-MIG-02, tool: MigrationCli, category: cli, scenario: "源/目标连接、版本探测、升级路径和配置合同", command: "python3 tools/mysqltools/MigrationCli.py --help", expected: "密码不回显；非法版本/连接参数非 0", status: pass, evidence: "tests/evidence/tools-migration-native-20261128.json；tests/evidence/tools-migration-native-tls-20261207.json"}
@@ -485,6 +490,7 @@ functional_inventory:
     - {id: KAF-F-11, operation: "JSON config、CLI 覆盖和 batch 串行节点部署", case_ids: [TL-KAF-02, TL-KAF-03]}
     - {id: KAF-F-12, operation: "target-host SSH、远端工作目录与 host:port", case_ids: [TL-KAF-03, TL-KAF-04]}
     - {id: KAF-F-13, operation: "broker produce/consume、offset 和消息核验", case_ids: [TL-KAF-03]}
+    - {id: KAF-F-15, operation: "完整清单、systemd生命周期、滚动维护及配置分层/事务恢复", case_ids: [TL-KAF-07, TL-KAF-08, TL-KAF-09, TL-KAF-10]}
     - {id: KAF-F-14, operation: "错误 broker/认证失败、凭据脱敏和无孤儿进程", case_ids: [TL-KAF-04, TL-KAF-05]}
   MigrationCli:
     - {id: MIG-F-11, operation: "原生参数 CLI/全局与任务配置、help-native、Python args/kwargs、并发隔离和拒绝规则", case_ids: [TL-MIG-02, TL-MIG-03, TL-MIG-04, TL-MIG-05]}
@@ -546,8 +552,8 @@ functional_inventory:
     - {id: SR-F-12, operation: "FE/BE/CN 部署失败、清理、超时和重试", case_ids: [TL-SR-05]}
 
 coverage_summary:
-  total: 108
-  pass: 108
+  total: 112
+  pass: 112
   pending: 0
   fail: 0
   skip: 0
@@ -964,3 +970,11 @@ parameter_tls_maintenance:
   fixture: "本地真实PyMySQL与临时socketpair/TLS证书先反证；固定migration runner租约与既有MySQL8.0.46/8.4.4/9.2.0不可变镜像；仅MigrationCli重新冻结。"
   cleanup: "临时socket/线程/证书/凭据/报告；现场沿原runner所属容器、进程、目录及端口限定回收；历史raw保持原身份。"
   disproof: "PYTHON=<project-venv-python> bash tests/run_tools_regression.sh --preflight；任一模式不匹配、无TLS先认证或损坏TLS重试即失败。"
+
+kafka_maintenance:
+  review_status: approved
+  authorization: "用户批准逐工具达到GA；先Kafka生命周期、配置一致性、回退、真实验收和客户实践，不连接生产。"
+  accepted_delta: tests/evidence/tools-kafka-maintenance-20261213.json
+  parameter_final_evidence: tests/evidence/tools-kafka-parameters-final-20261213.json
+  affected: [TL-KAF-07, TL-KAF-08, TL-KAF-09, TL-KAF-10, TL-PAR-06, TL-PAR-12]
+  reuse: "原Kafka部署和业务函数AST未变；原六项GA、其它tools与Kubernetes兼容证据保留原身份。共享runner只加Kafka维护分支与单工具构建allowlist。"

@@ -1,0 +1,31 @@
+{
+  "tool": "KafkaCli",
+  "date": "2026-12-13",
+  "rc": 0,
+  "result": "pass",
+  "scope": [
+    "TL-KAF-07"
+  ],
+  "command": "bash tests/run_tools_regression.sh --kafka-maintenance-preflight",
+  "markers": [
+    "KAFKA_MAINTENANCE_PREFLIGHT_PASS",
+    "KAFKA_MAINTENANCE_PREFLIGHT_EXIT rc=0",
+    "TOOLS_CLEAN_VERIFY_PASS scope=kafka-maintenance-preflight"
+  ],
+  "tests": 44,
+  "inputs": {
+    "tools/kafka/KafkaCli.py": "ec55f4f1a77655a109f7f6b08a78ac250ccc96b4173f1089ff082dedcfd0312f",
+    "tests/run_tools_regression.sh": "8a2181e878dca825e26dcffe79c2b09bc3ff9080b029e8bb88e1ff5b5b69c461",
+    "tests/helpers/run-durable-gate.sh": "352244f3c876f5f9626c0c21f574de3aecb61642e0be10324623b15b6b9b1843",
+    "tests/unit/test_kafka_maintenance.py": "2227571c16a62a31ac92d93949fbf21d2c2aaa09a4d709194a6ca9628a8d6eb2",
+    "tests/unit/test_kafka_parameters.py": "518beaf0a1b63f5aed7c243350ac35cbec4f0685996bc26fcfc35c5212717f05",
+    "tests/unit/test_kafka_cli_contract.py": "68f7df315756cee9185c6e2279c200b7161e981c13aaa3ad3d6c15bfc78713ce",
+    "tests/unit/test_kafka_fixture_contract.py": "fa8b7b9dbfb4120f5dc3f1d7f96c5501204b6197b3cf5f3193f057f67af3070a",
+    "tests/helpers/kafka-maintenance-live.py": "19c77fdd6afcaa00533cbd0272c3769e26f56924d030536c5440255e6dd6826a"
+  },
+  "files": {
+    "logs/kafka-maintenance-20261213/preflight-elr-durable.log": "940f4de1af1704dc01dc903d82cfcb636d84e0250348bd65319e7b2e6b9ec32b",
+    "logs/kafka-maintenance-20261213/kubeauto-kafka-maintenance-preflight-elr.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/kafka-maintenance-20261213/kubeauto-kafka-maintenance-preflight-elr.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  }
+}
