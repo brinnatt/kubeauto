@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-13",
+  "result": "pass",
+  "rc": 0,
+  "source_commit": "f0feb80db3b2fcf34b3fea8dc297ac1641345ba8",
+  "scope": [
+    "TL-SR-09",
+    "TL-SR-10",
+    "TL-SR-11",
+    "TL-SR-12"
+  ],
+  "inputs": {
+    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
+    "tools/docs/StarCli/README.md": "2b15280413c97b5f4005bc7b82041e6d27c88ea1a2f3034a1ae9b1edf109b957",
+    "tests/helpers/tools-production-audit.py": "386b009137249e0647d04d5fe7b10cace82fa48cd4a02570c9b9969f8224596f",
+    "tests/unit/test_tools_production_audit_contract.py": "d92fcba004c2e40f1766787d8f5e5ab60838280651e861432c9bd57e17eec364",
+    "tests/tools-test-matrix.yaml": "60e694df9fa8e8ad36d01f59d2746bcb5e95dc630c293b411197e2d54563df19",
+    "tests/tools-parameter-coverage.json": "0ebd8024736c9e0a8e8d07b6f16da2ab0dc2bd53d88047b09fa31c9f231a7bf5",
+    "tests/evidence/tools-parameters-StarCli.json": "7789532ffd2c36d667eada97e6f8d733eba9391a974c54e52e1a82a60b80e6ac",
+    "tests/evidence/tools-starcli-maintenance-20261213.json": "563c419b46c1b7b81e58c32fa12a52cd0419d1ecd87fae681b548e6c881660ca"
+  },
+  "files": {
+    "logs/starcli-maintenance-20261213-acceptance/matrix-status.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-acceptance/matrix-status.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-acceptance/matrix-status.log": "8f5ad385443863e076036886dfcead393ded943435f2933759a503fbe33b54ab",
+    "logs/starcli-maintenance-20261213-acceptance/parameter-final.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-acceptance/parameter-final.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-acceptance/parameter-final.log": "81235c9f1a6863b319001dd5bf6f2d587f49756ad10eec8bb6313237e73d7c8c"
+  },
+  "commands": [
+    "bash tests/run_tools_regression.sh --parameter-final",
+    "bash tests/run_tools_regression.sh --status"
+  ],
+  "matrix": {
+    "pass_count": 108,
+    "total": 108,
+    "pending": 0,
+    "failed": 0,
+    "complete_capability_groups": 12,
+    "capability_groups": 12
+  },
+  "parameter_acceptance": {
+    "tools": 11,
+    "contexts": 401,
+    "StarCli": 47,
+    "new_StarCli_options": 9,
+    "boundary": "Current parser contracts and accepted owning evidence verified; unchanged historical runs retain original identity, not re-executed or relabelled as new production simulation."
+  },
+  "maintenance_validation": {
+    "version": "StarRocks 3.5.14",
+    "platform": "Linux amd64",
+    "service": "StarCli-created systemd FE/BE/CN",
+    "live_final": "tests/evidence/tools-starcli-maintenance-final-20261213.json",
+    "frozen_sha256": "8c895effaf5d6c7c59e124584f0d80f3dc1cacb544d05235083fe119bacc546a",
+    "real_fixtures": [
+      "three FE and three BE",
+      "one FE and one CN with S3-compatible object storage"
+    ],
+    "business_readback_sum": 303
+  },
+  "documentation": {
+    "record": "tests/evidence/tools-starcli-maintenance-20261213.json",
+    "historical_document_chain": "tests/evidence/tools-readme-customer-20261207.json",
+    "boundary": "Customer execution, expected output and failure recovery scenarios; author review and static evidence, not customer signoff."
+  },
+  "evidence_retention": {
+    "root": "/home/brinnatt/.local/share/kubeauto/tools-evidence/starcli-maintenance-20261213",
+    "original_manifest": "retention-manifest.json",
+    "original_source_commit": "6090590530bac60bee4d0f095bbd71d1be305341",
+    "original_files": 684,
+    "policy": "Keep original run identity, hashes, failures and cleanup evidence; final checkout detached at the delivery commit. Historical native raw logs recovered from their original checksum-matching retention root."
+  },
+  "boundaries": {
+    "production_connected": false,
+    "new_image_publication": false,
+    "new_product_release": false,
+    "unrelated_live_regression": false
+  },
+  "delivery_path": "dev accepted feature increment; same-input v1.36.6 fast-forward after source/target applicability check; stable master and other version pins unchanged. Five sibling repositories audited without code changes."
+}
