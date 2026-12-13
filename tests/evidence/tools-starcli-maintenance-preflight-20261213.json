@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-13",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-SR-09"
+  ],
+  "markers": [
+    "STARCLI_MAINTENANCE_PREFLIGHT_PASS",
+    "STARCLI_MAINTENANCE_PREFLIGHT_EXIT rc=0",
+    "TOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance-preflight",
+    "TOOLS_BUILD_PASS count=1 glibc=2.28"
+  ],
+  "inputs": {
+    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
+    "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
+    "tests/run_tools_regression.sh": "beaa6c1c1a72b6a0b834d8bdfc50f793f6ecc53866acb6696f78067288c060cf",
+    "tests/helpers/starcli-maintenance-live.py": "29ad8a77cf210c5b67d5022a175ec07de389eab33cc9388197de056b8e4823d9",
+    "tests/unit/test_starcli_maintenance.py": "39d1bafc643b0be84082aa432dac57e6c2006fd9cce7244b326742d9fae86e7f",
+    "tests/evidence/tools-starcli-maintenance-images-20261213.json": "4b1412fd90da4f1bb6f1091f7449010629e150b746734dfbabb2de7cac5c08ea",
+    "tests/evidence/starrocks-compose-image-rustfs.json": "defb6974133b061cb7b5081b247ac93627aa45fe3e5ae4d7d3e1b815b819011a",
+    "tests/evidence/starrocks-compose-image-aws-cli.json": "f610218d98f86b93a436ecda184de609e6bc0e081b95a91ad06849751d282e31",
+    "dist/StarCli-rocky8": "8c895effaf5d6c7c59e124584f0d80f3dc1cacb544d05235083fe119bacc546a",
+    "dist/starcli-build.json": "44f06e7932d83f65b0fed237bfbe461137582103dbc7404997bde384c044dc46",
+    "tests/unit/test_starcli_parameters.py": "baf3ab56bfb236509ee33e3497191e6387fcd15fc4975c339e79a384ed0e5574",
+    "tests/unit/test_starcli_logs.py": "2794686e30c772b7157de87b363659344423e1d65a2740f538be620f2065ae29",
+    "tests/unit/test_starcli_log_gate.py": "da7c73fa7d8473c3af4f8385d7b7db0597e52b48c2aca80807621575dfc8efd4"
+  },
+  "files": {
+    "logs/starcli-maintenance-20261213-qualification-python312/preflight.pid": "b699efec69f2a20abc1bfebd5d22717c681ec3cfa6963dbb8871efb757958b78",
+    "logs/starcli-maintenance-20261213-qualification-python312/legacy-ast.json": "48d05b2bdc71af614f17ab0342b118059ebec21d369a8b9f72722be5de6119dc",
+    "logs/starcli-maintenance-20261213-qualification-python312/build.log": "f4ef0c872f4b2b649b3b39cf1dfb284e95122f02f302858f10150c4f569b17f2",
+    "logs/starcli-maintenance-20261213-qualification-python312/preflight.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-qualification-python312/ready-before.log": "69f9e4d061fc372600e84f54bbbf112c4e5ed11a3321d57bd3c99b605943f150",
+    "logs/starcli-maintenance-20261213-qualification-python312/audit-contracts.log": "d19f0b88368885f89d20465326834c8cdf25a2d5295901a2abf606688d67297b",
+    "logs/starcli-maintenance-20261213-qualification-python312/preflight.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-qualification-python312/preflight.log": "5901b307db228239ee72f4ede2a1ef2aa4a565674ff2ff9f470ba66de33f162a",
+    "logs/starcli-maintenance-20261213-qualification-python312/fixture-python-before.log": "456e4b52e02902313b2a93d7f44783130edcd90f0d4196be21c1c38c95f55f3e",
+    "logs/starcli-maintenance-20261213-qualification-python312/reload-before.log": "0d6e03e40b86f1908be89e541e739e1f39ce0808869273d7eee29581d3cdf4c8",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/systemd-v239-service.xml": "4156debb9dc087263e2f02068ef17c1201c4d2e9cf64a9e343393cb9ba4f4059",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/FrontendsProcNode.java": "faf0fff1528b1e9d19226c4ec138a03ecfd2bdf0ce9d5636ec031cc4ea7efe56",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/stop_be.sh": "eaa4e01cacef670d3da122e6733cbc724a22b1c4a4cfd958514c0fcc83d2cab5",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/start_backend.sh": "0d2e5820d9938ed952ccac201608c791b16c23faa2295e03cec5fed122b2851b",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/stop_fe.sh": "05bb249c8a957b534831b73e12db4e0e7bfe9722684fa50d24987dda05720af1",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/start_be.sh": "173500a0de653c35798ea52ae7f9313488c57b0a7ba2f624703984a70b92615f",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/start_cn.sh": "fdb65d352a9eaf4dbbf53a48f18a83c867ba485dbac9cb9a90151660303bb411",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/common.sh": "9da908b8d04ccd50586f44c3bef233cd341719695b8415cb624b209bba9f8a1d",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/start_fe.sh": "e7cf213b06c1763bbcbe5ad769b1285e8f2d4b53a6f966f3a2dc628cf59ee92b",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/bin/stop_cn.sh": "0085770e2cfe34b56d937b3fb9260e72481d0d9c6edff6b75aaf170de593404e",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/StarRocksFE.java": "0fbe76d6d3f9575cbed89320a993000f43c954a7eed2b8f45ed866c96b7f3547",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/clone/TabletChecker.java": "afa0a59ba6a04dca90f6ac07ef7ebdbf7ff08950e9056186663ba40b795df1a6",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/statistic/StatisticsMetaManager.java": "132109fa5d095f4deea6866ae8e618f442c51607d6382a4d2cc861bbcc6f64fc",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/common/ConfigBase.java": "d50153bc5c394e3ec65e3f45327e84eedc0a372c613e56c99c127baabcc0dd7f",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/common/Config.java": "81d1969c91ff924b9b705886e437e1b0ffe09ab5260de505caa930d8fa2e9f0d",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/qe/ShowExecutor.java": "f4a0019503a57d9263dea2964ddf43878f74f54324f23483acce15138061f260",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowTableStmt.java": "2d3b537ddc05b59d9deb7ee19fab0809e02a01b219569bd9f4a6f924f401f4fb",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/common/proc/DbsProcDir.java": "18c0720d5e4bd993f627e6bf7fc7bb821fb409386f845af9c2948a6b459d43fb",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/common/proc/StatisticProcDir.java": "cbc09d6acda50fb8d2783ce048c7f38e64f718dfc4a690ce904d1923ec179a9e",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/common/proc/PartitionsProcDir.java": "3cf90463213531e6fc594006ae5a0c9cb187a573d99ceca2f194fe10eacb6bec",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/catalog/system/information/BeConfigsSystemTable.java": "be074275ca48854d717e4ac72d36dff3960d6a201686d722eb625438618ebf95",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/fe/fe-core/src/main/java/com/starrocks/catalog/system/sys/SysDb.java": "127133613a86d7a86b6e4b309387f7492b676c6a5e957d02ca08927b3f7a3569",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/be/src/service/starrocks_main.cpp": "bfb5ac0eba04f66909e103f4e5c256f9abf850fd00ec87dd0124ad8c38b2a75b",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/be/src/common/daemon.cpp": "a798ff0336be5116eae7da2c85fb7d2a525a4c403b703e50dc3888fe8b6e007d",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/be/src/http/action/update_config_action.cpp": "f3f1efa97151e58e41732ff0c6a642c0bc151c669924b8efc6e9b440a2ad271e",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_PARTITIONS.md": "73ee5c45bfc51a4eec23c60983990b21d05c0012c1d27356c25fb35dcf78402a",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_TABLES.md": "4fb8d36bd19a1008b0e78c5c0e9595ba47584613b14355185218807cd4d83d8e",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/docs/en/administration/management/FE_configuration.md": "20b586524bdc3f09d38ad91596cc5b57886dbabbae68b056aee0e2489bb3d172",
+    "logs/starcli-maintenance-20261213-qualification-python312/official-sources/docs/en/administration/management/BE_configuration.md": "ea8c3cc9f008b706ad5b5a2f178e524627c4fdeab5f037ca1d764028cc2536da"
+  },
+  "boundary": "65 focused deterministic product/CLI/runner contracts and one standalone Rocky8 frozen build; no live or customer acceptance is claimed by this preflight",
+  "official_research": {
+    "managed_version": "StarRocks 3.5.14; Linux amd64 systemd; official tarball SHA256 a059d4ec365676f9d352a50c8ef1d1e0fefeb7d796ac5ea0b189fc89477f4073",
+    "access_date": "2026-12-13",
+    "dependency_boundary": "Incremental lifecycle/configuration interfaces only. Existing deployment, logging and SQL data fixture evidence retain their original scope; this record does not claim a new review of every StarRocks analytic SQL feature.",
+    "sources": [
+      {
+        "path": "FrontendsProcNode.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/proc/FrontendsProcNode.java",
+        "state": "read; SHOW FRONTENDS uses Role=LEADER/FOLLOWER/OBSERVER; 3.5.14 has no IsMaster column",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/stop_be.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/stop_be.sh",
+        "state": "read; KILL default; TERM graceful; positive timeout can force kill",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/stop_fe.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/stop_fe.sh",
+        "state": "read; TERM default; USR1 graceful; positive timeout can force kill",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/stop_cn.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/stop_cn.sh",
+        "state": "read; KILL default; TERM graceful; positive timeout can force kill",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/StarRocksFE.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/StarRocksFE.java",
+        "state": "read; USR1, voter preconditions, leader transfer and graceful-exit bounds",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/common/ConfigBase.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/ConfigBase.java",
+        "state": "read; ADMIN SET FRONTEND CONFIG propagation and partial success",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/common/Config.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/Config.java",
+        "state": "read; FE native configuration and default maximum BDBJE clock skew of 5000 ms",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/catalog/system/information/BeConfigsSystemTable.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/catalog/system/information/BeConfigsSystemTable.java",
+        "state": "read; BE/CN NAME, VALUE, TYPE, MUTABLE metadata and BE_ID filtering",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "be/src/http/action/update_config_action.cpp",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/be/src/http/action/update_config_action.cpp",
+        "state": "read; pinned native lifecycle/configuration interface",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "docs/en/administration/management/FE_configuration.md",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/docs/en/administration/management/FE_configuration.md",
+        "state": "read; FE configuration scope, static/dynamic parameters and restart semantics",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "docs/en/administration/management/BE_configuration.md",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/docs/en/administration/management/BE_configuration.md",
+        "state": "read; BE configuration metadata and online/native behavior",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/start_fe.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/start_fe.sh",
+        "state": "read; foreground launcher exec transition and native process identity",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/start_be.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/start_be.sh",
+        "state": "read; foreground launcher exec transition and native process identity",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/start_cn.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/start_cn.sh",
+        "state": "read; foreground launcher exec transition and native process identity",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/start_backend.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/start_backend.sh",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "bin/common.sh",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/bin/common.sh",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/StatisticProcDir.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/common/proc/StatisticProcDir.java",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/qe/ShowExecutor.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/qe/ShowExecutor.java",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/catalog/system/sys/SysDb.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/catalog/system/sys/SysDb.java",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowTableStmt.java",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowTableStmt.java",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_PARTITIONS.md",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_PARTITIONS.md",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_TABLES.md",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/docs/en/sql-reference/sql-statements/table_bucket_part_index/SHOW_TABLES.md",
+        "state": "read; launcher or native replica-health/table metadata contract",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "be/src/common/daemon.cpp",
+        "url": "https://github.com/StarRocks/starrocks/blob/3.5.14/be/src/common/daemon.cpp",
+        "state": "read; CN init_glog cn, BE init_glog be",
+        "customer_content": "tools/docs/StarCli/README.md#已有实例配置调整与日常生命周期"
+      },
+      {
+        "path": "systemd-v239-service.xml",
+        "url": "https://github.com/systemd/systemd/blob/v239/man/systemd.service.xml",
+        "state": "read; SuccessExitStatus numeric codes vs termination signals; Java TERM exit 143 requires explicit declaration",
+        "customer_content": "tools/docs/StarCli/README.md#场景四单节点停服维护或集群整体停机后恢复"
+      }
+    ],
+    "systemd": [
+      {
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html",
+        "topic": "TimeoutStopSec and explicit ExecStop handling; checked against actual Rocky8 effective unit properties"
+      },
+      {
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html",
+        "topic": "KillMode=mixed, KillSignal and SendSIGKILL; fixed-version engine scripts decide native exit semantics"
+      }
+    ]
+  },
+  "regression": {
+    "contracts": 74,
+    "legacy_methods_unchanged": 93,
+    "legacy_method_fix": [
+      "StarRocksDeployer.verify_be_started"
+    ],
+    "new_dynamic_drift_contracts": "failure before correction and pass after; runtime-only keys retained in policy",
+    "readiness": "Alive plus queryable runtime config; failed deterministic proof and live baseline retained",
+    "fe_offline_exit": "Java exits 143 after explicit TERM; systemd v239 SuccessExitStatus=143 on FE maintenance drop-in only; failed live baseline retained",
+    "fixture_sql": "Explicit installed Python 3.12 on all fixture hosts; exact field/value/cardinality readback; no product rebuild"
+  }
+}

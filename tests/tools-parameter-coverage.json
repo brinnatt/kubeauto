@@ -9875,6 +9875,258 @@
           "evidence": [
             "tests/evidence/tools-parameters-StarCli.json"
           ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--service"
+            ],
+            "dest": "service",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": [
+              "prepare",
+              "status",
+              "check",
+              "configure",
+              "start",
+              "stop",
+              "restart",
+              "reload",
+              "rollback",
+              "recover"
+            ],
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_cli_and_json_mutating_actions_cannot_mix",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--role"
+            ],
+            "dest": "role",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": [
+              "fe",
+              "be",
+              "cn"
+            ],
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_node_role_selection_still_preserves_complete_inventory",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--node"
+            ],
+            "dest": "node",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_node_role_selection_still_preserves_complete_inventory",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--cluster-config"
+            ],
+            "dest": "cluster_config",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_cluster_file_consumption_and_cli_precedence",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--change-file"
+            ],
+            "dest": "change_file",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_change_and_reload_files_are_consumed_and_scoped",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--reload-file"
+            ],
+            "dest": "reload_file",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_reload_scope_dry_run_and_values_are_read_back",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--wait-timeout"
+            ],
+            "dest": "wait_timeout",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": null,
+            "type": "int"
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_timeout_and_stop_mode_default_override_and_rejection",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--stop-mode"
+            ],
+            "dest": "stop_mode",
+            "action": "_StoreAction",
+            "default": null,
+            "required": false,
+            "nargs": null,
+            "choices": [
+              "graceful",
+              "offline"
+            ],
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_graceful_stop_quorum_and_whole_batch_refusal",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
+              "--dry-run"
+            ],
+            "dest": "dry_run",
+            "action": "_StoreTrueAction",
+            "default": false,
+            "required": false,
+            "nargs": 0,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_starcli_maintenance.MaintenanceContracts.test_check_and_status_have_no_write_side_effects",
+              "kind": "behavior",
+              "assertion": "新增维护参数消费、作用域、拒绝及恢复合同；真实3.5.14业务另由TL-SR-10/11/12签署"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-StarCli.json"
+          ]
         }
       ]
     },

@@ -50,6 +50,8 @@ usage() {
   --migration-live 在授权 122.2 控制机运行 MigrationCli MySQL 逻辑迁移回归
   --mybackup-live 在授权 122.2 控制机运行 MyBackupCli XtraBackup 全功能回归
   --mylogi-backup-live 在 131-134 并行运行 MySQL 8.0.46/8.4.4/9.2.0 逻辑备份回归
+  --star-maintenance-preflight  StarCli 新维护入口的静态、CLI、恢复与门禁合同
+  --star-maintenance-live cluster|cn|final  固定3.5.14真实维护场景；final需当前资格证据
   --star-preflight  运行 StarCli 日志防护与原参数的隔离合同
   --star-live    在授权 122.2/47.137 主机使用已登记固定归档运行 StarCli 受影响范围回归
   --mysql-backup-live  备份聚焦/最终回归；binary80-preflight 为新增本地合同，binary80-plan/prepare 为国内制品准入；新增现场分支待资格通过
@@ -861,6 +863,37 @@ PYMIGBUILD
     verify_mylogi_clean
     echo "MYLOGI_BACKUP_LIVE_REGRESSION_PASS hosts=131,132,133,134 versions=8.0.46,8.4.4,9.2.0 replay=8.4.4@134" | tee -a "$gate_log"
     echo "TOOLS_CLEAN_VERIFY_PASS scope=mylogi-backup hosts=131,132,133,134" | tee -a "$gate_log"
+    ;;
+  --star-maintenance-preflight)
+    "$PY" -B "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
+    work="$(mktemp -d /tmp/starcli-maintenance-preflight.XXXXXXXX)"
+    trap 'rm -rf -- "$work"' EXIT
+    KUBEAUTO_LOG_DIR="$work" STARROCKS_LOG_DIR="$work" PYTHONDONTWRITEBYTECODE=1 "$PY" -B -m unittest tests.unit.test_starcli_maintenance tests.unit.test_starcli_parameters tests.unit.test_starcli_logs tests.unit.test_starcli_log_gate -v
+    "$PY" -B - "$work" <<'PY_CLEAN_MAINTENANCE_PREFLIGHT'
+import pathlib,shutil,sys
+path=pathlib.Path(sys.argv[1])
+if path.parent!=pathlib.Path('/tmp') or not path.name.startswith('starcli-maintenance-preflight.'):
+    raise SystemExit('preflight cleanup scope refused')
+shutil.rmtree(path)
+if path.exists():raise SystemExit('preflight cleanup incomplete')
+print('TOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance-preflight')
+PY_CLEAN_MAINTENANCE_PREFLIGHT
+    trap - EXIT
+    echo STARCLI_MAINTENANCE_PREFLIGHT_PASS
+    ;;
+  --star-maintenance-live)
+    stage="${2:-final}"
+    [[ "$stage" == cluster || "$stage" == cn || "$stage" == final ]] || { echo STARCLI_MAINTENANCE_STAGE_REFUSED >&2; exit 2; }
+    bash "$ROOT/tests/run_tools_regression.sh" --star-maintenance-preflight
+    state="${TMPDIR:-/tmp}/kubeauto-starcli-maintenance-$stage"
+    log_root="${STARCLI_MAINTENANCE_EVIDENCE_DIR:-$ROOT/logs/starcli-maintenance-$(date +%Y%m%d-%H%M%S)}"
+    mkdir -p "$log_root"
+    STARCLI_MAINTENANCE_EVIDENCE_DIR="$log_root" bash "$ROOT/tests/helpers/run-durable-gate.sh" "$state" STARCLI_MAINTENANCE_EXIT \
+      "$PY" -B "$ROOT/tests/helpers/starcli-maintenance-live.py" "$stage" 2>&1 | tee "$log_root/$stage.log"
+    test "$(cat "$state.exit")" = 0
+    test "$(cat "$state.finalized")" = 0
+    cp "$state.exit" "$state.finalized" "$log_root/"
+    "$PY" -B "$ROOT/tests/helpers/starcli-maintenance-live.py" record "$stage" "$log_root"
     ;;
   --star-preflight)
     "$PY" -B "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"

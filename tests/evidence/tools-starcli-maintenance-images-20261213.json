@@ -1,0 +1,47 @@
+{
+  "tool": "StarCli",
+  "date": "2026-12-13",
+  "rc": 0,
+  "result": "pass",
+  "mode": "readback",
+  "mutation": "none",
+  "run_id": 49070634142,
+  "run_url": "https://github.com/brinnatt/kubeauto-ext-images-dockerfile/actions/runs/49070634142",
+  "head": "e5bb1e1860b9cdf1614bf606cca8f4c26a1b4c1a",
+  "tag": "images-20261213-starcli-maintenance-readback.1",
+  "images": {
+    "rustfs": {
+      "primary": "hub.talkedu.cn/kubeauto/rustfs:1.0.5",
+      "fallback": "brinnatt/rustfs:1.0.5",
+      "digest": "sha256:05ab211b158c5f5c92b41217fe62591202f850b2e3c1104b56636e5b0f78044c",
+      "platforms": {
+        "linux/amd64": "sha256:0a0eadc52d3f9f5298caffe195ae1bc9d2df5baf9b806713a8eb9c88e5649a2e",
+        "linux/arm64": "sha256:ab2407497ae79a247dbd7fae932789e215483c5ab5fd3b67f048ff36e465e4dc"
+      },
+      "evidence": "tests/evidence/starrocks-compose-image-rustfs.json"
+    },
+    "aws-cli": {
+      "primary": "hub.talkedu.cn/kubeauto/aws-cli:2.27.49",
+      "fallback": "brinnatt/aws-cli:2.27.49",
+      "digest": "sha256:20f13bfc6bacc5ab8442a3cd4455b30c4180c3879dd8fb6949fd0258ccb3b49a",
+      "platforms": {
+        "linux/amd64": "sha256:89e184ef7b3612adbfda5cc90b97be32b8d95f5df92fb27eb215ba89e8c17ef3",
+        "linux/arm64": "sha256:db07b8f48e304e9bf711e621cbe2869d101246a071e7c7a05393ee2fc9457258"
+      },
+      "evidence": "tests/evidence/starrocks-compose-image-aws-cli.json"
+    }
+  },
+  "inputs": {
+    "tests/evidence/starrocks-compose-image-rustfs.json": "defb6974133b061cb7b5081b247ac93627aa45fe3e5ae4d7d3e1b815b819011a",
+    "tests/evidence/starrocks-compose-image-aws-cli.json": "f610218d98f86b93a436ecda184de609e6bc0e081b95a91ad06849751d282e31"
+  },
+  "files": {
+    "logs/starcli-maintenance-20261213-images-readback/artifacts.json": "f7417e1fb877d3f5934f143cc38ad9e2905476e8f5ac6776507d09441efcd6f6",
+    "logs/starcli-maintenance-20261213-images-readback/run.json": "2d6d4e9720f2e0a68118331293cca723e518f8b9b9f7412540b55fad4b6085ff",
+    "logs/starcli-maintenance-20261213-images-readback/actions-logs.zip": "20ab9ea837b20940961d3e0b49b510f9f5aaf38a7fb8eafd7c93e8b5b129915b",
+    "logs/starcli-maintenance-20261213-images-readback/plan-verify.log": "a8b44b586e8e474d87ea13524f406436d159a49e1f504e8eefcbbbee626f8ce8",
+    "logs/starcli-maintenance-20261213-images-readback/jobs.json": "acf44c32ed05170e06288a8d38be7d017130a142ea64f82461d44c5a6a3f4a79",
+    "logs/starcli-maintenance-20261213-images-readback/complete.log": "3c812400d9c6a01f162c471b98e21f77efdabe2169943aa9261f3ae93b647650"
+  },
+  "boundary": "Official existing publisher readback: two current registries and linux/amd64+linux/arm64 manifests; no image builds or publication. GitHub artifact quota prevented diagnostic artifacts; original API run/jobs and step logs are retained."
+}

@@ -14,6 +14,36 @@ spec.loader.exec_module(GATE)
 
 
 class ProductionAuditContracts(unittest.TestCase):
+    def test_maintenance_delta_requires_current_final_raw_and_all_product_cases(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            (root/'tests/evidence').mkdir(parents=True)
+            (root/'logs').mkdir()
+            source = root/'source.py'
+            source.write_text('current')
+            raw = root/'logs/final.log'
+            raw.write_text('STARCLI_MAINTENANCE_FINAL_PASS\nSTARCLI_MAINTENANCE_EXIT rc=0\nTOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance\n')
+            final = root/'tests/evidence/tools-starcli-maintenance-final-20261213.json'
+            final.write_text(json.dumps(dict(rc=0, inputs={'source.py':GATE.sha(source)}, files={'logs/final.log':GATE.sha(raw)})))
+            cases = [dict(id='TL-SR-%02d'%i, status='pass') for i in range(9, 13)]
+            matrix = root/'tests/tools-test-matrix.yaml'
+            matrix.write_text(json.dumps(dict(test_cases=cases)))
+            proof = dict(rc=0, scope=[c['id'] for c in cases], inputs={'source.py':GATE.sha(source)},
+                files={str(final.relative_to(root)):GATE.sha(final)},
+                reuse_bindings={'source.py':dict(previous_sha256=['old'], current_sha256=GATE.sha(source))})
+            (root/'tests/evidence/tools-starcli-maintenance-20261213.json').write_text(json.dumps(proof))
+            self.assertTrue(GATE.maintenance_delta_compatible('source.py', 'old', 'parent'))
+            self.assertFalse(GATE.maintenance_delta_compatible('source.py', 'unknown', 'parent'))
+            cases[-1]['status'] = 'pending'
+            matrix.write_text(json.dumps(dict(test_cases=cases)))
+            with self.assertRaisesRegex(ValueError, 'NOT_ACCEPTED'):
+                GATE.maintenance_delta_compatible('source.py', 'old', 'parent')
+            cases[-1]['status'] = 'pass'
+            matrix.write_text(json.dumps(dict(test_cases=cases)))
+            raw.write_text('corrupted')
+            with self.assertRaisesRegex(ValueError, 'FINAL_STALE'):
+                GATE.maintenance_delta_compatible('source.py', 'old', 'parent')
+
     def test_reopened_aggregate_preserves_old_delta_but_not_pending_product_or_changed_raw(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE,'ROOT',Path(directory)):
             root=Path(directory)

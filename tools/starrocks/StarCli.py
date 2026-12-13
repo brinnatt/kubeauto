@@ -6,6 +6,14 @@ Python 3.9+ 兼容
 """
 
 import argparse
+import csv
+import fcntl
+import hashlib
+import math
+import select
+import uuid
+import urllib.request
+import urllib.parse
 import grp
 import json
 import logging
@@ -4007,13 +4015,15 @@ class StarRocksDeployer:
         logger.warning("FE节点启动验证超时", extra={"to_stdout": True})
         return False
 
-    def verify_be_started(self, timeout: int = 60) -> bool:
-        """验证BE节点是否启动成功"""
-        logger.info("检查BE节点启动状态...", extra={"to_stdout": True})
-        be_log_path = self.starrocks_home / "be" / "log" / "be.INFO"
+    def verify_be_started(self, timeout: int = 60, *, node_type: str = "BE") -> bool:
+        """验证BE/CN节点启动；两者共用二进制，但日志前缀不同。"""
+        if node_type not in ("BE", "CN"):
+            raise ValueError("不支持的后端角色")
+        logger.info(f"检查{node_type}节点启动状态...", extra={"to_stdout": True})
+        be_log_path = self.starrocks_home / "be" / "log" / (node_type.lower() + ".INFO")
 
         if not be_log_path.exists():
-            logger.warning("BE日志文件不存在，可能尚未启动", extra={"to_stdout": True})
+            logger.warning(f"{node_type}日志文件不存在，可能尚未启动", extra={"to_stdout": True})
             return False
 
         start_time = time.time()
@@ -4022,14 +4032,14 @@ class StarRocksDeployer:
                 with open(be_log_path, 'r', encoding='utf-8', errors='ignore') as f:
                     content = f.read()
                     if 'heartbeat' in content.lower():
-                        logger.info("✓ BE节点启动成功", extra={"to_stdout": True})
+                        logger.info(f"✓ {node_type}节点启动成功", extra={"to_stdout": True})
                         return True
             except Exception as e:
                 logger.debug(f"读取日志文件失败: {e}", extra={'skip_file': True})
 
             time.sleep(2)
 
-        logger.warning("BE节点启动验证超时", extra={"to_stdout": True})
+        logger.warning(f"{node_type}节点启动验证超时", extra={"to_stdout": True})
         return False
 
 
@@ -4540,9 +4550,1164 @@ def show_examples():
   - 如果FE集群已设置密码，所有需要连接FE的操作（部署BE/CN、查看状态、清理等）都需要提供 --root-password
 """
     print(examples)
+    print("""已有实例维护（完整清单格式见 tools/docs/StarCli/README.md）:
+  StarCli --service check --cluster-config /etc/starrocks-maintenance/production.json
+  StarCli --service configure --cluster-config /etc/starrocks-maintenance/production.json --change-file /etc/starrocks-maintenance/change.json --dry-run
+  StarCli --service restart --cluster-config /etc/starrocks-maintenance/production.json --role fe --wait-timeout 600
+  StarCli --service reload --cluster-config /etc/starrocks-maintenance/production.json --reload-file /etc/starrocks-maintenance/runtime.json
+  change.json 示例: {"common":{"fe":{"audit_log_delete_age":"7d"}}}
+  runtime.json 示例: {"scope":"fe-cluster","common":{"fe":{"qe_slow_log_ms":7000}}}
+  configure 写入文件后须显式restart/check；reload只调整运行值，不读取整个配置文件。
+""")
+
+
+# Maintenance is deliberately separate from the accepted deploy/clean path.
+# Native semantics: StarRocks 3.5.14 bin/stop_{fe,be,cn}.sh and ConfigBase.java.
+MAINTENANCE_PROTOCOL = 'starcli-maintenance-v1'
+MAINTENANCE_ACTIONS = ('prepare', 'status', 'check', 'configure', 'start', 'stop', 'restart', 'reload', 'rollback', 'recover')
+IDENTITY_CONFIG = frozenset(('cluster_id', 'run_mode', 'meta_dir', 'storage_root_path',
+    'priority_networks', 'http_port', 'rpc_port', 'query_port', 'edit_log_port', 'be_port',
+    'be_http_port', 'heartbeat_service_port', 'brpc_port', 'starlet_port', 'PID_DIR'))
+NODE_CONFIG = IDENTITY_CONFIG | frozenset(FE_LOG_DIR_KEYS) | frozenset(('LOG_DIR', 'JAVA_HOME', 'JAVA_OPTS'))
+
+
+def maintenance_digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def maintenance_identifier(value):
+    if not isinstance(value, str) or not value or any(ord(char) < 32 for char in value):
+        raise ValueError('数据库/表标识符为空或包含控制字符，未执行维护')
+    return '`' + value.replace('`', '``') + '`'
+
+
+def maintenance_value(value):
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if not isinstance(value, (str, int, float)) or isinstance(value, float) and not math.isfinite(value):
+        raise ValueError('配置值必须是字符串、有限数字或布尔值')
+    value = str(value)
+    if not value or len(value) > 8192 or any(c in value for c in '\r\n\x00'):
+        raise ValueError('配置值不能为空或包含换行/NUL，长度上限8192')
+    return value
+
+
+def maintenance_config(content):
+    result = {}
+    for line in content.splitlines():
+        if not line.strip() or line.lstrip().startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        if key in result:
+            raise ValueError('配置存在重复键，须先消除歧义: ' + key)
+        result[key] = value.strip().strip('"').strip("'")
+    return result
+
+
+def maintenance_render(content, changes):
+    maintenance_config(content)
+    remaining = dict(changes)
+    lines = []
+    for line in content.splitlines():
+        key = line.split('=', 1)[0].strip() if '=' in line and not line.lstrip().startswith('#') else None
+        if key in remaining:
+            lines.append(key + ' = ' + maintenance_value(remaining.pop(key)))
+        else:
+            lines.append(line)
+    lines.extend(key + ' = ' + maintenance_value(value) for key, value in sorted(remaining.items()))
+    return '\n'.join(lines) + '\n'
+
+
+def maintenance_atomic(path, data, mode=0o600, owner=None):
+    path = Path(path)
+    if path.is_symlink() or not path.parent.is_dir():
+        raise ValueError('拒绝软链接或父目录不存在: ' + str(path))
+    fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=str(path.parent))
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            os.fchmod(stream.fileno(), mode)
+            if owner is not None:
+                os.fchown(stream.fileno(), *owner)
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, str(path))
+        directory = os.open(str(path.parent), os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def maintenance_command(argv, timeout=30, **kwargs):
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                            env=_env_for_system_subprocess(), **kwargs)
+    if result.returncode:
+        # SQL/SSH input and credentials must never become exception command text.
+        raise RuntimeError('子命令失败: ' + Path(argv[0]).name + ' rc=' + str(result.returncode))
+    return result.stdout
+
+
+def maintenance_sql(request):
+    env = _env_for_system_subprocess()
+    env['MYSQL_PWD'] = str(request.get('password') or '')
+    result = subprocess.run(['mysql', '--batch', '--connect-timeout=5', '-h', request['host'],
+        '-P', str(request['port']), '-u', request.get('sql_user', 'root')],
+        input=request['sql'] + '\n', env=env, capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        code = re.search(r'\bERROR\s+(\d+)\b', result.stderr)
+        raise RuntimeError('SQL操作失败，错误码=' + (code.group(1) if code else 'unknown') + '；请核对权限/端点，凭据和SQL正文未输出')
+    lines = result.stdout.splitlines()
+    if not lines:
+        return []
+    rows = list(csv.DictReader(lines, delimiter='\t', quoting=csv.QUOTE_NONE))
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError('SQL表格行列不完整，拒绝继续维护')
+    escapes = {'n':'\n', 't':'\t', 'r':'\r', '0':'\0', '\\':'\\'}
+    return [{key: re.sub(r'\\([ntr0\\])', lambda match: escapes[match.group(1)], value)
+             for key, value in row.items()} for row in rows]
+
+
+def maintenance_dropin(node):
+    role = node['role']
+    native = Path(node['starrocks_home']) / ('fe' if role == 'fe' else 'be')
+    return ('# ' + MAINTENANCE_PROTOCOL + '\n[Service]\nExecStop=\nExecStop=' +
+        str(native / 'bin' / ('stop_' + role + '.sh')) + ' --graceful\n' +
+        'TimeoutStopSec=infinity\nSendSIGKILL=no\nKillMode=mixed\n' +
+        ('KillSignal=SIGUSR1\nSuccessExitStatus=143\n' if role == 'fe' else 'KillSignal=SIGTERM\n'))
+
+
+class MaintenanceNode:
+    """A single installation agent. Invoked from the same source/frozen artifact over SSH stdin."""
+
+    def __init__(self, node):
+        self.node = node
+        self.role = node['role']
+        home = Path(node['starrocks_home'])
+        if not home.is_absolute() or '..' in home.parts or home.is_symlink() or not home.is_dir():
+            raise ValueError('安装目录必须是存在的真实绝对路径')
+        self.home = home.resolve()
+        self.native = self.home / ('fe' if self.role == 'fe' else 'be')
+        self.path = self.native / 'conf' / (self.role + '.conf')
+        if self.path.is_symlink() or not self.path.is_file():
+            raise ValueError('角色配置不存在或是软链接')
+        self.unit = 'starrocks-' + self.role + '.service'
+        self.dropin = Path('/etc/systemd/system') / (self.unit + '.d') / '80-starcli-maintenance.conf'
+        self.values = maintenance_config(self.path.read_text(encoding='utf-8'))
+
+    def unit_info(self, allow_transition=False):
+        raw = maintenance_command(['systemctl', 'show', self.unit, '--no-pager',
+            '--property=LoadState,ActiveState,SubState,MainPID,User,WorkingDirectory,FragmentPath,ExecStart,ExecStop,TimeoutStopUSec,SendSIGKILL,KillMode,KillSignal'])
+        info = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+        start = str(self.native / 'bin' / ('start_' + self.role + '.sh'))
+        if (info.get('LoadState') != 'loaded' or info.get('WorkingDirectory') != str(self.home)
+                or not re.search(r'path=' + re.escape(start) + r'(?:\s|;)', info.get('ExecStart', ''))):
+            raise ValueError('unit安装路径/启动命令不匹配，拒绝接管: ' + self.unit)
+        fragment = Path(info['FragmentPath'])
+        if fragment.is_symlink() or fragment != Path('/etc/systemd/system') / self.unit:
+            raise ValueError('只管理StarCli生成的明确unit，拒绝外部unit或别名')
+        pid = int(info.get('MainPID') or 0)
+        if pid:
+            proc = Path('/proc') / str(pid)
+            try:
+                status = (proc / 'status').read_text()
+                state = status.split('State:', 1)[1].split()[0]
+                if allow_transition and state in ('Z', 'X'):
+                    info.update(MainPID=pid, process_state='exiting')
+                    return info
+                tokens = [part.decode(errors='replace') for part in (proc / 'cmdline').read_bytes().split(b'\0') if part]
+                uid = status.split('Uid:', 1)[1].split()[0]
+                account = pwd.getpwnam(info.get('User') or 'root')
+                if int(uid) != account.pw_uid or str((proc / 'cwd').resolve()) != str(self.home):
+                    raise ValueError('进程用户/工作目录与unit不匹配')
+                cgroup_matches = any(self.unit in line.split(':', 2)[-1].split('/')
+                    for line in (proc / 'cgroup').read_text().splitlines())
+                executable = (proc / 'exe').resolve()
+                launcher = len(tokens) >= 2 and tokens[1] == start
+                if self.role in ('be', 'cn'):
+                    launcher = launcher or (len(tokens) >= 3
+                        and tokens[1] == str(self.native / 'bin/start_backend.sh')
+                        and tokens[2] == '--' + self.role)
+                starter = allow_transition and cgroup_matches and executable.name in ('bash', 'sh') and launcher
+                if starter:
+                    info.update(MainPID=pid, process_state='starting')
+                    return info
+                if self.role == 'fe':
+                    valid = executable.name == 'java' and 'com.starrocks.StarRocksFE' in tokens
+                else:
+                    valid = executable == (self.native / 'lib/starrocks_be').resolve()
+                    valid = valid and (('--cn' in tokens) == (self.role == 'cn'))
+                if not valid or not cgroup_matches:
+                    raise ValueError('进程角色或cgroup不匹配，拒绝发送信号')
+            except FileNotFoundError:
+                if not allow_transition:
+                    raise ValueError('进程身份读取期间发生变化，未发送信号')
+                info.update(MainPID=pid, process_state='exiting')
+                return info
+        info['MainPID'] = pid
+        return info
+
+    def snapshot(self):
+        if self.dropin.is_symlink() or self.dropin.parent.is_symlink():
+            raise ValueError('维护覆盖配置不能使用软链接')
+        info = self.unit_info(allow_transition=True)
+        raw = self.path.read_bytes()
+        return {'unit': info, 'config': self.values, 'content': raw.decode('utf-8'),
+                'sha256': maintenance_digest(raw), 'prepared': self.prepared(info),
+                'dropin': self.dropin.read_text() if self.dropin.exists() else None}
+
+    def prepared(self, info):
+        return (self.dropin.is_file() and not self.dropin.is_symlink()
+            and MAINTENANCE_PROTOCOL in self.dropin.read_text()
+            and '--graceful' in info.get('ExecStop', '')
+            and info.get('SendSIGKILL') == 'no' and info.get('TimeoutStopUSec') == 'infinity'
+            and info.get('KillMode') == 'mixed'
+            and info.get('KillSignal') == ('10' if self.role == 'fe' else '15')
+            and (self.role != 'fe' or 'SuccessExitStatus=143\n' in self.dropin.read_text()))
+
+    def prepare(self, undo=False):
+        self.unit_info()
+        if self.dropin.exists() and (self.dropin.is_symlink() or MAINTENANCE_PROTOCOL not in self.dropin.read_text()):
+            raise ValueError('覆盖配置已有外来内容，拒绝覆盖')
+        if undo:
+            self.dropin.unlink()
+            if not list(self.dropin.parent.iterdir()):
+                self.dropin.parent.rmdir()
+        else:
+            self.dropin.parent.mkdir(mode=0o755, exist_ok=True)
+            if self.dropin.parent.is_symlink():
+                raise ValueError('拒绝软链接drop-in目录')
+            content = maintenance_dropin(self.node)
+            maintenance_atomic(self.dropin, content.encode(), 0o644)
+        maintenance_command(['systemctl', 'daemon-reload'])
+        info = self.unit_info()
+        if not undo and not self.prepared(info):
+            raise RuntimeError('有效服务策略读回失败，尚未进行启停')
+        return {'prepared': not undo}
+
+    def restore_prepare(self, request):
+        self.unit_info()
+        if self.dropin.is_symlink():
+            raise ValueError('拒绝覆盖外来drop-in')
+        current = self.dropin.read_text() if self.dropin.exists() else None
+        original = request['content']
+        if current == original:
+            return {'restored': True}
+        if current != maintenance_dropin(self.node):
+            raise ValueError('维护策略已有第三方修改，拒绝覆盖')
+        if original is None:
+            self.dropin.unlink()
+            if not list(self.dropin.parent.iterdir()):
+                self.dropin.parent.rmdir()
+        else:
+            maintenance_atomic(self.dropin, original.encode(), 0o644)
+        maintenance_command(['systemctl', 'daemon-reload'])
+        return {'restored': True}
+
+    def write_config(self, request):
+        self.unit_info()
+        raw = self.path.read_bytes()
+        if maintenance_digest(raw) != request['expected_sha256']:
+            raise ValueError('配置在预检后变化，拒绝覆盖')
+        updated = request['content'].encode('utf-8')
+        maintenance_config(request['content'])
+        info = self.path.stat()
+        maintenance_atomic(self.path, updated, stat.S_IMODE(info.st_mode), (info.st_uid, info.st_gid))
+        if self.path.read_bytes() != updated:
+            raise RuntimeError('配置写入后读回不一致')
+        return {'sha256': maintenance_digest(updated)}
+
+    def service(self, request):
+        info = self.unit_info()
+        action = request['action']
+        if action not in ('start', 'stop', 'offline-stop'):
+            raise ValueError('非法节点服务动作')
+        if not self.prepared(info):
+            raise ValueError('须先执行 --service prepare 启用受控停止策略')
+        if action == 'start':
+            if info['MainPID']:
+                if info['ActiveState'] != 'active':
+                    raise ValueError('原进程仍在退出或状态异常，禁止启动第二实例')
+                return info
+            # Fail closed on an orphan PID, even when systemd lost its MainPID.
+            self.check_pid(0)
+            maintenance_command(['systemctl', 'start', '--no-block', self.unit])
+        else:
+            if not info['MainPID']:
+                self.check_pid(0)
+                return info
+            self.check_pid(info['MainPID'])
+            if action == 'offline-stop' and self.role == 'fe':
+                # FE USR1 explicitly refuses a single FE. Offline uses upstream SIGTERM,
+                # but only AFTER a systemd stop job disables automatic restart.
+                maintenance_command(['systemctl', 'stop', '--no-block', self.unit])
+                if self.unit_info()['MainPID']:
+                    try:
+                        maintenance_command(['systemctl', 'kill', '--kill-who=main', '--signal=SIGTERM', self.unit])
+                    except RuntimeError:
+                        if self.unit_info()['MainPID']:
+                            raise
+            else:
+                maintenance_command(['systemctl', 'stop', '--no-block', self.unit])
+        return info
+
+    def check_pid(self, expected):
+        value = self.values.get('PID_DIR', str(self.native / 'bin'))
+        for token in ('${STARROCKS_HOME}', '$STARROCKS_HOME', '${DORIS_HOME}', '$DORIS_HOME'):
+            value = value.replace(token, str(self.native))
+        directory = Path(value)
+        if not directory.is_absolute() or '$' in value or '..' in directory.parts:
+            raise ValueError('PID_DIR无法安全解析')
+        path = directory / (self.role + '.pid')
+        if path.is_symlink():
+            raise ValueError('拒绝软链接PID文件')
+        pid = int(path.read_text().strip()) if path.exists() else 0
+        if expected and pid != expected:
+            raise ValueError('PID文件与systemd MainPID不一致')
+        if not expected and pid and Path('/proc', str(pid)).exists():
+            raise ValueError('PID文件指向活进程，需人工核实归属')
+
+
+def maintenance_node_main():
+    try:
+        request = json.load(sys.stdin)
+        if request.get('protocol') != MAINTENANCE_PROTOCOL:
+            raise ValueError('维护协议不匹配')
+        action = request['action']
+        owner = MaintenanceNode(request['node'])
+        if action == 'snapshot':
+            result = owner.snapshot()
+        elif action == 'sql':
+            result = maintenance_sql(request)
+        elif action == 'prepare':
+            result = owner.prepare(request.get('undo', False))
+        elif action == 'restore-prepare':
+            result = owner.restore_prepare(request)
+        elif action == 'validate-config':
+            info = owner.unit_info()
+            account = info.get('User') or 'root'
+            for key, value in request['changes'].items():
+                value = maintenance_value(value)
+                if key in FE_LOG_DIR_KEYS:
+                    path = fe_log_directory(owner.home, value)
+                    if not path.is_dir() or str(path) in ('/', '/etc', '/var', '/tmp', str(owner.home)):
+                        raise ValueError('日志目标须是已准备好的专用目录')
+                    for data_key in ('meta_dir', 'storage_root_path'):
+                        data = owner.values.get(data_key, '')
+                        if data and (str(path) == data or str(path).startswith(data.rstrip('/') + '/')):
+                            raise ValueError('日志目录不能覆盖元数据/业务数据目录')
+                    maintenance_command(['runuser', '-u', account, '--', 'test', '-w', str(path)])
+                    fs = filesystem_info(path)
+                    if fs['free_bytes'] < 1024 * 1024 * 1024 or fs['free_inodes'] < 100:
+                        raise ValueError('日志目标可用空间/inode不足')
+                if key == 'JAVA_HOME' and not os.access(str(Path(value) / 'bin/java'), os.X_OK):
+                    raise ValueError('JAVA_HOME不是可执行JDK目录')
+            result = {'validated': True}
+        elif action == 'write':
+            result = owner.write_config(request)
+        elif action == 'runtime':
+            if owner.role == 'fe':
+                request.update(host='127.0.0.1', port=int(owner.values.get('query_port', 9030)),
+                               sql='ADMIN SHOW FRONTEND CONFIG;')
+                result = maintenance_sql(request)
+            else:
+                port = int(owner.values.get('be_http_port', 8040))
+                with urllib.request.urlopen('http://127.0.0.1:' + str(port) + '/api/show_config', timeout=10) as response:
+                    result = json.load(response)
+        elif action == 'set-runtime':
+            key, value = request['key'], maintenance_value(request['value'])
+            if not re.fullmatch('[a-z][a-z0-9_]*', key) or any(c in value for c in "'\"\\"):
+                raise ValueError('动态参数名或值不符合安全语法')
+            if owner.role == 'fe':
+                request.update(host='127.0.0.1', port=int(owner.values.get('query_port', 9030)),
+                    sql='ADMIN SET FRONTEND CONFIG ("' + key + '"="' + value + '");')
+                result = maintenance_sql(request)
+            else:
+                port = int(owner.values.get('be_http_port', 8040))
+                query = urllib.parse.urlencode({key: value})
+                url = 'http://127.0.0.1:' + str(port) + '/api/update_config?' + query
+                with urllib.request.urlopen(urllib.request.Request(url, method='POST'), timeout=10) as response:
+                    result = json.load(response)
+                if result.get('status') != 'OK':
+                    raise RuntimeError('动态参数接口拒绝变更')
+        else:
+            result = owner.service(request)
+        print('STARCLI_NODE_V1=' + json.dumps({'ok': True, 'result': result}))
+    except Exception as exc:
+        print('STARCLI_NODE_V1=' + json.dumps({'ok': False, 'error': str(exc)}))
+        raise SystemExit(1)
+
+
+class StarRocksMaintenance:
+    """One coordinator owns a complete inventory, a durable journal and rolling execution."""
+
+    def __init__(self, config):
+        self.config = config
+        self.action = config['service']
+        self.timeout = config.get('wait_timeout', 300)
+        if isinstance(self.timeout, bool) or not isinstance(self.timeout, int) or not 1 <= self.timeout <= 86400:
+            raise ValueError('wait-timeout必须是1–86400秒整数')
+        self.mode = config.get('stop_mode', 'graceful')
+        if self.mode not in ('graceful', 'offline'):
+            raise ValueError('stop-mode必须是graceful或offline')
+        self.dry = config.get('dry_run', False)
+        if type(self.dry) is not bool:
+            raise ValueError('dry_run必须是布尔值')
+        self.nodes = config.get('nodes') or [{'id': 'local-' + str(config.get('role', '')), 'role': config.get('role'),
+            'host': config.get('target_host') or '127.0.0.1', 'starrocks_home': config.get('starrocks_home')}]
+        if not isinstance(self.nodes, list) or not self.nodes:
+            raise ValueError('nodes必须是非空节点清单')
+        names, instances = set(), set()
+        for node in self.nodes:
+            if (not isinstance(node, dict) or not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', str(node.get('id', '')))
+                    or node.get('role') not in ('fe', 'be', 'cn') or not InputValidator.validate_hostname(node.get('host'))):
+                raise ValueError('节点必须有唯一id、合法host以及fe/be/cn角色')
+            home = str(node.get('starrocks_home') or '')
+            if not home.startswith('/') or '..' in Path(home).parts or not re.fullmatch(r'/[A-Za-z0-9_./-]+', home):
+                raise ValueError('安装目录须为无空格的安全绝对路径')
+            user = node.get('ssh_user', config.get('ssh_user', 'root'))
+            if not re.fullmatch('[a-z_][a-z0-9_-]*', user) or not InputValidator.validate_port(node.get('ssh_port', config.get('ssh_port', 22))):
+                raise ValueError('非法SSH用户或端口')
+            identity = (node['host'], node['role'])
+            if node['id'] in names or identity in instances:
+                raise ValueError('重复节点id或同主机同角色实例')
+            names.add(node['id']); instances.add(identity)
+        role, selected = config.get('role'), config.get('node')
+        if role and role not in ('fe', 'be', 'cn'):
+            raise ValueError('非法role')
+        self.selected = [n for n in self.nodes if (not role or n['role'] == role) and (not selected or n['id'] == selected)]
+        if not self.selected:
+            raise ValueError('没有匹配的维护节点')
+        self.by_id = {n['id']: n for n in self.nodes}
+        self.transports = {}
+        self.temp = []
+        self.locks = []
+        self.snapshots = {}
+        self.journal = None
+        self.state = None
+        self.change = {'common': {}, 'nodes': {}}
+        filename = config.get('change_file') or config.get('reload_file')
+        if filename:
+            value = json.loads(Path(filename).read_text())
+            if not isinstance(value, dict) or set(value) - {'common', 'nodes', 'scope'}:
+                raise ValueError('变更文件仅接受common、nodes、scope')
+            self.change.update(value)
+        if self.action in ('configure', 'reload') and not filename:
+            raise ValueError('configure/reload须提供 --change-file（reload也可用--reload-file）')
+        if filename and self.action not in ('configure', 'reload', 'check'):
+            raise ValueError('变更文件只能用于configure/reload/check')
+        if config.get('change_file') and config.get('reload_file'):
+            raise ValueError('change-file与reload-file不能同时指定')
+        if not isinstance(self.change['common'], dict) or not isinstance(self.change['nodes'], dict):
+            raise ValueError('common和nodes必须是JSON对象')
+        for role, values in self.change['common'].items():
+            if role not in ('fe', 'be', 'cn') or not isinstance(values, dict):
+                raise ValueError('common须按fe/be/cn角色分组')
+            if set(values) & NODE_CONFIG:
+                raise ValueError('节点路径/端口/身份参数不能声明为全角色统一配置')
+        for name, values in self.change['nodes'].items():
+            if name not in self.by_id or not isinstance(values, dict):
+                raise ValueError('nodes变更引用未知节点或不是配置字典')
+            if set(values) & set(self.change['common'].get(self.by_id[name]['role'], {})):
+                raise ValueError('逐节点配置不得覆盖common统一要求')
+        for values in list(self.change['common'].values()) + list(self.change['nodes'].values()):
+            for key, value in values.items():
+                if not re.fullmatch('[A-Za-z_][A-Za-z0-9_]*', key) or key in IDENTITY_CONFIG:
+                    raise ValueError('不允许通过维护接口迁移身份、数据路径、网络或端口: ' + str(key))
+                maintenance_value(value)
+        self.local_keys = config.get('node_specific_keys', {})
+        if not isinstance(self.local_keys, dict) or set(self.local_keys) - {'fe', 'be', 'cn'}:
+            raise ValueError('node_specific_keys须按角色分组')
+        for role, keys in self.local_keys.items():
+            if not isinstance(keys, list) or any(not isinstance(k, str) or not re.fullmatch('[a-z][a-z0-9_]*', k) for k in keys):
+                raise ValueError('node_specific_keys必须是原生参数名列表')
+        for name, changes in self.change['nodes'].items():
+            role = self.by_id[name]['role']
+            self.local_keys[role] = sorted(set(self.local_keys.get(role, [])) | set(changes))
+        self.consistent = config.get('consistent_keys', {})
+        if not isinstance(self.consistent, dict) or set(self.consistent) - {'fe', 'be', 'cn'}:
+            raise ValueError('consistent_keys须按角色分组')
+        for role in ('fe', 'be', 'cn'):
+            keys = self.consistent.get(role, [])
+            if not isinstance(keys, list) or any(not isinstance(k, str) or not re.fullmatch('[a-z][a-z0-9_]*', k) for k in keys):
+                raise ValueError('consistent_keys必须是原生参数名列表')
+            if set(keys) & set(self.local_keys.get(role, [])):
+                raise ValueError('一致项与逐节点差异声明冲突')
+            if set(keys) & NODE_CONFIG:
+                raise ValueError('不能把节点本地参数作为集群一致项')
+            for node in self.nodes:
+                if node['role'] == role and set(self.change['nodes'].get(node['id'], {})) & set(keys):
+                    raise ValueError('逐节点变更不能覆盖集群一致项')
+
+    def emit(self, event, **detail):
+        print('STARCLI_MAINTENANCE ' + json.dumps(dict(event=event, **detail), ensure_ascii=False), flush=True)
+
+    def rpc(self, node, action, **detail):
+        request = dict(protocol=MAINTENANCE_PROTOCOL, node=node, action=action,
+                       password=self.config.get('root_password', ''), sql_user=self.config.get('sql_user', 'root'), **detail)
+        if _is_local_host(node['host']):
+            # Use the very same dispatcher through a subprocess for local and SSH.
+            command = ([sys.executable] if not getattr(sys, 'frozen', False) else []) + [
+                str(Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resolve()), '--maintenance-node']
+            result = subprocess.run(command, input=json.dumps(request), text=True, capture_output=True,
+                timeout=max(45, self.timeout + 10), env=_env_for_system_subprocess())
+        else:
+            transport_key = (node['host'], node.get('ssh_port', self.config.get('ssh_port', 22)),
+                             node.get('ssh_user', self.config.get('ssh_user', 'root')),
+                             node.get('ssh_key', self.config.get('ssh_key', '~/.ssh/id_rsa')))
+            if transport_key not in self.transports:
+                ssh = SSHManager(*transport_key[:3], transport_key[3], True)
+                frozen = getattr(sys, 'frozen', False)
+                local = str(Path(sys.executable if frozen else __file__).resolve())
+                expected = maintenance_digest(Path(local).read_bytes())
+                ok, directory = ssh.run_command('umask 077; mktemp -d /tmp/starcli-maintenance.XXXXXXXX', timeout=20)
+                directory = directory.strip()
+                if not ok or not re.fullmatch(r'/tmp/starcli-maintenance\.[A-Za-z0-9]+', directory):
+                    raise RuntimeError('远程隔离目录创建失败')
+                self.temp.append((ssh, directory))
+                remote = None
+                if frozen:
+                    ok, installed = ssh.run_command('command -v StarCli', timeout=20)
+                    installed = installed.strip()
+                    if ok and re.fullmatch(r'/[A-Za-z0-9_./-]+', installed):
+                        ok, output = ssh.run_command('sha256sum -- ' + shlex.quote(installed), timeout=30)
+                        if ok and output.split()[0] == expected:
+                            remote = installed
+                if remote is None:
+                    remote = directory + ('/StarCli' if frozen else '/StarCli.py')
+                    if not ssh.copy_file(local, remote):
+                        raise RuntimeError('维护程序上传失败')
+                    ok, output = ssh.run_command('sha256sum ' + shlex.quote(remote), timeout=30)
+                    if not ok or output.split()[0] != expected:
+                        raise RuntimeError('维护程序摘要不一致')
+                    ok, _ = ssh.run_command('chmod 0700 ' + shlex.quote(remote), timeout=20)
+                    if not ok:
+                        raise RuntimeError('维护程序权限设置失败')
+                prefix = ''
+                if not frozen:
+                    probe = "for p in python3.12 python3.11 python3.10 python3.9 python3; do command -v \"$p\" >/dev/null 2>&1 || continue; \"$p\" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' && { command -v \"$p\"; break; }; done"
+                    ok, interpreter = ssh.run_command(probe, timeout=20)
+                    interpreter = interpreter.strip()
+                    if not ok or not re.fullmatch(r'/[A-Za-z0-9_./-]+', interpreter):
+                        raise ValueError('源码远程维护要求Python 3.9+；或使用对应冻结程序')
+                    prefix = shlex.quote(interpreter) + ' '
+                self.transports[transport_key] = (ssh, prefix + shlex.quote(remote), directory)
+            self.transports[node['id']] = self.transports[transport_key]
+            ssh, remote, log_directory = self.transports[node['id']]
+            command = ['ssh'] + ssh._build_ssh_options() + [ssh.username + '@' + ssh.host,
+                       'STARROCKS_LOG_DIR=' + shlex.quote(log_directory) + ' ' + remote + ' --maintenance-node']
+            result = subprocess.run(command, input=json.dumps(request), text=True, capture_output=True,
+                                    timeout=max(45, self.timeout + 10), env=_env_for_system_subprocess())
+        lines = [s.partition('=')[2] for s in result.stdout.splitlines() if s.startswith('STARCLI_NODE_V1=')]
+        if len(lines) != 1:
+            raise RuntimeError('节点协议/认证/依赖失败: ' + node['id'] + ' rc=' + str(result.returncode))
+        response = json.loads(lines[0])
+        if result.returncode or not response['ok']:
+            raise RuntimeError(node['id'] + ': ' + response.get('error', '节点失败'))
+        return response['result']
+
+    def sql(self, sql, node=None):
+        candidates = [node] if node else [n for n in self.nodes if n['role'] == 'fe']
+        if not candidates:
+            # Local BE/CN management still needs an explicit FE endpoint.
+            candidates = [self.nodes[0]]
+        failures = []
+        for candidate in candidates:
+            snap = self.snapshots.get(candidate['id'], {})
+            host = candidate.get('sql_host', candidate['host']) if candidate['role'] == 'fe' else self.config.get('fe_host')
+            port = int(snap.get('config', {}).get('query_port', self.config.get('fe_query_port', 9030)))
+            if not host:
+                continue
+            try:
+                return self.rpc(candidate, 'sql', host=host, port=port, sql=sql)
+            except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+                if node:
+                    raise
+                failures.append(candidate['id'] + ': ' + str(exc))
+        raise RuntimeError('FE查询失败，未执行维护；' + '; '.join(failures))
+
+    def runtime(self, node):
+        if node['role'] == 'fe':
+            rows = self.rpc(node, 'runtime')
+            return {row['Key']: {'value': row['Value'], 'mutable': row['IsMutable'].lower() == 'true', 'type': row.get('Type', 'String')} for row in rows}
+        rows = self.sql('SHOW BACKENDS;' if node['role'] == 'be' else 'SHOW COMPUTE NODES;')
+        cfg = self.snapshots[node['id']]['config']
+        members = [r for r in rows if (r.get('IP') or r.get('Host')) == node.get('member_host', node['host'])
+                   and str(r['HeartbeatPort']) == str(cfg.get('heartbeat_service_port', 9050))]
+        if len(members) != 1:
+            raise ValueError('BE/CN成员身份不明确')
+        ident = members[0].get('BackendId') or members[0].get('ComputeNodeId')
+        if not str(ident).isdigit():
+            raise ValueError('BE/CN成员ID不合法')
+        rows = self.sql('SELECT NAME, VALUE, TYPE, MUTABLE FROM information_schema.be_configs WHERE BE_ID=' + str(ident) + ';')
+        if not rows:
+            raise ValueError('BE/CN运行配置不可读')
+        return {row['NAME']: {'value': row['VALUE'], 'mutable': row['MUTABLE'].lower() in ('true', '1'), 'type': row.get('TYPE', 'string')} for row in rows}
+
+    def changes_for(self, node):
+        return {**self.change['common'].get(node['role'], {}), **self.change['nodes'].get(node['id'], {})}
+
+    def snapshot_all(self):
+        for node in self.nodes:
+            self.snapshots[node['id']] = self.rpc(node, 'snapshot')
+
+    def membership(self):
+        fronts = self.sql('SHOW FRONTENDS;')
+        backs = self.sql('SHOW BACKENDS;')
+        computes = self.sql('SHOW COMPUTE NODES;')
+        actual = {'fe': fronts, 'be': backs, 'cn': computes}
+        for role, rows in actual.items():
+            expected = set()
+            for node in self.nodes:
+                if node['role'] != role:
+                    continue
+                cfg = self.snapshots[node['id']]['config']
+                port = cfg.get('edit_log_port', '9010') if role == 'fe' else cfg.get('heartbeat_service_port', '9050')
+                host = node.get('member_host', node['host'])
+                expected.add((host, str(port)))
+            found = {(row['IP'] if 'IP' in row else row['Host'], row['EditLogPort' if role == 'fe' else 'HeartbeatPort']) for row in rows}
+            if found != expected:
+                raise ValueError('成员清单不完整或身份不同: ' + role + '；请覆盖真实全部成员及member_host')
+        cluster_ids = {row.get('ClusterId') for row in fronts if row.get('ClusterId')}
+        if len(cluster_ids) > 1:
+            raise ValueError('FE ClusterId不一致，拒绝维护')
+        for role, rows in actual.items():
+            for row in rows:
+                version = row.get('Version', '')
+                if version and not re.match(r'^3\.5\.14(?:[-+ ].*)?$', version):
+                    raise ValueError('新增维护仅验收StarRocks 3.5.14；不接管其它版本: ' + role)
+        return actual
+
+    def consistency(self, runtime=False):
+        differences = []
+        for role in ('fe', 'be', 'cn'):
+            nodes = [n for n in self.nodes if n['role'] == role]
+            explicit = set().union(*(set(self.snapshots[n['id']]['config']) for n in nodes)) if nodes else set()
+            keys = (explicit - NODE_CONFIG - set(self.local_keys.get(role, []))) | set(self.consistent.get(role, [])) | set(self.change['common'].get(role, {}))
+            keys = {k for k in keys if not k.isupper()}
+            if role == 'fe':
+                keys.add('run_mode')
+            catalogs = {}
+            for node in nodes:
+                if runtime and self.snapshots[node['id']]['unit']['MainPID']:
+                    catalogs[node['id']] = self.runtime(node)
+            for key in sorted(keys):
+                files = {n['id']: self.snapshots[n['id']]['config'].get(key, '<DEFAULT>') for n in nodes}
+                values = {n['id']: catalogs.get(n['id'], {}).get(key, {}).get('value', '<UNAVAILABLE>') for n in nodes}
+                desired = self.change['common'].get(role, {}).get(key)
+                if len(set(files.values())) > 1 or self.action != 'reload' and desired is not None and any(v != maintenance_value(desired) for v in files.values()):
+                    differences.append({'role': role, 'key': key, 'layer': 'file', 'nodes': files})
+                if runtime and (len(set(values.values())) > 1 or '<UNAVAILABLE>' in values.values()):
+                    differences.append({'role': role, 'key': key, 'layer': 'runtime', 'nodes': values})
+                if runtime and any(files[k] != '<DEFAULT>' and files[k] != values[k] for k in files):
+                    differences.append({'role': role, 'key': key, 'layer': 'runtime-vs-file', 'nodes': {k: 'different' for k in files if files[k] != '<DEFAULT>' and files[k] != values[k]}})
+            if runtime:
+                independent = (explicit & (NODE_CONFIG | set(self.local_keys.get(role, [])))) - {'run_mode'}
+                for node in nodes:
+                    for key in sorted(k for k in independent if not k.isupper()):
+                        configured = self.snapshots[node['id']]['config'].get(key)
+                        actual = catalogs.get(node['id'], {}).get(key, {}).get('value')
+                        if configured is not None and actual is not None and configured != actual:
+                            differences.append({'role': role, 'key': key, 'layer': 'node-runtime-vs-file', 'nodes': {node['id']: 'different'}})
+        return differences
+
+    def lock_nodes(self):
+        for node in sorted(self.nodes, key=lambda n: (n['host'], n['role'])):
+            name = '/run/lock/starcli-maintenance-' + node['role'] + '.lock'
+            if _is_local_host(node['host']):
+                stream = open(name, 'a+')
+                try:
+                    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    stream.close()
+                    raise ValueError('目标节点已有维护操作: ' + node['id'])
+                self.locks.append(stream)
+            else:
+                if node['id'] not in self.transports:
+                    self.rpc(node, 'snapshot')
+                ssh, _, _ = self.transports[node['id']]
+                command = ['ssh'] + ssh._build_ssh_options() + [ssh.username + '@' + ssh.host,
+                    'flock -n ' + shlex.quote(name) + " sh -c 'echo STARCLI_LOCK_READY; cat >/dev/null'"]
+                process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL, env=_env_for_system_subprocess())
+                self.locks.append(process)
+                readable, _, _ = select.select([process.stdout], [], [], 20)
+                if not readable or process.stdout.readline().strip() != b'STARCLI_LOCK_READY':
+                    raise ValueError('远程维护锁被占用或不可达: ' + node['id'])
+
+    def load_policy(self):
+        path = self.state / 'policy.json'
+        if path.exists():
+            if path.is_symlink():
+                raise ValueError('策略文件不能是软链接')
+            stored = json.loads(path.read_text())
+            for role, keys in stored.get('consistent', stored).items():
+                self.consistent[role] = sorted(set(self.consistent.get(role, [])) | set(keys))
+            for role, keys in stored.get('node_specific', {}).items():
+                self.local_keys[role] = sorted(set(self.local_keys.get(role, [])) | set(keys))
+
+    def save(self):
+        maintenance_atomic(self.state / 'journal.json', (json.dumps(self.journal, ensure_ascii=False, indent=2) + '\n').encode())
+
+    def save_policy(self):
+        policy = {r: sorted(set(self.consistent.get(r, [])) | set(self.change['common'].get(r, {}))) for r in ('fe', 'be', 'cn')}
+        maintenance_atomic(self.state / 'policy.json', (json.dumps({'consistent': policy, 'node_specific': self.local_keys}) + '\n').encode())
+
+    def wait(self, node, running):
+        deadline = time.monotonic() + self.timeout
+        last = None
+        while time.monotonic() < deadline:
+            info = self.rpc(node, 'snapshot')['unit']
+            if (bool(info['MainPID']) == running and info.get('process_state') not in ('starting', 'exiting')
+                    and info['ActiveState'] == ('active' if running else 'inactive')):
+                return
+            if running and info['ActiveState'] == 'failed':
+                raise RuntimeError('启动失败: ' + node['id'])
+            if info.get('SubState') != last:
+                last = info.get('SubState')
+                self.emit('wait', node=node['id'], substate=last)
+            time.sleep(1)
+        raise TimeoutError('等待超时，未强杀/未继续下一节点: ' + node['id'])
+
+    def ready(self, node):
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            try:
+                if node['role'] == 'fe':
+                    self.sql('SELECT 1;', node)
+                    rows = self.sql('SHOW FRONTENDS;', node)
+                    cfg = self.snapshots[node['id']]['config']
+                    matches = [r for r in rows if (r.get('IP') or r.get('Host')) == node.get('member_host', node['host'])
+                               and str(r['EditLogPort']) == str(cfg.get('edit_log_port', 9010))]
+                else:
+                    rows = self.sql('SHOW BACKENDS;' if node['role'] == 'be' else 'SHOW COMPUTE NODES;')
+                    cfg = self.snapshots[node['id']]['config']
+                    matches = [r for r in rows if (r.get('IP') or r.get('Host')) == node.get('member_host', node['host'])
+                               and str(r['HeartbeatPort']) == str(cfg.get('heartbeat_service_port', 9050))]
+                if len(matches) == 1 and matches[0]['Alive'].lower() == 'true':
+                    # A cached Alive heartbeat can outlive the previous process.
+                    # Wait for configuration queries before accepting a new one.
+                    self.runtime(node)
+                    if node['role'] == 'be' and self.mode == 'graceful' and any(self.replica_health().values()):
+                        time.sleep(2)
+                        continue
+                    return
+            except (RuntimeError, ValueError, OSError):
+                pass
+            time.sleep(2)
+        raise TimeoutError('进程启动但应用/成员未就绪: ' + node['id'])
+
+    def replica_health(self):
+        totals = [row for row in self.sql("SHOW PROC '/statistic';") if row.get('DbId') == 'Total']
+        if len(totals) != 1:
+            raise ValueError('副本健康汇总缺失或不唯一，未执行维护')
+        keys = ('UnhealthyTabletNum', 'InconsistentTabletNum', 'CloningTabletNum', 'ErrorStateTabletNum')
+        if any(not str(totals[0].get(key, '')).isdigit() for key in keys):
+            raise ValueError('副本健康汇总字段缺失或格式错误，未执行维护')
+        return {key: int(totals[0][key]) for key in keys}
+
+    def safe_stop(self, node):
+        if self.mode == 'offline':
+            return
+        actual = self.membership()
+        if node['role'] == 'fe':
+            voters = [r for r in actual['fe'] if r['Role'] in ('FOLLOWER', 'LEADER')]
+            target = node.get('member_host', node['host'])
+            remaining = sum(r['Alive'].lower() == 'true' and (r.get('IP') or r.get('Host')) != target for r in voters)
+            if remaining < len(voters) // 2 + 1:
+                raise ValueError('停止后FE不足多数派；停服维护须显式指定 --stop-mode offline')
+        else:
+            rows = actual[node['role']]
+            if any(r['Alive'].lower() != 'true' for r in rows) or len(rows) < 2:
+                raise ValueError('缺少健康的剩余BE/CN；停服维护须显式指定 --stop-mode offline')
+            if node['role'] == 'be':
+                # Table-wide replica health is a necessary guard, not a workload SLO guarantee.
+                for key, value in self.replica_health().items():
+                    if value:
+                        raise ValueError('副本健康/克隆状态不满足维护条件: ' + key)
+                for db in self.sql('SHOW DATABASES;'):
+                    name = next(iter(db.values()))
+                    if name in ('information_schema', '_statistics_', 'sys'):
+                        continue
+                    database = maintenance_identifier(name)
+                    for table in self.sql('SHOW FULL TABLES FROM ' + database + ';'):
+                        name_table = next(iter(table.values()))
+                        kind = table.get('Table_type', '').upper()
+                        if kind == 'VIEW':
+                            continue
+                        if kind not in ('BASE TABLE', 'MATERIALIZED VIEW'):
+                            raise ValueError('存在暂不支持副本检查的表类型，未执行维护')
+                        for partition in self.sql('SHOW PARTITIONS FROM ' + database + '.' + maintenance_identifier(name_table) + ';'):
+                            if int(partition.get('ReplicationNum', 0)) < 2:
+                                raise ValueError('存在不足双副本的分区，需停服模式或先增加副本')
+
+    def lifecycle_plan(self, action):
+        targets = list(self.selected)
+        actual = self.membership() if self.mode != 'offline' else None
+        leaders = {(r.get('IP') or r.get('Host')) for r in (actual or {}).get('fe', [])
+                   if r.get('Role') == 'LEADER'}
+        if action == 'stop':
+            targets.sort(key=lambda n: (n['role'] == 'fe', n.get('member_host', n['host']) in leaders))
+        else:
+            targets.sort(key=lambda n: (n['role'] != 'fe', n.get('member_host', n['host']) in leaders))
+        if action == 'stop' and self.mode == 'graceful':
+            voters = [r for r in actual['fe'] if r['Role'] in ('FOLLOWER', 'LEADER')]
+            stopping = {n.get('member_host', n['host']) for n in targets if n['role'] == 'fe'}
+            if stopping and sum(r['Alive'].lower() == 'true' and (r.get('IP') or r.get('Host')) not in stopping for r in voters) < len(voters) // 2 + 1:
+                raise ValueError('整批stop会失去FE多数派，未停止任何节点')
+            if sum(n['role'] == 'be' for n in targets) > 1:
+                raise ValueError('在线stop仅允许一次维护一个BE；整批停服请用offline')
+            stopping_cn = sum(n['role'] == 'cn' for n in targets)
+            if stopping_cn and stopping_cn >= len(actual['cn']):
+                raise ValueError('整批stop没有剩余CN，未停止任何节点')
+        if action in ('stop', 'restart'):
+            for node in targets:
+                if self.snapshots[node['id']]['unit']['MainPID']:
+                    self.safe_stop(node)
+        return targets
+
+    def lifecycle(self, action):
+        targets = self.lifecycle_plan(action)
+        for node in targets:
+            self.emit('node-begin', node=node['id'], action=action)
+            if action in ('stop', 'restart'):
+                if self.rpc(node, 'snapshot')['unit']['MainPID']:
+                    self.safe_stop(node)
+                self.rpc(node, 'offline-stop' if self.mode == 'offline' else 'stop')
+                self.wait(node, False)
+            if action in ('start', 'restart'):
+                self.rpc(node, 'start')
+                self.wait(node, True)
+                # In offline start the full FE group must be launched before readiness.
+                if not (action == 'start' and self.mode == 'offline'):
+                    self.ready(node)
+            self.journal['completed'].append(node['id'] + ':' + action)
+            self.save()
+            self.emit('node-complete', node=node['id'], action=action)
+        if action == 'start' and self.mode == 'offline':
+            for node in targets:
+                self.ready(node)
+
+    def configure(self):
+        plans = []
+        for node in self.nodes:
+            changes = self.changes_for(node)
+            if not changes:
+                continue
+            snapshot = self.snapshots[node['id']]
+            catalog = self.runtime(node)
+            unknown = set(changes) - set(catalog) - {'JAVA_OPTS', 'JAVA_HOME', 'LOG_DIR'}
+            if unknown:
+                raise ValueError('目标版本未声明的参数，拒绝写入: ' + ','.join(sorted(unknown)))
+            for key, value in changes.items():
+                text = maintenance_value(value)
+                kind = catalog.get(key, {}).get('type', 'string').lower()
+                if kind in ('boolean', 'bool') and text not in ('true', 'false'):
+                    raise ValueError('布尔参数必须为true/false: ' + key)
+                if kind in ('short', 'int', 'long', 'int16', 'int32', 'int64', 'int16_t', 'int32_t', 'int64_t') and not re.fullmatch('-?[0-9]+', text):
+                    raise ValueError('整数参数格式错误: ' + key)
+                if key.endswith('_log_delete_age') and not re.fullmatch('[1-9][0-9]*[dhms]', text):
+                    raise ValueError('日志保留时间须为正整数加d/h/m/s: ' + key)
+                if key.endswith('_log_roll_interval') and text not in ('DAY', 'HOUR'):
+                    raise ValueError('日志轮转周期只支持DAY/HOUR: ' + key)
+                if key == 'sys_log_level' and text not in (('INFO', 'WARN', 'ERROR', 'FATAL') if node['role'] == 'fe' else ('INFO', 'WARNING', 'ERROR', 'FATAL')):
+                    raise ValueError('不支持的日志级别')
+            self.rpc(node, 'validate-config', changes=changes)
+            content = maintenance_render(snapshot['content'], changes)
+            plans.append((node, content))
+            self.emit('config-plan', node=node['id'], keys=sorted(changes), restart_required=True)
+        if not plans:
+            raise ValueError('没有配置变更目标')
+        original = self.snapshots
+        self.snapshots = dict(original)
+        try:
+            for node, content in plans:
+                self.snapshots[node['id']] = dict(original[node['id']], config=maintenance_config(content))
+            if self.consistency():
+                raise ValueError('计划执行后仍有未解决的配置漂移，未写入任何节点')
+        finally:
+            self.snapshots = original
+        if {n['id'] for n, _ in plans} - {n['id'] for n in self.selected}:
+            raise ValueError('变更文件包含未选择节点；不能只落盘部分共同配置')
+        if self.dry:
+            return
+        for node, content in plans:
+            snapshot = self.snapshots[node['id']]
+            self.journal['backups'][node['id']] = {'content': snapshot['content'], 'old_sha256': snapshot['sha256'],
+                'new_sha256': maintenance_digest(content.encode())}
+        self.journal['phase'] = 'writing'
+        self.save()
+        for node, content in plans:
+            self.rpc(node, 'write', expected_sha256=self.snapshots[node['id']]['sha256'], content=content)
+            self.journal['completed'].append(node['id'] + ':write')
+            self.save()
+        self.snapshot_all()
+        differences = self.consistency()
+        if differences:
+            raise ValueError('写入后文件一致性未通过')
+        self.save_policy()
+        self.journal['phase'] = 'staged'
+        self.save()
+        self.emit('config-staged', nodes=[n['id'] for n, _ in plans], next='restart then check; runtime is unchanged')
+
+    def reload(self):
+        if self.change.get('scope') not in ('fe-cluster', 'node'):
+            raise ValueError('reload变更文件须声明scope为fe-cluster或node')
+        targets = [n for n in self.nodes if self.changes_for(n)]
+        if not targets:
+            raise ValueError('reload没有变更目标')
+        if any(n['role'] == 'fe' for n in targets):
+            if self.change['scope'] != 'fe-cluster' or self.change['nodes'] or set(self.change['common']) != {'fe'}:
+                raise ValueError('FE官方接口会传播至其它FE，必须使用fe-cluster和common.fe')
+        elif self.change['scope'] != 'node':
+            raise ValueError('BE/CN使用node作用域')
+        if {n['id'] for n in targets} - {n['id'] for n in self.selected}:
+            raise ValueError('reload变更超出已选择节点；FE广播必须选择完整FE角色')
+        original = {}
+        for node in targets:
+            catalog = self.runtime(node)
+            for key, value in self.changes_for(node).items():
+                if key not in catalog or not catalog[key]['mutable'] or key in IDENTITY_CONFIG:
+                    raise ValueError('参数不可在线修改: ' + key + '；请configure后restart')
+                if any(c in maintenance_value(value) for c in "'\"\\"):
+                    raise ValueError('动态参数值包含不支持的引号/转义')
+                original.setdefault(node['id'], {})[key] = catalog[key]['value']
+            self.emit('reload-plan', node=node['id'], keys=sorted(self.changes_for(node)), persistence='runtime-only')
+        if self.dry:
+            return
+        if targets[0]['role'] == 'fe' and len({json.dumps(v, sort_keys=True) for v in original.values()}) != 1:
+            raise ValueError('FE动态参数原值已经不一致，拒绝掩盖原有漂移')
+        self.journal['runtime_before'] = original
+        self.save()
+        # Retain the consistency boundary even if a broadcast partially fails.
+        # This records keys, never claims that runtime values are persistent.
+        self.save_policy()
+        applied_fe = False
+        for node in targets:
+            if node['role'] == 'fe' and applied_fe:
+                continue
+            for key, value in self.changes_for(node).items():
+                self.rpc(node, 'set-runtime', key=key, value=value)
+                self.journal['completed'].append(node['id'] + ':runtime:' + key)
+                self.save()
+            applied_fe = node['role'] == 'fe'
+        for node in targets:
+            current = self.runtime(node)
+            if any(current[k]['value'] != maintenance_value(v) for k, v in self.changes_for(node).items()):
+                raise ValueError('动态配置逐节点读回不一致: ' + node['id'])
+        self.emit('reload-verified', persistence='runtime-only; configure is required to survive restart')
+
+    def run(self):
+        try:
+            policy_state = Path(self.config.get('state_dir', '/var/lib/starcli-maintenance/' + self.config.get('cluster_name', 'local')))
+            if policy_state.is_dir() and not policy_state.is_symlink():
+                self.state = policy_state
+                self.load_policy()
+            self.snapshot_all()
+            if self.action == 'status':
+                for node in self.nodes:
+                    snap = self.snapshots[node['id']]
+                    self.emit('status', node=node['id'], role=node['role'], unit=snap['unit']['ActiveState'],
+                        pid=snap['unit']['MainPID'], prepared=snap['prepared'])
+                try:
+                    self.membership()
+                    self.emit('cluster-membership', result='verified')
+                except (RuntimeError, ValueError) as exc:
+                    self.emit('cluster-membership', result='unknown', reason=str(exc))
+                    return 2
+                return 0
+            if not (self.mode == 'offline' and self.action in ('start', 'rollback', 'recover')):
+                self.membership()
+            differences = self.consistency(runtime=self.action == 'check')
+            if differences:
+                for item in differences:
+                    if re.search('password|secret|token|access_key', item['key'], re.I):
+                        item['nodes'] = {k: '<redacted>' for k in item['nodes']}
+                self.emit('configuration-drift', differences=differences)
+                if self.action not in ('configure', 'rollback', 'recover'):
+                    raise ValueError('配置一致性检查失败，未执行生命周期动作')
+            if self.action == 'check':
+                self.emit('check-pass', boundaries='all explicit native file keys by role, runtime-vs-file, consistent_keys and FE run_mode; node_specific_keys remain independent')
+                return 0
+            if self.action == 'prepare':
+                for node in self.selected:
+                    content = self.snapshots[node['id']].get('dropin')
+                    if content is not None and MAINTENANCE_PROTOCOL not in content:
+                        raise ValueError('覆盖配置已有外来内容，未接管任何节点: ' + node['id'])
+            if self.action in ('stop', 'restart'):
+                self.lifecycle_plan('stop' if self.mode == 'offline' else self.action)
+            if self.dry:
+                if self.action == 'configure':
+                    self.configure()
+                elif self.action == 'reload':
+                    self.reload()
+                else:
+                    self.emit('plan', action=self.action, nodes=[n['id'] for n in self.selected], stop_mode=self.mode)
+                return 0
+            name = self.config.get('cluster_name', 'local')
+            if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', name):
+                raise ValueError('cluster_name必须是安全的唯一集群名称')
+            state = Path(self.config.get('state_dir', '/var/lib/starcli-maintenance/' + name))
+            if not state.is_absolute() or state.is_symlink() or '..' in state.parts:
+                raise ValueError('state_dir须为真实绝对路径')
+            if str(state.resolve()) != str(state):
+                raise ValueError('state_dir不能经过软链接')
+            self.lock_nodes()
+            self.snapshot_all()
+            state.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if state.stat().st_uid != os.geteuid() or stat.S_IMODE(state.stat().st_mode) != 0o700:
+                raise ValueError('state_dir须归当前用户且权限0700')
+            self.state = state
+            self.load_policy()
+            if self.action not in ('configure', 'rollback', 'recover') and self.consistency():
+                raise ValueError('已登记的集群一致策略不满足')
+            with (state / 'lock').open('a+') as lock:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    raise ValueError('同一集群已有维护任务')
+                path = state / 'journal.json'
+                previous = json.loads(path.read_text()) if path.exists() else None
+                identity = maintenance_digest(json.dumps(self.nodes, sort_keys=True).encode())
+                if previous and previous.get('identity') != identity:
+                    raise ValueError('维护记录与当前节点清单不匹配')
+                if previous and previous['phase'] not in ('complete', 'staged') and self.action not in ('rollback', 'recover'):
+                    raise ValueError('存在中断/失败记录，须检查status并执行rollback；禁止自动续跑')
+                if self.action == 'recover':
+                    if not previous:
+                        raise ValueError('没有需要对账的维护记录')
+                    if any(v['unit']['ActiveState'] in ('activating', 'deactivating') for v in self.snapshots.values()):
+                        raise ValueError('服务仍在过渡状态，不能关闭恢复记录')
+                    self.journal = previous
+                    self.journal['phase'] = 'complete'
+                    self.save()
+                    self.emit('reconciled', next='no service or configuration was changed; explicit maintenance may resume')
+                    return 0
+                if self.action == 'rollback':
+                    if not previous or not (previous.get('backups') or previous.get('runtime_before') or previous.get('dropins')):
+                        raise ValueError('没有可回退的配置备份')
+                    self.journal = previous
+                    if previous.get('runtime_before'):
+                        self.membership()
+                    restored_fe = False
+                    for name, values in previous.get('runtime_before', {}).items():
+                        node = self.by_id[name]
+                        if node['role'] == 'fe' and restored_fe:
+                            continue
+                        for key, value in values.items():
+                            self.rpc(node, 'set-runtime', key=key, value=value)
+                        restored_fe = node['role'] == 'fe'
+                    for name, values in previous.get('runtime_before', {}).items():
+                        current = self.runtime(self.by_id[name])
+                        if any(current[key]['value'] != value for key, value in values.items()):
+                            raise ValueError('动态参数回退读回失败: ' + name)
+                    for node in reversed(self.nodes):
+                        backup = previous['backups'].get(node['id'])
+                        if not backup:
+                            continue
+                        current = self.rpc(node, 'snapshot')['sha256']
+                        if current == backup['old_sha256']:
+                            continue
+                        if current != backup['new_sha256']:
+                            raise ValueError('配置出现第三方修改，禁止覆盖回退: ' + node['id'])
+                        self.rpc(node, 'write', expected_sha256=current, content=backup['content'])
+                    for name, content in previous.get('dropins', {}).items():
+                        self.rpc(self.by_id[name], 'restore-prepare', content=content)
+                    self.journal['phase'] = 'complete'
+                    self.save()
+                    self.emit('rollback-files-complete', next='inspect status; restart explicitly to restore runtime')
+                    return 0
+                backups = previous.get('backups', {}) if previous and previous['phase'] == 'staged' else {}
+                if previous:
+                    maintenance_atomic(state / ('history-' + uuid.uuid4().hex + '.json'), (json.dumps(previous, ensure_ascii=False) + '\n').encode())
+                self.journal = dict(protocol=MAINTENANCE_PROTOCOL, identity=identity, phase='running',
+                    action=self.action, backups=backups, completed=[])
+                self.save()
+                if self.action == 'prepare':
+                    self.journal['dropins'] = {n['id']: self.snapshots[n['id']]['dropin'] for n in self.selected}
+                    self.save()
+                    for node in self.selected:
+                        self.rpc(node, 'prepare')
+                        self.journal['completed'].append(node['id'] + ':prepare')
+                        self.save()
+                elif self.action == 'configure':
+                    self.configure()
+                    return 0
+                elif self.action == 'reload':
+                    self.reload()
+                else:
+                    if self.action == 'restart' and self.mode == 'offline':
+                        self.lifecycle('stop')
+                        self.lifecycle('start')
+                    else:
+                        self.lifecycle(self.action)
+                self.snapshot_all()
+                if self.action in ('start', 'restart'):
+                    self.membership()
+                    if self.consistency(runtime=True):
+                        raise ValueError('启动后配置一致性未通过')
+                self.journal['phase'] = 'complete'
+                self.save()
+                self.emit('complete', action=self.action)
+                return 0
+        except Exception as exc:
+            if self.journal and self.state:
+                self.journal['phase'] = 'failed'
+                self.save()
+            self.emit('refused-or-failed', reason=str(exc), recovery='status -> inspect journal -> rollback files if appropriate -> explicit restart')
+            return 1
+        finally:
+            for lock in reversed(self.locks):
+                if isinstance(lock, subprocess.Popen):
+                    if lock.stdin:
+                        lock.stdin.close()
+                    try:
+                        lock.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        lock.terminate()
+                        lock.wait(timeout=10)
+                else:
+                    lock.close()
+            for ssh, directory in reversed(self.temp):
+                ssh.run_command('rm -rf -- ' + shlex.quote(directory), timeout=20)
+
+
+def maintenance_main(args, config):
+    try:
+        if any(config.get(key) for key in ('deploy', 'clean', 'force', 'setup', 'status', 'check_fe_logs', 'no_systemd', 'verify')):
+            raise ValueError('service与deploy/clean/force/setup/status/check-fe-logs/no-systemd/verify互斥，包括JSON中的动作')
+        if config.get('cluster_config'):
+            inventory = json.loads(Path(config['cluster_config']).read_text())
+            if not isinstance(inventory, dict):
+                raise ValueError('cluster-config须为JSON对象')
+            allowed = {'cluster_name', 'state_dir', 'root_password', 'sql_user', 'ssh_user', 'ssh_port', 'ssh_key',
+                       'nodes', 'consistent_keys', 'node_specific_keys', 'wait_timeout', 'stop_mode'}
+            unknown = set(inventory) - allowed
+            if unknown:
+                raise ValueError('集群维护清单包含未知/非维护字段: ' + ','.join(sorted(unknown)))
+            for node in inventory.get('nodes', []):
+                if isinstance(node, dict) and set(node) - {'id','role','host','starrocks_home','member_host','sql_host','ssh_user','ssh_port','ssh_key'}:
+                    raise ValueError('节点清单含未知字段，未执行维护')
+            conflict = set(inventory) & {'deploy', 'clean', 'force', 'setup', 'status'}
+            if conflict:
+                raise ValueError('集群维护清单不能包含部署/清理动作')
+            config = {**inventory, **config}
+        if config['service'] not in MAINTENANCE_ACTIONS:
+            raise ValueError('非法维护动作')
+        return StarRocksMaintenance(config).run()
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        print('STARCLI_MAINTENANCE_REFUSED ' + str(exc))
+        return 1
 
 
 def main():
+    if sys.argv[1:] == ['--maintenance-node']:
+        maintenance_node_main()
+        return
     parser = argparse.ArgumentParser(
         description="StarRocks自动化部署工具",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -4768,6 +5933,15 @@ def main():
         help="远程工作目录 (默认: /tmp/starrocks_deploy)"
     )
 
+    parser.add_argument('--service', choices=MAINTENANCE_ACTIONS, help='生产维护动作；prepare启用策略，check核对配置，configure持久变更，rollback恢复文件')
+    parser.add_argument('--role', choices=('fe', 'be', 'cn'), help='维护角色；集群清单未指定时必须提供')
+    parser.add_argument('--node', help='仅维护清单中的一个节点id；一致性检查仍覆盖全清单')
+    parser.add_argument('--cluster-config', help='完整集群维护JSON；单节点也可使用')
+    parser.add_argument('--change-file', help='配置变更输入JSON，使用common/逐节点nodes分组')
+    parser.add_argument('--reload-file', help='在线变更输入JSON，必须声明fe-cluster或node作用域；仅运行时生效')
+    parser.add_argument('--wait-timeout', type=int, help='维护等待预算秒，默认300；超时不强杀')
+    parser.add_argument('--stop-mode', choices=('graceful', 'offline'), help='默认graceful；offline明确接受停服影响')
+    parser.add_argument('--dry-run', action='store_true', help='只读检查并打印维护计划，不写配置或启停服务')
     args = parser.parse_args()
 
     if args.help:
@@ -4785,6 +5959,11 @@ def main():
     for name, value in vars(args).items():
         if '--' + name.replace('_', '-') in explicit_options:
             config[name] = value
+
+    if config.get('service'):
+        sys.exit(maintenance_main(args, config))
+    if any(config.get(k) for k in ('role', 'node', 'cluster_config', 'change_file', 'reload_file', 'wait_timeout', 'stop_mode', 'dry_run')):
+        parser.error('维护参数须与 --service 一起使用')
 
     # 远程部署处理（在status/clean等逻辑之前）
     target_host = config.get("target_host") or args.target_host
@@ -5101,7 +6280,7 @@ def main():
     if success and args.verify:
         time.sleep(5)
         verify = deployer.verify_fe_started if deploy_type == "fe" else deployer.verify_be_started
-        success = verify()
+        success = verify(node_type="CN") if deploy_type == "cn" else verify()
 
     if success:
         logger.info("=== 部署成功 ===", extra={"to_stdout": True})

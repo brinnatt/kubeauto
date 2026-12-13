@@ -1,0 +1,43 @@
+{
+  "tool": "StarCli",
+  "date": "2026-12-13",
+  "result": "pass",
+  "rc": 0,
+  "stage": "cn",
+  "command": "bash tests/run_tools_regression.sh --star-maintenance-live cn",
+  "inputs": {
+    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
+    "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
+    "tests/run_tools_regression.sh": "beaa6c1c1a72b6a0b834d8bdfc50f793f6ecc53866acb6696f78067288c060cf",
+    "tests/helpers/starcli-maintenance-live.py": "29ad8a77cf210c5b67d5022a175ec07de389eab33cc9388197de056b8e4823d9",
+    "tests/unit/test_starcli_maintenance.py": "39d1bafc643b0be84082aa432dac57e6c2006fd9cce7244b326742d9fae86e7f",
+    "tests/evidence/tools-starcli-maintenance-images-20261213.json": "4b1412fd90da4f1bb6f1091f7449010629e150b746734dfbabb2de7cac5c08ea",
+    "tests/evidence/starrocks-compose-image-rustfs.json": "defb6974133b061cb7b5081b247ac93627aa45fe3e5ae4d7d3e1b815b819011a",
+    "tests/evidence/starrocks-compose-image-aws-cli.json": "f610218d98f86b93a436ecda184de609e6bc0e081b95a91ad06849751d282e31",
+    "dist/StarCli-rocky8": "8c895effaf5d6c7c59e124584f0d80f3dc1cacb544d05235083fe119bacc546a",
+    "dist/starcli-build.json": "44f06e7932d83f65b0fed237bfbe461137582103dbc7404997bde384c044dc46"
+  },
+  "files": {
+    "logs/starcli-maintenance-20261213-cn-python312/cn.log": "502dc65bd8ea1f8bb9ed532fe215d5ad8bd3e5607b9ec877ebc5d44a50c05ee7",
+    "logs/starcli-maintenance-20261213-cn-python312/kubeauto-starcli-maintenance-cn.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-cn-python312/kubeauto-starcli-maintenance-cn.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-runtime.json": "4424b0c0783ec48293e0202e22c09e64c836738489429cd47c0ecab71159bb2a",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/inventory.json": "4b1bb07f4db1ab3a4ad55f4cf74af28bbef0a628744b42f95057c77c900fd32b",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-change.json": "5056273f2fdb0ff1223b0772fa6347b17c6d64390fa2da9128901d75072b17c4",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-54edf497554149b89fc157d9cdd3bc1f.json": "415ba298635722c10cab76094572c2620782e4a86eabc316028ee6f8dbd3fe0f",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-177b38cd33da474585070fb896667075.json": "37119ffee0ffbeb339fd3ba9779c166f610281ac4d39245e55106b6c58105c1c",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-0d454824b9b5466397a6bd36e0fe4692.json": "f0c0b11f11e825c177127b41191692079c66f3f4fda68a473696d141cee63497",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-3d99e6bb3cc248ee937de3c1f114e7e6.json": "22c8404c169445aa47460d47f1ef627998d63c0afa9aa22ad10407d7a10845c3",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-521c92d482c040b1933fe44d219546b7.json": "f0c0b11f11e825c177127b41191692079c66f3f4fda68a473696d141cee63497",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/journal.json": "807583fea43b509ffe07a2329a0ba4796c9b3c7713de405cc1d5a3de98dd926e",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/policy.json": "9ecc39d6e50a89a15db362f6204edd8430ba2e36b9270468c0487a2047f50a40",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-9b464605fe584bc68093abf194c2af9d.json": "985b135b1c4b74a3b26ba0deea667bb4b1e0bdd0054263ba73e18315c4025b02",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-5e6f9ed98dfc4e67b1b633e1d20691ea.json": "985b135b1c4b74a3b26ba0deea667bb4b1e0bdd0054263ba73e18315c4025b02",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-ce1c83c1501545998c7408dfa715f408.json": "94065ea3595852979f464ea16642ad48f63113472928b8a443fa529d27e1437e",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/cn-state/history-dab8c46c09f64dbfabb6635cac669bf6.json": "4e50d2e64cf775d446ea3ad31be852e812615365b6166050f152689118c78c3e",
+    "logs/starcli-maintenance-20261213-cn-python312/controller-state/logs/starrocks_deploy.log": "b003d68654b0c717b7721d09c705ece25076a0eaf17b273e50a885999efbbb4c"
+  },
+  "official": "StarRocks 3.5.14 official stop scripts, StarRocksFE.java, ConfigBase.java, BeConfigsSystemTable.java; systemd.service and systemd.kill",
+  "boundary": "real isolated StarRocks 3.5.14 amd64; own CLI source and Rocky8 frozen; existing accepted deployment/log evidence reused; no production operations"
+}

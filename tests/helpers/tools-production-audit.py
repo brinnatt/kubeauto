@@ -158,8 +158,46 @@ def tls_delta_compatible(name, expected, owner):
     return True
 
 
+def maintenance_delta_compatible(name, expected, owner):
+    """An exact, accepted maintenance supplement keeps original runs immutable."""
+    identity = 'tools-starcli-maintenance-20261213'
+    target = ROOT/('tests/evidence/'+identity+'.json')
+    if owner == identity or not target.is_file():
+        return False
+    proof = read(str(target.relative_to(ROOT)))
+    binding = proof.get('reuse_bindings', {}).get(name, {})
+    current = binding.get('current_sha256')
+    if (expected not in binding.get('previous_sha256', []) or not current
+            or current != sha(ROOT/name) or proof.get('inputs', {}).get(name) != current):
+        return False
+    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+    states = {case['id']:case['status'] for case in matrix['test_cases']}
+    if proof.get('rc') != 0 or set(proof.get('scope', [])) != {'TL-SR-09','TL-SR-10','TL-SR-11','TL-SR-12'} or any(states.get(i)!='pass' for i in proof['scope']):
+        raise ValueError('STARCLI_MAINTENANCE_NOT_ACCEPTED')
+    dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
+    fingerprint = []
+    for path in [target,ROOT/'tests/tools-test-matrix.yaml',*(ROOT/n for n in sorted(dependencies))]:
+        info=path.stat()
+        fingerprint.append((str(path),info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns))
+    key=tuple(fingerprint)
+    if key not in _STARCLI_VERIFIED:
+        for path,digest in dependencies.items():
+            if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_STALE '+path)
+        final=read('tests/evidence/tools-starcli-maintenance-final-20261213.json')
+        for path,digest in {**final['inputs'],**final['files']}.items():
+            if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_FINAL_STALE '+path)
+        logs=[ROOT/n for n in final['files'] if n.endswith('final.log')]
+        if final.get('rc')!=0 or len(logs)!=1 or any(marker not in logs[0].read_text() for marker in (
+                'STARCLI_MAINTENANCE_FINAL_PASS','STARCLI_MAINTENANCE_EXIT rc=0','TOOLS_CLEAN_VERIFY_PASS scope=starcli-maintenance')):
+            raise ValueError('STARCLI_MAINTENANCE_FINAL_REFUSED')
+        _STARCLI_VERIFIED.add(key)
+    return True
+
+
 def starcli_delta_compatible(name, expected, owner):
     """Consume accepted incremental evidence without relabelling the original execution."""
+    if maintenance_delta_compatible(name, expected, owner):
+        return True
     if tls_delta_compatible(name, expected, owner):
         return True
     target = ROOT / ('tests/evidence/' + STARCLI_DELTA + '.json')
