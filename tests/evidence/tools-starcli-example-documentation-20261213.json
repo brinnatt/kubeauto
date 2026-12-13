@@ -6,10 +6,11 @@
   "rc": 0,
   "scope": "customer production example documentation only; no implementation or live environment change",
   "documents": {
-    "tools/docs/StarCli/starcli-example.md": "906c25b18aa604affefbe745aac67e09eb83df3976c3abd94bc01bc108f616a0"
+    "tools/docs/StarCli/starcli-example.md": "906c25b18aa604affefbe745aac67e09eb83df3976c3abd94bc01bc108f616a0",
+    "tools/docs/StarCli/README.md": "2f3b648b7b77b88b0505ad17f97e4a303acba6dd19edeb58be46a4ad4cce6ccf"
   },
   "checks": {
-    "static": "STARCLI_DOCUMENT_STATIC_PASS json_blocks=17 links=ok files=1",
+    "static": "STARCLI_DOCUMENT_STATIC_PASS json_blocks=17 links=ok files=2",
     "public_options_documented": 46,
     "mermaid": {
       "renderer": "Mermaid 11.x local pinned asset / Chrome 131.0.6778.204",
@@ -28,9 +29,10 @@
       "FE log growth diagnosis and policy rollout",
       "online and offline lifecycle",
       "rollback and recovery",
-      "shared-data FE/CN"
+      "shared-data FE/CN",
+      "README-to-example customer entry point"
     ],
-    "navigation": "README remains the accepted StarCli manual; example is a standalone customer document in the same tool directory to preserve prior execution evidence identity."
+    "navigation": "StarCli README links the standalone production example; example links back to README"
   },
   "official_and_project_basis": {
     "version": "StarRocks 3.5.14",
@@ -57,5 +59,6 @@
       "success, stop and recovery criteria are explicit",
       "FE audit/fe.out growth and active-file deletion boundaries are explained"
     ]
-  }
+  },
+  "navigation": "README links directly to the standalone customer example; historical maintenance evidence remains bound to its original README SHA."
 }

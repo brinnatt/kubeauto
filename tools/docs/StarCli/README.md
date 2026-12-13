@@ -1,6 +1,6 @@
 # StarCli：StarRocks 部署、配置维护、启停与日志治理
 
-[返回工具导航](../../README.md) · [源码](../../starrocks/StarCli.py) · [日志运维专题](../../operations-manual.md#starclife-日志容量与审计留存) · [机制说明](../../starrocks/starrocks_mechanism.md)
+[返回工具导航](../../README.md) · [生产实践示例](starcli-example.md) · [源码](../../starrocks/StarCli.py) · [日志运维专题](../../operations-manual.md#starclife-日志容量与审计留存) · [机制说明](../../starrocks/starrocks_mechanism.md)
 
 面向 StarRocks 管理员，在已解压的安装包上部署 FE、BE 或 CN，并管理服务及集群成员。本文先给出三 FE、三 BE 的存算一体主线，再说明扩节点、只读巡检与日志容量。存算分离还需要对象存储和 FE 存储卷配置，不能只启动 CN 就视为部署完成。
 
@@ -9,6 +9,7 @@
 
 阅读导航：
 
+- [生产实践示例](starcli-example.md)
 - [选择场景](#选择场景)
 - [准备主机、路径和端口](#准备主机路径和端口)
 - [主线一：首台 FE 与初始认证](#主线一首台-fe-与初始认证)
