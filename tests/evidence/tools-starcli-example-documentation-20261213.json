@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "tool": "StarCli",
+  "result": "pass",
+  "rc": 0,
+  "scope": "customer production example documentation only; no implementation or live environment change",
+  "documents": {
+    "tools/docs/StarCli/starcli-example.md": "906c25b18aa604affefbe745aac67e09eb83df3976c3abd94bc01bc108f616a0"
+  },
+  "checks": {
+    "static": "STARCLI_DOCUMENT_STATIC_PASS json_blocks=17 links=ok files=1",
+    "public_options_documented": 46,
+    "mermaid": {
+      "renderer": "Mermaid 11.x local pinned asset / Chrome 131.0.6778.204",
+      "renderer_sha256": "07e37dfa97b337ccc85365d57eddf99b9706f09db3b59b260d0333b23b343c4b",
+      "source_sha256": "8d4642c981b6ce1d4a92dcbe4e34cda62f03c25640a06efce44a049d5790641d",
+      "ok": true,
+      "width": 764,
+      "height": 160.09375,
+      "svg_sha256": "43af13d5a22063ec24042cb2b669a5feb7b72bb3f27932006ae7be8ef67cc004",
+      "png_sha256": "7a4fa97e55262af3f8428371212b67ee2bb89c43e559ca5f7917cc2a341408c3",
+      "platform": "local browser rendering; no claim of GitHub-page verification"
+    },
+    "reader_paths": [
+      "new three-FE/BE deployment",
+      "existing-cluster takeover and drift check",
+      "FE log growth diagnosis and policy rollout",
+      "online and offline lifecycle",
+      "rollback and recovery",
+      "shared-data FE/CN"
+    ],
+    "navigation": "README remains the accepted StarCli manual; example is a standalone customer document in the same tool directory to preserve prior execution evidence identity."
+  },
+  "official_and_project_basis": {
+    "version": "StarRocks 3.5.14",
+    "official": [
+      "deployment overview",
+      "log management",
+      "Config.java",
+      "Log4jConfig.java",
+      "FE/BE/CN stop scripts"
+    ],
+    "project_evidence": "tests/evidence/tools-starcli-maintenance-20261213.json",
+    "boundary": "Example translates accepted project behavior into customer steps; does not claim customer signoff, production SLA, capacity guarantee or new product regression."
+  },
+  "content_review": {
+    "inputs": [
+      "tools/docs/StarCli/README.md",
+      "tools/starrocks/StarCli.py",
+      "tests/evidence/tools-starcli-maintenance-20261213.json",
+      "tests/evidence/tools-starcli-maintenance-acceptance-20261213.json"
+    ],
+    "claims": [
+      "all public CLI options have a documented scenario or parameter table",
+      "JSON inputs and CLI outputs are distinguished",
+      "success, stop and recovery criteria are explicit",
+      "FE audit/fe.out growth and active-file deletion boundaries are explained"
+    ]
+  }
+}
