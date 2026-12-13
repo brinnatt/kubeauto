@@ -36,7 +36,19 @@
     "tests/unit/test_tools_production_audit_contract.py": "3c05921273e993f83389827b4e319697e7cbf731fc9131bd6324d21f75c6dfdc",
     "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
     "tools/docs/StarCli/README.md": "2b15280413c97b5f4005bc7b82041e6d27c88ea1a2f3034a1ae9b1edf109b957",
-    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03"
+    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
+    "tools/README.md": "e9b323fc6428e1307c306687682ad9202b493dd7524e7e431fb7eb65f900eed5",
+    "tools/docs/CalicoPolicyCli/README.md": "f430652d74f152ae46a8202687c9dfba8c0fe3778bed470c25d9d3a2947b93e2",
+    "tools/docs/KafkaCli/README.md": "e2f11b406d6672a6644bad719d41f0586b9205df756801cf9e4b32767aabb28c",
+    "tools/docs/KubeBackupCli/README.md": "eae0f611eaa70299a1175d3664e0b907e2ec3e012bce9e01e9980e254f705892",
+    "tools/docs/KubePublishCli/README.md": "9902918debb4fca59ed142be1786746af8284a547698cff6e0822a177d06f9be",
+    "tools/docs/MigrationCli/README.md": "63bdcf1af5a98250ec07f59102e8e08f8243242e199fd74b2a9bfb034c20615a",
+    "tools/docs/MyBackupCli/README.md": "4029e927d2a0e8795234d310663ebfe20ee729e295f9d2381c15f9961ce9e187",
+    "tools/docs/MyLogiBackupCli/README.md": "fd57a0616a79da65267b09ec6d43cd366659975d13356bc1b6e3c5f37072677a",
+    "tools/docs/NetCheckCli/README.md": "56f25f43a0867d8b74e330a1900e269a78be6a826ba8a82a7899942cceda3bb1",
+    "tools/docs/OvpnUserCli/README.md": "de890e08f9b4e2aa35f85e30cd22ade140d930b8d386b8f8846be329712fa104",
+    "tools/docs/StarMigrtCli/README.md": "abc99556dba928ab3ba16b2a91051574a455abae3728611596313bc42d366e09",
+    "tests/evidence/tools-readme-customer-20261207.json": "83272870e2f0de4a368c3d7875f3268ad0f1b94d338b1cb97e2464bdea2ad2ae"
   },
   "files": {
     "logs/starcli-maintenance-20261213-qualification-python312/preflight.pid": "b699efec69f2a20abc1bfebd5d22717c681ec3cfa6963dbb8871efb757958b78",
@@ -189,7 +201,26 @@
     "logs/starcli-maintenance-20261213-reuse/parameter-final-before.log": "61cf6561dd3a35c81d9cd608aa226a385e2df6a0df69b96d58075df2dbd863a0",
     "logs/starcli-maintenance-20261213-reuse/contracts-after.log": "73fc1bdbe3ba7ded703889e3050e00af4849752941b0ca6b02c2bf632e95d616",
     "logs/starcli-maintenance-20261213-reuse/aggregate-at-6090590.json": "d04111485be837d71d6929a3b2e213a4e67ae0947d722eba031c6263528db237",
-    "logs/starcli-maintenance-20261213-reuse/contract-before.log": "5f1c5036cbb18e63ff8cff0336d4736f2c32f391d0c6a73cda7709c5c7d276d9"
+    "logs/starcli-maintenance-20261213-reuse/contract-before.log": "5f1c5036cbb18e63ff8cff0336d4736f2c32f391d0c6a73cda7709c5c7d276d9",
+    "logs/starcli-maintenance-20261213-reuse/accepted-doc-chain.json": "a46b9bb67dca213d83955c729a32491270aae251c1e4179f78ec59a53795010a",
+    "logs/starcli-maintenance-20261213-reuse/parameter-final-doc-chain-before.log": "b98b79cdd3010edd44958a373e1c402db649d408fb7fac53a939c428156fe91c",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/manifest.json": "324a01d6035f4cb1685f3e16155e23a123a40b751d6e5c543b178be2a8b8578e",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/parameter-scenarios.json": "3c5565067a8474f1e450eea84f59215e3307837a04572d1e18307e0e4fc739f6",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/six-repository-closeout.json": "385f8d311b452af4a957b734ce2d80472cecff8240633608973efe93d85e24af",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/write-record.py": "50b0c54282d982b810b04710a023ca2cad3c33f5c0f39947c56e6565591f3e39",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/example-results.json": "59587770fe9d9be1ccfd70c39e067ea065e48f64ae76abfef3d2e32107620977",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/run-contracts.py": "7582b6767c73e28f21816b925e9129ee7a3ad3c59a6e3ef72c4a40d855172bbb",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/check-docs.py": "ced309efa349853a83bcf513e65f25118706ff80774b308b4f3cf415be0f8c96",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/sources.json": "892a721f70bf968bff77946b7445acdd97e48b3adbd4a7bc3b199b9c19d2b9e8",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/validate-examples.py": "94c6c36672b17b72df5d232424cea4d74f4f05e911ea61e4e60dc4bf3f8bffcd",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/python-json.rst": "946daf6cd30b6ddbfad7ba58a81021c6beef4e6b79b302b5eda8ed4bd6e23e0f",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/remote-refs-final.json": "7ec899318176f7630654d8ad8961b8f2bafa1c22d7b630aef0aba30e6083bba6",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/contract-results.json": "6f54a70adb39b7ad91047abd350ae7057c091be4aa43cb970e5c8339260fa2fd",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/tools-prose-results.txt": "bba6749fa89030399f7121c7907a1f9ac98067e7c267129047fd7924e401bc49",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/contract-results.txt": "4165a55c562ad15a3360400c07f4008ecaddb9071bb4b0692933d256e587df99",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/audit-closeout.py": "a9eb71edd4133b04773b634c3ed282dbf34cff4a68277778928fd19dd027a0fa",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/historical-input-deltas.json": "6d9cfec223803d78baa5423451aa1e9b860f6627e64f5b03364e6d49c8e28ec8",
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/static-results.json": "457431d9e2d9bd8db33f1a9a737fe14f00870ce48bee10a52633677f720a8b3e"
   },
   "reuse_bindings": {
     "dist/StarCli-rocky8": {
@@ -283,6 +314,7 @@
     },
     "tools/docs/StarCli/README.md": {
       "previous_sha256": [
+        "07a17d1ddaa9094305f28006abe768d703b6c991814df932cf290d4ca972f5e8",
         "aa1b57534e3cfdbec491c2476f010aff5bb0aff82ef35d57174399db9322052f"
       ],
       "current_sha256": "2b15280413c97b5f4005bc7b82041e6d27c88ea1a2f3034a1ae9b1edf109b957"
@@ -294,6 +326,72 @@
         "b6af78513ef96af08eac3e5c556f6727150fea833d30429473bce562ef4e48bb"
       ],
       "current_sha256": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03"
+    },
+    "tools/README.md": {
+      "previous_sha256": [
+        "048ee70b51c67afa9818f9a94c96144581efc881a3131c5f5b56f5a3101277af"
+      ],
+      "current_sha256": "e9b323fc6428e1307c306687682ad9202b493dd7524e7e431fb7eb65f900eed5"
+    },
+    "tools/docs/CalicoPolicyCli/README.md": {
+      "previous_sha256": [
+        "47f14a703fa1961e67357b677efb3b2e421dfde0c2b4dd7d3c7da6c17bb926e9"
+      ],
+      "current_sha256": "f430652d74f152ae46a8202687c9dfba8c0fe3778bed470c25d9d3a2947b93e2"
+    },
+    "tools/docs/KafkaCli/README.md": {
+      "previous_sha256": [
+        "a9e2d63eebb157e2810ea7c9321f1452eee165c583ac4c249a08b10c19fbd2f1"
+      ],
+      "current_sha256": "e2f11b406d6672a6644bad719d41f0586b9205df756801cf9e4b32767aabb28c"
+    },
+    "tools/docs/KubeBackupCli/README.md": {
+      "previous_sha256": [
+        "d11bd827c24f25383e479af76bc82312c6b8b72850741ce535ac43b68670cacc"
+      ],
+      "current_sha256": "eae0f611eaa70299a1175d3664e0b907e2ec3e012bce9e01e9980e254f705892"
+    },
+    "tools/docs/KubePublishCli/README.md": {
+      "previous_sha256": [
+        "3cc911392a2c42ccadd5c1d26b896fe0995e1923021848e256bbf0d9ed02a440"
+      ],
+      "current_sha256": "9902918debb4fca59ed142be1786746af8284a547698cff6e0822a177d06f9be"
+    },
+    "tools/docs/MigrationCli/README.md": {
+      "previous_sha256": [
+        "f2b7e82ad645dbd305803dea46199d9cd89c52164f28e2f1108c8454a15272d7"
+      ],
+      "current_sha256": "63bdcf1af5a98250ec07f59102e8e08f8243242e199fd74b2a9bfb034c20615a"
+    },
+    "tools/docs/MyBackupCli/README.md": {
+      "previous_sha256": [
+        "8c2e5ac604f3d877cc0d44f61076c36234d625438cf944a2c2d3791f1ae69856"
+      ],
+      "current_sha256": "4029e927d2a0e8795234d310663ebfe20ee729e295f9d2381c15f9961ce9e187"
+    },
+    "tools/docs/MyLogiBackupCli/README.md": {
+      "previous_sha256": [
+        "c5da8a2cbc0b550bb577a928c85591d4bee051b9b00b2c09dd880cbd013bbb9b"
+      ],
+      "current_sha256": "fd57a0616a79da65267b09ec6d43cd366659975d13356bc1b6e3c5f37072677a"
+    },
+    "tools/docs/NetCheckCli/README.md": {
+      "previous_sha256": [
+        "e7be80416d24b2526d43806428c4f9891434dc2430b69cf777f28594e65b7daf"
+      ],
+      "current_sha256": "56f25f43a0867d8b74e330a1900e269a78be6a826ba8a82a7899942cceda3bb1"
+    },
+    "tools/docs/OvpnUserCli/README.md": {
+      "previous_sha256": [
+        "272b6c7f2693fcf259ea8d5580c6a05d335ff0b6c76eb5891667befb1120ef67"
+      ],
+      "current_sha256": "de890e08f9b4e2aa35f85e30cd22ade140d930b8d386b8f8846be329712fa104"
+    },
+    "tools/docs/StarMigrtCli/README.md": {
+      "previous_sha256": [
+        "903ba00df0b02a7857c8698867dafdc071f8669289f3a69510be1826b01c3bf6"
+      ],
+      "current_sha256": "abc99556dba928ab3ba16b2a91051574a455abae3728611596313bc42d366e09"
     }
   },
   "applicability": "StarRocks 3.5.14 Linux amd64, StarCli systemd FE/BE/CN; independent tools dev and same-input v1.36.6 maintenance; no Kubernetes pin, existing deployment interface, product publication or production mutation",
@@ -309,5 +407,11 @@
     "contracts": 30,
     "original_run": "6090590",
     "acceptance": "original TLS raw files remain exact; changed shared inputs require current accepted maintenance bindings; cached acceptance rechecks downstream final raw and pending state"
+  },
+  "documentation_delta": {
+    "record": "tests/evidence/tools-readme-customer-20261207.json",
+    "source_commit": "87d1c75ebcf5237f049f9f855792c7009bc83f51",
+    "verification": "logs/starcli-maintenance-20261213-reuse/accepted-doc-chain.json",
+    "boundary": "Exact accepted documentation evidence only; no product execution is re-signed, and no other tool receives new live validation."
   }
 }
