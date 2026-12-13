@@ -28,12 +28,12 @@
     "tests/evidence/tools-starcli-maintenance-preflight-20261213.json": "9ea29e02ddb44d1a01b60cf1384c6976e11968dfa455418ab3430bb5973d1dfe",
     "tests/helpers/build-tools-rocky8.sh": "ba0eed3718eeb79104958d06688b00e17a5f915099108d0e74ea7a4b3b4bfde3",
     "tests/helpers/starcli-maintenance-live.py": "29ad8a77cf210c5b67d5022a175ec07de389eab33cc9388197de056b8e4823d9",
-    "tests/helpers/tools-production-audit.py": "ce9a2f1380f4018c47554ac5d06153bd3f55cdeeebab461a07962713109d5798",
+    "tests/helpers/tools-production-audit.py": "386b009137249e0647d04d5fe7b10cace82fa48cd4a02570c9b9969f8224596f",
     "tests/run_tools_regression.sh": "beaa6c1c1a72b6a0b834d8bdfc50f793f6ecc53866acb6696f78067288c060cf",
     "tests/tools-parameter-coverage.json": "0ebd8024736c9e0a8e8d07b6f16da2ab0dc2bd53d88047b09fa31c9f231a7bf5",
     "tests/tools-test-matrix.yaml": "60e694df9fa8e8ad36d01f59d2746bcb5e95dc630c293b411197e2d54563df19",
     "tests/unit/test_starcli_maintenance.py": "39d1bafc643b0be84082aa432dac57e6c2006fd9cce7244b326742d9fae86e7f",
-    "tests/unit/test_tools_production_audit_contract.py": "3c05921273e993f83389827b4e319697e7cbf731fc9131bd6324d21f75c6dfdc",
+    "tests/unit/test_tools_production_audit_contract.py": "d92fcba004c2e40f1766787d8f5e5ab60838280651e861432c9bd57e17eec364",
     "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
     "tools/docs/StarCli/README.md": "2b15280413c97b5f4005bc7b82041e6d27c88ea1a2f3034a1ae9b1edf109b957",
     "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
@@ -220,7 +220,10 @@
     "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/contract-results.txt": "4165a55c562ad15a3360400c07f4008ecaddb9071bb4b0692933d256e587df99",
     "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/audit-closeout.py": "a9eb71edd4133b04773b634c3ed282dbf34cff4a68277778928fd19dd027a0fa",
     "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/historical-input-deltas.json": "6d9cfec223803d78baa5423451aa1e9b860f6627e64f5b03364e6d49c8e28ec8",
-    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/static-results.json": "457431d9e2d9bd8db33f1a9a737fe14f00870ce48bee10a52633677f720a8b3e"
+    "logs/starcli-maintenance-20261213-reuse/accepted-customer-docs/static-results.json": "457431d9e2d9bd8db33f1a9a737fe14f00870ce48bee10a52633677f720a8b3e",
+    "logs/starcli-maintenance-20261213-reuse/contracts-cache-after.log": "ea5b8fd3ffb98f0c4b4b785b575be8847cc52595378e878a1ef200377648bcf7",
+    "logs/starcli-maintenance-20261213-reuse/contracts-cache-order-before.log": "b3b55c2cbb38b95e2d5aa8650d1c26f118c9d067889891284c514be0df49e92f",
+    "logs/starcli-maintenance-20261213-reuse/parameter-final-cache-cancelled-rc130.log": "d2ae396d66567e51c0a3fd155cc0c51786d499f8fe91c1fa940cf85a05ebaeee"
   },
   "reuse_bindings": {
     "dist/StarCli-rocky8": {
@@ -264,9 +267,10 @@
         "8e27a2fb26415ec835966208157c2c2d6016e1aac3ad58d89e343cd8b1abb328",
         "8f82362a4043934a18e7ad7df0e357abb3a2d727e499982fa83b2e67e16a4a94",
         "924414dd5a9c23521c50f82bf459d93a7eaabd2b24868b5aae1b25c7cbf013dc",
+        "ce9a2f1380f4018c47554ac5d06153bd3f55cdeeebab461a07962713109d5798",
         "e1ec98aa87918426930760c16773e4b6692075bfa95b05dd5434872cb5d30c99"
       ],
-      "current_sha256": "ce9a2f1380f4018c47554ac5d06153bd3f55cdeeebab461a07962713109d5798"
+      "current_sha256": "386b009137249e0647d04d5fe7b10cace82fa48cd4a02570c9b9969f8224596f"
     },
     "tests/run_tools_regression.sh": {
       "previous_sha256": [
@@ -304,13 +308,14 @@
     "tests/unit/test_tools_production_audit_contract.py": {
       "previous_sha256": [
         "1e5aefb52d644c250314aef278da93e8078685e7d8f3f8c3bf657e5f069313e1",
+        "3c05921273e993f83389827b4e319697e7cbf731fc9131bd6324d21f75c6dfdc",
         "63f9e945c79f6195aa943f6a85bc42f71a1f291540f5474e36068c27708cfdac",
         "aea30c9c28a3542731083e210d72bbfa144ce236557a621f633e906e26b27ef2",
         "b5c6a7411592cf81e9f0584e4e3db6bd610bc4cfec9dabf6d724f1cd22bf5637",
         "d6fed17c4e06d722998b4b00e16c89a6eb5629546caa9278bc845fc7905788a7",
         "f0a519afdf18df294ccfe74fe62810113a82eaa50967ad82e03166a475603324"
       ],
-      "current_sha256": "3c05921273e993f83389827b4e319697e7cbf731fc9131bd6324d21f75c6dfdc"
+      "current_sha256": "d92fcba004c2e40f1766787d8f5e5ab60838280651e861432c9bd57e17eec364"
     },
     "tools/docs/StarCli/README.md": {
       "previous_sha256": [
@@ -406,7 +411,15 @@
     "scope": "read-only evidence chaining and cache invalidation only; product, frozen artifact and every final-live input unchanged",
     "contracts": 30,
     "original_run": "6090590",
-    "acceptance": "original TLS raw files remain exact; changed shared inputs require current accepted maintenance bindings; cached acceptance rechecks downstream final raw and pending state"
+    "acceptance": "original TLS raw files remain exact; changed shared inputs require current accepted maintenance bindings; cached acceptance rechecks downstream final raw and pending state",
+    "cache_qualification": {
+      "contracts": 30,
+      "result": "pass",
+      "change": "Reuse matrix parse only while matrix, original TLS raw and downstream maintenance/final dependencies retain their metadata fingerprint; changed or pending acceptance and corrupted raw still refuse.",
+      "cancelled_read_only_run_rc": 130,
+      "observed_before_seconds_per_cached_parameter_row": 3.304,
+      "previous_gate_attempt": "first contract run rejected changed error precedence; corrected before acceptance"
+    }
   },
   "documentation_delta": {
     "record": "tests/evidence/tools-readme-customer-20261207.json",

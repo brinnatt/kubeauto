@@ -33,6 +33,8 @@ class ProductionAuditContracts(unittest.TestCase):
                 reuse_bindings={'source.py':dict(previous_sha256=['old'], current_sha256=GATE.sha(source))})
             (root/'tests/evidence/tools-starcli-maintenance-20261213.json').write_text(json.dumps(proof))
             self.assertTrue(GATE.maintenance_delta_compatible('source.py', 'old', 'parent'))
+            with mock.patch.object(GATE.yaml, 'safe_load', side_effect=AssertionError('cached matrix reparsed')):
+                self.assertTrue(GATE.maintenance_delta_compatible('source.py', 'old', 'parent'))
             raw.write_text('changed after cache hit')
             with self.assertRaisesRegex(ValueError, 'FINAL_STALE'):
                 GATE.maintenance_delta_compatible('source.py', 'old', 'parent')
@@ -86,6 +88,8 @@ class ProductionAuditContracts(unittest.TestCase):
                 reuse_bindings={helper_name:dict(previous_sha256=['original-helper'], current_sha256=GATE.sha(helper))})
             (root/'tests/evidence/tools-starcli-maintenance-20261213.json').write_text(json.dumps(supplement))
             self.assertTrue(GATE.tls_delta_compatible(name, 'original-product', 'other'))
+            with mock.patch.object(GATE.yaml, 'safe_load', side_effect=AssertionError('cached matrix reparsed')):
+                self.assertTrue(GATE.tls_delta_compatible(name, 'original-product', 'other'))
             cases[-1]['status']='pending'; matrix.write_text(json.dumps(dict(test_cases=cases)))
             with self.assertRaisesRegex(ValueError, 'MAINTENANCE_NOT_ACCEPTED'):
                 GATE.tls_delta_compatible(name, 'original-product', 'other')

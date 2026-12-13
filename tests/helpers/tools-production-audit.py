@@ -130,12 +130,8 @@ def tls_delta_compatible(name, expected, owner):
             or binding.get('current_sha256') != sha(ROOT/name)
             or proof.get('inputs', {}).get(name) != binding.get('current_sha256')):
         return False
-    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
-    states = {case['id']: case['status'] for case in matrix['test_cases']}
     required = {'TL-MIG-01', 'TL-MIG-02', 'TL-MIG-03', 'TL-MIG-04', 'TL-MIG-05',
                 'TL-PAR-04', 'TL-PAR-07', 'TL-X-10'}
-    if set(proof.get('scope', [])) != required or any(states.get(i) != 'pass' for i in required):
-        raise ValueError('TLS_DELTA_NOT_ACCEPTED')
     dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
     fingerprint = []
     for path in [target, ROOT/'tests/tools-test-matrix.yaml', *(ROOT/n for n in sorted(dependencies))]:
@@ -143,6 +139,11 @@ def tls_delta_compatible(name, expected, owner):
         fingerprint.append((str(path), info.st_dev, info.st_ino, info.st_size,
                             info.st_mtime_ns, info.st_ctime_ns, info.st_mode))
     key = tuple(fingerprint)
+    if key not in _STARCLI_VERIFIED:
+        matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+        states = {case['id']: case['status'] for case in matrix['test_cases']}
+        if set(proof.get('scope', [])) != required or any(states.get(i) != 'pass' for i in required):
+            raise ValueError('TLS_DELTA_NOT_ACCEPTED')
     # A later accepted supplement may update shared inputs. Revalidate that
     # supplement on cache hits too; the original TLS raw evidence stays exact.
     for path, digest in proof.get('inputs', {}).items():
@@ -174,10 +175,6 @@ def maintenance_delta_compatible(name, expected, owner):
     if (expected not in binding.get('previous_sha256', []) or not current
             or current != sha(ROOT/name) or proof.get('inputs', {}).get(name) != current):
         return False
-    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
-    states = {case['id']:case['status'] for case in matrix['test_cases']}
-    if proof.get('rc') != 0 or set(proof.get('scope', [])) != {'TL-SR-09','TL-SR-10','TL-SR-11','TL-SR-12'} or any(states.get(i)!='pass' for i in proof['scope']):
-        raise ValueError('STARCLI_MAINTENANCE_NOT_ACCEPTED')
     final_name = 'tests/evidence/tools-starcli-maintenance-final-20261213.json'
     final = read(final_name)
     dependencies = {**proof.get('inputs', {}), **proof.get('files', {})}
@@ -189,6 +186,12 @@ def maintenance_delta_compatible(name, expected, owner):
         fingerprint.append((str(path),info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns))
     key=tuple(fingerprint)
     if key not in _STARCLI_VERIFIED:
+        # Matrix and all raw files participate in the metadata fence. Parse
+        # only on a cache miss; a changed acceptance state still invalidates it.
+        matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+        states = {case['id']:case['status'] for case in matrix['test_cases']}
+        if proof.get('rc') != 0 or set(proof.get('scope', [])) != {'TL-SR-09','TL-SR-10','TL-SR-11','TL-SR-12'} or any(states.get(i)!='pass' for i in proof['scope']):
+            raise ValueError('STARCLI_MAINTENANCE_NOT_ACCEPTED')
         for path,digest in dependencies.items():
             if sha(ROOT/path)!=digest:raise ValueError('STARCLI_MAINTENANCE_STALE '+path)
         for path,digest in final_dependencies.items():
