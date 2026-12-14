@@ -2,6 +2,19 @@
 
 [返回 KafkaCli 手册](README.md)。本文把部署、写入确认、配置变更、维护和恢复串成一个连续案例。首次实施先走第 1～4 节；已有集群从第 5 节接管；出现异常直接查第 9 节。所有 JSON 均明确标注输入或输出，不需要阅读源码拼参数。
 
+本文面向 Linux/Kafka 运维人员，要求已掌握分区、副本和变更窗口。推荐路线是“确认执行环境 → 新建或登记既有集群 → 消息基线 → 一次变更 → 读回 → 接受或回退”。本文主线为已验证的本地存储维护，不把部署认证改造或 Kafka 升级混进日常启停。
+
+- [环境、版本和客户映射](#1-本例环境与能说明什么)
+- [副本与维护余量](#2-一次写入与一次维护分别依赖什么)
+- [全新集群安装](#3-准备并建立集群)
+- [消息、认证和巡检](#4-先验证一条业务通路)
+- [已有集群独立接管](#5-登记维护清单并先做检查)
+- [单机与集群启停](#6-日常启停单节点与集群)
+- [文件及动态调参](#7-修改配置先判断作用层再执行)
+- [回退和业务复验](#8-使用事务回退并核对原业务数据)
+- [故障处置](#9-异常时停在哪里怎样恢复)
+- [实测结果](#10-本次实测结果与边界)
+
 ## 1. 本例环境与能说明什么
 
 真实验证使用 Apache Kafka **4.3.1**、KRaft、Linux amd64、Rocky Linux 8.10、OpenJDK 17.0.21.1。控制机运行源码和 Rocky 8 冻结版 KafkaCli，通过 SSH 管理 systemd 服务。先单独验证一台 combined 节点，再建立独立的三 Controller、三 Broker 集群，二者不共用 cluster ID 或数据目录。
@@ -54,6 +67,18 @@ flowchart LR
 
 已有健康集群请直接进入第 5 节，**不要重跑 deploy 接管**。下面只适用于全新、独立、空数据目录。每台主机先由管理员准备：校验过的 Kafka 4.3.1 发行包、Java 17+、`kafka` 用户/组、数据盘、KafkaCli、SSH 与已核验主机指纹。安装目录 `/opt/kafka` 在每台实际执行端存在，管理执行端也需要 Kafka/JDK 来调用官方客户端脚本。
 
+在维护执行端以有管理权限的账号创建输入目录并核对程序：
+
+```bash
+umask 077
+install -d -m 0700 /etc/kafka /srv/kafka-change /var/lib/kafkacli
+command -v KafkaCli
+java -version
+KafkaCli --help
+```
+
+`/opt/kafka` 是已校验发行包，不是工具下载目录。每台主机检查 `findmnt --target /data/kafka`、`df -h /data/kafka`、`id kafka`，确认数据路径为独享空目录，不能因目录为空就删除其父盘数据。SSH 身份须已经核验并登记 known_hosts。只在初始化新集群时执行以下 UUID 生成；每条生成命令退出 0 才继续，记录结果并核对三个目录 UUID 互不相同。
+
 在维护执行端设置以下输入，目录和密钥须事先存在：
 
 ```bash
@@ -82,8 +107,18 @@ KafkaCli --target-host "$C1" --ssh-user root --ssh-key "$ADMIN_KEY" \
   --controller-quorum-bootstrap-servers "$QUORUM" --metadata-log-dir /data/kafka/controller-metadata \
   --advertised-host "$C1" --controller-listen-host 0.0.0.0 --controller-listen-port 19093 \
   --log-dirs /data/kafka/controller --user kafka --group kafka
-# 对 C2、C3 分别执行同一命令，node-id 改为 2、3，advertised-host 改为对应主机。
-# INITIAL 与 CLUSTER_ID 不变；不要给第二台重新生成集群身份。
+KafkaCli --target-host "$C2" --ssh-user root --ssh-key "$ADMIN_KEY" \
+  --deploy controller --controller-scope cluster --kafka-home "$KAFKA_HOME" \
+  --node-id 2 --cluster-id "$CLUSTER_ID" --initial-controllers "$INITIAL" \
+  --controller-quorum-bootstrap-servers "$QUORUM" --metadata-log-dir /data/kafka/controller-metadata \
+  --advertised-host "$C2" --controller-listen-host 0.0.0.0 --controller-listen-port 19093 \
+  --log-dirs /data/kafka/controller --user kafka --group kafka
+KafkaCli --target-host "$C3" --ssh-user root --ssh-key "$ADMIN_KEY" \
+  --deploy controller --controller-scope cluster --kafka-home "$KAFKA_HOME" \
+  --node-id 3 --cluster-id "$CLUSTER_ID" --initial-controllers "$INITIAL" \
+  --controller-quorum-bootstrap-servers "$QUORUM" --metadata-log-dir /data/kafka/controller-metadata \
+  --advertised-host "$C3" --controller-listen-host 0.0.0.0 --controller-listen-port 19093 \
+  --log-dirs /data/kafka/controller --user kafka --group kafka
 ```
 
 三个 Controller 具备仲裁后，按同一身份部署三个 Broker。以下是 Broker 4；另两台分别将目标、宣告地址改为 C2/C3，node-id 改为 5/6：
@@ -97,7 +132,25 @@ KafkaCli --target-host "$C1" --ssh-user root --ssh-key "$ADMIN_KEY" \
   --extra-properties '{"offsets.topic.replication.factor":3,"transaction.state.log.replication.factor":3,"transaction.state.log.min.isr":2,"min.insync.replicas":2}'
 ```
 
-这里 `--extra-properties` 是部署时的 JSON 输入，不是后续动态配置接口。内部 Topic 的副本数必须符合 Broker 数量；三 Broker 的示例不要直接用于单 Broker。部署失败先保留错误和磁盘身份，禁止用 `clean-data`、删除 `meta.properties` 或反复 format 修复不明故障。
+同一 shell 中，第二、三台 Broker 的完整调用如下，每条成功后才继续：
+
+```bash
+KafkaCli --target-host "$C2" --ssh-user root --ssh-key "$ADMIN_KEY" \
+  --deploy broker --kafka-home "$KAFKA_HOME" --node-id 5 --cluster-id "$CLUSTER_ID" \
+  --controller-quorum-bootstrap-servers "$QUORUM" --advertised-host "$C2" \
+  --broker-listen-host 0.0.0.0 --broker-listen-port 19092 \
+  --log-dirs /data/kafka/broker --user kafka --group kafka \
+  --extra-properties '{"offsets.topic.replication.factor":3,"transaction.state.log.replication.factor":3,"transaction.state.log.min.isr":2,"min.insync.replicas":2}'
+KafkaCli --target-host "$C3" --ssh-user root --ssh-key "$ADMIN_KEY" \
+  --deploy broker --kafka-home "$KAFKA_HOME" --node-id 6 --cluster-id "$CLUSTER_ID" \
+  --controller-quorum-bootstrap-servers "$QUORUM" --advertised-host "$C3" \
+  --broker-listen-host 0.0.0.0 --broker-listen-port 19092 \
+  --log-dirs /data/kafka/broker --user kafka --group kafka \
+  --extra-properties '{"offsets.topic.replication.factor":3,"transaction.state.log.replication.factor":3,"transaction.state.log.min.isr":2,"min.insync.replicas":2}'
+KafkaCli --kafka-home "$KAFKA_HOME" --bootstrap-server "$BROKERS" --status
+```
+
+最后检查仲裁 leader/voters 和 Broker 列表，与 1/2/3 和 4/5/6 对应；任何节点缺失先诊断，不继续创建生产 Topic。这里 `--extra-properties` 是部署时的 JSON 输入，不是后续动态配置接口。内部 Topic 的副本数必须符合 Broker 数量；三 Broker 的示例不要直接用于单 Broker。部署失败先保留错误和磁盘身份，禁止用 `clean-data`、删除 `meta.properties` 或反复 format 修复不明故障。
 
 ## 4. 先验证一条业务通路
 
@@ -116,11 +169,50 @@ KafkaCli --kafka-home "$KAFKA_HOME" --bootstrap-server "$BROKERS" \
 
 每个分区的 Leader 必须有效，ISR 与 Replicas 相同；消费输出应包含这次唯一消息。保留该 Topic，在维护完成后换一个新的消费组再次读取同一条消息。新组使用工具的 earliest 逻辑；复用已消费的组会从其提交位点继续等待，不能据此误判消息丢失。
 
-安全集群给这些业务命令追加 `--command-config /etc/kafka/admin-client.properties`；它是执行端现有的 Java properties 输入文件，完整格式见 [README 的认证文件场景](README.md#准备客户端认证文件读懂巡检-json)。不要将密码直接写进 shell 命令或工单。
+### 已有安全集群：先准备客户端文件
+
+安全集群给本节全部业务/指标命令追加 `--command-config /etc/kafka/admin-client.properties`。该文件是客户输入，不由 metrics 生成。下面为已启用 SASL_SSL + PLAIN、服务端不要求客户端证书的示例；向平台管理员领取实际协议、账号、CA truststore，不把它用于不同协议的 Controller 监听：
+
+```properties
+security.protocol=SASL_SSL
+sasl.mechanism=PLAIN
+sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="monitor" password="REPLACE_WITH_REAL_PASSWORD";
+ssl.truststore.type=JKS
+ssl.truststore.location=/etc/kafka/client.truststore.jks
+ssl.truststore.password=REPLACE_WITH_TRUSTSTORE_PASSWORD
+ssl.endpoint.identification.algorithm=https
+```
+
+通过受控编辑器保存为 0600，truststore 必须在执行端真实存在，证书匹配 Broker 宣告名。properties 不展开 shell 环境变量；特殊口令按 JAAS/properties 转义。SCRAM 或双向 TLS 必须使用对应配置，不能照抄此模板。这里复用已有安全集群，未将本例 PLAINTEXT 实验宣称为新安全部署实测。
+
+```bash
+KafkaCli --kafka-home /opt/kafka --bootstrap-server "$BROKERS" \
+  --command-config /etc/kafka/admin-client.properties --group-list
+KafkaCli --kafka-home /opt/kafka --bootstrap-server "$BROKERS" \
+  --command-config /etc/kafka/admin-client.properties --metrics-json
+```
+
+`--metrics-json` 输出到控制台，不需要手写 JSON；日志可能同流输出，不能把整个 stdout 当纯 JSON。各段 `ok=true` 表示采集成功，还须检查 `partition_health.under_replicated_partitions=0`、Quorum 与资产一致、lag 满足业务预算。任一 `ok=false` 保留 error，先修认证/端点/权限；不要把缺失值当零。对明文隔离实验省略 command-config，不创建虚假的认证文件。
 
 ## 5. 登记维护清单并先做检查
 
-维护清单是新的独立 **JSON 输入文件**，与旧部署 `--config` 文件分开。 变更窗口内应由一名负责人冻结其它手工/API 配置变更；工具的维护锁协调使用本入口的操作，不能阻止其它管理员直接调用 Kafka 或修改文件。发现外部变更时先停步审阅，不能用重试覆盖。既有集群从已批准的资产和节点配置填写，不猜测编号或路径。下面保存为 `/etc/kafka/maintenance.json`；`$CLUSTER_ID` 使用第 3 节登记的真实值，只有这里的 shell heredoc 会展开变量：
+维护清单是新的独立 **JSON 输入文件**，与旧部署 `--config` 文件分开。 变更窗口内应由一名负责人冻结其它手工/API 配置变更；工具的维护锁协调使用本入口的操作，不能阻止其它管理员直接调用 Kafka 或修改文件。发现外部变更时先停步审阅，不能用重试覆盖。既有集群从已批准的资产和节点配置填写，不猜测编号或路径。本节可独立执行，**不依赖前面新建时的变量**。在维护执行端核对每台实际 unit、配置文件中的 node.id/角色、各磁盘 `meta.properties` 的 cluster.id，以及 Kafka Quorum 的成员。若现场身份不是下表 1～6，先完整修改 JSON，不仅替换 cluster_id。
+
+设置本节管理端点；新集群使用前面登记的 ID，已有集群输入刚核对的真实 ID，**不要运行 random-uuid**：
+
+```bash
+C1=192.168.47.137
+C2=192.168.47.131
+C3=192.168.47.132
+KAFKA_HOME=/opt/kafka
+BROKERS="$C1:19092,$C2:19092,$C3:19092"
+read -r -p '输入已核对的实际cluster.id: ' CLUSTER_ID
+: "${CLUSTER_ID:?cluster.id不能为空}"
+umask 077
+install -d -m 0700 /etc/kafka /var/lib/kafkacli
+```
+
+下面生成完整输入 `/etc/kafka/maintenance.json`；只有这个 shell heredoc 展开变量。节点地址仍须与上面三个端点一并替换，文件保存后复核：
 
 ```bash
 install -d -m 0700 /var/lib/kafkacli
@@ -221,7 +313,21 @@ KafkaCli --maintenance restart --maintenance-inventory /etc/kafka/maintenance-si
   --maintenance-node single --maintenance-outage --maintenance-timeout 300
 ```
 
-单机文件变更使用 `{"standalone":{"queued.max.requests":600}}`，保存为独立输入文件，再在 configure 命令中指定该文件与单机清单，并带 `--maintenance-outage`。单机的节点编号、端口和服务必须与实际部署对应，不复制三 Controller 集群的身份。
+单机文件变更输入保存为 `/etc/kafka/single-change.json`：
+
+```json
+{"standalone":{"queued.max.requests":600}}
+```
+
+```bash
+KafkaCli --maintenance configure --maintenance-inventory /etc/kafka/maintenance-single.json \
+  --maintenance-change-file /etc/kafka/single-change.json --maintenance-outage --maintenance-dry-run
+KafkaCli --maintenance configure --maintenance-inventory /etc/kafka/maintenance-single.json \
+  --maintenance-change-file /etc/kafka/single-change.json --maintenance-outage
+KafkaCli --maintenance check --maintenance-inventory /etc/kafka/maintenance-single.json
+```
+
+configure 自带重启，单机期间中断业务。先安排停写、保存配置和独立数据恢复材料，成功后独立生产/消费读回；要回退使用输出的真实事务路径。单机的节点编号、端口和服务必须与实际部署对应，不复制三 Controller 集群的身份。
 
 ## 7. 修改配置：先判断作用层，再执行
 
@@ -311,10 +417,13 @@ KAFKA_MAINTENANCE_TRANSACTION /var/lib/kafkacli/<实际时间与事务标识>.js
 这是工具产生的**输出备份文件**，包含原始配置，按秘密资料保管，权限为 0600、目录为 0700。取命令打印的实际路径，不自行编造 JSON，不修改备份摘要。不要把整个事务文件上传到公开工单。
 
 ```bash
+read -r -p '输入本次工具打印的事务绝对路径: ' KAFKA_TRANSACTION
+: "${KAFKA_TRANSACTION:?事务路径不能为空}"
+test -f "$KAFKA_TRANSACTION" || exit 1
 KafkaCli --maintenance rollback --maintenance-inventory /etc/kafka/maintenance.json \
-  --maintenance-transaction /var/lib/kafkacli/实际事务文件.json --maintenance-dry-run
+  --maintenance-transaction "$KAFKA_TRANSACTION" --maintenance-dry-run
 KafkaCli --maintenance rollback --maintenance-inventory /etc/kafka/maintenance.json \
-  --maintenance-transaction /var/lib/kafkacli/实际事务文件.json
+  --maintenance-transaction "$KAFKA_TRANSACTION"
 KafkaCli --maintenance check --maintenance-inventory /etc/kafka/maintenance.json
 ```
 

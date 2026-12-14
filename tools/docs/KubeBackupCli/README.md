@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../k8stools/KubeBackupCli.py)
 
+[完整生产实例：准备、执行、判断与恢复](kubebackup-example.md)
+
 本工具导出 Kubernetes API 对象，并可在恢复时改写命名空间、镜像和环境变量。用于配置保护、应用迁环境及灾备重建中的配置阶段。PV/PVC 清单不含卷内文件，不能代替数据库备份、卷快照或 etcd 备份。
 
 

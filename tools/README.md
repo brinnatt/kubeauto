@@ -4,19 +4,19 @@
 
 ## 按生产任务进入
 
-| 你要完成的任务 | 专属 README | 典型场景 |
-| --- | --- | --- |
-| 定位网络间歇故障、留存变更前后测量 | [NetCheckCli](docs/NetCheckCli/README.md) | ICMP 与 TCP 同测、长时间观测、网段分批、JSON 采集 |
-| 为员工开通、查询、撤销 VPN 证书 | [OvpnUserCli](docs/OvpnUserCli/README.md) | 签发交付、离职吊销、CRL 补生成、重新签发 |
-| 限制访问节点或 Pod 端口的来源 | [CalicoPolicyCli](docs/CalicoPolicyCli/README.md) | 节点监控端口、普通 Pod、两层联动、备份与撤回 |
-| 备份 Kubernetes 配置或迁到新命名空间 | [KubeBackupCli](docs/KubeBackupCli/README.md) | 业务配置备份、CRD、灾备恢复、镜像与环境改写 |
-| 将容器镜像带入离线节点 | [KubePublishCli](docs/KubePublishCli/README.md) | 下载打包、离线分发、Docker→containerd、限定删除 |
-| 部署或运维独立 Kafka KRaft 集群 | [KafkaCli](docs/KafkaCli/README.md) | Controller/Broker 分离、Topic、消息验证、Broker 下线 |
-| 把 MySQL 业务库迁到新实例 | [MigrationCli](docs/MigrationCli/README.md) | 单库、多库限并发、仅结构、GTID 目标、失败重试 |
-| 做 MySQL 物理备份和时间点恢复 | [MyBackupCli](docs/MyBackupCli/README.md) | 全备/增量/binlog、容器/二进制、主从隔离恢复 |
-| 做 MySQL SQL 归档和每日定时备份 | [MyLogiBackupCli](docs/MyLogiBackupCli/README.md) | 库范围、三种压缩、timer、隔离恢复验证 |
-| 部署或巡检 StarRocks 二进制集群 | [StarCli](docs/StarCli/README.md) | 三 FE+BE、追加 FE/BE、CN 边界、FE 日志容量 |
-| 把 StarRocks 普通内表迁到另一集群 | [StarMigrtCli](docs/StarMigrtCli/README.md) | 停写全量、选库表、库名改写、gzip、结构/数据分开 |
+| 你要完成的任务 | 专属 README | 完整实例 | 典型场景 |
+| --- | --- | --- | --- |
+| 定位网络间歇故障、留存变更前后测量 | [NetCheckCli](docs/NetCheckCli/README.md) | [生产实例](docs/NetCheckCli/netcheck-example.md) | ICMP 与 TCP 同测、长时间观测、网段分批、JSON 采集 |
+| 为员工开通、查询、撤销 VPN 证书 | [OvpnUserCli](docs/OvpnUserCli/README.md) | [生产实例](docs/OvpnUserCli/ovpnuser-example.md) | 签发交付、离职吊销、CRL 补生成、重新签发 |
+| 限制访问节点或 Pod 端口的来源 | [CalicoPolicyCli](docs/CalicoPolicyCli/README.md) | [生产实例](docs/CalicoPolicyCli/calicopolicy-example.md) | 节点监控端口、普通 Pod、两层联动、备份与撤回 |
+| 备份 Kubernetes 配置或迁到新命名空间 | [KubeBackupCli](docs/KubeBackupCli/README.md) | [生产实例](docs/KubeBackupCli/kubebackup-example.md) | 业务配置备份、CRD、灾备恢复、镜像与环境改写 |
+| 将容器镜像带入离线节点 | [KubePublishCli](docs/KubePublishCli/README.md) | [生产实例](docs/KubePublishCli/kubepublish-example.md) | 下载打包、离线分发、Docker→containerd、限定删除 |
+| 部署或运维独立 Kafka KRaft 集群 | [KafkaCli](docs/KafkaCli/README.md) | [生产实例](docs/KafkaCli/kafka-example.md) | Controller/Broker 分离、Topic、消息验证、Broker 下线 |
+| 把 MySQL 业务库迁到新实例 | [MigrationCli](docs/MigrationCli/README.md) | [生产实例](docs/MigrationCli/migration-example.md) | 单库、多库限并发、仅结构、GTID 目标、失败重试 |
+| 做 MySQL 物理备份和时间点恢复 | [MyBackupCli](docs/MyBackupCli/README.md) | [生产实例](docs/MyBackupCli/mybackup-example.md) | 全备/增量/binlog、容器/二进制、主从隔离恢复 |
+| 做 MySQL SQL 归档和每日定时备份 | [MyLogiBackupCli](docs/MyLogiBackupCli/README.md) | [生产实例](docs/MyLogiBackupCli/mylogibackup-example.md) | 库范围、三种压缩、timer、隔离恢复验证 |
+| 部署或巡检 StarRocks 二进制集群 | [StarCli](docs/StarCli/README.md) | [生产实例](docs/StarCli/starcli-example.md) | 三 FE+BE、追加 FE/BE、CN 边界、FE 日志容量 |
+| 把 StarRocks 普通内表迁到另一集群 | [StarMigrtCli](docs/StarMigrtCli/README.md) | [生产实例](docs/StarMigrtCli/starmigrt-example.md) | 停写全量、选库表、库名改写、gzip、结构/数据分开 |
 
 另有 [StarRocks Compose 部署手册](starrocks/starrocks-3.5.7/README.md)，属于容器部署方案，与 StarCli 二进制部署分开使用。Compose 内部初始化脚本不是供客户独立调用的 CLI。
 
@@ -87,7 +87,7 @@ sha256sum /usr/local/bin/StarCli
 | 能力/参数验收 | [工具矩阵](../tests/tools-test-matrix.yaml)、[参数清单](../tests/tools-parameter-coverage.json) | 按 [独立工具契约](../AGENTS.md#independent-tools-boundary-and-delivery-path) 与 [测试执行契约](../tests/README.md#test-gate-change-protocol) 复用未受影响证据 |
 | 自动化与证据 | [固定 runner](../tests/run_tools_regression.sh)、`tests/evidence/` | 原始日志、输入身份、durable rc、成功/清理标记；不以帮助成功替代业务验收 |
 
-新增工具先确定独立职责、依赖与配置入口，再添加专属 README。每个公开参数都要落到具体场景：必需项写入完整命令，可选项在样例下用列表解释何时追加、填写样例、联用与互斥；各级子命令、别名、位置参数及特殊帮助也不能遗漏。参数速查表只辅助检索，不替代场景用法。推荐依次写“用途与边界、任务索引、首次准备、完整生产主线、其它场景、参数组合、故障与恢复、版本及官方依据”；按工具实际机制调整，不能只复制模板。场景变更先评审所属矩阵，再按固定阶梯验证；纯文档更新按[文档质量标准](../docs/documentation-quality-standard.md)检查内容、链接和命令，不自动启动实验室或全工具回归。
+新增工具先确定独立职责、依赖与配置入口，再添加专属 README 和同目录的 `*-example.md`。实例沿一个客户任务给出完整输入、连续步骤、结果和恢复；README 保留全参数的场景化参考，两者互链，并在上表同时登记。每个公开参数都要落到具体场景：必需项写入完整命令，可选项在样例下用列表解释何时追加、填写样例、联用与互斥；各级子命令、别名、位置参数及特殊帮助也不能遗漏。参数速查表只辅助检索，不替代场景用法。推荐依次写“用途与边界、任务索引、首次准备、完整生产主线、其它场景、参数组合、故障与恢复、版本及官方依据”；按工具实际机制调整，不能只复制模板。场景变更先评审所属矩阵，再按固定阶梯验证；纯文档更新按[文档质量标准](../docs/documentation-quality-standard.md)检查内容、链接和命令，不自动启动实验室或全工具回归。
 
 定位既有开发与回归时，在工具矩阵按下列 ID 搜索；对应项给出固定命令、预期标记与证据，不自行拼接现场测试命令。
 

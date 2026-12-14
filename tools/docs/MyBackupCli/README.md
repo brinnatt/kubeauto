@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../mysqltools/MyBackupCli.py) · [完整配置模板](../../mysqltools/mybackup.conf.example) · [深入运维手册](../../mysqltools/operations-manual.md)
 
+[完整生产实例：准备、执行、判断与恢复](mybackup-example.md)
+
 面向数据库管理员，通过 XtraBackup、归档 binlog 和受审计的恢复计划保护单个 MySQL 实例。备份读取真实数据文件；恢复会停止目标、替换数据并重放日志。先在隔离实例完成恢复演练，再对生产使用已确认的恢复路径。
 
 

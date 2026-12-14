@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "scope": "11 dedicated customer examples and navigation only; no product, runner, matrix, artifact or production changes",
+  "baseline_head": "9c94558c2bf096f5539cea42de4a13f43700a2d5",
+  "review_type": "author content and reader-path review; not independent/customer sign-off",
+  "documents": {
+    "tools/README.md": "6b6c26dbdbaedeca346a88140cd45e2c24fea140977865a596cc295520d11826",
+    "tools/docs/CalicoPolicyCli/README.md": "af96b487bdbb4c7bd831b3af973790aa4da91e5ec30eb739f44d57fb9266b37e",
+    "tools/docs/KubeBackupCli/README.md": "8682ba67e6edfe266b15a55a49917d9f44ef5858b8ca225fafaf9b1116328e17",
+    "tools/docs/KubePublishCli/README.md": "c9e21a68e46f11aa0e3dec72cc1d57495db786c48546e14dcfa23e66a92120b0",
+    "tools/docs/MigrationCli/README.md": "6606eab0403bc6a7755ff0ab254c92b2795f1c4d3bdca37cbaffc458f5afd5b9",
+    "tools/docs/MyBackupCli/README.md": "43d06cc22ca04942d75a447e17c05827cfcaaac280006e8fade85dde14ff1cd8",
+    "tools/docs/MyLogiBackupCli/README.md": "99dcbd9096181b6aff6e8596c63b116817b5d60420ce094d5ea1be777efb93bd",
+    "tools/docs/NetCheckCli/README.md": "6e1f2f67398688c66ab1193264ba9290c05d3e2c6193f2bf076fd43385a0f1ad",
+    "tools/docs/OvpnUserCli/README.md": "a638e6f307601c4d24b4f88f33bc79a634430fc99025ed1c35ce9955005892af",
+    "tools/docs/StarMigrtCli/README.md": "24befff24d14467cd7a2d61a8db0853851c4aa3f8f056a9a8cc0207c6f90d773",
+    "tools/docs/CalicoPolicyCli/calicopolicy-example.md": "845f6e4e0f960eb0e86666f2adea2ed16e25e483bcd604e172b54ec613d692b6",
+    "tools/docs/KafkaCli/kafka-example.md": "a3379319383baadcb4fba69c89929f9f114a5153a90a81bcb06c30c0911b3821",
+    "tools/docs/KubeBackupCli/kubebackup-example.md": "53ada71c370c9b72379923e5495fcfbb13d1d546eefcc80b4993d9ab14403631",
+    "tools/docs/KubePublishCli/kubepublish-example.md": "d57f75bb70872e83be4a052e5b9795c4e9025cbaf2510399042b9fb601ae38ff",
+    "tools/docs/MigrationCli/migration-example.md": "542068e9c5be593453b3798ebbe116c15afbad65e17d88b98f66fe5f1ae49b8a",
+    "tools/docs/MyBackupCli/mybackup-example.md": "36a74a5dd59f0de636440b75a2a257313fbab178ebbcfc95fa744e35bb197648",
+    "tools/docs/MyLogiBackupCli/mylogibackup-example.md": "34fd2e876be2c1d7228013fbb1e83a1dbb7e589a79c3471caf2819c784fe36b2",
+    "tools/docs/NetCheckCli/netcheck-example.md": "20371bddd42c73064584e7e3e8a83bc54b4a256e4e9ae26f94d25745f37db9a9",
+    "tools/docs/OvpnUserCli/ovpnuser-example.md": "16d51de6e8e505580aca381d0029472b6420f7e55cc143c70fa2abada27a5e73",
+    "tools/docs/StarCli/starcli-example.md": "9b8a5535102dc5641c61e8231f0e1523596192096db4c63db4f249008c7497c8",
+    "tools/docs/StarMigrtCli/starmigrt-example.md": "aad221e56ea09f50a31340bd6de4c2564cd05132a554dc0b65d42ccca8808ad9"
+  },
+  "implementation_inputs": {
+    "tools/NetCheckCli.py": "61424b22f0c019eb6fd9b3745fd5e908b9467ad9ac757fe1391f90e66e050b5d",
+    "tools/OvpnUserCli.py": "84e83fde697b18f6590a422891c644c6303da9b65d87ef6215dab6a9e23138b0",
+    "tools/k8stools/CalicoPolicyCli.py": "7acaa79eb525499674849aa0fd59cbb27691990bd218c4ce105c07546f8d3da7",
+    "tools/k8stools/KubeBackupCli.py": "1156f4efb24eadd8306c978e4a35e5361cbe2e6f7a871d2107d0b1c6e4022f9d",
+    "tools/k8stools/KubePublishCli.py": "7cc43658604505a24bb5aa9e95ad15c3d35d4ec73b27dd042adb311c64d7d109",
+    "tools/kafka/KafkaCli.py": "ec55f4f1a77655a109f7f6b08a78ac250ccc96b4173f1089ff082dedcfd0312f",
+    "tools/mysqltools/MigrationCli.py": "f5aa4ba7d47b912cf7231beb7116bda31ba7374e52a8366dc557d139f091c68f",
+    "tools/mysqltools/MyBackupCli.py": "7ae02eb9ddc4d54462f0dc88018db18faaffad0220e9b455aa2a75fe8e0fed21",
+    "tools/mysqltools/MyLogiBackupCli.py": "3c2d7c22c6c832db3d31a845ea4983191e7396fa6da82c42c4fe598f2dbc0a18",
+    "tools/starrocks/StarCli.py": "c83849cdf5b804d9bc689079a4f0225f6ec202c4749a0da45e293eb3c94cbb03",
+    "tools/starrocks/starmigration/StarMigrtCli.py": "adfcfcd7f06d82fa4c999dbf7867cd9000316dcb189c1d3ff75759e3f37227de"
+  },
+  "official_research_reuse": {
+    "record": "tests/evidence/tools-readme-documentation-20261206.json",
+    "record_sha256": "9411b3a4392c27ea44ea0e620e2c9e5b1cccd4f410415d42a13f19a805a26aea",
+    "scope": "reuse the unchanged four-equivalent-category interface catalogs, exclusions and sources; additionally reuse StarCli/Kafka 3.5.14/4.3.1 maintenance research",
+    "maintenance_records": [
+      "tests/evidence/tools-starcli-maintenance-20261213.json",
+      "tests/evidence/tools-kafka-maintenance-documentation-20261213.json"
+    ],
+    "snapshot_root": "/home/brinnatt/.local/share/kubeauto/tools-evidence/tools-readme-20261206",
+    "successful_snapshot_files_sha256_checked": 32,
+    "details_sha256": "3be3aa499f69475c4bfb83371ae4e928fddc3f17c7b5d4da070b081c12fbb754"
+  },
+  "accepted_evidence_reuse": [
+    {
+      "evidence": "tests/evidence/tools-netcheck-parameters-20261128.json",
+      "sha256": "62a4397635fcb3aa782ecfd80add5120907a6ea42e8051704a805b01d3efe79a",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 30
+    },
+    {
+      "evidence": "tests/evidence/tools-ovpn-parameters-20261128.json",
+      "sha256": "a43432fbb710be318cb325d78dc9bb9aaec5a81026745bb10d24f5d0758ff31e",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 32
+    },
+    {
+      "evidence": "tests/evidence/tools-calico-dataplane-parameters-20261128.json",
+      "sha256": "a9b77e7b1218ad83d1dcda3db6f7c393dfdd70fede337dceb0e649c01aaf671c",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 22
+    },
+    {
+      "evidence": "tests/evidence/tools-calico-api-parameters-20261128.json",
+      "sha256": "6f2d085c07b9fec1f565f2f78468bedaba2823eb429fd091ef14743757a7de6e",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 251
+    },
+    {
+      "evidence": "tests/evidence/tools-kubebackup-parameters-20261128.json",
+      "sha256": "4c6a80f18e18d8b146541930dd45bccb4969056366216b558b3838e86edc598e",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 255
+    },
+    {
+      "evidence": "tests/evidence/tools-publish-parameters-20261128.json",
+      "sha256": "d7317c511844fef9712208db2529933ea48e0f2b4e3ad76652f4fc7e2be1e89a",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 12
+    },
+    {
+      "evidence": "tests/evidence/tools-migration-full-parameters-20261128.json",
+      "sha256": "1f53cc73445c76fc9ecce0a41631c533d537b14493736fd07027103ed6ca3320",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 16
+    },
+    {
+      "evidence": "tests/evidence/mysql-backup-final-20261125.json",
+      "sha256": "b8efad17226c5cf3649b5a3d5a1dcba403a956817fd09706a4af6d6f55008051",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 11
+    },
+    {
+      "evidence": "tests/evidence/mysql-logical-requal-20261126.json",
+      "sha256": "fdf55b4346738da53fd5e4348622f4ab9b5666662c29faf87279ddab1f89a8b8",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 5
+    },
+    {
+      "evidence": "tests/evidence/starmigrt-full.json",
+      "sha256": "4eb6ae9e514a2f67a22cb307081956119f008fb1d6a5c9c081e7f9529ce3b5b4",
+      "rc": 0,
+      "result": "logs/starmigrt-full-00b993ff680d466699f36790d29bc0d0/result.json",
+      "raw_files_sha256_checked": 19
+    },
+    {
+      "evidence": "tests/evidence/tools-starcli-maintenance-final-20261213.json",
+      "sha256": "24a8ddeb5af94a02e1d5494873fdcc9c8f466fd582cfe9187ca992493f5b6d98",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 43
+    },
+    {
+      "evidence": "tests/evidence/tools-kafka-maintenance-final-20261213.json",
+      "sha256": "25ca9af99a91671db8d59f74b38ee95a4918e99b37a3c85beb76e61a0cd353a8",
+      "rc": 0,
+      "result": "pass",
+      "raw_files_sha256_checked": 105
+    }
+  ],
+  "raw_evidence_check": {
+    "files": 801,
+    "missing": 0,
+    "mismatch": 0,
+    "manifest": "/home/brinnatt/.local/share/kubeauto/tools-examples-20261214/evidence-hashes.json",
+    "manifest_sha256": "b1f2f1c0efd30325cfad1c76550cabe9ef4f3849d379013c606ca730fc33d991"
+  },
+  "status_readback": {
+    "cwd": "/home/brinnatt/.local/share/kubeauto/tools-evidence/kafka-maintenance-20261213",
+    "command": "PATH=/home/brinnatt/projects/kubeauto/.venv/bin:$PATH bash tests/run_tools_regression.sh --status",
+    "rc": 0,
+    "result": "112/112 PASS; 0 pending/failed; TOOLS_AFFECTED_FINAL_EVIDENCE_PASS",
+    "boundary": "read-only accepted evidence status; no new business regression claimed"
+  },
+  "checks": {
+    "static": {
+      "counts": {
+        "examples": 11,
+        "bash_blocks": 113,
+        "json_blocks": 20,
+        "links": 336,
+        "cli_commands": 156
+      },
+      "coverage": {
+        "CalicoPolicyCli": {
+          "public_long_options": 33,
+          "absent_in_customer_pair": []
+        },
+        "KafkaCli": {
+          "public_long_options": 91,
+          "absent_in_customer_pair": []
+        },
+        "KubeBackupCli": {
+          "public_long_options": 28,
+          "absent_in_customer_pair": []
+        },
+        "KubePublishCli": {
+          "public_long_options": 17,
+          "absent_in_customer_pair": []
+        },
+        "MigrationCli": {
+          "public_long_options": 28,
+          "absent_in_customer_pair": []
+        },
+        "MyBackupCli": {
+          "public_long_options": 12,
+          "absent_in_customer_pair": []
+        },
+        "MyLogiBackupCli": {
+          "public_long_options": 12,
+          "absent_in_customer_pair": []
+        },
+        "NetCheckCli": {
+          "public_long_options": 12,
+          "absent_in_customer_pair": []
+        },
+        "OvpnUserCli": {
+          "public_long_options": 5,
+          "absent_in_customer_pair": []
+        },
+        "StarCli": {
+          "public_long_options": 47,
+          "absent_in_customer_pair": []
+        },
+        "StarMigrtCli": {
+          "public_long_options": 25,
+          "absent_in_customer_pair": []
+        }
+      },
+      "issues": []
+    },
+    "static_log": "/home/brinnatt/.local/share/kubeauto/tools-examples-20261214/static.json",
+    "static_sha256": "a7dda99848c9a3a4390913249d02a8d385bd5c121a8a4ddde2d6a1e6f03e587d",
+    "parser_boundary": "actual ArgumentParser.parse_args interception before product execution; no network or deployment",
+    "contracts": {
+      "command": "python -B -m unittest tests.unit.test_documentation_contract tests.unit.test_tools_help_contract",
+      "tests": 18,
+      "rc": 0,
+      "help_pages": 32,
+      "help_option_occurrences": 409,
+      "log": "/home/brinnatt/.local/share/kubeauto/tools-examples-20261214/contracts.log",
+      "log_sha256": "425ee70afda25ef4b3cd591608fa50e0b71785bc6b3dd4bb3c7581311927dd98"
+    },
+    "mermaid_reuse": {
+      "StarCli": {
+        "reference": "tests/evidence/tools-starcli-example-documentation-20261213.json",
+        "evidence_sha256": "1cfdf42cf1823e53653041611addd20173311fbf177d99bacc36f94e9325128a",
+        "source_sha256": "8d4642c981b6ce1d4a92dcbe4e34cda62f03c25640a06efce44a049d5790641d",
+        "reuse": "unchanged diagram source; retained original browser render identity; no new render claimed"
+      },
+      "KafkaCli": {
+        "reference": "tests/evidence/documentation-mermaid-kafka-example-20261213.json",
+        "evidence_sha256": "8f96dfb24a725ca244c8483e1595e1b35931472dc28bfc14094bec02d52481c6",
+        "source_sha256": "4ae2a43ca38ef83828004227e73768b62655c6adaf418c1fde3746a84c210210",
+        "reuse": "unchanged diagram source; retained original browser render identity; no new render claimed"
+      }
+    },
+    "git_diff_check": "pass"
+  },
+  "content_review": [
+    {
+      "tool": "NetCheckCli",
+      "document": "tools/docs/NetCheckCli/netcheck-example.md",
+      "reader_paths": "首次测量→JSON→复测；值班从第3节进入",
+      "defect": "输出误作输入、同名旧结果和丢失rc",
+      "correction_and_author_recheck": "唯一目录、完整执行及JSON示意、rc与目标数联合判定",
+      "basis_and_limits": "Python subprocess；真实ICMP/TCP/信号/报告",
+      "result": "author review complete"
+    },
+    {
+      "tool": "OvpnUserCli",
+      "document": "tools/docs/OvpnUserCli/ovpnuser-example.md",
+      "reader_paths": "check→签发→交付→新连接验收；离职从第4节进入",
+      "defect": "把本地status当在线证明、CRL更新当即时断会话",
+      "correction_and_author_recheck": "本地材料/新连接/业务分层判断；同CN吊销重试和新serial",
+      "basis_and_limits": "Easy-RSA3.0.7/OpenVPN；真实PKI但无daemon握手",
+      "result": "author review complete"
+    },
+    {
+      "tool": "CalicoPolicyCli",
+      "document": "tools/docs/CalicoPolicyCli/calicopolicy-example.md",
+      "reader_paths": "流量层→基线→plan→apply→双端复验；故障从第4/7节进入",
+      "defect": "apply成功不能证明拦截，回退只删策略忽略HEP",
+      "correction_and_author_recheck": "带外入口、原策略、两端对照、HEP依赖和部分提交处置",
+      "basis_and_limits": "真实Calico3.28.4数据面与3.32.4双API证据分开",
+      "result": "author review complete"
+    },
+    {
+      "tool": "KubeBackupCli",
+      "document": "tools/docs/KubeBackupCli/kubebackup-example.md",
+      "reader_paths": "范围→备份→补丁→预演→恢复→rollout；故障第6节",
+      "defect": "补丁未定义、恢复缺业务出口、配置等同卷数据",
+      "correction_and_author_recheck": "完整JSON、独立目标、全部恢复参数、业务与数据边界",
+      "basis_and_limits": "API35.0.0客户端；真实双API六资源/CRD，无卷数据",
+      "result": "author review complete"
+    },
+    {
+      "tool": "KubePublishCli",
+      "document": "tools/docs/KubePublishCli/kubepublish-example.md",
+      "reader_paths": "联网打包→可信交接→离线load→逐主机读回；故障第6节",
+      "defect": "自动包名被猜测、文件SHA与镜像digest混淆",
+      "correction_and_author_recheck": "交互获取真实tar路径、双端hash、runtime/namespace/arch分层验收",
+      "basis_and_limits": "Docker/nerdctl真实save/load/SSH与失败重试",
+      "result": "author review complete"
+    },
+    {
+      "tool": "MigrationCli",
+      "document": "tools/docs/MigrationCli/migration-example.md",
+      "reader_paths": "完整输入→预检→停写→迁移→报告→切流；故障第7节",
+      "defect": "未定义multi-db.json、预检与正式报告混淆",
+      "correction_and_author_recheck": "两份完整配置、秘密注入、真实rc/任务数/业务判据",
+      "basis_and_limits": "8.0.46→8.4.4→9.2.0；原生客户端/并发/回退和TLS差异",
+      "result": "author review complete"
+    },
+    {
+      "tool": "MyBackupCli",
+      "document": "tools/docs/MyBackupCli/mybackup-example.md",
+      "reader_paths": "实例三方身份→配置→full/incr/binlog→计划→restore；故障第7节",
+      "defect": "恢复日期/时点凭猜、READY当已恢复、恢复后续旧链",
+      "correction_and_author_recheck": "输入实际恢复点、独立管理员配置、时区/坐标、读回和新full",
+      "basis_and_limits": "MySQL8.0/PXB8.0.35-36；容器/二进制/复制/GTID/PITR",
+      "result": "author review complete"
+    },
+    {
+      "tool": "MyLogiBackupCli",
+      "document": "tools/docs/MyLogiBackupCli/mylogibackup-example.md",
+      "reader_paths": "凭据→手工备份→隔离恢复→timer→真实触发；故障第6节",
+      "defect": "计划漏手工选项、三份误作三天、恢复未定义login path",
+      "correction_and_author_recheck": "完整同参、数量留存、归档和SQL分层hash、目标身份与systemd环境",
+      "basis_and_limits": "8.0.46/8.4.4/9.2.0，三压缩和真实systemd触发",
+      "result": "author review complete"
+    },
+    {
+      "tool": "StarCli",
+      "document": "tools/docs/StarCli/starcli-example.md",
+      "reader_paths": "状态输入→部署/接管→配置→滚动→回退；值班从日志/故障进入",
+      "defect": "status.json来源不明、setup独立动作错误、部署JSON混入诊断、回退/对账混用",
+      "correction_and_author_recheck": "完整status/诊断JSON、setup保留原部署上下文、角色路径一致、journal语义",
+      "basis_and_limits": "3.5.14 FE3/BE3及FE1/CN1；303行读回与原部署证据",
+      "result": "author review complete"
+    },
+    {
+      "tool": "KafkaCli",
+      "document": "tools/docs/KafkaCli/kafka-example.md",
+      "reader_paths": "环境→成员→账本→接管→配置→回退；值班从第5/9节进入",
+      "defect": "接管依赖新建变量、认证文件缺内容、事务路径凭猜",
+      "correction_and_author_recheck": "接管自足变量与真实ID、完整properties、交互指定原事务、读回账本",
+      "basis_and_limits": "4.3.1独立3C3B/combined；9消息、4静态/8动态键",
+      "result": "author review complete"
+    },
+    {
+      "tool": "StarMigrtCli",
+      "document": "tools/docs/StarMigrtCli/starmigrt-example.md",
+      "reader_paths": "密码→check→停写dump→hash→load→业务；分开交付第5节",
+      "defect": "未定义输入/跨端变量、结构成功当数据完成、虚构覆盖参数",
+      "correction_and_author_recheck": "两端独立输入、列/内容校验区分、新目录且无覆盖开关",
+      "basis_and_limits": "3.5.7/PyMySQL1.1.2；真实全量/结构/数据/内容与TLS差异",
+      "result": "author review complete"
+    }
+  ],
+  "limits": [
+    "Templates require approved customer endpoints, credentials, directories and change windows.",
+    "Static/parser checks do not assert an example was run against a live environment this round.",
+    "Retained GA covers registered versions and scenarios, not every combination or customer workload.",
+    "No customer or independent sign-off claimed."
+  ],
+  "cleanup": "Check scripts and durable output stored outside the daily checkout; local test processes use TemporaryDirectory; no live resources created."
+}

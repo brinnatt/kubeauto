@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码及机制说明](../../k8stools/CalicoPolicyCli.py)
 
+[完整生产实例：准备、执行、判断与恢复](calicopolicy-example.md)
+
 用于限制哪些 CIDR 可以访问节点或普通 Pod 的一个 TCP 端口。主机层使用 Calico GlobalNetworkPolicy（GNP）与 HostEndpoint（HEP），Pod 层使用 Kubernetes NetworkPolicy。主机/hostNetwork 流量与普通 Pod 流量走不同路径，选错层会导致未防护或误拦截。
 
 

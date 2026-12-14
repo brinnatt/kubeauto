@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../mysqltools/MyLogiBackupCli.py) · [环境及原生参数专题](../../mysqltools/operations-manual.md#逻辑备份的执行环境与定时配置)
 
+[完整生产实例：准备、执行、判断与恢复](mylogibackup-example.md)
+
 用于把选定数据库通过 mysqldump 导出，生成含 SQL 与 SHA256 的压缩归档，并可安装每日 systemd timer。适合逻辑数据保护和可移植 SQL 留档；它没有 restore 子命令，恢复由 DBA 使用原生 MySQL 客户端在隔离目标执行。
 
 

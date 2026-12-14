@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../starrocks/starmigration/StarMigrtCli.py) · [完整专项手册](../../starrocks/starmigration/README.md)
 
+[完整生产实例：准备、执行、判断与恢复](starmigrt-example.md)
+
 将 StarRocks 业务库表导出到单个 SQL 或 gzip 文件，再导入另一集群并自动比较内容。适用于 **StarRocks 3.5.7 普通内表**的停写全量迁移；不提供增量同步、整集群灾备或跨表事务快照。与 StarCli 独立，不需要先安装 StarCli。
 
 

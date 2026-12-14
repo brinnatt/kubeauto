@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../k8stools/KubePublishCli.py)
 
+[完整生产实例：准备、执行、判断与恢复](kubepublish-example.md)
+
 用于下载明确的镜像、从本地运行时导出 tar，并通过 SSH 分发后在目标运行时加载。适用于离线交付、预热镜像和节点补包。名称中的 Publish 不表示推送到镜像仓库；它不发布 Kubernetes 工作负载，也不改镜像架构。
 
 

@@ -2,6 +2,8 @@
 
 [返回工具导航](../../README.md) · [源码](../../mysqltools/MigrationCli.py) · [完整配置模板](../../mysqltools/migration_config.json.example) · [原生参数专题](../../mysqltools/operations-manual.md#迁移任务中的使用)
 
+[完整生产实例：准备、执行、判断与恢复](migration-example.md)
+
 用于从源 MySQL 通过 mysqldump 导出结构/数据，在目标导入并生成校验报告。支持单库或多库任务、分表/整库和并发限制。它不会冻结业务写入，不提供持续增量同步、自动切流或复制拓扑管理。
 
 
