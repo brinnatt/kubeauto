@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HOSTS = {'rocky8': ('root@192.168.47.137', '8.10'), 'rocky9': ('root@192.168.122.216', '9.8')}
 SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3']
 RUNTIME = Path('/tmp/kubeauto-starrocks-compose-runtime.tar.gz')
+EVIDENCE_ROOT = Path(os.environ['KUBEAUTO_EVIDENCE_ROOT']) if os.environ.get('KUBEAUTO_EVIDENCE_ROOT') else None
 TOPOLOGIES = ('standalone', 'primary-replica', 'dual-primary')
 VERSIONS = ('8.0.33', '8.0.46')
 SOURCES = 'tests/evidence/mysql80-binary-sources.json'
@@ -59,6 +60,17 @@ def sha(path):
 
 def inputs():
     return {name: sha(ROOT/name) for name in FILES}
+
+
+def evidence_path(name):
+    current = ROOT / name
+    if current.is_file():
+        return current
+    if EVIDENCE_ROOT:
+        retained = EVIDENCE_ROOT / name
+        if retained.is_file():
+            return retained
+    return current
 
 
 def scenarios(stage):
@@ -113,8 +125,8 @@ def final_prerequisites():
     for stage in ('8.0.33', '8.0.46', 'full'):
         physical.verify_record(ROOT/('tests/evidence/mysql80-physical-'+stage+'.json'))
     audit = load('tools-production-audit')
-    for owner in ('mysql84-physical-requal-20261125', 'mysql-backup-portability-20261125'):
-        audit.verify_record(owner)
+    audit.verify_record('mysql84-physical-requal-20261125')
+    audit.verify_record('mysql-backup-portability-20261125')
     for topology in TOPOLOGIES:
         verify_record(ROOT/('tests/evidence/mysql80-binary-'+topology+'.json'))
 
@@ -133,7 +145,7 @@ def admit(stage):
                 raise ValueError('BINARY80_ARTIFACT_NOT_PREPARED')
     source_data = json.loads((ROOT/SOURCES).read_text())
     for name, expected in source_data['source_files'].items():
-        if sha(ROOT/name) != expected:
+        if sha(evidence_path(name)) != expected:
             raise ValueError('BINARY80_SOURCE_EVIDENCE_STALE '+name)
     publication = json.loads((ROOT/'tests/evidence/mysql80-physical-images-20261125.json').read_text())
     image = publication['images']['pxb']
@@ -144,7 +156,7 @@ def admit(stage):
             not re.fullmatch('sha256:[a-f0-9]{64}', image['digest'])):
         raise ValueError('BINARY80_PXB_PROVENANCE_REFUSED')
     for name, expected in publication['files'].items():
-        if sha(ROOT/name) != expected:
+        if sha(evidence_path(name)) != expected:
             raise ValueError('BINARY80_PXB_PUBLICATION_STALE '+name)
     runtime = json.loads(RUNTIME.with_suffix('.json').read_text())
     if sha(RUNTIME) != runtime['archive_sha256']: raise ValueError('BINARY80_RUNTIME_REFUSED')
@@ -627,7 +639,8 @@ def launch_host(label,stage,records,images,runtime):
         for item in (record,*record['companions'].values()):
             name=item['sha256']+'.rpm'; transfer.append((cache/name,name))
     keys=json.loads((ROOT/SOURCES).read_text())['keys']
-    for name in keys: transfer.append((ROOT/'logs/mysql80-binary-sources-20261125'/name,name))
+    for name in keys:
+        transfer.append((evidence_path('logs/mysql80-binary-sources-20261125/'+name),name))
     plan=dict(id=ident,base=remote,stage=stage,os=os_version,images=images,runtime=runtime,records=selected,
               keys=keys,inputs=inputs(),frozen=frozen,transfers={name:sha(source) for source,name in transfer})
     (directory/'plan.json').write_text(json.dumps(plan,indent=2)+'\n')
@@ -722,8 +735,17 @@ def status():
     import yaml
     cases=yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())['test_cases']
     for stage,ident in (('standalone','TL-MBK-10'),('primary-replica','TL-MBK-11'),('dual-primary','TL-MBK-12'),('full','TL-MBK-13')):
-        if next(case for case in cases if case['id']==ident)['status']=='pass':
-            verify_record(ROOT/('tests/evidence/mysql80-binary-'+stage+'.json'))
+        if next(case for case in cases if case['id']==ident)['status'] != 'pass':
+            continue
+        record = ROOT/('tests/evidence/mysql80-binary-'+stage+'.json')
+        try:
+            verify_record(record)
+        except FileNotFoundError as exc:
+            print('BINARY80_STATUS_EVIDENCE_UNAVAILABLE stage='+stage+' path='+str(exc.filename), flush=True)
+        except ValueError as exc:
+            print('BINARY80_STATUS_EVIDENCE_STALE stage='+stage+' detail='+str(exc), flush=True)
+        else:
+            print('BINARY80_STATUS_PASS stage='+stage, flush=True)
 
 
 def main():

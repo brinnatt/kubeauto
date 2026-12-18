@@ -24,7 +24,7 @@ cleanup() {
   set +e
   if [[ -n "${MYBACKUP_EVIDENCE_DIR:-}" ]]; then
     mkdir -p "$MYBACKUP_EVIDENCE_DIR"
-    cp -a "$ROOT/mysqlbackup.log" "$ROOT/restore.sigint.log" "$ROOT"/*.refusal.log "$ROOT"/*.expected "$ROOT"/*.actual "$ROOT/lsn-chain.txt" "$ROOT/binlog-boundary.txt" "$MYBACKUP_EVIDENCE_DIR/" 2>/dev/null || true
+    cp -a "$ROOT/mysqlbackup.log" "$ROOT/restore.sigint.log" "$ROOT/physical-only.result" "$ROOT"/*.refusal.log "$ROOT"/*.expected "$ROOT"/*.actual "$ROOT/lsn-chain.txt" "$ROOT/binlog-boundary.txt" "$MYBACKUP_EVIDENCE_DIR/" 2>/dev/null || true
     docker logs "$MYSQL_CTN" >"$MYBACKUP_EVIDENCE_DIR/mysql.log" 2>&1 || true
   fi
   # Preserve only this run's scoped product log for the caller; never merge a
@@ -52,7 +52,23 @@ cat >"$ROOT/bin/mysql" <<EOF
 #!/usr/bin/env bash
 set -Eeuo pipefail
 if [[ -f /tmp/tools-mbk-live/mysql-version.override ]] && printf '%s\n' "\$*" | grep -q 'SELECT VERSION'; then cat /tmp/tools-mbk-live/mysql-version.override; exit 0; fi
-# A client fixture supplies the native binary; it must preserve the product's
+if printf '%s\n' "\$*" | grep -q 'SELECT 1'; then
+  if [[ -f /tmp/tools-mbk-live/readiness-fail ]]; then
+    echo 'readiness failure injected by the isolated fixture' >&2
+    exit 1
+  fi
+  if [[ -f /tmp/tools-mbk-live/readiness-delay ]]; then
+    remaining=0
+    read -r remaining < /tmp/tools-mbk-live/readiness-delay || true
+    if [[ "\$remaining" =~ ^[0-9]+$ ]] && (( remaining > 0 )); then
+      printf '%s\n' "\$((remaining - 1))" > /tmp/tools-mbk-live/readiness-delay
+      echo 'readiness delay injected by the isolated fixture' >&2
+      exit 1
+    fi
+    rm -f /tmp/tools-mbk-live/readiness-delay /tmp/tools-mbk-live/mysql-start-attempt
+  fi
+fi
+# A client fixture supplies the native binary. It must preserve the product's
 # socket/endpoint arguments and use the actual shared Unix socket.
 exec docker run --rm -i --pull=never --label kubeauto.mysql-backup=physical --user 0 -e TZ=Asia/Shanghai -v /usr/share/zoneinfo/Asia/Shanghai:/usr/share/zoneinfo/Asia/Shanghai:ro -v '$ROOT:$ROOT' --entrypoint mysql '$MYSQL_IMAGE' "\$@"
 EOF
@@ -81,21 +97,26 @@ EOF
 cat >"$ROOT/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-state=/tmp/tools-mbk-live/mysql.state
+state="${MYBACKUP_STATE_FILE:-/tmp/tools-mbk-live/mysql.state}"
+state_dir="$(dirname "$state")"
 action="${1:-}"
 case "$action" in
   status) [[ -f "$state" ]] && cat "$state" || echo inactive; exit 0 ;;
   is-active) [[ -f "$state" ]] && cat "$state" || echo inactive; [[ -f "$state" ]] && [[ "$(cat "$state")" == active ]] && exit 0 || exit 3 ;;
-  stop) docker stop --time 30 tools-mbk-mysql >/dev/null; echo inactive >"$state"; exit 0 ;;
+  stop)
+    docker stop --time 30 tools-mbk-mysql >/dev/null
+    mkdir -p "$state_dir"
+    echo inactive >"$state"
+    exit 0
+    ;;
   start|restart)
     docker start tools-mbk-mysql >/dev/null
-    ready=0
-    for _ in $(seq 1 60); do
-      if docker exec tools-mbk-mysql env MYSQL_PWD=ToolPass_8_4 mysql -uroot -e 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
-      sleep 1
-    done
-    [[ "$ready" -eq 1 ]]
-    echo active >"$state"; exit 0 ;;
+    docker exec tools-mbk-mysql true >/dev/null
+    mkdir -p "$state_dir"
+    touch "$state_dir/mysql-start-attempt"
+    echo active >"$state"
+    exit 0
+    ;;
   *) exit 1 ;;
 esac
 EOF
@@ -112,7 +133,7 @@ echo MYBACKUP_NATIVE_DEPENDENCIES_PASS
 server_flags=(--log-bin=mysql-bin)
 container_config=''
 if [[ "$LIFECYCLE" == 1 ]]; then
-  server_flags=(--log-bin=/var/lib/mysql-logs/mysql-bin.log --tmpdir=/var/lib/mysql-tmp --lower-case-table-names=1 --default-time-zone=+08:00 --default-authentication-plugin=caching_sha2_password)
+  server_flags=(--log-bin=/var/lib/mysql-logs/mysql-bin.log --tmpdir=/var/lib/mysql-tmp --lower-case-table-names=1 --default-time-zone=+08:00)
   container_config=",\"mysql_container\":\"$MYSQL_CTN\",\"mysql_binlog_dir\":\"$ROOT/logs\""
 fi
 docker run -d --name "$MYSQL_CTN" --label kubeauto.mysql-backup=physical --network none -e TZ=Asia/Shanghai -e MYSQL_ROOT_PASSWORD="$PASSWORD" -v "$ROOT/mysql:/var/lib/mysql" -v "$ROOT/logs:/var/lib/mysql-logs" -v "$ROOT/tmp:/var/lib/mysql-tmp" "$MYSQL_IMAGE" --socket=/var/lib/mysql/mysql.sock --innodb-buffer-pool-size=64M --performance-schema=OFF --server-id=84 "${server_flags[@]}" --binlog-format=ROW --gtid-mode="$GTID" --enforce-gtid-consistency="$GTID" >/dev/null
@@ -156,7 +177,11 @@ run_tool() {
   fi
 }
 if [[ "$LIFECYCLE" == 1 ]]; then
-  source "$(dirname "${BASH_SOURCE[0]}")/mybackup-lifecycle.sh"
+  if [[ "${MYBACKUP_SCENARIO:-}" == physical-only ]]; then
+    source "$(dirname "${BASH_SOURCE[0]}")/mybackup-physical-only-live.sh"
+  else
+    source "$(dirname "${BASH_SOURCE[0]}")/mybackup-lifecycle.sh"
+  fi
   exit 0
 fi
 echo MYBACKUP_STAGE full

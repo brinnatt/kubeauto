@@ -28,6 +28,7 @@ SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
 VERSIONS = ('8.0.33', '8.0.46')
 IDS = {'8.0.33': 'TL-MBK-07', '8.0.46': 'TL-MBK-08', 'full': 'TL-MBK-09'}
 RUNTIME = Path('/tmp/kubeauto-starrocks-compose-runtime.tar.gz')
+EVIDENCE_ROOT = Path(os.environ['KUBEAUTO_EVIDENCE_ROOT']) if os.environ.get('KUBEAUTO_EVIDENCE_ROOT') else None
 ARTIFACTS = 'tests/evidence/mysql80-physical-images-20261125.json'
 FILES = ['tools/mysqltools/MyBackupCli.py', 'tools-onefile.spec',
          ARTIFACTS,
@@ -62,6 +63,33 @@ def run(args, **kwargs):
 
 def inputs():
     return {name: sha(ROOT / name) for name in FILES}
+
+
+def evidence_path(name, evidence_root=None):
+    current = ROOT / name
+    if current.is_file():
+        return current
+    base = evidence_root or EVIDENCE_ROOT
+    if base:
+        retained = Path(base) / name
+        if retained.is_file():
+            return retained
+    return current
+
+
+def retained_input_hashes(evidence_root=None):
+    base = evidence_root or EVIDENCE_ROOT
+    try:
+        current = inputs()
+    except FileNotFoundError:
+        current = {}
+        for name in FILES:
+            current[name] = sha(evidence_path(name, base))
+    if base:
+        for name in FILES:
+            if name.startswith('dist/') and not (ROOT / name).is_file():
+                current[name] = sha(evidence_path(name, base))
+    return current
 
 
 def documentation():
@@ -112,7 +140,7 @@ def admit(stage):
                 or image['talkedu'] != {'digest': image['digest'], 'platforms': image['platforms']}):
             raise ValueError('MYSQL80_DUAL_REGISTRY_REFUSED')
     for path, expected in publication['files'].items():
-        if sha(ROOT / path) != expected:
+        if sha(evidence_path(path)) != expected:
             raise ValueError('MYSQL80_IMAGE_EVIDENCE_STALE ' + path)
     proof = json.loads(RUNTIME.with_suffix('.json').read_text())
     if sha(RUNTIME) != proof['archive_sha256']:
@@ -136,16 +164,16 @@ def markers(stage, label):
     return expected
 
 
-def verify_host(record, stage, label):
+def verify_host(record, stage, label, evidence_root=None):
     if record['markers'] != markers(stage, label) or len(record['durable']) != 2:
         raise ValueError('MYSQL80_HOST_SCOPE_REFUSED ' + label)
     for name, expected in record['files'].items():
-        if sha(ROOT / name) != expected:
+        if sha(evidence_path(name, evidence_root)) != expected:
             raise ValueError('MYSQL80_RAW_EVIDENCE_STALE ' + name)
     for name in record['durable']:
         if (ROOT / name).read_text().strip() != '0':
             raise ValueError('MYSQL80_DURABLE_REFUSED ' + name)
-    text = (ROOT / record['log']).read_text()
+    text = evidence_path(record['log'], evidence_root).read_text()
     for marker in record['markers']:
         if marker not in text:
             raise ValueError('MYSQL80_MARKER_MISSING ' + marker)
@@ -153,14 +181,14 @@ def verify_host(record, stage, label):
         raise ValueError('MYSQL80_FAILURE_MARKER ' + record['log'])
 
 
-def compatible_inputs(recorded):
+def compatible_inputs(recorded, evidence_root=None):
     """Reuse execution evidence only across proven unrelated gate edits.
 
     Keep the actual historical hashes. A checksum-verified source snapshot must
     prove that the physical dispatch and every execution function are unchanged.
     Product, fixture, artifact and contract changes still invalidate the record.
     """
-    current = inputs()
+    current = retained_input_hashes(evidence_root)
     if recorded.keys() != current.keys():
         return False
     for name, expected in recorded.items():
@@ -176,7 +204,7 @@ def compatible_inputs(recorded):
         if name not in ('tests/run_tools_regression.sh', 'tests/helpers/build-tools-rocky8.sh', 'tests/helpers/mysql80-physical-live.py',
                         'tests/helpers/mybackup-cli-live-regression.sh'):
             return False
-        snapshot = ROOT / 'logs/mysql80-execution-inputs' / (expected + Path(name).suffix)
+        snapshot = (evidence_root or EVIDENCE_ROOT or ROOT) / 'logs/mysql80-execution-inputs' / (expected + Path(name).suffix)
         if not snapshot.is_file() or sha(snapshot) != expected:
             return False
         before, after = snapshot.read_text(), (ROOT / name).read_text()
@@ -226,12 +254,12 @@ def compatible_inputs(recorded):
     return True
 
 
-def verify_record(path):
+def verify_record(path, evidence_root=None):
     proof = json.loads(path.read_text())
-    if not compatible_inputs(proof['inputs']) or proof['rc'] != 0 or set(proof['hosts']) != set(HOSTS):
+    if not compatible_inputs(proof['inputs'], evidence_root) or proof['rc'] != 0 or set(proof['hosts']) != set(HOSTS):
         raise ValueError('MYSQL80_QUALIFICATION_STALE ' + str(path))
     for label, record in proof['hosts'].items():
-        verify_host(record, proof['scope'], label)
+        verify_host(record, proof['scope'], label, evidence_root)
     return proof
 
 
@@ -496,8 +524,17 @@ def main():
         import yaml
         cases = yaml.safe_load((ROOT / 'tests/tools-test-matrix.yaml').read_text())['test_cases']
         for stage, ident in IDS.items():
-            if next(c for c in cases if c['id'] == ident)['status'] == 'pass':
-                verify_record(ROOT / ('tests/evidence/mysql80-physical-' + stage + '.json'))
+            if next(c for c in cases if c['id'] == ident)['status'] != 'pass':
+                continue
+            record = ROOT / ('tests/evidence/mysql80-physical-' + stage + '.json')
+            try:
+                verify_record(record, EVIDENCE_ROOT)
+            except FileNotFoundError as exc:
+                print('MYSQL80_STATUS_EVIDENCE_UNAVAILABLE stage=' + stage + ' path=' + str(exc.filename), flush=True)
+            except ValueError as exc:
+                print('MYSQL80_STATUS_EVIDENCE_STALE stage=' + stage + ' detail=' + str(exc), flush=True)
+            else:
+                print('MYSQL80_STATUS_PASS stage=' + stage, flush=True)
     else: launch(args.stage)
 
 

@@ -30,6 +30,8 @@
     "xtrabackup_use_memory": "1G",
     "_comment_xtrabackup_lock_ddl": "默认 AUTO：检查实际 XtraBackup 能力，支持 REDUCED 则选它，否则选 ON。也可显式 ON/OFF/REDUCED；空字符串非法。生产建议 AUTO，不能通过 native_options 覆盖。",
     "xtrabackup_lock_ddl": "AUTO",
+    "_comment_mysql_start_timeout_seconds": "默认 0：启动后持续等待 MySQL 接受 SELECT 1，不按固定分钟数失败。填写正整数时作为最长等待秒数，超时即失败且不输出恢复成功标记。",
+    "mysql_start_timeout_seconds": 0,
     "_comment_native_options": "默认 {}；各阶段数组默认为空，只给对应原生命令追加选项，不替代 mysql_* 配置。复制备份的 slave-info/safe-slave-backup 由工具按真实通道管理，不能从此覆盖。",
     "native_options": {
         "mysql": [],

@@ -106,7 +106,7 @@ def launch():
         run(['scp','-q','-o','BatchMode=yes',rpm,HOST+':'+base+'/'+rpm.name])
         for source,name in ((directory/'plan.json','plan.json'),(ROOT/'tests/helpers/run-durable-gate.sh','durable.sh')):
             run(['scp','-q','-o','BatchMode=yes',source,HOST+':'+base+'/'+name])
-        run([*SSH,HOST,'cd '+base+' && nohup bash durable.sh state MYBACKUP_NATIVE_BUILD_EXIT python3 -B tests/helpers/build-mybackup-native.py remote >console.log 2>&1 </dev/null &'])
+        run([*SSH,HOST,'cd '+base+' && nohup bash durable.sh state MYBACKUP_NATIVE_BUILD_EXIT python3.12 -B tests/helpers/build-mybackup-native.py remote >console.log 2>&1 </dev/null &'])
         start=time.monotonic(); offset=1; progress=start
         while time.monotonic()-start<1800:
             result=run([*SSH,HOST,'tail -c +'+str(offset)+' '+base+'/console.log'],capture_output=True)

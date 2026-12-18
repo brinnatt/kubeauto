@@ -29,6 +29,7 @@ class NativeBuildContracts(unittest.TestCase):
     def test_build_is_single_native_spec_with_fixed_domestic_dependencies(self):
         source=(ROOT/'tests/helpers/build-mybackup-native.py').read_text()
         self.assertIn("TOOLS_SELECTED='MyBackupCli'",source)
+        self.assertIn('python3.12 -B tests/helpers/build-mybackup-native.py remote',source)
         self.assertIn("'https://repo.huaweicloud.com/repository/pypi/simple'",source)
         self.assertIn("'glibc 2.28'",source)
         self.assertIn("'--help-native'",source)

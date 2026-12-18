@@ -2,39 +2,39 @@
   "date": "2026-11-25",
   "scope": "8.0.33",
   "inputs": {
-    "tools/mysqltools/MyBackupCli.py": "7ae02eb9ddc4d54462f0dc88018db18faaffad0220e9b455aa2a75fe8e0fed21",
+    "tools/mysqltools/MyBackupCli.py": "23e75c6c62f75982be1b0e9aa49f266f3ea3d59a6c456c9a1df11965b28dce75",
     "tools-onefile.spec": "7bb77b6db73a9c015aff2156120d94f7dc67a7a30e037f105d452bcbded45956",
     "tests/evidence/mysql80-physical-images-20261125.json": "02dbed9fe4866e4b91e8774edbf740dd52b3099ca8aac3263a1aee81b8856e49",
-    "tests/helpers/build-tools-rocky8.sh": "803f2c98e55e269c888e137a9f8f8784d904e49b657f084de587f5aa1bd593ff",
-    "tests/run_tools_regression.sh": "ae55f8b32a6d3367f5d12b9999f12a1dd6831370cabeb39a24ae25c5b2bb4e88",
-    "tests/helpers/mysql80-physical-live.py": "49353cee03a2ba775f7e3ff6d1215504070e7a3f31b47e737782ce0102ed30ac",
-    "tests/helpers/mybackup-cli-live-regression.sh": "a04bae7c3123b04f5b9627f5c9e1fdb03d92804136c64a64a5936e35f405b501",
-    "tests/helpers/mybackup-lifecycle.sh": "9aa6a82a72ccde72f71201b5967aa490225433a1886d776322249e905c6347fe",
-    "tests/helpers/starrocks-compose-live.py": "2b47b114fe23afc9cdc65956637a19690dea822e4f5de560970f896f4c5f8dcf",
+    "tests/helpers/build-tools-rocky8.sh": "0842ed7e2735e7af6516be51dc1efae14e23be83e0dadcad66e4e7e3013172b3",
+    "tests/run_tools_regression.sh": "6aa6707b8ee580ea0b86c675ffc54864dcab7977f1542923e218a6f1dceec4bb",
+    "tests/helpers/mysql80-physical-live.py": "cf471993d45d3bd3f713a3b9a9b059757e9a2cc4015f9cb28caf86f932d9c711",
+    "tests/helpers/mybackup-cli-live-regression.sh": "f603b36f7fa19e65239d7e4981b042b4eed63257beed30bf8a31ff4c3ee5f23a",
+    "tests/helpers/mybackup-lifecycle.sh": "b48436174dd1b8e3260e65c3e064b9a600d2718115833dce052209ccf3b2fa43",
+    "tests/helpers/starrocks-compose-live.py": "d01283c95d4c8c585a00e2f509f6485bcccde59ce697939870cb094add2b5801",
     "tests/helpers/run-durable-gate.sh": "352244f3c876f5f9626c0c21f574de3aecb61642e0be10324623b15b6b9b1843",
     "tests/unit/test_mysql80_physical_contract.py": "675d607acde572f426d9cfdf751185835a8b0650751462b2687766547e05b9ff",
-    "tests/unit/test_mybackup_cli_contract.py": "9e51b58eaefc5c1251d0c051128bb5b9282696e0a30aa56cf1cf3d22623ae233",
-    "tests/unit/test_mysql_backup_gate_contract.py": "702ed65b2f86305a3aac80de4820ca16983e1b41c177d26982a32b15d735b434",
-    "dist/MyBackupCli-rocky8": "e74f5fbc61ff9ad0dd74bbd9121697f864acf09d5450fbb41a16ad604fc83d58",
-    "dist/mysql-backup-build.json": "0b27452882e03a6e187a82a18b39b8295c2c601268c40e498a269a48c0d5c121"
+    "tests/unit/test_mybackup_cli_contract.py": "5586bea314dbc67e89ec772cc3b0f9fdbf39ddb58efb6a4f72c667f08e3716b7",
+    "tests/unit/test_mysql_backup_gate_contract.py": "d8b56c7bec55bb2bacf9147246de0f1dd8754255195b5e406f3c992df2fd3e94",
+    "dist/MyBackupCli-rocky8": "9483a4d8a81a0f480d5fdb093b5001088f118f94700e091fb90131c0d68d6201",
+    "dist/mysql-backup-build.json": "e3ef489f059257ada891012e197b6b49f5b3583e31a1337445073582dcf21383"
   },
   "rc": 0,
   "hosts": {
     "rocky8": {
       "files": {
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/evidence.tar.gz": "ed7e508f4c1cdb81f92a46a7d92b30fc643e1c7c61176946533c7a3e7dab656f",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/plan.json": "5ad2a470a82f140ca8b614eec8fb8c0503c57e58aaf88a521752d8d138b21b9e",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/result.json": "0ddff5c749ea91e4f335c7b65185a5e4ce57062c9e15a93ee9a241204d9c3466",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/console.log": "e8f4d3a96249d1754b679d52a64559422f3450c2d92fc2d4b602fbb02479b319",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/dockerd.log": "969d6b7087a9162638a8abc905781d511f47131a9e5c18ea919748c25643dac9"
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/evidence.tar.gz": "996f66e2095ffd79a8a5b79c657d751345f26dd514c2dbb5066b3a1a606e0ede",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/plan.json": "c2abd68cbf5f92c8f661330e1648bf1c4135d6be8af181dbbde256e0ebf020fa",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/result.json": "0ddff5c749ea91e4f335c7b65185a5e4ce57062c9e15a93ee9a241204d9c3466",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/console.log": "48aff34a9cc49276dfed3257487dc1821206045c495f8750ef2924766530bb0e",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/dockerd.log": "1bc8e384b381f4c2e2a8d7033d7d3276dc77ac71f8468a57917c572f4064fe85"
       },
       "durable": [
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/state.exit",
-        "logs/mysql80-8.0.33-rocky8-1f76bfee7857/state.finalized"
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/state.exit",
+        "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/state.finalized"
       ],
-      "log": "logs/mysql80-8.0.33-rocky8-1f76bfee7857/console.log",
+      "log": "logs/mysql80-8.0.33-rocky8-a4aa701c15ca/console.log",
       "markers": [
         "MYSQL80_HOST_PASS os=8.10",
         "TOOLS_CLEAN_VERIFY_PASS scope=mysql80-physical",
@@ -47,19 +47,19 @@
     },
     "rocky9": {
       "files": {
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/evidence.tar.gz": "f4f22ca6f8f843befb3958e98086263719731cc0a7819058d006f88739092a14",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/plan.json": "60e2786c8c10b1c3411e09d6fa1a633a4c62b7491d1e9dc4cda712704b4a8e5d",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/result.json": "c85357bb4fa06ae9e8e39d4fcc44af852aab0fe9e4c1a57697a90d2a9a841cf6",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/console.log": "b8cc9a50b6a7d804d3879541e3a5938d3d75e7392c5dc011214bace230f9467b",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/dockerd.log": "7518aed886e32bb0860e6fab8c334bee4df2d3f8f7b92fc72db921838e88b9d7"
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/evidence.tar.gz": "9081c8b1d11fcf435a71d442fee819c4bcf367bba94971a473c64b2871209360",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/plan.json": "1d4137a38eec0e60b903d5e6a321d5e1bdce4335d20a20c11a8f6950274e9a89",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/result.json": "c85357bb4fa06ae9e8e39d4fcc44af852aab0fe9e4c1a57697a90d2a9a841cf6",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/console.log": "ea16cbb13f2a37cb2e1a9489d4c3ded7fc7ae90eb92dc359e79413bdf44093fd",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/dockerd.log": "c93696978d32df77d70b4c56f46b4ed6aa388ddaae300b4e4c6813d99311b347"
       },
       "durable": [
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/state.exit",
-        "logs/mysql80-8.0.33-rocky9-13a542d1f35d/state.finalized"
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/state.exit",
+        "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/state.finalized"
       ],
-      "log": "logs/mysql80-8.0.33-rocky9-13a542d1f35d/console.log",
+      "log": "logs/mysql80-8.0.33-rocky9-9fa12eeddf5e/console.log",
       "markers": [
         "MYSQL80_HOST_PASS os=9.8",
         "TOOLS_CLEAN_VERIFY_PASS scope=mysql80-physical",

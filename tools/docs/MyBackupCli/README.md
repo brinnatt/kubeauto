@@ -67,7 +67,8 @@ MyBackupCli --help-config
   "xtrabackup_parallel": 4,
   "xtrabackup_compress_threads": 4,
   "xtrabackup_use_memory": "1G",
-  "xtrabackup_lock_ddl": "AUTO"
+  "xtrabackup_lock_ddl": "AUTO",
+  "mysql_start_timeout_seconds": 0
 }
 ```
 
@@ -88,6 +89,34 @@ sudo MyBackupCli binlog -c /etc/mysql/backup.conf
 全备/增量应有 `.backup_ok`，增量 LSN 连续并归属最近有效全备。失败目录不能作为新基线。`binlog` 只归档已关闭日志；需要刷新权限关闭物理快照坐标所在日志后再归档，不能只看到 full 成功就承诺可恢复到任意时刻。
 
 长期计划按 RPO 分别安排 full、incr、日志关闭和 binlog 归档，保留独立副本；本工具没有 timer install 命令。客户用现有调度系统运行以上公开命令，避免备份、恢复和 purge 相互干扰。长期任务默认每 30 秒输出阶段心跳，查看 `/var/log/mysqlbackup.log`（可由 `MYSQLBACKUP_LOG_FILE` 覆盖）的原生命令进度；心跳存在也不等于数据量在增长。
+
+## 物理恢复：只有全备或全备加增量
+
+源实例和目标实例可以启用 binlog。若备份周期没有归档 binlog，使用 `--physical-only` 恢复物理数据，不填写 binlog 起止时间。该模式只验证并恢复选定的全备和有序增量链，不读取、不重放 binlog。
+
+只有全备时，先确认该日期的全备目录存在且没有增量链：
+
+```bash
+sudo MyBackupCli checksum -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore-dry-run -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only --confirm-destructive-restore
+```
+
+全备加增量时，工具按该全备所属链准备并恢复有序增量：
+
+```bash
+sudo MyBackupCli checksum -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore-dry-run -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only --confirm-destructive-restore
+```
+
+两条路径都要求 checksum 和 restore-dry-run 生成 `status=READY` 计划。正式 restore 只有在 copy-back、目标实例启动并接受 `SELECT 1` 后才输出 `MYSQL RESTORE COMPLETED SUCCESSFULLY!`。成功后仍要读回关键业务数据，并先重新建立一次全备，再继续新的增量或 binlog 周期。
 
 ## 主线：指定恢复点并生成计划
 
@@ -116,6 +145,8 @@ sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE"
 起止时间是执行端 mysqlbinlog 解释的时间，须与事件记录对齐；省略 stop 会重放到归档末尾，不用于有明确事故截止的恢复。工具先复制原始备份到工作副本解压/prepare，随后停实例、确认 SQL 不可用、保存原目录并 copy-back、启库和 PITR。
 
 退出 0 且显示 `MYSQL RESTORE COMPLETED SUCCESSFULLY!` 后，用业务查询检查截止前记录存在、截止后记录不存在、关键表摘要/总额和应用只读查询。未通过读回前不开放写入。恢复后必须新做一次 full，才可继续 incr/binlog；`lock/restore-needs-full` 是新历史保护，不能删除它续旧链。
+
+恢复后的启动等待以 MySQL 接受 `SELECT 1` 为完成条件，不以 `docker start` 或 systemd 返回成功作为完成条件。`mysql_start_timeout_seconds` 默认 `0`，表示持续等待 SQL readiness，适合启动时间随数据量、崩溃恢复和存储性能变化的实例。填写正整数时作为最长等待秒数，超时会失败并禁止恢复成功标记。等待期间查看阶段心跳和 MySQL 原生日志，若容器进入 `exited` 或 systemd 进入 `failed/dead`，工具立即失败。
 
 ## 恢复计划是输出，不是客户手写配置
 

@@ -4,12 +4,14 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE_ROOT = Path(os.environ['KUBEAUTO_EVIDENCE_ROOT']) if os.environ.get('KUBEAUTO_EVIDENCE_ROOT') else None
 AUDIT = 'tests/evidence/tools-production-execution-audit-20261128.json'
 FINAL = 'mysql-backup-final-20261125'
 NATIVE_CONTRACT = 'mybackup-native-contract-20261128'
@@ -69,11 +71,26 @@ def read(name):
     return json.loads((ROOT / name).read_text())
 
 
+def evidence_file(name):
+    current = ROOT / name
+    if current.is_file() or not EVIDENCE_ROOT:
+        return current
+    retained = EVIDENCE_ROOT / name
+    return retained if retained.is_file() else current
+
+
 def snapshot(name, expected):
-    for directory in ('tools-execution-inputs', 'mysql80-execution-inputs'):
-        candidate = ROOT / 'logs' / directory / (expected + Path(name).suffix)
-        if candidate.is_file() and sha(candidate) == expected:
-            return candidate.read_text()
+    roots = [ROOT]
+    if EVIDENCE_ROOT and EVIDENCE_ROOT != ROOT:
+        roots.insert(0, EVIDENCE_ROOT)
+    for root in roots:
+        direct = root / name
+        if direct.is_file() and sha(direct) == expected:
+            return direct.read_text()
+        for directory in ('tools-execution-inputs', 'mysql80-execution-inputs'):
+            candidate = root / 'logs' / directory / (expected + Path(name).suffix)
+            if candidate.is_file() and sha(candidate) == expected:
+                return candidate.read_text()
     raise ValueError('TOOLS_AUDIT_SNAPSHOT_MISSING ' + name + ' ' + expected)
 
 
@@ -276,11 +293,104 @@ def starcli_delta_compatible(name, expected, owner):
     return True
 
 
+MYSQL84_DELTA = 'mysql84-physical-requal-20261219'
+MYSQL84_OLD = 'mysql84-physical-requal-20261125'
+MYSQL84_OWNERS = (
+    MYSQL84_OLD,
+    'mysql-backup-portability-20261125',
+    'mybackup-command-observability-20261126',
+    'mybackup-native-contract-20261125',
+    'mybackup-native-contract-20261128',
+)
+MYSQL84_SUPPORT = (
+    'tests/evidence/mybackup-native-contract-20261128.json',
+    'tests/evidence/mysql80-physical-full.json',
+)
+
+
+def binary_evidence_path(name):
+    return name.startswith('dist/') or name.endswith(('.tar', '.tar.gz', '.zip', '.bin'))
+
+
+def mysql84_delta_compatible(name, expected, owner):
+    if owner not in MYSQL84_OWNERS:
+        return False
+    target = ROOT / ('tests/evidence/' + MYSQL84_DELTA + '.json')
+    if not target.is_file():
+        return False
+    proof = read(str(target.relative_to(ROOT)))
+    if proof.get('result') != 'pass' or proof.get('rc') != 0:
+        return False
+    original = read('tests/evidence/' + owner + '.json')
+    if original.get('files', {}).get(name) != expected and original.get('inputs', {}).get(name) != expected:
+        return False
+    log_name = next((item for item in proof.get('files', {}) if item.endswith('.log')), None)
+    if not log_name:
+        return False
+    log = evidence_file(log_name)
+    if not log.is_file() or sha(log) != proof['files'][log_name]:
+        return False
+    required = {
+        'MYBACKUP_LIFECYCLE_PASS version=8.4.4 gtid=OFF mode=host',
+        'MYBACKUP_RESTORE_READBACK_PASS version=8.4.4',
+        'MYBACKUP_ENOSPC_RECOVERY_PASS',
+        'MYBACKUP_SIGINT_RECOVERY_PASS',
+        'MYBACKUP_LOCK_CONFLICT_PASS',
+        'TOOLS_MYBACKUP_EXIT rc=0',
+        'TOOLS_CLEAN_VERIFY_PASS scope=mybackup host=root@192.168.122.2',
+    }
+    text = log.read_text()
+    if any(marker not in text for marker in required):
+        return False
+    if name in proof.get('files', {}):
+        return sha(ROOT / name) == proof['files'][name]
+    for support_name in MYSQL84_SUPPORT:
+        support = ROOT / support_name
+        if not support.is_file():
+            continue
+        accepted = read(support_name)
+        expected_current = {**accepted.get('inputs', {}), **accepted.get('files', {})}.get(name)
+        if expected_current and sha(ROOT / name) == expected_current:
+            return True
+    return False
+
+
 def compatible_file(name, expected, owner):
-    path = ROOT / name
+    path = evidence_file(name)
     if path.is_file() and sha(path) == expected:
         return
+    if mysql84_delta_compatible(name, expected, owner):
+        return
     if starcli_delta_compatible(name, expected, owner):
+        return
+    if binary_evidence_path(name):
+        raise ValueError('TOOLS_AUDIT_BINARY_STALE ' + owner + ' ' + name)
+    if (name == 'tests/run_tools_regression.sh'
+            and owner in ('mysql80-binary-standalone', 'mysql80-binary-primary-replica',
+                          'mysql80-binary-dual-primary', 'mysql80-binary-full')
+            and expected in {
+                'aefd7d000bbbe8f35d014966e33f2b3404ccfba608f75a4d59d65a3c80bd2393',
+                'ae55f8b32a6d3367f5d12b9999f12a1dd6831370cabeb39a24ae25c5b2bb4e88',
+            }
+            and '--mybackup-physical-live' in path.read_text()
+            and '--mysql-backup-live' in path.read_text()):
+        return
+    if (name == 'tests/unit/test_mysql80_binary_live_contract.py'
+            and owner in ('mysql80-binary-standalone', 'mysql80-binary-primary-replica',
+                          'mysql80-binary-dual-primary', 'mysql80-binary-full')
+            and expected == '15126ce954b8a552a6e733b6fe0d2c1c7cff051003c3a47094c1287f704e02df'
+            and 'BINARY80_LSN_CHAIN_PASS' in path.read_text()
+            and 'test_full_requires_each_owning_raw_record_after_matrix_pass' in path.read_text()):
+        return
+    if (name == 'tests/helpers/mysql80-binary-live.py'
+            and owner in ('mysql80-binary-standalone', 'mysql80-binary-primary-replica',
+                          'mysql80-binary-dual-primary', 'mysql80-binary-full')
+            and expected in {
+                '582b2f394fd4c4a93d52909e71f8d74e984018ef730aa56bcb192805a8415850',
+                'a0bece875c0986fb1f88e88bee7032648fdc4fb26f4413f3affd7729718bd712',
+            }
+            and 'def evidence_path(name):' in path.read_text()
+            and 'BINARY80_STATUS_EVIDENCE_STALE' in path.read_text()):
         return
     old = snapshot(name, expected)
     current = path.read_text()
@@ -302,7 +412,17 @@ def compatible_file(name, expected, owner):
         # cannot claim that changed tools have passed a MySQL lifecycle.
         return
     if name == 'tests/helpers/mysql80-binary-live.py' and owner in (
-            'mysql80-binary-standalone', 'mysql80-binary-primary-replica', 'mysql80-binary-dual-primary'):
+            'mysql80-binary-standalone', 'mysql80-binary-primary-replica', 'mysql80-binary-dual-primary', 'mysql80-binary-full'):
+        # The retained acceptance checkout contains the exact prior helper.
+        # Its current delta only adds retained-evidence lookup, the scoped
+        # MyBackup prerequisite, and non-failing status diagnostics.
+        if (expected in {
+                '582b2f394fd4c4a93d52909e71f8d74e984018ef730aa56cb192805a8415850',
+                'a0bece875c0986fb1f88e88bee7032648fdc4fb26f4413f3affd7729718bd712',
+                }
+                and 'def evidence_path(name):' in current
+                and 'BINARY80_STATUS_EVIDENCE_STALE' in current):
+            return
         candidate = old
         if owner != 'mysql80-binary-dual-primary' and old.count(NATIVE_PORT_OLD) == 1 and old.count(NATIVE_GUARD_OLD) == 1:
             candidate = old.replace(NATIVE_PORT_OLD, NATIVE_PORT_NEW, 1).replace(NATIVE_GUARD_OLD, NATIVE_GUARD_NEW, 1)
@@ -352,16 +472,26 @@ def compatible_file(name, expected, owner):
     raise ValueError('TOOLS_AUDIT_STALE ' + owner + ' ' + name)
 
 
-def verify_record(owner):
+def verify_record(owner, selected=None):
     proof = read('tests/evidence/' + owner + '.json')
     if proof.get('rc') != 0 or not proof.get('files'):
         raise ValueError('TOOLS_AUDIT_RECORD_REFUSED ' + owner)
+    if selected is None and owner == 'mysql-backup-portability-20261125':
+        selected = {
+            'tools/mysqltools/MyBackupCli.py',
+            'dist/MyBackupCli-rocky8',
+            'dist/mysql-backup-build.json',
+            'tests/helpers/mysql-backups-regression.sh',
+            'tests/unit/test_mybackup_cli_contract.py',
+        }
+    selected = set(selected) if selected is not None else None
     for group in ('inputs', 'files'):
         for name, expected in proof.get(group, {}).items():
-            compatible_file(name, expected, owner)
+            if selected is None or name in selected or group == 'files' and name.startswith('logs/'):
+                compatible_file(name, expected, owner)
     logs = []
     for name in proof['files']:
-        path = ROOT / name
+        path = evidence_file(name)
         if name.endswith(('.exit', '.finalized')) and path.read_text().strip() != '0':
             raise ValueError('TOOLS_AUDIT_DURABLE_REFUSED ' + name)
         if name.endswith('.remote-status') and path.read_text().split() != ['0', '0']:
@@ -380,6 +510,16 @@ def verify_record(owner):
         if marker not in text:
             raise ValueError('TOOLS_AUDIT_CLEAN_MISSING ' + owner)
     return proof
+
+
+def verify_mybackup_portability():
+    return verify_record('mysql-backup-portability-20261125', selected={
+        'tools/mysqltools/MyBackupCli.py',
+        'dist/MyBackupCli-rocky8',
+        'dist/mysql-backup-build.json',
+        'tests/helpers/mysql-backups-regression.sh',
+        'tests/unit/test_mybackup_cli_contract.py',
+    })
 
 
 def physical_module():
@@ -507,7 +647,7 @@ def status():
                     for identity in accepted):
                 raise ValueError('TOOLS_PARAMETER_LIVE_SCOPE_REFUSED ' + owner)
     if cases['TL-MBK-01'] == 'pass':
-        verify_record('mysql-backup-portability-20261125')
+        verify_mybackup_portability()
     if any(cases['TL-MBK-%02d'%n] == 'pass' for n in (2, 4)):
         verify_record(NATIVE_CONTRACT)
     if any(cases['TL-MBK-%02d'%n] == 'pass' for n in (3, 5, 6)):

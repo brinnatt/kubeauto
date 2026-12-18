@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "result": "pass",
+  "scope": [
+    "TL-MBK-03",
+    "TL-MBK-05",
+    "TL-MBK-06"
+  ],
+  "rc": 0,
+  "command": "MYBACKUP_LIFECYCLE=1 MYBACKUP_VERSION=8.4.4 MYBACKUP_GTID=OFF MYBACKUP_EXECUTION_MODE=host bash tests/run_tools_regression.sh --mybackup-live",
+  "host": "root@192.168.122.2; MySQL8.4.4/PXB8.4.0-5.1 fixed manifests",
+  "markers": [
+    "MYBACKUP_LIFECYCLE_PASS version=8.4.4 gtid=OFF mode=host",
+    "MYBACKUP_RESTORE_READBACK_PASS version=8.4.4",
+    "MYBACKUP_ENOSPC_RECOVERY_PASS",
+    "MYBACKUP_SIGINT_RECOVERY_PASS",
+    "MYBACKUP_LOCK_CONFLICT_PASS",
+    "MYBACKUP_REFUSAL_PASS case=unconfirmed",
+    "MYBACKUP_REFUSAL_PASS case=no-plan",
+    "TOOLS_MYBACKUP_EXIT rc=0",
+    "TOOLS_CLEAN_VERIFY_PASS scope=mybackup host=root@192.168.122.2"
+  ],
+  "files": {
+    "logs/tools-mybackup-live-20261219-053647.log": "57d745b80463516a039a46600a5e3f5a6581b1248b34c305b4aaf7aa7874b261",
+    "tools/mysqltools/MyBackupCli.py": "23e75c6c62f75982be1b0e9aa49f266f3ea3d59a6c456c9a1df11965b28dce75",
+    "tests/helpers/mybackup-cli-live-regression.sh": "f603b36f7fa19e65239d7e4981b042b4eed63257beed30bf8a31ff4c3ee5f23a",
+    "dist/MyBackupCli-rocky8": "9483a4d8a81a0f480d5fdb093b5001088f118f94700e091fb90131c0d68d6201",
+    "dist/mysql-backup-build.json": "e3ef489f059257ada891012e197b6b49f5b3583e31a1337445073582dcf21383",
+    "tests/unit/test_mybackup_cli_contract.py": "5586bea314dbc67e89ec772cc3b0f9fdbf39ddb58efb6a4f72c667f08e3716b7",
+    "tests/unit/test_mybackup_replication_contract.py": "66b6d91950d15871a41b4cc560ab9ceada87297c15e906dc881237f3ce19bcf7",
+    "tests/unit/test_mybackup_offline_contract.py": "47fa47bd2c5e00cac1ea7ae0b77349ae61588957d7b84b1e890238f61d7bf2d8",
+    "tests/helpers/mysql-backups-regression.sh": "359cda27fe0b0b6c81871f71604d8becb458ff716133d8cb288ef3925b83c274"
+  },
+  "durable": {
+    "runner_exit": 0,
+    "runner_finalized": 0,
+    "cleanup": 0
+  },
+  "boundaries": [
+    "Current-source 8.4.4/PXB8.4.0-5.1 fixed digest lifecycle",
+    "full-only and full-plus-two-incremental physical restore",
+    "PITR boundary and SQL readback",
+    "ENOSPC/SIGINT/lock/refusal recovery",
+    "scoped cleanup on root@192.168.122.2"
+  ],
+  "old_bindings": {
+    "tools/mysqltools/MyBackupCli.py": "7ae02eb9ddc4d54462f0dc88018db18faaffad0220e9b455aa2a75fe8e0fed21",
+    "dist/MyBackupCli-rocky8": "e74f5fbc61ff9ad0dd74bbd9121697f864acf09d5450fbb41a16ad604fc83d58",
+    "dist/mysql-backup-build.json": "0b27452882e03a6e187a82a18b39b8295c2c601268c40e498a269a48c0d5c121",
+    "tests/unit/test_mybackup_cli_contract.py": "9e51b58eaefc5c1251d0c051128bb5b9282696e0a30aa56cf1cf3d22623ae233",
+    "tests/unit/test_mybackup_replication_contract.py": "8fd58256bab85ad3122ecdf89fd7a2b0608ae7d323058d7c1e8dfc5f5ce89abd",
+    "tests/unit/test_mybackup_offline_contract.py": "542b5db5deeceb4b26b9f7988dffb805f1de2b3ccf81d421f714b0cb2c77da9f",
+    "tests/helpers/mybackup-cli-live-regression.sh": "a04bae7c3123b04f5b9627f5c9e1fdb03d92804136c64a64a5936e35f405b501",
+    "tests/helpers/mysql-backups-regression.sh": "359cda27fe0b0b6c81871f71604d8becb458ff716133d8cb288ef3925b83c274"
+  }
+}

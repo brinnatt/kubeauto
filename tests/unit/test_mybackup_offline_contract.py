@@ -113,7 +113,7 @@ class OfflineRestoreContracts(unittest.TestCase):
             for name in ('_decompress_backup','_binlog_replay_files','_prepare_backup','binlog_backup','_apply_binlog','_update_restore_plan'):
                 setattr(manager,name,mock.Mock())
             manager._restore_datadir=lambda p:events.append('copyback')
-            manager.restore('2026-11-25',confirm_destructive=True)
+            manager.restore('2026-11-25',confirm_destructive=True,physical_only=True)
             self.assertEqual(events,['status','copyback','start'])
 
 

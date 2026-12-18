@@ -238,6 +238,62 @@ class MyBackupCliContractTest(unittest.TestCase):
                 self.assertTrue(manager.manage_mysql_service('start'))
             self.assertEqual(manager.mysql_cmd.call_count, 2)
 
+    def test_restore_passes_configured_start_timeout_without_assuming_a_duration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.config.mysql_start_timeout_seconds = 9876
+            manager.ensure_dirs()
+            plan = {
+                'date': '2026-09-11', 'status': 'READY',
+                'restore_mode': 'physical-only',
+                'full': str(Path(directory) / 'full'), 'incr': [], 'binlog': [],
+            }
+            manager._load_restore_plan = mock.Mock(return_value=(plan, Path(directory) / 'plan'))
+            manager._offline_backup_check = mock.Mock()
+            manager._replication_restore_check = mock.Mock(return_value={'channels': 0})
+            manager._donor_restore = mock.Mock(return_value=False)
+            manager.restore_workspace = mock.Mock(return_value=__import__('contextlib').nullcontext(plan))
+            manager._decompress_backup = mock.Mock()
+            manager._prepare_backup = mock.Mock()
+            manager._restore_datadir = mock.Mock()
+            manager._update_restore_plan = mock.Mock()
+            manager.binlog_backup = mock.Mock()
+            manager.manage_mysql_service = mock.Mock(side_effect=[True, True, True])
+            manager.mysql_cmd = mock.Mock(side_effect=[RuntimeError('stopped'), '1'])
+
+            manager.restore(date='2026-09-11', confirm_destructive=True, physical_only=True)
+
+            self.assertEqual(manager.manage_mysql_service.call_args_list[2],
+                             mock.call('start', timeout=9876))
+
+    def test_restore_fails_without_post_restore_sql_readiness(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.ensure_dirs()
+            manager.config.mysql_container = 'production-mysql'
+            manager.config.mysql_password = 'fixture-password'
+            manager.config.mysql_socket = str(Path(directory) / 'mysql.sock')
+            manager.ensure_dirs()
+            manager._load_restore_plan = mock.Mock(return_value=(
+                {'full': str(Path(directory) / 'full'), 'incr': [], 'binlog': [],
+                 'restore_mode': 'physical-only', 'date': '2026-09-11', 'status': 'READY'},
+                Path(directory) / 'plan.json'))
+            manager._offline_backup_check = mock.Mock()
+            manager._replication_restore_check = mock.Mock(return_value={'channels': 0})
+            manager._donor_restore = mock.Mock(return_value=False)
+            manager._verify_container_mounts = mock.Mock()
+            manager.manage_mysql_service = mock.Mock(side_effect=lambda action, **kwargs: action != 'status')
+            manager.mysql_cmd = mock.Mock(side_effect=RuntimeError('socket unavailable'))
+            manager.run_cmd = mock.Mock(return_value='running exit=1 error=')
+            manager.restore_workspace = mock.Mock(return_value=__import__('contextlib').nullcontext(
+                {'full': str(Path(directory) / 'working'), 'incr': [], 'binlog': []}))
+            for name in ('_decompress_backup', '_prepare_backup', '_restore_datadir',
+                         'binlog_backup', '_update_restore_plan'):
+                setattr(manager, name, mock.Mock())
+            with self.assertRaisesRegex(RuntimeError, 'SQL readiness failed after restore'):
+                manager.restore(date='2026-09-11', confirm_destructive=True, physical_only=True)
+            manager._update_restore_plan.assert_not_called()
+
     def test_full_and_incremental_pass_host_visible_datadir_to_xtrabackup(self):
         class CommandBoundary(Exception):
             pass
@@ -352,6 +408,30 @@ class MyBackupCliContractTest(unittest.TestCase):
             cfg.chmod(0o644)
             with self.assertRaises(SystemExit):
                 MOD.Config(str(cfg))
+
+    def test_config_requires_a_real_non_negative_integer_start_timeout(self):
+        with tempfile.TemporaryDirectory() as td:
+            for value in (0, 7):
+                cfg = Path(td) / ('backup-%s.json' % value)
+                cfg.write_text(json.dumps({
+                    'mysql_password': 'secret',
+                    'mysql_start_timeout_seconds': value,
+                }))
+                cfg.chmod(0o600)
+                with mock.patch.object(MOD.Config, '_detect_mysql_version', return_value=(8, 0)):
+                    loaded = MOD.Config(str(cfg))
+                self.assertEqual(loaded.mysql_start_timeout_seconds, value)
+
+            for value in (-1, True, 1.5, '7'):
+                cfg = Path(td) / 'invalid.json'
+                cfg.write_text(json.dumps({
+                    'mysql_password': 'secret',
+                    'mysql_start_timeout_seconds': value,
+                }))
+                cfg.chmod(0o600)
+                with mock.patch.object(MOD.Config, '_detect_mysql_version', return_value=(8, 0)):
+                    with self.assertRaises(SystemExit):
+                        MOD.Config(str(cfg))
 
     def test_config_rejects_non_positive_xtrabackup_threads(self):
         with tempfile.TemporaryDirectory() as td:
@@ -505,6 +585,130 @@ class MyBackupCliContractTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mgr.check_binlog_sequence(directory)
 
+    def test_physical_only_audit_accepts_full_only_and_full_incremental_without_binlog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.ensure_dirs()
+            base = manager.config.backup_base
+            records = [
+                ('full/2026-09-11/120000/backup', 0, 100),
+                ('incr/2026-09-11/120001', 100, 150),
+            ]
+            for name, start, end in records:
+                path = base / name
+                path.mkdir(parents=True)
+                (path / '.backup_ok').touch()
+                (path / 'xtrabackup_checkpoints').write_text(
+                    'from_lsn = {}\nto_lsn = {}\n'.format(start, end)
+                )
+
+            manager.restore_audit('2026-09-11', physical_only=True)
+            plan = json.loads((manager.config.audit_base / '2026-09-11/restore.plan.json').read_text())
+            self.assertEqual(plan['restore_mode'], 'physical-only')
+            self.assertEqual(plan['full'], str(base / records[0][0]))
+            self.assertEqual(plan['incr'], [str(base / records[1][0])])
+            self.assertEqual(plan['binlog'], [])
+
+    def test_pitr_restore_requires_binlog_start_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager._load_restore_plan = mock.Mock(side_effect=AssertionError('plan should not be loaded'))
+            with self.assertRaises(SystemExit) as raised:
+                manager.restore(date='2026-09-11', confirm_destructive=True)
+            self.assertEqual(raised.exception.code, 1)
+            manager._load_restore_plan.assert_not_called()
+
+    def test_physical_only_restore_skips_binlog_client_and_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.ensure_dirs()
+            plan = {
+                'date': '2026-09-11',
+                'status': 'READY',
+                'restore_mode': 'physical-only',
+                'full': str(Path(directory) / 'full'),
+                'incr': [],
+                'binlog': [],
+            }
+            events = []
+            manager._load_restore_plan = mock.Mock(return_value=(plan, Path(directory) / 'plan.json'))
+            manager._offline_backup_check = mock.Mock()
+            manager._replication_restore_check = mock.Mock(return_value={'channels': 0})
+            manager._donor_restore = mock.Mock(return_value=False)
+            manager.restore_workspace = mock.Mock(return_value=__import__('contextlib').nullcontext(plan))
+            manager.manage_mysql_service = mock.Mock(side_effect=lambda action, **kwargs: events.append(action) or True)
+            manager.mysql_cmd = mock.Mock(side_effect=[RuntimeError('stopped'), '1'])
+            manager.run_cmd = mock.Mock()
+            manager._decompress_backup = mock.Mock()
+            manager._binlog_replay_files = mock.Mock(side_effect=AssertionError('physical restore replayed binlog'))
+            manager._prepare_backup = mock.Mock()
+            manager.binlog_backup = mock.Mock()
+            manager._restore_datadir = mock.Mock()
+            manager._apply_binlog = mock.Mock(side_effect=AssertionError('physical restore applied binlog'))
+            manager._update_restore_plan = mock.Mock()
+
+            manager.restore(date='2026-09-11', confirm_destructive=True, physical_only=True)
+
+            self.assertNotIn(['mysqlbinlog', '--version'], manager.run_cmd.call_args_list)
+            manager._binlog_replay_files.assert_not_called()
+            manager._apply_binlog.assert_not_called()
+            manager._update_restore_plan.assert_called_once_with(
+                plan, Path(directory) / 'plan.json', None, None, 'physical-only'
+            )
+            manager.binlog_backup.assert_not_called()
+
+    def test_physical_only_restore_does_not_archive_live_binlog_before_copyback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.ensure_dirs()
+            plan = {
+                'date': '2026-09-11', 'status': 'READY',
+                'restore_mode': 'physical-only', 'full': str(Path(directory) / 'full'),
+                'incr': [], 'binlog': [],
+            }
+            manager._load_restore_plan = mock.Mock(return_value=(plan, Path(directory) / 'plan.json'))
+            manager._offline_backup_check = mock.Mock()
+            manager._replication_restore_check = mock.Mock(return_value={'channels': 0})
+            manager._donor_restore = mock.Mock(return_value=False)
+            manager.restore_workspace = mock.Mock(return_value=__import__('contextlib').nullcontext(plan))
+            manager.manage_mysql_service = mock.Mock(side_effect=lambda action, **kwargs: action != 'status')
+            manager.mysql_cmd = mock.Mock(side_effect=[RuntimeError('stopped'), '1'])
+            manager.run_cmd = mock.Mock()
+            for name in ('_decompress_backup', '_prepare_backup', '_restore_datadir', '_update_restore_plan'):
+                setattr(manager, name, mock.Mock())
+            manager.binlog_backup = mock.Mock(side_effect=AssertionError('physical-only restore archived binlog'))
+
+            manager.restore(date='2026-09-11', confirm_destructive=True, physical_only=True)
+
+            manager.binlog_backup.assert_not_called()
+
+    def test_restore_plan_mode_is_bound_to_requested_recovery_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = manager_for(directory)
+            manager.ensure_dirs()
+            full = manager.config.backup_base / 'full/2026-09-11/120000/backup'
+            full.mkdir(parents=True)
+            (full / '.backup_ok').touch()
+            (full / 'xtrabackup_checkpoints').write_text('from_lsn = 0\nto_lsn = 100\n')
+            plan_file = manager.config.audit_base / '2026-09-11/restore.plan.json'
+            plan_file.parent.mkdir(parents=True)
+            plan_file.write_text(json.dumps({
+                'date': '2026-09-11',
+                'status': 'READY',
+                'restore_mode': 'physical-only',
+                'full': str(full),
+                'incr': [],
+                'binlog_root': str(manager._binlog_root(full)),
+                'binlog': [],
+            }))
+
+            with self.assertRaises(SystemExit) as raised:
+                manager._load_restore_plan('2026-09-11', 'pitr')
+            self.assertEqual(raised.exception.code, 1)
+            plan, loaded = manager._load_restore_plan('2026-09-11', 'physical-only')
+            self.assertEqual(plan['restore_mode'], 'physical-only')
+            self.assertEqual(loaded, plan_file)
+
     def test_restore_requires_explicit_destructive_confirmation(self):
         mgr = manager_for(tempfile.mkdtemp())
         with self.assertRaises(SystemExit):
@@ -565,7 +769,7 @@ class MyBackupCliContractTest(unittest.TestCase):
                 (full / '.backup_ok').touch()
                 (full / 'xtrabackup_checkpoints').write_text('from_lsn = 0\nto_lsn = 100\n')
                 (full / 'xtrabackup_binlog_info.zst').write_bytes(b'compressed fixture')
-                plan = {'date': '2026-09-11', 'status': 'READY', 'full': str(full), 'incr': [], 'binlog': ['mysql-bin.000001']}
+                plan = {'date': '2026-09-11', 'status': 'READY', 'restore_mode': 'pitr', 'full': str(full), 'incr': [], 'binlog': ['mysql-bin.000001']}
                 plan_file = manager.config.audit_base / '2026-09-11/restore.plan.json'
                 plan_file.parent.mkdir(parents=True); plan_file.write_text(json.dumps(plan))
                 if not missing_archive:
@@ -580,7 +784,7 @@ class MyBackupCliContractTest(unittest.TestCase):
                 manager._decompress_backup = decompress
                 manager._prepare_backup = lambda _: events.append('prepare')
                 manager.manage_mysql_service = lambda action, **kwargs: events.append(action) or True
-                manager.mysql_cmd = mock.Mock(side_effect=RuntimeError('stopped'))
+                manager.mysql_cmd = mock.Mock(side_effect=[RuntimeError('stopped'), '1'])
                 for name in ('binlog_backup', '_restore_datadir', '_apply_binlog', '_update_restore_plan'):
                     setattr(manager, name, mock.Mock())
                 if missing_archive:
@@ -601,7 +805,7 @@ class MyBackupCliContractTest(unittest.TestCase):
             original = full / 'data'; original.write_bytes(b'raw data')
             manager._load_restore_plan = mock.Mock(return_value=({'full': str(full), 'incr': [], 'binlog': []}, Path(directory) / 'plan.json'))
             manager.manage_mysql_service = mock.Mock(return_value=True)
-            manager.mysql_cmd = mock.Mock(side_effect=RuntimeError('stopped'))
+            manager.mysql_cmd = mock.Mock(side_effect=[RuntimeError('stopped'), '1'])
             manager.binlog_backup = mock.Mock()
             manager._decompress_backup = mock.Mock()
             manager._binlog_replay_files = mock.Mock()
@@ -927,6 +1131,28 @@ class CommandObservabilityTests(unittest.TestCase):
                 manager.run_cmd([sys.executable, '-c',
                                  'import os,signal,time;os.kill(os.getppid(),signal.SIGINT);time.sleep(60)'])
         self.assertTrue(all(child.poll() is not None for child in children))
+
+    def test_status_probe_false_is_not_logged_as_operation_failure(self):
+        manager, output = self.manager()
+        manager.config.mysql_service = 'fixture-mysql.service'
+        manager.run_cmd = mock.Mock(return_value='inactive')
+
+        self.assertFalse(manager.manage_mysql_service('status'))
+        text = output.getvalue()
+        self.assertIn('STAGE completed: manage_mysql_service', text)
+        self.assertNotIn('STAGE failed: manage_mysql_service', text)
+
+    def test_false_stage_result_is_logged_as_failure(self):
+        manager, output = self.manager()
+
+        @MOD._observed_stage
+        def stage(_manager):
+            return False
+
+        self.assertFalse(stage(manager))
+        text = output.getvalue()
+        self.assertIn('[ERROR] STAGE failed: stage', text)
+        self.assertNotIn('STAGE completed: stage', text)
 
     def test_filesystem_phase_heartbeat_and_failure_never_report_completion(self):
         import time

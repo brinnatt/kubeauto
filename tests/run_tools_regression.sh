@@ -27,7 +27,7 @@ fi
 
 usage() {
   cat <<'EOF'
-用法: tests/run_tools_regression.sh [--preflight|--status|--build-only|--star-artifact-prepare|--cross-live|--calico-live|--kafka-live|--kube-backup-live|--kube-publish-live|--migration-live|--mybackup-live|--mylogi-backup-live|--mysql-backup-live|--star-live|--full]
+用法: tests/run_tools_regression.sh [--preflight|--status|--build-only|--star-artifact-prepare|--cross-live|--calico-live|--kafka-live|--kube-backup-live|--kube-publish-live|--migration-live|--mybackup-live|--mybackup-physical-live|--mylogi-backup-live|--mysql-backup-live|--star-live|--full]
 
   --preflight  校验 tools 矩阵、脚本语法和独立导入边界（无远程变更）
   --starmigrt-preflight  仅新 StarRocks 逻辑迁移工具的本地静态/CLI合同，无远程变更
@@ -49,6 +49,7 @@ usage() {
   --kube-publish-live 在授权 Docker/nerdctl 主机运行 KubePublishCli 完整镜像回归
   --migration-live 在授权 122.2 控制机运行 MigrationCli MySQL 逻辑迁移回归
   --mybackup-live 在授权 122.2 控制机运行 MyBackupCli XtraBackup 全功能回归
+  --mybackup-physical-live 在授权 122.2 控制机运行无 binlog 归档的 physical-only 全备/增量恢复回归
   --mylogi-backup-live 在 131-134 并行运行 MySQL 8.0.46/8.4.4/9.2.0 逻辑备份回归
   --kafka-maintenance-preflight  Kafka维护合同及独立边界
   --kafka-maintenance-inventory  固定主机只读资源盘点
@@ -744,25 +745,48 @@ PYMIGBUILD
     grep -q '^MIGRATION_CLI_LIVE_REGRESSION_PASS ' "$gate_log"
     grep -q '^TOOLS_CLEAN_VERIFY_PASS scope=migration ' "$gate_log"
     ;;
-  --mybackup-live)
+  --mybackup-live|--mybackup-physical-live)
     MYBACKUP_HOST="${MYBACKUP_TEST_HOST:-root@192.168.122.2}"
     [[ "$MYBACKUP_HOST" == root@192.168.122.2 ]] || { echo "MYBACKUP_LIVE_BLOCKED_UNAUTHORIZED_HOST" >&2; exit 2; }
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
     bash -n "$ROOT/tests/helpers/mybackup-cli-live-regression.sh"
+    bash -n "$ROOT/tests/helpers/mybackup-physical-only-live.sh"
     lock="${TMPDIR:-/tmp}/kubeauto-tools-mybackup-run.lock"; exec 9>"$lock"
     flock -n 9 || { echo "MYBACKUP_LIVE_BLOCKED: another MyBackup run owns $lock" >&2; exit 2; }
     state="${TMPDIR:-/tmp}/kubeauto-tools-mybackup-live"
-    gate_log="$ROOT/logs/tools-mybackup-live-$(date +%Y%m%d-%H%M%S).log"
+    run_id="$(date +%Y%m%d-%H%M%S)"
+    physical_only=0
+    if [[ "$1" == --mybackup-physical-live ]]; then
+      physical_only=1
+      gate_log="$ROOT/logs/tools-mybackup-physical-only-$run_id.log"
+    else
+      gate_log="$ROOT/logs/tools-mybackup-live-$run_id.log"
+    fi
     remote_log=/tmp/tools-mybackup-live.log
+    remote_evidence=/tmp/tools-mbk-live-evidence
+    local_evidence="$ROOT/logs/tools-mybackup-physical-only-$run_id"
     cleanup_mybackup_live() (
       set +e
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$MYBACKUP_HOST" \
-        "docker rm -f tools-mbk-mysql >/dev/null 2>&1 || true; rm -rf /tmp/tools-mbk-live /tmp/MyBackupCli-tools-live.py /tmp/mybackup-cli-live-regression.sh /tmp/run-durable-gate.sh '$remote_log' /tmp/mybackup-9x.out /tmp/tools-mybackup-file.log" >/dev/null 2>&1 || true
+        "docker rm -f tools-mbk-mysql >/dev/null 2>&1 || true; rm -rf /tmp/tools-mbk-live /tmp/tools-mbk-live-evidence /tmp/MyBackupCli-tools-live.py /tmp/mybackup-cli-live-regression.sh /tmp/mybackup-lifecycle.sh /tmp/mybackup-physical-only-live.sh /tmp/run-durable-gate.sh '$remote_log' /tmp/mybackup-9x.out /tmp/tools-mybackup-file.log" >/dev/null 2>&1 || true
     )
     trap cleanup_mybackup_live EXIT INT TERM
-    scp -q -o BatchMode=yes -o StrictHostKeyChecking=no "$ROOT/tools/mysqltools/MyBackupCli.py" "$ROOT/tests/helpers/mybackup-cli-live-regression.sh" "$ROOT/tests/helpers/run-durable-gate.sh" "$MYBACKUP_HOST:/tmp/"
+    scp -q -o BatchMode=yes -o StrictHostKeyChecking=no "$ROOT/tools/mysqltools/MyBackupCli.py" "$ROOT/tests/helpers/mybackup-cli-live-regression.sh" "$ROOT/tests/helpers/mybackup-lifecycle.sh" "$ROOT/tests/helpers/mybackup-physical-only-live.sh" "$ROOT/tests/helpers/run-durable-gate.sh" "$MYBACKUP_HOST:/tmp/"
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "mv /tmp/MyBackupCli.py /tmp/MyBackupCli-tools-live.py"
-    ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "chmod 0755 /tmp/mybackup-cli-live-regression.sh /tmp/run-durable-gate.sh; rm -f '$remote_log' '${state}.pid' '${state}.exit' '${state}.finalized'; nohup env MYBACKUP_TOOL=/tmp/MyBackupCli-tools-live.py MYBACKUP_PYTHON=python3 bash /tmp/run-durable-gate.sh '$state' TOOLS_MYBACKUP_EXIT bash /tmp/mybackup-cli-live-regression.sh >'$remote_log' 2>&1 </dev/null &"
+    scenario="${MYBACKUP_SCENARIO:-}"
+    lifecycle="${MYBACKUP_LIFECYCLE:-0}"
+    marker='MYBACKUP_CLI_LIVE_REGRESSION_PASS '
+    evidence_env=''
+    if [[ "$lifecycle" == 1 ]]; then
+      marker='MYBACKUP_LIFECYCLE_PASS '
+    fi
+    if [[ "$physical_only" == 1 ]]; then
+      scenario=physical-only
+      lifecycle=1
+      marker='MYBACKUP_PHYSICAL_ONLY_LIVE_PASS '
+      evidence_env="MYBACKUP_EVIDENCE_DIR=$remote_evidence"
+    fi
+    ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "chmod 0755 /tmp/mybackup-cli-live-regression.sh /tmp/mybackup-physical-only-live.sh /tmp/run-durable-gate.sh; rm -rf '$remote_evidence'; mkdir -p '$remote_evidence'; rm -f '$remote_log' '${state}.pid' '${state}.exit' '${state}.finalized'; nohup env MYBACKUP_TOOL=/tmp/MyBackupCli-tools-live.py MYBACKUP_PYTHON=python3 MYBACKUP_SCENARIO='$scenario' MYBACKUP_LIFECYCLE='$lifecycle' $evidence_env bash /tmp/run-durable-gate.sh '$state' TOOLS_MYBACKUP_EXIT bash /tmp/mybackup-cli-live-regression.sh >'$remote_log' 2>&1 </dev/null &"
     while ! ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "test -s '${state}.exit'" >/dev/null 2>&1; do
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "tail -n 30 '$remote_log'" || true
       sleep 10

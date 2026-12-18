@@ -1,0 +1,51 @@
+{
+  "tool": "MyBackupCli",
+  "date": "20261218",
+  "result": "pass",
+  "scope": [
+    "TL-MBK-14",
+    "TL-MBK-15",
+    "TL-MBK-16"
+  ],
+  "command": "bash tests/run_tools_regression.sh --mybackup-physical-live",
+  "host": "root@192.168.122.2",
+  "markers": [
+    "MYBACKUP_PHYSICAL_ONLY_PASS case=full-only rows=2 readiness=sql-ready binlog=absent",
+    "MYBACKUP_PHYSICAL_ONLY_PASS case=full-incremental rows=3 readiness=sql-ready binlog=absent",
+    "MYBACKUP_PHYSICAL_ONLY_READINESS_FAILURE_PASS rc=1 plan=READY success-marker=absent",
+    "MYBACKUP_PHYSICAL_ONLY_LIVE_PASS full-only=1 full-incremental=1 no-binlog=1 readiness-failure=1",
+    "TOOLS_CLEAN_VERIFY_PASS scope=mybackup host=root@192.168.122.2"
+  ],
+  "durable": {
+    "exit": 0,
+    "finalized": 0
+  },
+  "inputs": {
+    "tools/mysqltools/MyBackupCli.py": "23e75c6c62f75982be1b0e9aa49f266f3ea3d59a6c456c9a1df11965b28dce75",
+    "tools/mysqltools/mybackup.conf.example": "f34e006318da7673f5e778da3d150b1fb0dcb9208cd2ce6d35dd2d2aedc2c0fb",
+    "tests/run_tools_regression.sh": "bc277d35632863e932c762e77ef888bad757a3497e20de5ac539797c797b30f5",
+    "tests/helpers/mybackup-cli-live-regression.sh": "f603b36f7fa19e65239d7e4981b042b4eed63257beed30bf8a31ff4c3ee5f23a",
+    "tests/helpers/mybackup-physical-only-live.sh": "8b051ae26f61cafad026b5ba18c958a9b8a5c4b104406eb4826f8df7f1c20b33",
+    "tests/helpers/run-durable-gate.sh": "352244f3c876f5f9626c0c21f574de3aecb61642e0be10324623b15b6b9b1843"
+  },
+  "files": {
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/cleanup-status": "69b45273e9e5940e45da0d16e8379891271b0da879977e85c72a97ed1e031089",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/durable.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/durable.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/mysql.log": "c2c4af92fbc9677f950ac5b6739f66d450ae140f673ac0b5f8858a60195b7945",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/mysqlbackup.log": "6fb9de02ccc172c496766e9dd55d0afff3d2aaed550cfaa6acd3fa82cc32d9dd",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/physical-only.result": "4b2e13c92c0a6a93162405be5e5f29863a6d9cc25541ad2e5f6fad8877c8705c",
+    "logs/tools-mybackup-physical-only-20261218-194626/raw/remote.log": "cb753a1de1dc8d95297184407fe3364776637ef29d4ca23ae6a99c8f1129d9b5",
+    "logs/tools-mybackup-physical-only-20261218-194626.log": "34635647080b1afb0d96d924a4bfc891bd024e6a2320e101e6179de1eda3afb0",
+    "logs/tools-mybackup-physical-only-20261218-194626.evidence.tar.gz": "f995543df8c5a33c9d55061d2d6e59b52d25a7b2b3035353ac6aedeee0f58759"
+  },
+  "archive": "logs/tools-mybackup-physical-only-20261218-194626.evidence.tar.gz",
+  "archive_sha256": "f995543df8c5a33c9d55061d2d6e59b52d25a7b2b3035353ac6aedeee0f58759",
+  "boundaries": [
+    "MySQL 8.4.4/PXB 8.4.0-5.1 fixed digest fixture",
+    "full-only and full-plus-incremental physical-only restore",
+    "no binlog archive",
+    "SQL readiness delay and failure propagation",
+    "isolated host root@192.168.122.2"
+  ]
+}

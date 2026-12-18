@@ -165,7 +165,12 @@ test -e "$ROOT/backup-chain/incr/latest"
 echo "MYBACKUP_RETENTION_PASS version=$EXPECTED_VERSION"
 grep -q -- '--throttle=100' "$ROOT/mysqlbackup.log"
 grep -q -- '--use-memory=64M' "$ROOT/mysqlbackup.log"
-grep -q -- '--lock-ddl=ON' "$ROOT/mysqlbackup.log"
+expected_lock_ddl=ON
+if [[ "$EXPECTED_VERSION" == 8.4.* ]]; then
+  expected_lock_ddl=REDUCED
+fi
+grep -q -- "--lock-ddl=$expected_lock_ddl" "$ROOT/mysqlbackup.log"
+echo "MYBACKUP_LOCK_DDL_PASS version=$EXPECTED_VERSION mode=$expected_lock_ddl"
 echo MYBACKUP_NATIVE_BACKUP_PASS
 echo MYBACKUP_NATIVE_PREPARE_PASS
 echo "MYBACKUP_LIFECYCLE_PASS version=$EXPECTED_VERSION gtid=$GTID mode=$EXECUTION_MODE full=incr2=decompress=prepare=copyback=pitr=retention enospc=sigint=refusal=lock"

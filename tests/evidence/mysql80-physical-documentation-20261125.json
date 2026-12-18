@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-12-18",
   "result": "author-reviewed",
-  "scope": "Incremental MyBackupCli container/native standalone/primary-replica/asynchronous dual-primary configuration and recovery documentation. Author content and reader-path review; not customer sign-off, not product final acceptance, no combined tool image delivery.",
+  "scope": "Incremental MyBackupCli documentation review for physical-only restore without binlog archive, full-only/full-plus-incremental chains, SQL readiness and variable startup duration. Prior accepted MySQL 8.0/PXB and topology review remains reused where unchanged.",
   "checks": [
     {
       "requirement": "配置默认值、空值、消费者和后果",
@@ -146,12 +146,41 @@
       "fix_and_recheck": "逐段核对原生消息头分级、INFO未知等级、SQL就绪重试、双端退出码和最终读回；真实冻结配置模板逐字段相等，34页422参数及8种离线专用帮助均通过",
       "reviewer": "Codex author review",
       "result": "closed"
+    },
+    {
+      "requirement": "无 binlog 归档的全备-only与全备加增量恢复路径",
+      "section": "tools/docs/MyBackupCli/README.md#物理恢复只有全备或全备加增量；mybackup-example.md#4-物理恢复没有-binlog-归档；operations-manual.md#物理备份与恢复主线",
+      "basis": "MyBackupCli当前物理恢复实现、TL-MBK-14/TL-MBK-15现场CLI证据、MySQL/PXB物理恢复官方来源",
+      "defect": "旧正文只描述PITR，客户没有binlog归档时无法按公开入口恢复物理备份链",
+      "fix_and_recheck": "补充physical-only的checksum、restore-dry-run、restore连续命令，明确full-only和full-plus-incremental均跳过binlog检查与重放，并要求READY、SQL readiness和业务读回",
+      "reviewer": "Codex author review 2026-12-18",
+      "result": "closed"
+    },
+    {
+      "requirement": "恢复启动耗时可变与SQL readiness判据",
+      "section": "operations-manual.md#物理备份与恢复主线；MyBackupCli README及example恢复章节",
+      "basis": "MyBackupCli当前manage_mysql_service实现、mysql_start_timeout_seconds合同测试、TL-MBK-16真实readiness延迟/失败证据",
+      "defect": "固定分钟数或docker/systemd状态可能把尚未接受SQL的实例误判为恢复完成",
+      "fix_and_recheck": "补充默认0持续等待、正整数最长等待、服务明确失败立即失败、SQL SELECT 1为完成判据、失败不输出成功标记的正文和样例；与当前帮助、配置模板及现场marker逐项对照",
+      "reviewer": "Codex author review 2026-12-18",
+      "result": "closed"
+    },
+    {
+      "requirement": "当前实例文档、配置模板与实际帮助一致",
+      "section": "MyBackupCli README、mybackup-example.md、operations-manual.md、mybackup.conf.example",
+      "basis": "当前CLI --help/--help-config/--help-native入口，JSON配置解析，Markdown本地链接和锚点检查",
+      "defect": "新增参数和场景若只改源码或单份文档会导致客户入口不一致",
+      "fix_and_recheck": "当前静态检查验证4份文档/模板、17个配置字段、3个帮助入口及本地链接锚点；physical-only、mysql_start_timeout_seconds、SQL readiness、全备加增量关键词均存在并与代码一致",
+      "reviewer": "Codex author review 2026-12-18",
+      "result": "closed"
     }
   ],
   "files": {
-    "tools/mysqltools/operations-manual.md": "bb5ac2752e41a70044c38c72681877dd2c45490e6958235c303113d4cb9f8323",
-    "tools/mysqltools/mybackup.conf.example": "07836fde22223f81e95529a94226fbba8392359e80f46ca0b2740d4fff3474a7",
-    "logs/tools-ga-20261126/documentation-static.json": "474c8f70654c99da3263cd76126fa05df452bb9e5ecf1bfd4c8d3a2cdcacfb7d"
+    "tools/mysqltools/operations-manual.md": "0a00e253abc65329088e421ebb5862c65110391855e309d2d8f4b61bd3a9dc2d",
+    "tools/mysqltools/mybackup.conf.example": "f34e006318da7673f5e778da3d150b1fb0dcb9208cd2ce6d35dd2d2aedc2c0fb",
+    "tools/docs/MyBackupCli/README.md": "230b378c6f71e816a2c2d0720009dc08bd513c81f777798be02572bdfdb4a9b4",
+    "tools/docs/MyBackupCli/mybackup-example.md": "e8b5edf0eb5cad883e14e07542a06dd3c9b3b5579d608ff9d39416be9bb9a2e7",
+    "logs/mysql80-documentation-native-20261218/current-static-check.json": "ea38a9981d9888c143edef1a50796acdacf0f53c190ab7e409564de2d52df3cb"
   },
   "operational_evidence": {
     "tests/evidence/mysql80-binary-standalone.json": "9bc21e93692ff6818990a4e741d8c4e980ca14a791fd3ff93617c150493a770d",
@@ -190,7 +219,8 @@
     "logs/mybackup-observability-20261125/documentation-static.json": "43f23de828c613f89d3ccece557d97f8b0aa0a93e4da4922da791630a52623c4",
     "logs/mybackup-observability-20261125/python312-subprocess.html": "261534ebc568581e1f63b816b86f126b9fd49d3bc0c187c1b435106a9c0e94b8",
     "logs/mybackup-observability-20261125/python312-selectors.html": "5ffcb39169585d22fb578c0548d7e22dc5440f4d53990759c799a3da28dfdb39",
-    "logs/mybackup-observability-20261125/cpython-local-run.py": "5917d92a3df46dfda963d39444c771b95e64a49e477656f1e67f2c6a3cbfb1d5"
+    "logs/mybackup-observability-20261125/cpython-local-run.py": "5917d92a3df46dfda963d39444c771b95e64a49e477656f1e67f2c6a3cbfb1d5",
+    "logs/mysql80-documentation-native-20261218/current-static-check.json": "ea38a9981d9888c143edef1a50796acdacf0f53c190ab7e409564de2d52df3cb"
   },
   "official_dependency_boundary": {
     "user_operations": "PXB8.0 docs pinned f8a15e8e73028742f92f63bddb6fe365bca5e311: supported versions, backup/prepare/compression/incremental/copy-back/PITR and option references.",
@@ -210,6 +240,7 @@
     "19 bash syntax checks, 4 JSON blocks, local links/anchors, 17 key comments and 2 unchanged rendered diagrams verified; 3 SQL templates read against pinned syntax and require real deployment substitutions.",
     "Current fixed189 preflight, including all-command observability contracts, accepted. Current frozen native standalone, primary-replica and asynchronous dual-primary focused records each accept eight exact OS/version/GTID combinations; operational_evidence hashes bind those owning records. Final clean acceptance is separately gated by TL-MBK-13.",
     "2026-11-26日志及帮助增量完成作者内容/读者路径检查；当前制品8.0容器及复制拓扑现场验收单独门禁，未由本记录代签。",
-    "2026-11-27 当前三个二进制聚焦 owning records 已逐个通过固定 verify_record 核验；本次仅更新这些真实操作证据的摘要，不代签正在执行的 TL-MBK-13，不作客户签收。"
+    "2026-11-27 当前三个二进制聚焦 owning records 已逐个通过固定 verify_record 核验；本次仅更新这些真实操作证据的摘要，不代签正在执行的 TL-MBK-13，不作客户签收。",
+    "2026-12-18 增量作者复核仅覆盖本次新增的physical-only、无binlog全备/增量、SQL readiness和可变启动时间内容；TL-MBK-14～16现场证据提供实际CLI验证；未由文档记录代签其它MySQL版本或客户业务读回。"
   ]
 }

@@ -134,7 +134,9 @@ class ReplicationContracts(unittest.TestCase):
                 raise RuntimeError('injected PITR failure')
             manager._apply_binlog = apply
             with self.assertRaisesRegex(RuntimeError, 'injected PITR failure'):
-                manager.restore(date='2026-11-25', confirm_destructive=True,
+                manager.restore(date='2026-11-25',
+                                binlog_start_time='2026-11-25 00:00:00',
+                                confirm_destructive=True,
                                 confirm_replication_isolated=True)
             self.assertLess(events.index('stop'), events.index('copy-back'))
             self.assertLess(events.index('copy-back'), events.index('start'))
@@ -179,7 +181,9 @@ class ReplicationContracts(unittest.TestCase):
             manager.manage_mysql_service = mock.Mock(side_effect=AssertionError('service touched'))
             manager.restore_workspace = mock.Mock(side_effect=AssertionError('workspace touched'))
             with self.assertRaisesRegex(RuntimeError, 'confirm-replication-isolated'):
-                manager.restore(date='2026-11-25', confirm_destructive=True)
+                manager.restore(date='2026-11-25',
+                                binlog_start_time='2026-11-25 00:00:00',
+                                confirm_destructive=True)
 
     def test_donor_restore_does_not_append_target_binlogs_to_donor_archive(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -192,13 +196,21 @@ class ReplicationContracts(unittest.TestCase):
             manager.restore_workspace=lambda p:contextlib.nullcontext(p)
             manager._replication_restore_check=mock.Mock(return_value={'uuid':'target-uuid'})
             manager.manage_mysql_service=mock.Mock(return_value=True); manager.run_cmd=mock.Mock()
+            readiness = {'attempts': 0}
             def query(sql,**kwargs):
-                if sql=='SELECT 1;': raise RuntimeError('stopped')
+                if sql == 'SELECT 1;':
+                    readiness['attempts'] += 1
+                    if readiness['attempts'] == 1:
+                        raise RuntimeError('stopped')
+                    return '1'
             manager.mysql_cmd=query
             for name in ('_decompress_backup','_binlog_replay_files','_prepare_backup','_restore_datadir','_apply_binlog','_update_restore_plan'):
                 setattr(manager,name,mock.Mock())
             manager.binlog_backup=mock.Mock(side_effect=AssertionError('mixed histories'))
-            manager.restore('2026-11-25',confirm_destructive=True,confirm_replication_isolated=True)
+            manager.restore('2026-11-25',
+                            binlog_start_time='2026-11-25 00:00:00',
+                            confirm_destructive=True,
+                            confirm_replication_isolated=True)
             manager.binlog_backup.assert_not_called(); manager._restore_datadir.assert_called_once()
             self.assertFalse(manager._donor_restore(full,{'uuid':'donor-uuid'}))
             self.assertTrue(manager._donor_restore(full,{'uuid':'target-uuid'}))

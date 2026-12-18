@@ -92,8 +92,8 @@ def setup_logger(
     logger = logging.getLogger(name)
     logger.setLevel(level)
 
-    if logger.hasHandlers():
-        return logger  # 避免重复添加 handler
+    if logger.handlers:
+        return logger  # 避免重复添加 handler；忽略祖先 logger 的 handler
 
     # 如果没有指定 handlers，则默认使用文件 handler 或标准输出
     if handlers is None:
@@ -178,7 +178,7 @@ def _native_log_level(line):
 
 @contextlib.contextmanager
 def _operation_progress(logger, phase):
-    """Observe synchronous filesystem work without changing its copy semantics."""
+    """Observe synchronous work and distinguish false results from completion."""
     started = time.monotonic()
     stopped = threading.Event()
     logger.info('STAGE START: %s', phase, extra={'to_stdout': True})
@@ -190,15 +190,16 @@ def _operation_progress(logger, phase):
 
     observer = threading.Thread(target=heartbeat, name='mysqlbackup-progress', daemon=True)
     observer.start()
-    outcome = 'completed'
+    state = {'outcome': 'completed'}
     try:
-        yield
+        yield state
     except BaseException:
-        outcome = 'interrupted or failed'
+        state['outcome'] = 'interrupted or failed'
         raise
     finally:
         stopped.set()
         observer.join()
+        outcome = state['outcome']
         logger.log(logging.INFO if outcome == 'completed' else logging.ERROR,
                    'STAGE %s: %s elapsed=%.1fs', outcome, phase,
                    time.monotonic() - started, extra={'to_stdout': True})
@@ -207,8 +208,13 @@ def _operation_progress(logger, phase):
 def _observed_stage(method):
     @functools.wraps(method)
     def observed(self, *args, **kwargs):
-        with _operation_progress(self.logger, method.__name__):
-            return method(self, *args, **kwargs)
+        with _operation_progress(self.logger, method.__name__) as progress:
+            result = method(self, *args, **kwargs)
+            is_status_probe = (method.__name__ == 'manage_mysql_service' and
+                               args and args[0] == 'status')
+            if result is False and not is_status_probe:
+                progress['outcome'] = 'failed'
+            return result
     return observed
 
 
@@ -443,7 +449,8 @@ class Config:
             "xtrabackup_parallel": 4,
             "xtrabackup_compress_threads": 4,
             "xtrabackup_use_memory": "1G",
-            "xtrabackup_lock_ddl": "AUTO"
+            "xtrabackup_lock_ddl": "AUTO",
+            "mysql_start_timeout_seconds": 0
         }
         
         # 从配置文件加载
@@ -501,6 +508,11 @@ class Config:
         self.xtrabackup_parallel = int(defaults.get("xtrabackup_parallel", 4))
         self.xtrabackup_compress_threads = int(defaults.get("xtrabackup_compress_threads", 4))
         self.xtrabackup_use_memory = defaults.get("xtrabackup_use_memory", "1G")
+        start_timeout = defaults.get("mysql_start_timeout_seconds", 0)
+        if (isinstance(start_timeout, bool) or
+                not isinstance(start_timeout, int) or start_timeout < 0):
+            self._fail("mysql_start_timeout_seconds must be a non-negative integer; 0 means wait until SQL is ready")
+        self.mysql_start_timeout_seconds = start_timeout
         if self.xtrabackup_parallel < 1 or self.xtrabackup_compress_threads < 1:
             self._fail("xtrabackup thread counts must be positive")
         
@@ -1204,7 +1216,7 @@ class BackupManager:
         return full, increments
 
     @_observed_stage
-    def checksum(self, date=None):
+    def checksum(self, date=None, physical_only=False):
         """校验备份完整性"""
         date = date or self.latest_full_date()
         if not date:
@@ -1213,13 +1225,14 @@ class BackupManager:
         self.logger.info("CHECKSUM {0}".format(date))
         
         full, _ = self.backup_chain(date)
-        binlog = self._binlog_root(full)
-        # 只检查文件，排除目录
-        binlog_files = [f for f in binlog.rglob("{0}.*".format(self.config.mysql_binlog_prefix)) 
-                        if f.is_file() and f.relative_to(binlog).parts[0] != "generation" and f.name != "{0}.index".format(self.config.mysql_binlog_prefix)]
-        if not binlog_files:
-            self.fail("BINLOG MISSING")
-        self.logger.info("CHECKSUM OK")
+        if not physical_only:
+            binlog = self._binlog_root(full)
+            # 只检查文件，排除目录
+            binlog_files = [f for f in binlog.rglob("{0}.*".format(self.config.mysql_binlog_prefix))
+                            if f.is_file() and f.relative_to(binlog).parts[0] != "generation" and f.name != "{0}.index".format(self.config.mysql_binlog_prefix)]
+            if not binlog_files:
+                self.fail("BINLOG MISSING")
+        self.logger.info("CHECKSUM OK mode=%s", "physical-only" if physical_only else "pitr")
     
     def check_binlog_sequence(self, directory):
         """
@@ -1264,19 +1277,21 @@ class BackupManager:
         return [f.name for _, f in numbered]
     
     @_observed_stage
-    def restore_audit(self, date=None):
+    def restore_audit(self, date=None, physical_only=False):
         """生成恢复计划（dry-run）"""
         date = date or self.latest_full_date()
         if not date or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             self.fail("INVALID BACKUP DATE")
-        self.logger.info("RESTORE AUDITION {0}".format(date))
+        restore_mode = "physical-only" if physical_only else "pitr"
+        self.logger.info("RESTORE AUDITION %s mode=%s", date, restore_mode)
         if not getattr(self.config, 'offline', False):
             self._replication_state()
-        self.checksum(date)
+        self.checksum(date, physical_only=physical_only)
 
         plan = {
             "date": date,
             "generated": datetime.now().isoformat(),
+            "restore_mode": restore_mode,
             "full": None,
             "incr": [],
             "binlog": [],
@@ -1290,7 +1305,8 @@ class BackupManager:
 
         binlog_dir = self._binlog_root(full)
         plan["binlog_root"] = str(binlog_dir)
-        plan["binlog"] = self.check_binlog_sequence(binlog_dir)
+        if not physical_only:
+            plan["binlog"] = self.check_binlog_sequence(binlog_dir)
         if self.config.mysql_container:
             if not self.manage_mysql_service('status'):
                 self.fail('MySQL container must be running to audit its storage mapping')
@@ -1351,16 +1367,21 @@ class BackupManager:
 
         # Report observed state. Elapsed/timeout is not completion percentage.
         start_time = time.monotonic()
+        deadline = None if timeout == 0 else start_time + timeout
         check_interval = 1
 
-        while time.monotonic() - start_time < timeout:
+        while deadline is None or time.monotonic() < deadline:
             elapsed = int(time.monotonic() - start_time)
             result = self.run_cmd(["systemctl", "is-active", self.config.mysql_service], check=False)
             current_state = result.strip()
-            if elapsed == 0 or elapsed % 5 == 0:
-                self.logger.info('Waiting for service %s: action=%s state=%s elapsed=%ss timeout=%ss',
-                                 self.config.mysql_service, action, current_state, elapsed, timeout)
+            if elapsed == 0 or elapsed % 30 == 0:
+                self.logger.info('Waiting for service %s: action=%s state=%s elapsed=%ss timeout=%s',
+                                 self.config.mysql_service, action, current_state, elapsed,
+                                 'unlimited' if timeout == 0 else str(timeout))
 
+            if current_state in ('failed', 'dead') and action in ('start', 'restart'):
+                self.logger.error('MySQL service entered %s before SQL readiness', current_state)
+                return False
             if current_state == expected_state:
                 if action in ('start', 'restart'):
                     try:
@@ -1368,19 +1389,21 @@ class BackupManager:
                     except RuntimeError:
                         time.sleep(check_interval)
                         continue
+                    self.logger.info('MYSQL SQL READINESS PASSED: service=%s action=%s elapsed=%ss',
+                                     self.config.mysql_service, action, elapsed,
+                                     extra={'to_stdout': True})
                 self.logger.info("SERVICE {0} SUCCESSFUL in {1}s (state: {2})".format(action.upper(), elapsed, current_state))
                 return True
 
             time.sleep(check_interval)
 
-        # 超时处理
         result = self.run_cmd(["systemctl", "is-active", self.config.mysql_service], check=False)
         current_state = result.strip()
 
         if action == 'stop' and current_state == 'inactive':
             self.logger.info("SERVICE STOPPED (timed out but reached inactive state)")
             return True
-        elif action in ['start', 'restart'] and current_state == 'active':
+        if action in ['start', 'restart'] and current_state == 'active':
             try:
                 self.mysql_cmd('SELECT 1;')
             except RuntimeError:
@@ -1388,7 +1411,8 @@ class BackupManager:
                 return False
             return True
 
-        self.logger.error("SERVICE {0} TIMEOUT ({1}s). Current state: {2}".format(action.upper(), timeout, current_state))
+        self.logger.error("SERVICE {0} TIMEOUT ({1}s). Current state: {2}".format(
+            action.upper(), 'unlimited' if timeout == 0 else str(timeout), current_state))
         return False
 
     def _verify_container_mounts(self, plan):
@@ -1438,25 +1462,62 @@ class BackupManager:
         if action == 'status':
             return current == 'running'
         command = ['docker', action]
-        if action in ('stop', 'restart'):
+        if action in ('stop', 'restart') and timeout > 0:
             command.extend(['--timeout', str(timeout)])
         self.run_cmd(command + [identity])
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
+        started = time.monotonic()
+        deadline = None if timeout == 0 else started + timeout
+        last_report = started
+        while deadline is None or time.monotonic() < deadline:
             _, current = state()
             if action == 'stop' and current in ('exited', 'created'):
                 return True
-            if action in ('start', 'restart') and current == 'running':
-                try:
-                    self.mysql_cmd('SELECT 1;')
-                    return True
-                except RuntimeError:
-                    pass
+            if action in ('start', 'restart'):
+                if current in ('exited', 'created'):
+                    self.logger.error('MySQL container %s exited before SQL readiness', identity)
+                    return False
+                if current == 'running':
+                    try:
+                        self.mysql_cmd('SELECT 1;')
+                        self.logger.info('MYSQL SQL READINESS PASSED: container=%s action=%s elapsed=%.0fs',
+                                         identity, action, time.monotonic() - started,
+                                         extra={'to_stdout': True})
+                        return True
+                    except RuntimeError:
+                        now = time.monotonic()
+                        if now - last_report >= OPERATION_HEARTBEAT_SECONDS:
+                            self.logger.info('Waiting for MySQL SQL readiness: container=%s elapsed=%.0fs',
+                                             identity, now - started,
+                                             extra={'to_stdout': True})
+                            last_report = now
             time.sleep(1)
         self.logger.error('MySQL container %s did not reach %s within %ss', identity, action, timeout)
         return False
-    
-    def _load_restore_plan(self, date):
+
+    def _require_mysql_sql_ready(self, context):
+        """Prove that the restored instance accepts SQL before committing success."""
+        try:
+            self.mysql_cmd('SELECT 1;')
+            self.logger.info('MYSQL SQL READINESS PASSED: context=%s', context,
+                             extra={'to_stdout': True})
+        except RuntimeError as error:
+            if self.config.mysql_container:
+                try:
+                    state = self.run_cmd([
+                        'docker', 'inspect', '--type', 'container', '--format',
+                        '{{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}}',
+                        getattr(self, '_mysql_container_id', self.config.mysql_container)
+                    ], check=False)
+                except RuntimeError:
+                    state = 'unavailable'
+                socket_path = Path(self.config.mysql_socket)
+                self.logger.error('MySQL SQL readiness failed after %s: container=%s socket=%s exists=%s',
+                                  context, state, socket_path, socket_path.exists())
+            else:
+                self.logger.error('MySQL SQL readiness failed after %s', context)
+            raise RuntimeError('MySQL SQL readiness failed after %s: %s' % (context, error))
+
+    def _load_restore_plan(self, date, restore_mode="pitr"):
         """
         加载恢复计划
         
@@ -1478,6 +1539,10 @@ class BackupManager:
         
         if plan["status"] != "READY":
             self.fail("PLAN INVALID")
+        if restore_mode not in ("pitr", "physical-only"):
+            self.fail("RESTORE MODE INVALID")
+        if plan.get("restore_mode") != restore_mode:
+            self.fail("RESTORE MODE MISMATCH")
 
         # The plan is an audit gate, not an instruction to follow arbitrary paths.
         if plan.get("date") != date:
@@ -1498,6 +1563,8 @@ class BackupManager:
         prefix = re.escape(self.config.mysql_binlog_prefix)
         if any(not re.fullmatch(r"{0}\.\d+".format(prefix), name) for name in plan.get("binlog", [])):
             self.fail("PLAN BINLOG NAME INVALID")
+        if restore_mode == "pitr" and not plan.get("binlog"):
+            self.fail("PLAN BINLOG MISSING")
 
         full, increments = self.backup_chain(date)
         if Path(plan.get('binlog_root', self.config.backup_base / 'binlog')).resolve() != self._binlog_root(full).resolve():
@@ -1776,7 +1843,7 @@ class BackupManager:
                     if pipe and not pipe.closed:
                         pipe.close()
 
-    def _update_restore_plan(self, plan, plan_file, binlog_start_time, binlog_stop_time):
+    def _update_restore_plan(self, plan, plan_file, binlog_start_time, binlog_stop_time, restore_mode="pitr"):
         """
         更新恢复计划状态
         
@@ -1788,6 +1855,7 @@ class BackupManager:
         """
         plan["status"] = "COMPLETED"
         plan["restore_completed"] = datetime.now().isoformat()
+        plan["restore_mode"] = restore_mode
         plan["binlog_start_time"] = binlog_start_time
         plan["binlog_stop_time"] = binlog_stop_time
         
@@ -1817,7 +1885,8 @@ class BackupManager:
                 directory.cleanup()
 
     def restore(self, date=None, binlog_start_time=None, binlog_stop_time=None,
-                confirm_destructive=False, confirm_replication_isolated=False):
+                confirm_destructive=False, confirm_replication_isolated=False,
+                physical_only=False):
         """
         执行恢复（强制要求dry-run计划）
 
@@ -1828,6 +1897,12 @@ class BackupManager:
         """
         if not confirm_destructive:
             self.fail("DESTRUCTIVE RESTORE BLOCKED: pass --confirm-destructive-restore")
+        restore_mode = "physical-only" if physical_only else "pitr"
+        if physical_only:
+            if binlog_start_time or binlog_stop_time:
+                self.fail("BINLOG TIMES ARE INVALID FOR PHYSICAL-ONLY RESTORE")
+        elif not binlog_start_time:
+            self.fail("BINLOG START TIME REQUIRED! Use --binlog-start-time 'YYYY-MM-DD HH:MM:SS'")
         date = date or self.latest_full_date()
         
         self.logger.info("=" * 60)
@@ -1835,21 +1910,26 @@ class BackupManager:
         self.logger.info("=" * 60)
         
         # Validate the immutable audit plan before mutating the service/datadir.
-        plan, plan_file = self._load_restore_plan(date)
+        plan, plan_file = self._load_restore_plan(date, restore_mode)
         self._offline_backup_check(plan.get('full'))
         target_state = self._replication_restore_check(confirm_replication_isolated)
         donor_restore = self._donor_restore(plan.get('full'), target_state)
-        # Reject a missing/broken replay client while the original server and
-        # data are still intact, rather than discovering it after copy-back.
-        self.run_cmd(['mysqlbinlog', '--version'])
+        # PITR must validate its replay client before the original server and
+        # data are changed. Physical-only recovery has no binlog dependency.
+        if restore_mode == "pitr":
+            self.run_cmd(['mysqlbinlog', '--version'])
         was_active = self.manage_mysql_service('status')
+        start_timeout = getattr(self.config, 'mysql_start_timeout_seconds', 0)
+        if not isinstance(start_timeout, int) or start_timeout < 0:
+            start_timeout = 0
         if self.config.mysql_container:
             self._verify_container_mounts(plan)
         # Preparing modifies the backup. Keep raw inputs and the live source
         # intact until the working copy is ready for copy-back.
         with self.restore_workspace(plan) as working:
             self._decompress_backup(working)
-            self._binlog_replay_files(working)
+            if restore_mode == "pitr":
+                self._binlog_replay_files(working)
             self._prepare_backup(working)
             stopped = bool(getattr(self.config, 'offline', False))
             try:
@@ -1863,7 +1943,8 @@ class BackupManager:
                     pass
                 else:
                     raise RuntimeError('MySQL is still accepting SQL; refusing restore with this service configuration')
-                if not donor_restore and not (self.config.backup_base / 'lock/restore-needs-full').exists():
+                if (restore_mode == 'pitr' and not donor_restore and
+                        not (self.config.backup_base / 'lock/restore-needs-full').exists()):
                     self.binlog_backup(backall=True)
                 self._restore_datadir(working)
                 # Copy-back creates a new server history. Do not append it to
@@ -1871,22 +1952,25 @@ class BackupManager:
                 self._restore_restart_safe = False
                 (self.config.backup_base / 'lock/restore-needs-full').write_text('new full required after restore\n')
                 self._restore_restart_safe = True
-                if stopped and not self.manage_mysql_service('start', timeout=60):
+                if stopped and not self.manage_mysql_service('start', timeout=start_timeout):
                     self.fail('FAILED TO START MYSQL SERVICE')
                 self._replication_restore_check(confirm_replication_isolated, restarted=True)
                 replicated = self.config.mysql_topology != 'standalone'
                 if replicated:
                     self.mysql_cmd('SET GLOBAL read_only=ON; SET GLOBAL super_read_only=OFF;')
-                try:
-                    self._apply_binlog(working, binlog_start_time, binlog_stop_time)
-                finally:
-                    if replicated:
-                        self.mysql_cmd('SET GLOBAL super_read_only=ON;')
-                self._update_restore_plan(plan, plan_file, binlog_start_time, binlog_stop_time)
+                if restore_mode == "pitr":
+                    try:
+                        self._apply_binlog(working, binlog_start_time, binlog_stop_time)
+                    finally:
+                        if replicated:
+                            self.mysql_cmd('SET GLOBAL super_read_only=ON;')
+                if not getattr(self.config, 'offline', False):
+                    self._require_mysql_sql_ready('restore')
+                self._update_restore_plan(plan, plan_file, binlog_start_time, binlog_stop_time, restore_mode)
             except BaseException:
                 if stopped and getattr(self, '_restore_restart_safe', True) and not self.manage_mysql_service('status'):
                     try:
-                        self.manage_mysql_service('start', timeout=60)
+                        self.manage_mysql_service('start', timeout=start_timeout)
                     except Exception as restart_error:
                         self.logger.error('FAILED TO RESTORE MYSQL SERVICE: %s', restart_error)
                 raise
@@ -1962,6 +2046,8 @@ def configuration_help():
     "xtrabackup_use_memory": "1G",
     "_comment_xtrabackup_lock_ddl": "默认 AUTO：检查实际 XtraBackup 能力，支持 REDUCED 则选它，否则选 ON。也可显式 ON/OFF/REDUCED；空字符串非法。生产建议 AUTO，不能通过 native_options 覆盖。",
     "xtrabackup_lock_ddl": "AUTO",
+    "_comment_mysql_start_timeout_seconds": "默认 0：启动后持续等待 MySQL 接受 SELECT 1，不按固定分钟数失败。填写正整数时作为最长等待秒数，超时即失败且不输出恢复成功标记。",
+    "mysql_start_timeout_seconds": 0,
     "_comment_native_options": "默认 {}；各阶段数组默认为空，只给对应原生命令追加选项，不替代 mysql_* 配置。复制备份的 slave-info/safe-slave-backup 由工具按真实通道管理，不能从此覆盖。",
     "native_options": {
         "mysql": [],
@@ -2071,13 +2157,19 @@ def parse_arguments():
     parser.add_argument(
         '--binlog-start-time',
         default=None,
-        help='Binlog恢复起始时间（restore命令必填），格式: YYYY-MM-DD HH:MM:SS'
+        help='Binlog恢复起始时间（PITR restore 必填），格式: YYYY-MM-DD HH:MM:SS'
     )
     
     parser.add_argument(
         '--binlog-stop-time',
         default=None,
         help='Binlog恢复结束时间（restore命令可选），格式: YYYY-MM-DD HH:MM:SS'
+    )
+
+    parser.add_argument(
+        '--physical-only',
+        action='store_true',
+        help='仅恢复全备和增量链，不要求归档 binlog，不执行 PITR（用于 checksum、restore-dry-run、restore）'
     )
 
     parser.add_argument(
@@ -2117,6 +2209,8 @@ def parse_arguments():
     args = parser.parse_args()
     if args.offline_restore and args.command not in ('checksum', 'restore-dry-run', 'restore'):
         parser.error('--offline-restore is only valid for checksum, restore-dry-run and restore')
+    if args.physical_only and args.command not in ('checksum', 'restore-dry-run', 'restore'):
+        parser.error('--physical-only is only valid for checksum, restore-dry-run and restore')
     try:
         args.native_options = parse_native_options(args.native_option)
     except ValueError as exc:
@@ -2146,16 +2240,15 @@ def main():
             elif args.command == 'binlog':
                 manager.binlog_backup()
             elif args.command == 'checksum':
-                manager.checksum(args.date)
+                manager.checksum(args.date, physical_only=args.physical_only)
             elif args.command == 'restore-dry-run':
-                manager.restore_audit(args.date)
+                manager.restore_audit(args.date, physical_only=args.physical_only)
             elif args.command == 'restore':
-                if not args.binlog_start_time:
-                    manager.fail("--binlog-start-time is required for restore command")
                 manager.restore(
                     args.date, args.binlog_start_time, args.binlog_stop_time,
                     confirm_destructive=args.confirm_destructive_restore,
-                    confirm_replication_isolated=args.confirm_replication_isolated
+                    confirm_replication_isolated=args.confirm_replication_isolated,
+                    physical_only=args.physical_only
                 )
             elif args.command == 'purge':
                 manager.purge(args.backup_days, args.binlog_days)

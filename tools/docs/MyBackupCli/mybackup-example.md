@@ -71,7 +71,8 @@ install -d -m 0700 /etc/mysql
   "xtrabackup_parallel": 4,
   "xtrabackup_compress_threads": 4,
   "xtrabackup_use_memory": "1G",
-  "xtrabackup_lock_ddl": "AUTO"
+  "xtrabackup_lock_ddl": "AUTO",
+  "mysql_start_timeout_seconds": 0
 }
 ```
 
@@ -107,6 +108,21 @@ sudo MyBackupCli full -c /etc/mysql/backup.conf \
 ```
 
 这是替代 full，不必在同一窗口重复。检查日志 RUN、完成标记和链；原生参数查 `MyBackupCli --help-native`，不能覆盖工具控制的数据目录、凭据和复制坐标。
+
+## 4. 物理恢复：没有 binlog 归档
+
+当本次备份只保留全备，或保留了全备及增量但没有归档 binlog 时，使用 `--physical-only`。下面的命令适用于这两种链，`BACKUP_DATE` 必须是已核对的全备日期。工具会使用该全备及其有序增量，跳过 binlog 校验和重放。
+
+```bash
+sudo MyBackupCli checksum -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore-dry-run -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf \
+  --date "$BACKUP_DATE" --physical-only --confirm-destructive-restore
+```
+
+全备单独存在时，计划中的 `incr` 应为空。全备加增量时，计划中的 `incr` 应按该全备链列出且顺序连续。两种情况下都不填写 `--binlog-start-time` 或 `--binlog-stop-time`。`status=READY` 只表示计划通过，恢复完成仍需看到成功标记、确认 SQL readiness，并读回业务数据。
 
 ## 4. 选恢复点并检查计划
 
@@ -146,6 +162,8 @@ sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE"
 ```
 
 mysqlbinlog 按执行端时间解释时点，需与业务事件/服务端时间对齐。省略 stop 会重放到归档末尾，不适合误操作恢复。工具先复制原链到工作副本解压/prepare，再停实例、验证 SQL 不可用、保留原 data/binlog、copy-back、启库及重放。不要并行启动另一恢复或手工启库。
+
+恢复启动时间不按固定分钟数判断。配置 `mysql_start_timeout_seconds` 默认值 `0` 时，工具持续等待目标 MySQL 接受 `SELECT 1`，直到成功或容器/systemd 明确失败；正整数才表示最长等待秒数。`docker start`、systemd active 和 `copy-back rc=0` 都不能单独作为恢复完成依据。
 
 要求 rc=0 与 `MYSQL RESTORE COMPLETED SUCCESSFULLY!`，随后：
 
