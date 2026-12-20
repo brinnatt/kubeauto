@@ -292,7 +292,8 @@ def _drain_commands(processes, streams, logger, password, label, phase, timeout=
 
 
 def _run_external(cmd, logger, password='', check=True, show_stdout=False,
-                  capture_stderr=False, timeout=None, label=None, phase='command', quiet=False):
+                  capture_stderr=False, timeout=None, label=None, phase='command', quiet=False,
+                  report_failure=True):
     label = label or Path(cmd[0]).name
     logger.info('RUN: %s', _command_description(cmd, password),
                 extra={'to_stdout': not quiet})
@@ -303,7 +304,8 @@ def _run_external(cmd, logger, password='', check=True, show_stdout=False,
             output = _drain_commands(
                 [(label, process)],
                 [('stdout', process.stdout, 'log' if show_stdout else 'capture'),
-                 ('stderr', process.stderr, 'capture' if capture_stderr else 'log')],
+                 ('stderr', process.stderr,
+                  'capture' if capture_stderr or not report_failure else 'log')],
                 logger, password, label, phase, timeout)
             rc = process.wait()
         except BaseException:
@@ -313,13 +315,16 @@ def _run_external(cmd, logger, password='', check=True, show_stdout=False,
                          label, phase, process.returncode, time.monotonic() - started,
                          extra={'to_stdout': True})
             raise
-    logger.log(logging.ERROR if rc and check else logging.INFO,
+    logger.log(logging.ERROR if rc and check and report_failure else logging.INFO,
                '%s finished: phase=%s rc=%s elapsed=%.1fs', label, phase, rc,
-               time.monotonic() - started, extra={'to_stdout': not quiet or bool(rc and check)})
+               time.monotonic() - started,
+               extra={'to_stdout': not quiet or bool(rc and check and report_failure)})
     if rc and check:
-        if output.get('stderr', '').strip():
+        if report_failure and output.get('stderr', '').strip():
             logger.error('%s', _redact(output['stderr'].strip(), password), extra={'to_stdout': True})
-        raise RuntimeError('COMMAND FAILED rc=%s %s' % (rc, _command_description(cmd, password)))
+        error = RuntimeError('COMMAND FAILED rc=%s %s' % (rc, _command_description(cmd, password)))
+        error.stderr = output.get('stderr', '')
+        raise error
     return subprocess.CompletedProcess(cmd, rc, output.get('stdout', ''), output.get('stderr', ''))
 
 
@@ -727,14 +732,32 @@ class BackupManager:
         # Query/inspect stdout is program data, never an operational log.
         metadata = cmd[0] == 'mysql' or (cmd[0] == 'docker' and 'inspect' in cmd) or (
             cmd[0] == 'systemctl' and any(a in cmd for a in ('is-active', 'show')))
-        return _run_external(cmd, self.logger, self.config.mysql_password, check=check,
-                             show_stdout=not metadata, quiet=metadata).stdout.strip()
+        try:
+            result = _run_external(cmd, self.logger, self.config.mysql_password, check=check,
+                                   show_stdout=not metadata, quiet=metadata,
+                                   report_failure=not getattr(self, '_suppress_expected_command_errors', False))
+        except RuntimeError as error:
+            if getattr(self, '_suppress_expected_command_errors', False) and cmd[0] == 'mysql':
+                self._last_expected_command_stderr = getattr(error, 'stderr', '') or ''
+            raise
+        if getattr(self, '_suppress_expected_command_errors', False) and cmd[0] == 'mysql':
+            self._last_expected_command_stderr = result.stderr or ''
+        return result.stdout.strip()
 
     def _stream_xtrabackup(self, cmd, check):
         phase = next((mode for mode in ('backup', 'decompress', 'prepare', 'copy-back')
                       if '--' + mode in cmd), 'command')
         return _run_external(cmd, self.logger, self.config.mysql_password, check=check,
                              show_stdout=True, label='XtraBackup', phase=phase).stdout.strip()
+
+    @contextlib.contextmanager
+    def _quiet_expected_command_errors(self):
+        previous = getattr(self, '_suppress_expected_command_errors', False)
+        self._suppress_expected_command_errors = True
+        try:
+            yield
+        finally:
+            self._suppress_expected_command_errors = previous
 
     @staticmethod
     def _redact_command(cmd):
@@ -1385,7 +1408,8 @@ class BackupManager:
             if current_state == expected_state:
                 if action in ('start', 'restart'):
                     try:
-                        self.mysql_cmd('SELECT 1;')
+                        with self._quiet_expected_command_errors():
+                            self.mysql_cmd('SELECT 1;')
                     except RuntimeError:
                         time.sleep(check_interval)
                         continue
@@ -1456,6 +1480,7 @@ class BackupManager:
             return result
         identity, current = state()
         self._mysql_container_id = target = identity
+        self._last_expected_command_stderr = ''
         self.logger.info('MySQL container: id=%s action=%s state=%s', identity, action, current)
         if current not in ('running', 'exited', 'created'):
             raise RuntimeError('MySQL container is not in a manageable state: ' + current)
@@ -1474,11 +1499,13 @@ class BackupManager:
                 return True
             if action in ('start', 'restart'):
                 if current in ('exited', 'created'):
+                    self._log_last_expected_command_error('MySQL container exited before SQL readiness')
                     self.logger.error('MySQL container %s exited before SQL readiness', identity)
                     return False
                 if current == 'running':
                     try:
-                        self.mysql_cmd('SELECT 1;')
+                        with self._quiet_expected_command_errors():
+                            self.mysql_cmd('SELECT 1;')
                         self.logger.info('MYSQL SQL READINESS PASSED: container=%s action=%s elapsed=%.0fs',
                                          identity, action, time.monotonic() - started,
                                          extra={'to_stdout': True})
@@ -1491,8 +1518,15 @@ class BackupManager:
                                              extra={'to_stdout': True})
                             last_report = now
             time.sleep(1)
+        self._log_last_expected_command_error('MySQL container did not reach %s within %ss' % (action, timeout))
         self.logger.error('MySQL container %s did not reach %s within %ss', identity, action, timeout)
         return False
+
+    def _log_last_expected_command_error(self, context):
+        detail = getattr(self, '_last_expected_command_stderr', '').strip()
+        if detail:
+            self.logger.error('%s: %s', context, _redact(detail, self.config.mysql_password),
+                              extra={'to_stdout': True})
 
     def _require_mysql_sql_ready(self, context):
         """Prove that the restored instance accepts SQL before committing success."""
@@ -1938,7 +1972,8 @@ class BackupManager:
                     if not self.manage_mysql_service('stop', timeout=30):
                         self.fail('FAILED TO STOP MYSQL SERVICE')
                 try:
-                    self.mysql_cmd('SELECT 1;')
+                    with self._quiet_expected_command_errors():
+                        self.mysql_cmd('SELECT 1;')
                 except RuntimeError:
                     pass
                 else:

@@ -1056,6 +1056,18 @@ class CommandObservabilityTests(unittest.TestCase):
             MOD._run_external([sys.executable, '-c', 'import sys;print("completed OK!");sys.exit(23)'],
                               manager.logger, show_stdout=True)
 
+    def test_expected_probe_failure_is_not_logged_as_operational_error(self):
+        import sys
+        manager, output = self.manager()
+        with self.assertRaisesRegex(RuntimeError, 'COMMAND FAILED rc=7'):
+            MOD._run_external(
+                [sys.executable, '-c',
+                 'import sys; print("ERROR " + "2002 (HY000): Can\'t connect to local MySQL server through socket", file=sys.stderr); sys.exit(7)'],
+                manager.logger, report_failure=False)
+        self.assertNotIn('[ERROR]', output.getvalue())
+        self.assertNotIn('ERROR 2002', output.getvalue())
+        self.assertIn('finished: phase=command rc=7', output.getvalue())
+
     def test_unwritable_log_falls_back_to_one_console_copy(self):
         import io
         stdout, stderr = io.StringIO(), io.StringIO()

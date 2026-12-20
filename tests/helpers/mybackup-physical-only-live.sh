@@ -73,6 +73,7 @@ run_success_case() {
   [[ -n "$readiness_line" && -n "$success_line" && "$readiness_line" -lt "$success_line" ]]
   grep -q 'MYSQL SQL READINESS PASSED' "$restore_log"
   grep -q 'MYSQL RESTORE COMPLETED SUCCESSFULLY!' "$restore_log"
+  ! grep -q 'ERROR 2002' "$restore_log"
   [[ "$(query -e "SELECT COUNT(*) FROM ${MARKER}.items")" == "$expected_rows" ]]
   [[ "$(query -e "SELECT payload FROM ${MARKER}.items WHERE id=$expected_rows")" == "$expected_payload" ]]
   python3 - "$plan" <<'PY_PLAN'
@@ -118,6 +119,7 @@ PY_TIMEOUT
   [[ "$rc" -ne 0 ]]
   ! grep -q 'MYSQL RESTORE COMPLETED SUCCESSFULLY!' "$restore_log"
   ! grep -q 'MYSQL SQL READINESS PASSED' "$restore_log"
+  grep -q 'ERROR 2002' "$restore_log"
   python3 - "$plan" <<'PY_PLAN_FAILED'
 import json
 import sys

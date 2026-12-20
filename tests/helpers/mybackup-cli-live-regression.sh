@@ -54,7 +54,7 @@ set -Eeuo pipefail
 if [[ -f /tmp/tools-mbk-live/mysql-version.override ]] && printf '%s\n' "\$*" | grep -q 'SELECT VERSION'; then cat /tmp/tools-mbk-live/mysql-version.override; exit 0; fi
 if printf '%s\n' "\$*" | grep -q 'SELECT 1'; then
   if [[ -f /tmp/tools-mbk-live/readiness-fail ]]; then
-    echo 'readiness failure injected by the isolated fixture' >&2
+    echo "ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/tmp/tools-mbk-live/mysql/mysql.sock' (2)" >&2
     exit 1
   fi
   if [[ -f /tmp/tools-mbk-live/readiness-delay ]]; then
@@ -62,7 +62,7 @@ if printf '%s\n' "\$*" | grep -q 'SELECT 1'; then
     read -r remaining < /tmp/tools-mbk-live/readiness-delay || true
     if [[ "\$remaining" =~ ^[0-9]+$ ]] && (( remaining > 0 )); then
       printf '%s\n' "\$((remaining - 1))" > /tmp/tools-mbk-live/readiness-delay
-      echo 'readiness delay injected by the isolated fixture' >&2
+      echo "ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/tmp/tools-mbk-live/mysql/mysql.sock' (2)" >&2
       exit 1
     fi
     rm -f /tmp/tools-mbk-live/readiness-delay /tmp/tools-mbk-live/mysql-start-attempt
