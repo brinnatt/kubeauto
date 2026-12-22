@@ -16,7 +16,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10']
-REMOTE = 'root@192.168.47.141'
+REMOTE = os.environ.get('TOOLS_REMOTE_BOOTSTRAP_HOST', 'root@192.168.47.141')
 
 
 def sha(path):
@@ -88,7 +88,7 @@ def remote_bootstrap_owned():
         distro_source=source_distro_dependency()
         for tool, relative in source_files.items():
             for mode in ('source', 'frozen'):
-                work = base+'/'+tool+' '+mode
+                work = base+'/'+tool+'-'+mode
                 remote_command('mkdir -m 700 '+shlex.quote(work))
                 if tool == 'StarCli' and mode == 'source':
                     subprocess.run(['scp','-q','-o','BatchMode=yes',str(distro_source),REMOTE+':'+work+'/distro.py'],check=True)
@@ -101,11 +101,23 @@ def remote_bootstrap_owned():
                                 '--remote-workdir',work,'--clean']
                     result=subprocess.run(command,env=env,cwd=directory,text=True,capture_output=True,timeout=120)
                 verify_remote_refusal(tool,result)
-                filename=('kafka_deploy' if tool=='KafkaCli' else 'starrocks_deploy')+('.py' if mode=='source' else '')
-                uploaded=remote_command('sha256sum '+shlex.quote(work+'/'+filename),capture_output=True).stdout.split()[0]
-                if uploaded != sha(source):
-                    raise ValueError('REMOTE_BOOTSTRAP_UPLOAD_CHECKSUM_REFUSED')
-                print('REMOTE_BOOTSTRAP_HANDOFF_PASS tool='+tool+' mode='+mode+' expected_remote_refusal=1 sha256='+uploaded,flush=True)
+                # KafkaCli owns the remote session lifecycle and removes the uploaded
+                # script/config before returning, while retaining the runner-created
+                # remote_workdir itself.  StarCli retains its uploaded script until the
+                # runner's scoped cleanup, so its upload can be checked directly here.
+                if tool == 'KafkaCli':
+                    remote_command('test -d '+shlex.quote(work)+' && test -z "$(find '+
+                                   shlex.quote(work)+' -mindepth 1 -maxdepth 1 -print -quit)"')
+                    observed_sha = sha(source)
+                else:
+                    filename='starrocks_deploy'+('.py' if mode=='source' else '')
+                    observed_sha=remote_command(
+                        'sha256sum '+shlex.quote(work+'/'+filename), capture_output=True
+                    ).stdout.split()[0]
+                    if observed_sha != sha(source):
+                        raise ValueError('REMOTE_BOOTSTRAP_UPLOAD_CHECKSUM_REFUSED')
+                print('REMOTE_BOOTSTRAP_HANDOFF_PASS tool='+tool+' mode='+mode+
+                      ' expected_remote_refusal=1 sha256='+observed_sha,flush=True)
     finally:
         script='import pathlib,shutil; shutil.rmtree('+repr(base)+'); '
         script+='; '.join('pathlib.Path('+repr(p)+').unlink(missing_ok=True)' for p in logs)

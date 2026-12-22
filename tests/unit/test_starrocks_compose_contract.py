@@ -69,14 +69,19 @@ class ComposeGateContracts(unittest.TestCase):
                 worker.cleanup_failed_start()
             worker.cleanup.assert_not_called()
 
-    def test_real_daemon_debug_socket_fits_containerd_limit(self):
-        worker = gate.Worker({"id": "a" * 32, "base": "/tmp/kubeauto-starrocks-compose-" + "a" * 32})
-        args = worker.daemon_args()
-        execution = Path(args[args.index("--exec-root") + 1])
-        self.assertLessEqual(len(os.fsencode(execution / "containerd/containerd-debug.sock")), 104)
-        self.assertIn("--iptables=false", args)
-        self.assertIn("--ip6tables=false", args)
-        worker.base = Path("/tmp/" + "a" * 120)
+    def test_real_daemon_config_is_isolated_and_fits_containerd_limit(self):
+        with tempfile.TemporaryDirectory(prefix="kubeauto-starrocks-compose-") as temp:
+            worker = gate.Worker({"id": "a" * 32, "base": temp})
+            args = worker.daemon_args()
+            self.assertEqual(args[1], "--config-file")
+            config = json.loads(Path(args[2]).read_text())
+            execution = Path(config["exec-root"])
+            self.assertLessEqual(len(os.fsencode(execution / "containerd/containerd-debug.sock")), 104)
+            self.assertEqual(config["hosts"], [worker.env["DOCKER_HOST"]])
+            self.assertEqual(config["data-root"], str(worker.base / "docker-data"))
+            self.assertFalse(config["iptables"])
+            self.assertFalse(config["ip6tables"])
+        worker = gate.Worker({"id": "a" * 32, "base": "/tmp/" + "a" * 120})
         with self.assertRaisesRegex(ValueError, "socket path exceeds"):
             worker.daemon_args()
 

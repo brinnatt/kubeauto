@@ -99,8 +99,14 @@ run python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --config-d
 run python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --status
 
 if python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server 127.0.0.1:1 --topic-list >/dev/null 2>"$ROOT/error.log"; then fail "wrong broker unexpectedly succeeded"; fi
+if KAFKA_CLI_TIMEOUT=5 python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server 127.0.0.1:1 --produce --topic unavailable_produce --message unavailable-message; then fail "unavailable broker produce unexpectedly succeeded"; fi
+if KAFKA_CLI_TIMEOUT=5 python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server 127.0.0.1:1 --consume --topic unavailable_consume --consumer-group unavailable_group --max-messages 1; then fail "unavailable broker consume unexpectedly succeeded"; fi
+EMPTY_TOPIC=kafkacli_empty_consume
+run python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --topic-create --topic "$EMPTY_TOPIC" --partitions 1 --replication-factor 1
+if KAFKA_CLI_TIMEOUT=5 python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --consume --topic "$EMPTY_TOPIC" --consumer-group kafkacli_empty_group --max-messages 1; then fail "empty consume unexpectedly succeeded"; fi
 if python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --consume --topic "$TOPIC" --consumer-group 'bad group' --max-messages 1; then fail "invalid group unexpectedly succeeded"; fi
 if grep -q kafkacli-message "$ROOT/error.log"; then fail "message leaked into error log"; fi
+run python3 "$TOOL" --kafka-home "$HOME_K" --bootstrap-server "$BOOT" --topic-delete --topic "$EMPTY_TOPIC"
 
 # SASL_PLAINTEXT: generated default client properties must authenticate later
 # commands without placing a password on a command line or in test output.

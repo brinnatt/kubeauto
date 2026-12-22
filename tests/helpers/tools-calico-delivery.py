@@ -4,18 +4,86 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
+import tempfile
 import time
+import uuid
 
 ROOT=Path(__file__).resolve().parents[2]
 HOST='root@192.168.47.130'
 REMOTE='/tmp/tools-calico-delivery'
-SSH=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=8',HOST]
+SSH=['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=no','-o','ConnectTimeout=8',HOST]
+BINARY_HOST=os.environ.get('TOOLS_CALICO_BINARY_HOST','root@192.168.122.2')
+if BINARY_HOST not in ('root@192.168.47.138','root@192.168.122.2'):
+    raise ValueError('TOOLS_CALICO_BINARY_HOST_REFUSED')
 
 
 def run(command,**kwargs):
-    return subprocess.run([*SSH,command],check=True,timeout=30,**kwargs)
+    return subprocess.run([*SSH,command],check=True,timeout=kwargs.pop('timeout',30),**kwargs)
+
+
+def recover_stale_remote():
+    probe=subprocess.run(
+        [*SSH, 'test -e '+REMOTE], capture_output=True, timeout=30)
+    if probe.returncode:
+        return
+    command=(
+        'set -e; test ! -e /tmp/tools-calico-lab; '
+        'if test -e '+REMOTE+'/state.pid; then '
+        'test -s '+REMOTE+'/state.finalized; '
+        'pid=$(cat '+REMOTE+'/state.pid); ! kill -0 "$pid" 2>/dev/null; '
+        'fi; rm -rf '+REMOTE+' /tmp/tools-calico-fixture-evidence.tar.gz')
+    result=subprocess.run([*SSH,command],capture_output=True,text=True,timeout=30)
+    if result.returncode:
+        raise ValueError('TOOLS_CALICO_STALE_REMOTE_REFUSED '+result.stderr.strip())
+    print('TOOLS_CALICO_STALE_REMOTE_CLEAN_PASS',flush=True)
+
+
+def ensure_remote_python(source_path):
+    venv=REMOTE+'/control-venv'
+    python=venv+'/bin/python'
+    requirements=source_path+'/requirements-control.txt'
+    command=(
+        'set -e\n'
+        'if command -v python3.12 >/dev/null 2>&1; then base=$(command -v python3.12); '
+        'else dnf install -y python3.12 python3.12-pip >/dev/null; base=$(command -v python3.12); fi\n'
+        'if test ! -x '+shlex.quote(python)+' || ! '+shlex.quote(python)+' -c '+shlex.quote('import ansible_runner,docker,taskflow,yaml')+' >/dev/null 2>&1; then\n'
+        '  rm -rf '+shlex.quote(venv)+'; "$base" -m venv '+shlex.quote(venv)+';\n'
+        '  '+shlex.quote(python)+' -m pip install -q --index-url https://repo.huaweicloud.com/repository/pypi/simple --trusted-host repo.huaweicloud.com -r '+shlex.quote(requirements)+'\n'
+        'fi\n'
+        +shlex.quote(python)+' -c '+shlex.quote('import sys,ansible_runner,docker,taskflow,yaml; assert sys.version_info >= (3, 12)')
+    )
+    result=run(command,capture_output=True,text=True,timeout=900)
+    if result.returncode:
+        raise ValueError('TOOLS_CALICO_REMOTE_PYTHON_MISSING '+result.stderr.strip())
+    print('TOOLS_CALICO_RUNTIME_PASS python='+python,flush=True)
+    return python
+
+
+def create_source_archive():
+    archive=Path(tempfile.gettempdir()) / ('tools-calico-source-'+uuid.uuid4().hex+'.tar.gz')
+    excludes=(
+        '--exclude=.git', '--exclude=.venv', '--exclude=logs', '--exclude=dist',
+        '--exclude=build', '--exclude=__pycache__', '--exclude=.pytest_cache',
+        '--exclude=tests/evidence',
+    )
+    subprocess.run(['tar','--warning=no-timestamp','-czf',str(archive),*excludes,'-C',str(ROOT),'.'],check=True)
+    return archive
+
+
+def upload_source_archive(archive):
+    remote_archive=REMOTE+'/source.tar.gz'
+    run('mkdir -m 700 '+REMOTE+' && mkdir -m 700 '+REMOTE+'/source')
+    subprocess.run(['scp','-q','-o','BatchMode=yes',str(archive),HOST+':'+remote_archive],check=True,timeout=180)
+    local_sha=hashlib.sha256(archive.read_bytes()).hexdigest()
+    remote_sha=run('sha256sum '+remote_archive,capture_output=True,text=True).stdout.split()[0]
+    if remote_sha != local_sha:
+        raise ValueError('TOOLS_CALICO_SOURCE_ARCHIVE_STALE')
+    run('tar -xzf '+remote_archive+' -C '+REMOTE+'/source && test -f '+REMOTE+'/source/kubecli.py')
+    archive.unlink()
+    return REMOTE+'/source'
 
 
 def align_clocks():
@@ -28,7 +96,7 @@ def align_clocks():
     run('test ! -e '+REMOTE+'/state.finalized && pid=$(cat '+REMOTE+'/state.pid) && test -e /proc/$pid && grep -aq TOOLS_CALICO_EXIT /proc/$pid/cmdline')
     epoch=str(int(time.time()))
     for host in [HOST,*['root@'+n for n in nodes]]:
-        subprocess.run(['ssh','-o','BatchMode=yes','-o','ConnectTimeout=8',host,
+        subprocess.run(['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=no','-o','ConnectTimeout=8',host,
                         'date -u -s @'+epoch],check=True,timeout=20)
     print('TOOLS_CALICO_CLOCK_REPAIR_PASS hosts=7 basis=development-clock',flush=True)
 
@@ -59,7 +127,14 @@ def launch(stage,resume=False):
         raise ValueError('TOOLS_CALICO_BUILD_STALE')
     output=ROOT/'logs'/('tools-calico-'+stage+'-'+time.strftime('%Y%m%d-%H%M%S'))
     output.mkdir(mode=0o700)
-    if not resume:run('mkdir -m 700 '+REMOTE)
+    if not resume:
+        recover_stale_remote()
+    source_archive=None
+    source_path=REMOTE+'/source'
+    if not resume:
+        source_archive=create_source_archive()
+        upload_source_archive(source_archive)
+    remote_python=ensure_remote_python(source_path)
     files=[(ROOT/'tests/helpers/tools-calico-lab.py','fixture.py'),
            (ROOT/'tests/helpers/calico-live-regression.sh','calico-live-regression.sh'),
            (ROOT/'tests/helpers/run-durable-gate.sh','durable.sh'),(artifact,'CalicoPolicyCli')]
@@ -69,7 +144,25 @@ def launch(stage,resume=False):
             raise ValueError('TOOLS_CALICO_UPLOAD_STALE '+name)
     argument={'stage':' --stage-only','probe':' --probe-only','live':''}[stage]
     if not resume:
-        run('cd '+REMOTE+' && { nohup bash durable.sh state TOOLS_CALICO_EXIT /usr/local/kubeauto/.venv/bin/python -B fixture.py'+argument+' >console.log 2>&1 </dev/null & }')
+        command=(
+            'cd '+REMOTE+' && { nohup bash durable.sh state TOOLS_CALICO_EXIT env '
+            'TOOLS_CALICO_SOURCE='+source_path+' TOOLS_CALICO_PYTHON='+remote_python+' '
+            'TOOLS_CALICO_BINARY_HOST='+BINARY_HOST+' '
+            +shlex.quote(remote_python)+' -B fixture.py'+argument+' >console.log 2>&1 </dev/null & }')
+        run(command)
+        # The leased lab nodes can carry stale clocks.  Wait until the fixture
+        # has written its ownership record, then repair only that active lease
+        # before certificate creation and the first etcd start.
+        deadline=time.monotonic()+60
+        while time.monotonic()<deadline:
+            owner=subprocess.run([*SSH,'test -s /tmp/tools-calico-lab/owner.json'],
+                                 capture_output=True,timeout=25)
+            if owner.returncode==0:
+                break
+            time.sleep(1)
+        else:
+            raise TimeoutError('TOOLS_CALICO_OWNER_TIMEOUT')
+        align_clocks()
     started=time.monotonic();offset=1
     with (output/'console.log').open('wb') as raw:
         while time.monotonic()-started<5400:
@@ -81,9 +174,21 @@ def launch(stage,resume=False):
                 remaining=run('tail -c +'+str(offset)+' '+REMOTE+'/console.log',capture_output=True).stdout
                 raw.write(remaining);raw.flush();sys.stdout.buffer.write(remaining);sys.stdout.buffer.flush()
                 for suffix in ('exit','finalized'):(output/('state.'+suffix)).write_text(outcome[0 if suffix=='exit' else 1]+'\n')
+                evidence_error=None
                 if stage=='live':
-                    subprocess.run(['scp','-q','-o','BatchMode=yes',HOST+':/tmp/tools-calico-fixture-evidence.tar.gz',str(output/'evidence.tar.gz')],check=True,timeout=90)
-                if outcome!=['0','0']:raise ValueError('TOOLS_CALICO_REMOTE_NONZERO '+repr(outcome)+' diagnostics='+str(output))
+                    evidence=subprocess.run(
+                        ['scp','-q','-o','BatchMode=yes',HOST+':/tmp/tools-calico-fixture-evidence.tar.gz',str(output/'evidence.tar.gz')],
+                        capture_output=True,text=True,timeout=90)
+                    if evidence.returncode:
+                        evidence_error='TOOLS_CALICO_EVIDENCE_COLLECTION_FAILED '+evidence.stderr.strip()
+                        (output/'evidence-collection-error').write_text(evidence_error+'\n')
+                if outcome!=['0','0']:
+                    detail='TOOLS_CALICO_REMOTE_NONZERO '+repr(outcome)+' diagnostics='+str(output)
+                    if evidence_error:
+                        detail+='; '+evidence_error
+                    raise ValueError(detail)
+                if evidence_error:
+                    raise ValueError(evidence_error+' diagnostics='+str(output))
                 text=(output/'console.log').read_text()
                 markers={'stage':['TOOLS_CALICO_BINARY_STAGE_PASS'],
                          'probe':['TOOLS_CALICO_PROBE_SSH_PASS'],

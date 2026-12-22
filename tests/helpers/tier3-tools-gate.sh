@@ -3,7 +3,7 @@
 set -euo pipefail
 
 TOOL_DIR="${1:-/tmp/kubeauto-tier3-tools}"
-TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
+TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli StarMigrtCli)
 
 cleanup() {
   rm -rf "$TOOL_DIR"

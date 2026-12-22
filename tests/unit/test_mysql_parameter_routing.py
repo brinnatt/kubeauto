@@ -44,7 +44,7 @@ class MyBackupParameterRouting(unittest.TestCase):
                 if command == 'purge':
                     manager.purge.assert_called_once_with(15,30)
                 elif command in ('checksum','restore-dry-run'):
-                    getattr(manager, method).assert_called_once_with(None)
+                    getattr(manager, method).assert_called_once_with(None, physical_only=False)
         config, _ = self.cli('full','--config','/fixture/long.conf')
         self.assertEqual(config.call_args.args, ('/fixture/long.conf',))
 
@@ -52,7 +52,7 @@ class MyBackupParameterRouting(unittest.TestCase):
         for command, method in (('checksum','checksum'), ('restore-dry-run','restore_audit')):
             config, manager = self.cli(command,'--date','2026-01-02','--offline-restore')
             self.assertTrue(config.call_args.kwargs['offline'])
-            getattr(manager,method).assert_called_once_with('2026-01-02')
+            getattr(manager,method).assert_called_once_with('2026-01-02', physical_only=False)
         config, manager = self.cli('restore','--date','2026-01-02',
                                   '--binlog-start-time','2026-01-02 01:02:03',
                                   '--binlog-stop-time','2026-01-02 02:03:04',
@@ -60,10 +60,37 @@ class MyBackupParameterRouting(unittest.TestCase):
                                   '--offline-restore')
         self.assertTrue(config.call_args.kwargs['offline'])
         manager.restore.assert_called_once_with('2026-01-02','2026-01-02 01:02:03','2026-01-02 02:03:04',
-                                                confirm_destructive=True, confirm_replication_isolated=True)
+                                                confirm_destructive=True, confirm_replication_isolated=True,
+                                                physical_only=False)
         _, manager = self.cli('restore','--binlog-start-time','2026-01-02 01:02:03')
         manager.restore.assert_called_once_with(None,'2026-01-02 01:02:03',None,
-                                                confirm_destructive=False,confirm_replication_isolated=False)
+                                                confirm_destructive=False,confirm_replication_isolated=False,
+                                                physical_only=False)
+
+    def test_physical_only_is_forwarded_only_to_restore_chain_commands(self):
+        for command, method in (('checksum', 'checksum'), ('restore-dry-run', 'restore_audit')):
+            with self.subTest(command=command):
+                _, manager = self.cli(command, '--date', '2026-01-02', '--physical-only')
+                getattr(manager, method).assert_called_once_with('2026-01-02', physical_only=True)
+
+        _, manager = self.cli('restore', '--date', '2026-01-02', '--physical-only',
+                              '--confirm-destructive-restore')
+        manager.restore.assert_called_once_with(
+            '2026-01-02', None, None,
+            confirm_destructive=True,
+            confirm_replication_isolated=False,
+            physical_only=True,
+        )
+
+    def test_physical_only_is_rejected_for_non_restore_chain_commands(self):
+        for command in ('full', 'incr', 'binlog', 'purge'):
+            with self.subTest(command=command), mock.patch.object(self.module, 'Config') as config, \
+                    mock.patch.object(sys, 'argv', ['MyBackupCli', command, '--physical-only']), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as exit_state:
+                    self.module.main()
+                self.assertNotEqual(exit_state.exception.code, 0)
+                config.assert_not_called()
 
     def test_retention_and_phase_native_options_are_consumed(self):
         _, manager = self.cli('purge','--backup-days','7','--binlog-days','45')

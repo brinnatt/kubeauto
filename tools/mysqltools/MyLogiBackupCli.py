@@ -783,14 +783,19 @@ def timer_remove(_args):
     systemctl = env_path("MYLOGI_SYSTEMCTL", "/usr/bin/systemctl")
     require_executable(systemctl)
     unit_dir = Path(env_path("MYLOGI_SYSTEMD_UNIT_DIR", DEFAULT_UNIT_DIR))
-    run_command([systemctl, "disable", "--now", TIMER_NAME], check=False)
+    disabled = run_command([systemctl, "disable", "--now", TIMER_NAME], check=False)
+    if disabled.returncode != 0:
+        detail = (disabled.stderr or disabled.stdout or "").strip()
+        raise BackupError("停用 timer 失败{}".format(
+            ": " + detail if detail else "，exit_code={}".format(disabled.returncode)
+        ))
     for name in (SERVICE_NAME, TIMER_NAME):
         try:
             (unit_dir / name).unlink()
         except FileNotFoundError:
             pass
     run_command([systemctl, "daemon-reload"])
-    run_command([systemctl, "reset-failed", SERVICE_NAME], check=False)
+    run_command([systemctl, "reset-failed", SERVICE_NAME])
     emit("MYSQL_BACKUP_TIMER_REMOVED", timer=TIMER_NAME)
 
 

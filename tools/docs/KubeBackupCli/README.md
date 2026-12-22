@@ -182,7 +182,7 @@ kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
 | 参数组 | 默认及搭配 |
 | --- | --- |
 | backup `-n/--namespace` / `--all-namespaces` | 必选一个；`-r/--resources` 指定逗号分隔类型；CRD 另用 include-crds |
-| `--label-selector`、`--field-selector`、`--include-names`、`--exclude-names` | 显式依赖清单；名称列表逗号分隔，include/exclude 互斥 |
+| `--label-selector`、`--field-selector`、`--include-names`、`--exclude-names` | 显式依赖清单；名称列表逗号分隔，include/exclude 互斥；筛选后没有匹配对象时仍生成元数据并以 0 退出，API 或写盘失败仍以非 0 退出 |
 | backup `-o/--output-dir`、`--backup-name`、`--tar` | 根默认 `/opt/k8s-backup`，默认时间戳命名；指定业务名便于恢复检索 |
 | backup `--max-workers` | 默认 5，只控制落盘线程，不代表并行 API List 数 |
 | restore `--backup-dir`、`--backup-name` | 必填目录；单轮根或父目录+名称 |

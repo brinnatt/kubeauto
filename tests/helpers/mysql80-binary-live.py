@@ -125,7 +125,7 @@ def final_prerequisites():
     for stage in ('8.0.33', '8.0.46', 'full'):
         physical.verify_record(ROOT/('tests/evidence/mysql80-physical-'+stage+'.json'))
     audit = load('tools-production-audit')
-    audit.verify_record('mysql84-physical-requal-20261125')
+    audit.verify_record('mysql84-physical-requal-20261221')
     audit.verify_record('mysql-backup-portability-20261125')
     for topology in TOPOLOGIES:
         verify_record(ROOT/('tests/evidence/mysql80-binary-'+topology+'.json'))

@@ -1,6 +1,9 @@
+import argparse
 import importlib.util
 import os
+import json
 import re
+import shlex
 import signal
 import subprocess
 import tempfile
@@ -75,6 +78,135 @@ class KafkaCliContractTest(unittest.TestCase):
             cmd = run.call_args.args[0]
             self.assertIn("--timeout-ms", cmd)
             self.assertIn("auto.offset.reset=earliest", cmd)
+
+    def test_empty_consume_readback_is_cli_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            bindir = Path(td) / "bin"
+            bindir.mkdir()
+            (bindir / "kafka-console-consumer.sh").touch()
+            with mock.patch.object(
+                MOD, "run_command", return_value=subprocess.CompletedProcess([], 0, " \n", "")
+            ):
+                with mock.patch.object(
+                    MOD.sys,
+                    "argv",
+                    [
+                        "KafkaCli",
+                        "--kafka-home",
+                        td,
+                        "--bootstrap-server",
+                        "127.0.0.1:9092",
+                        "--consume",
+                        "--topic",
+                        "events",
+                        "--consumer-group",
+                        "contract-empty-readback",
+                        "--max-messages",
+                        "1",
+                    ],
+                ):
+                    with self.assertRaises(SystemExit) as exit_state:
+                        MOD.main()
+            self.assertEqual(exit_state.exception.code, MOD.EXIT_ERROR)
+
+    def test_remote_deploy_cleans_unique_session_on_scp_and_execution_failures(self):
+        for failure in ("script-copy", "config-copy", "execute"):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as td:
+                config_path = Path(td) / "config.json"
+                config_path.write_text(json.dumps({"kafka_password": "private"}), encoding="utf-8")
+                session = None
+                copied = []
+                commands = []
+
+                def run_remote(command, timeout=None):
+                    nonlocal session
+                    commands.append(command)
+                    if command.startswith("command -v "):
+                        return False, ""
+                    if command.startswith("mkdir -p -- "):
+                        session = shlex.split(command.rsplit(" && mkdir -- ", 1)[1])[0]
+                        return True, "fixture-ok"
+                    if command.startswith("chmod "):
+                        return True, ""
+                    if command.startswith("rm -rf --"):
+                        return True, ""
+                    if " 2>&1" in command and failure == "execute":
+                        return False, "remote failed"
+                    return True, ""
+
+                def copy_file(source, destination):
+                    copied.append(destination)
+                    if failure == "script-copy":
+                        return False
+                    if failure == "config-copy" and destination.endswith("/config.json"):
+                        return False
+                    return True
+
+                ssh = mock.Mock()
+                ssh.run_command.side_effect = run_remote
+                ssh.copy_file.side_effect = copy_file
+                args = argparse.Namespace(
+                    config=str(config_path),
+                    ssh_user="root",
+                    ssh_port=22,
+                    ssh_key=None,
+                    disable_ssh_host_check=False,
+                    remote_workdir=f"{td}/remote",
+                )
+                with mock.patch.object(MOD, "SSHManager", return_value=ssh):
+                    with self.assertRaises(SystemExit) as exit_state:
+                        MOD._run_remote_deploy(
+                            "fixture.invalid",
+                            args,
+                            {"kafka_password": "private", "remote_workdir": f"{td}/remote"},
+                            ["KafkaCli", "--config", str(config_path), "--deploy", "broker"],
+                        )
+                self.assertEqual(exit_state.exception.code, MOD.EXIT_ERROR)
+                self.assertTrue(copied)
+                self.assertIsNotNone(session)
+                self.assertTrue(all(destination.startswith(session + "/") for destination in copied))
+                cleanup = [command for command in commands if command.startswith("rm -rf --")]
+                self.assertEqual(cleanup, [f"rm -rf -- {shlex.quote(session)}"])
+
+    def test_remote_deploy_cleanup_failure_overrides_remote_success(self):
+        with tempfile.TemporaryDirectory() as td:
+            session = None
+            commands = []
+
+            def run_remote(command, timeout=None):
+                nonlocal session
+                commands.append(command)
+                if command.startswith("command -v "):
+                    return False, ""
+                if command.startswith("mkdir -p -- "):
+                    session = shlex.split(command.rsplit(" && mkdir -- ", 1)[1])[0]
+                    return True, "fixture-ok"
+                if command.startswith("rm -rf --"):
+                    return False, "cleanup failed"
+                return True, ""
+
+            ssh = mock.Mock()
+            ssh.run_command.side_effect = run_remote
+            ssh.copy_file.return_value = True
+            args = argparse.Namespace(
+                config=None,
+                ssh_user="root",
+                ssh_port=22,
+                ssh_key=None,
+                disable_ssh_host_check=False,
+                remote_workdir=f"{td}/remote",
+            )
+            with mock.patch.object(MOD, "SSHManager", return_value=ssh):
+                with self.assertRaises(SystemExit) as exit_state:
+                    MOD._run_remote_deploy(
+                        "fixture.invalid",
+                        args,
+                        {"remote_workdir": f"{td}/remote"},
+                        ["KafkaCli", "--deploy", "broker"],
+                    )
+            self.assertEqual(exit_state.exception.code, MOD.EXIT_ERROR)
+            self.assertIsNotNone(session)
+            self.assertTrue(any(command.startswith("rm -rf --") for command in commands))
 
     def test_preferred_replica_election_uses_official_cli_contract(self):
         with tempfile.TemporaryDirectory() as td:

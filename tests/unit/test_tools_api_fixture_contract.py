@@ -42,8 +42,12 @@ class ApiFixtureContracts(unittest.TestCase):
                 if kind.startswith('hostendpoint'):
                     return {'spec':{'interfaceName':'eth0','profiles':['projectcalico-default-allow'],'expectedIPs':['198.51.100.2']}}
                 return {'spec':{'podSelector':{'matchLabels':{'app':'demo','tier':'backend'}}}}
+            def calico_get(context,kind,name=None):
+                if name:
+                    return get(context,kind,name)
+                return {'items':[]}
             with contextlib.redirect_stdout(io.StringIO()) as output:
-                FIXTURE.calico_policy_scenario(root,root,command,apply,get,kubectl)
+                FIXTURE.calico_policy_scenario(root,root,command,apply,get,calico_get,kubectl)
             self.assertIn('TOOLS_CALICO_POLICY_API_PASS',output.getvalue())
             product=[args for tag,args in calls if tag=='product']
             self.assertEqual(sum('plan' in args for args in product),6)
@@ -56,7 +60,7 @@ class ApiFixtureContracts(unittest.TestCase):
                     self.assertIn('--confirm',args)
                     self.assertTrue(any(t=='product' and 'plan' in a for t,a in calls[:i]))
             with self.assertRaisesRegex(ValueError,'GNP_FIELDS_CHANGED'):
-                FIXTURE.calico_policy_scenario(root,root,command,mock.Mock(),lambda *a:{'spec':{}},kubectl)
+                FIXTURE.calico_policy_scenario(root,root,command,mock.Mock(),lambda *a:{'spec':{}},lambda *a:{'items':[]},kubectl)
 
     def test_all_namespace_fixture_does_not_supply_conflicting_namespace(self):
         common=['tool','backup','--context','a']

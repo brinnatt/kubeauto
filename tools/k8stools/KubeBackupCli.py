@@ -2485,12 +2485,14 @@ class KubernetesBackupManager:
             # 如果请求，创建压缩包（非 dry-run）
             if self.config.create_tarball and not self.config.dry_run:
                 logger.info("创建备份压缩包...")
-                self.create_backup_archive(output_dir)
+                if not self.create_backup_archive(output_dir):
+                    self.backup_stats['failed_backups'] += 1
 
             # 验证备份（非 dry-run）
             if not self.config.dry_run:
                 logger.info("验证备份文件...")
-                self.validate_backup(output_dir)
+                if not self.validate_backup(output_dir):
+                    self.backup_stats['failed_backups'] += 1
 
             self.backup_stats['end_time'] = time.time()
             self.log_backup_summary()
@@ -2620,6 +2622,7 @@ class KubernetesBackupManager:
                                 items.extend(ns_items)
                             except (ApiException, ResourceNotFoundError, AttributeError, KeyError) as e:
                                 logger.warning(f"Failed to get {crd_kind} in namespace {namespace}: {e}")
+                                self.backup_stats['failed_backups'] += 1
                                 continue
 
                     if items:
@@ -2642,12 +2645,14 @@ class KubernetesBackupManager:
 
                 except (ApiException, ResourceNotFoundError, KeyError, AttributeError, TypeError) as e:
                     logger.warning(f"Failed to backup CR instances for {crd_kind or 'unknown'}: {e}")
+                    self.backup_stats['failed_backups'] += 1
                     continue
 
         except (ApiException, ResourceNotFoundError, IOError, yaml.YAMLError) as e:
             logger.error(f"Failed to backup CRDs: {e}")
+            self.backup_stats['failed_backups'] += 1
 
-    def create_backup_archive(self, output_dir: str):
+    def create_backup_archive(self, output_dir: str) -> bool:
         """Create compressed archive of backup directory"""
         try:
             archive_path = f"{output_dir}.tar.gz"
@@ -2655,9 +2660,11 @@ class KubernetesBackupManager:
                 tar.add(output_dir, arcname=os.path.basename(output_dir))
 
             logger.info(f"Created backup archive: {archive_path}")
+            return True
 
         except (IOError, OSError, tarfile.TarError) as e:
             logger.error(f"Failed to create backup archive: {e}")
+            return False
 
     def validate_backup(self, output_dir: str) -> bool:
         """Validate backup files for correctness"""
@@ -2665,7 +2672,10 @@ class KubernetesBackupManager:
         try:
             yaml_files = list(Path(output_dir).rglob("*.yaml"))
             if not yaml_files:
-                logger.warning("No YAML files found in backup directory")
+                if self.backup_stats.get('failed_backups', 0) == 0:
+                    logger.info("No YAML files matched the requested backup scope; metadata remains valid")
+                    return True
+                logger.warning("No YAML files found in backup directory after backup errors")
                 return False
 
             for yaml_file in yaml_files:
@@ -3133,7 +3143,10 @@ class KubernetesRestoreManager:
                 return
 
             try:
-                self.k8s_client.apply_resource(transformed_resource)
+                if not self.k8s_client.apply_resource(transformed_resource):
+                    logger.error(f"恢复 {kind}/{name}{doc_tag} 失败：应用资源返回 False")
+                    self.restore_stats['failed_restores'] += 1
+                    return
                 ns_info = f"命名空间 {namespace}" if namespace else "集群级"
                 logger.info(f"已恢复 {kind}/{name}{doc_tag} ({ns_info})")
                 self.restore_stats['successful_restores'] += 1

@@ -70,7 +70,8 @@ docker exec -it "$MYSQL_CONTAINER" mysql -uroot -p -e \
   "xtrabackup_parallel": 4,
   "xtrabackup_compress_threads": 4,
   "xtrabackup_use_memory": "1G",
-  "xtrabackup_lock_ddl": "AUTO"
+  "xtrabackup_lock_ddl": "AUTO",
+  "mysql_start_timeout_seconds": 0
 }
 ```
 
@@ -125,6 +126,18 @@ sudo cat "/mybackup/restore_audit/$BACKUP_DATE/restore.plan.json"
 ```
 
 核对计划中的 `full`、全部 `incr` 和 `binlog` 为本次恢复点所属链，`status` 为 `READY`，且文件没有缺失。`restore-dry-run` 会检查备份、日志连续性及容器路径并生成计划，但没有执行解压、prepare 或实际恢复。计划可生成不等于数据可恢复。不要手工改计划以绕过校验。
+
+如果备份目录只有全备，或有全备及其增量链而没有 binlog 归档，使用物理恢复模式恢复到该物理备份点。该模式只要求全备和增量链完整，不读取、不校验、不重放 binlog 归档。恢复前仍须执行 checksum 和 restore-dry-run，确认计划状态为 `READY`。
+
+```bash
+BACKUP_DATE=2026-11-26
+sudo MyBackupCli checksum -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore-dry-run -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE" --physical-only
+sudo MyBackupCli restore -c /etc/mysql/backup-restore.conf --date "$BACKUP_DATE" \
+  --physical-only --confirm-destructive-restore
+```
+
+只有退出码为 0、SQL readiness 已成功、关键业务表读回一致，并出现 `MYSQL RESTORE COMPLETED SUCCESSFULLY!`，才可恢复业务写入。`docker start`、systemd active 或 `copy-back` 成功都不能单独表示恢复完成。大数据量实例启动阶段可能持续较长时间，工具会持续等待 SQL readiness；可在配置中设置 `mysql_start_timeout_seconds`，`0` 表示持续等待，正整数表示最长等待秒数。超时或 SQL readiness 失败时工具返回非零，不输出成功标志，恢复计划保持 `READY` 供排查和重试。
 
 恢复时，工具先复制备份到工作目录，解压并验证物理 binlog 坐标，再 prepare 全备与增量；这些步骤在停库之前完成，原始备份保留以便重试。随后停止真实实例、确认 SQL 已不可用、保存原数据与外置 binlog，再 copy-back、恢复所有权、启动并等待 SQL 就绪，最后执行 binlog 重放。
 

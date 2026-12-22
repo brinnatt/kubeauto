@@ -509,6 +509,16 @@ class ProductionAuditContracts(unittest.TestCase):
                 verify.side_effect=ValueError('TOOLS_AUDIT_RAW_STALE')
                 with self.assertRaisesRegex(ValueError,'RAW_STALE'):GATE.status()
 
+    def test_requalified_migration_record_can_replace_missing_historical_runtime_logs(self):
+        owner = 'tools-migration-native-20261128'
+        name = 'logs/tools-migration-native-20261128-103045.log'
+        expected = 'e373bef12312af0a63bc7734b8e1f537e19d98b76684ff57470ae8e069a4446e'
+        with mock.patch.object(GATE, 'verify_record', return_value={'scope': ['TL-MIG-01']}):
+            GATE.compatible_file(name, expected, owner)
+        with mock.patch.object(GATE, 'verify_record', side_effect=ValueError('stale replacement')):
+            with self.assertRaisesRegex(ValueError, 'TOOLS_AUDIT_SNAPSHOT_MISSING'):
+                GATE.compatible_file(name, expected, owner)
+
     def test_migration_fixture_isolation_preserves_all_original_rejection_assertions(self):
         name='tests/unit/test_tools_evidence_dependency_contract.py'
         current=(ROOT/name).read_text()
@@ -568,7 +578,7 @@ class ProductionAuditContracts(unittest.TestCase):
         self.assertEqual(baseline, GATE.launcher_execution(text.replace(' || "$TOOLS_SELECTED" == KafkaCli,StarCli', ''), branch))
         self.assertNotEqual(baseline, GATE.launcher_execution(text.replace('set -euo pipefail', 'set +e'), branch))
         self.assertNotEqual(baseline, GATE.launcher_execution(text.replace('stage="${MIGRATION_STAGE:-full}"', 'stage=wrong'), branch))
-        self.assertNotEqual(baseline, GATE.launcher_execution(text.replace('&& "${1:---preflight}" == --build-only', '&& true'), branch))
+        self.assertNotEqual(baseline, GATE.launcher_execution(text.replace('[[ "${1:---preflight}" == --build-only ]]', 'true'), branch))
 
     def test_tampered_snapshot_cannot_rescue_changed_source(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
@@ -599,6 +609,43 @@ class ProductionAuditContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'MARKER_MISSING'): GATE.verify_record('owner')
             log.write_text('OWNING_PASS\nSCOPED_CLEAN_PASS\n'); fence.write_text('1\n'); save()
             with self.assertRaisesRegex(ValueError, 'DURABLE_REFUSED'): GATE.verify_record('owner')
+
+    def test_parameter_audit_input_reuse_accepts_only_reviewed_scope_change(self):
+        name = 'tests/helpers/tools-parameter-audit.py'
+        expected = 'cca791f5a16efb363ecef5e2be2c2aff3c93dd8e7d4b6364fb9e6b2c6bd33b21'
+        old = (ROOT/'logs/tools-execution-inputs'/f'{expected}.py').read_text()
+        current = (ROOT/name).read_text()
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            target = root/name
+            target.parent.mkdir(parents=True)
+            target.write_text(current)
+            snapshot = root/'logs/tools-execution-inputs'/f'{expected}.py'
+            snapshot.parent.mkdir(parents=True)
+            snapshot.write_text(old)
+            self.assertTrue(GATE.parameter_audit_delta_compatible(
+                name, expected, 'tools-safety-parameters-20261128'))
+            target.write_text(current + '\n\ndef unreviewed_change():\n    return True\n')
+            self.assertFalse(GATE.parameter_audit_delta_compatible(
+                name, expected, 'tools-safety-parameters-20261128'))
+
+    def test_starcli_evidence_accepts_the_reviewed_parameter_audit_chain(self):
+        name = 'tests/helpers/tools-parameter-audit.py'
+        expected = 'b2c07584ad1ba9e94e712ec66488580d2f900f015c97cbed7423a5351d9df0d9'
+        old = (ROOT/'logs/tools-execution-inputs'/f'{expected}.py').read_text()
+        current = (ROOT/name).read_text()
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            target = root/name
+            target.parent.mkdir(parents=True)
+            target.write_text(current)
+            snapshot = root/'logs/tools-execution-inputs'/f'{expected}.py'
+            snapshot.parent.mkdir(parents=True)
+            snapshot.write_text(old)
+            GATE.compatible_file(name, expected, 'tools-starcli-logs-20261205')
+            target.write_text(current + '\n\ndef unreviewed_change():\n    return True\n')
+            with self.assertRaisesRegex(ValueError, 'AUDIT_STALE'):
+                GATE.compatible_file(name, expected, 'tools-starcli-logs-20261205')
 
     def test_physical_evidence_reuse_does_not_ignore_cleanup_or_backup_body_changes(self):
         text = (ROOT/'tests/helpers/mysql-backups-regression.sh').read_text()

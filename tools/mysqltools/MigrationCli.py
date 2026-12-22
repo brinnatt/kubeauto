@@ -57,6 +57,14 @@ MIGRATION_FAILURE_EXCEPTIONS = (
     pymysql.err.MySQLError,
 )
 
+
+class MigrationTaskFailure(RuntimeError):
+    """保留单个迁移任务失败时已经生成的审计内容。"""
+
+    def __init__(self, message: str, audit: Dict[str, Any]):
+        super().__init__(message)
+        self.audit = audit
+
 # ---------------------------------------------------------------------------
 # 常量
 # ---------------------------------------------------------------------------
@@ -1501,22 +1509,40 @@ class MySQLDumpManager:
         if not self.keep_dump_files:
             self.cleanup()
 
-    def cleanup(self):
+    def cleanup(self) -> bool:
         if not os.path.exists(self.temp_dir):
-            return
-        try:
-            with self._lock:
-                for fp in list(self._active_files):
-                    try:
-                        if os.path.exists(fp):
-                            os.remove(fp)
-                    except OSError:
-                        pass
+            return True
+
+        failed_paths = []
+        with self._lock:
+            for fp in list(self._active_files):
+                try:
+                    if os.path.exists(fp):
+                        os.remove(fp)
+                except OSError as exc:
+                    failed_paths.append(f"{fp}: {exc}")
+
+            if not failed_paths:
                 self._active_files.clear()
-            shutil.rmtree(self.temp_dir, ignore_errors=True)
-            self.logger.log_progress("临时文件清理完成", to_stdout=False)
-        except OSError as e:
-            self.logger.log_warning(f"清理临时文件失败: {e}", to_stdout=False)
+
+        try:
+            shutil.rmtree(self.temp_dir)
+        except OSError as exc:
+            failed_paths.append(f"{self.temp_dir}: {exc}")
+
+        if os.path.exists(self.temp_dir):
+            failed_paths.append(f"{self.temp_dir}: 目录仍存在")
+
+        if failed_paths:
+            self.logger.log_error(
+                "临时文件清理失败: " + "; ".join(failed_paths),
+                to_stdout=False,
+            )
+            return False
+
+        self._active_files.clear()
+        self.logger.log_progress("临时文件清理完成", to_stdout=False)
+        return True
 
     @staticmethod
     def _validate_command_arg(value: str, arg_name: str) -> str:
@@ -2105,10 +2131,10 @@ class MigrationManager:
                         )
                         DatabaseConnector(task.target, opts).drop_database()
                         audit["rollback"] = "dropped_target_database"
-                    except (OSError, pymysql.err.MySQLError) as rb_exc:
+                    except MIGRATION_FAILURE_EXCEPTIONS as rb_exc:
                         audit["rollback"] = f"failed: {rb_exc}"
                         self.logger.log_error(f"回滚失败: {rb_exc}", to_stdout=True)
-                raise
+                raise MigrationTaskFailure(str(exc), audit) from exc
             finally:
                 self.dump_manager.options = prev_dump_opts
 
@@ -3011,15 +3037,29 @@ def main():
                     audits.append(audit)
                 except MIGRATION_FAILURE_EXCEPTIONS as e:
                     failed += 1
-                    audits.append({
-                        "task_id": tid,
-                        "status": "failed",
-                        "error": str(e),
-                    })
+                    audit = getattr(e, "audit", None)
+                    if audit is None:
+                        audit = {
+                            "task_id": tid,
+                            "status": "failed",
+                            "error": str(e),
+                        }
+                    audits.append(audit)
                     logger.log_error(f"任务失败 {tid}: {e}", to_stdout=True)
+
+        cleanup_ok = True
+        cleanup_status = "not_requested"
+        if not any_dry_run and not opts.keep_dump_files:
+            cleanup_status = "completed"
+            cleanup_ok = migration_manager.dump_manager.cleanup()
+            if not cleanup_ok:
+                cleanup_status = "failed"
+        elif opts.keep_dump_files:
+            cleanup_status = "preserved"
 
         elapsed = time.time() - start
         success = len(tasks) - failed
+        exit_code = EXIT_FAILURE if failed or not cleanup_ok else EXIT_SUCCESS
         summary = {
             "summary": {
                 "tool_version": TOOL_VERSION,
@@ -3028,15 +3068,16 @@ def main():
                 "total": len(tasks),
                 "success": success,
                 "failed": failed,
+                "cleanup": cleanup_status,
                 "elapsed_seconds": round(elapsed, 2),
                 "timestamp": datetime.now().isoformat(),
-                "exit_code": EXIT_FAILURE if failed else EXIT_SUCCESS,
+                "exit_code": exit_code,
             },
             "tasks": audits,
         }
         report_writer.write(summary)
 
-        if failed:
+        if failed or not cleanup_ok:
             logger.log_error(
                 f"迁移结束: 成功 {success}/{len(tasks)}，失败 {failed}，"
                 f"耗时 {elapsed:.0f}s",
@@ -3053,8 +3094,6 @@ def main():
                 f"dump 保留于: {migration_manager.dump_manager.temp_dir}",
                 to_stdout=True,
             )
-        elif not any_dry_run:
-            migration_manager.dump_manager.cleanup()
 
     except KeyboardInterrupt:
         process_registry.terminate_all()

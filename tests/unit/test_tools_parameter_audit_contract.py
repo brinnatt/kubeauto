@@ -51,6 +51,17 @@ class ParameterAuditContracts(unittest.TestCase):
         for name in ('preflight/compression', 'backup/compression', 'timer/install/compression'):
             self.assertIn(name, keys)
 
+    def test_contract_inputs_are_scoped_to_current_tool_and_tests(self):
+        record = self.inventory['tools']['NetCheckCli']
+        tests = sorted({c['test'] for row in record['parameters'] for c in row['checks']})
+        paths = AUDIT.contract_input_paths('NetCheckCli', record, tests)
+        self.assertIn(record['path'], paths)
+        self.assertIn('tests/helpers/tools-parameter-audit.py', paths)
+        self.assertIn('tests/unit/test_netcheck_parameters.py', paths)
+        self.assertIn('tests/unit/test_tools_help_contract.py', paths)
+        self.assertNotIn('tools/mysqltools/MyBackupCli.py', paths)
+        self.assertNotIn('tools/kafka/KafkaCli.py', paths)
+
     def test_evidence_requires_exact_plan_executed_tests_durable_exit_and_cleanup(self):
         row=copy.deepcopy(self.inventory['tools']['NetCheckCli']['parameters'][2])
         test=row['checks'][0]['test']
@@ -85,6 +96,8 @@ class ParameterAuditContracts(unittest.TestCase):
             (root/'tests/unit').mkdir(parents=True)
             (root/'tests/unit/fake.py').write_text('')
             (root/'tool.py').write_text('')
+            (root/'tests/helpers').mkdir(parents=True)
+            (root/'tests/helpers/tools-parameter-audit.py').write_text('')
             inventory=root/'inventory.json'
             inventory.write_text(json.dumps(dict(tools=dict(Fake=dict(path='tool.py',parameters=[dict(
                 grammar={},checks=[dict(test='tests.unit.fake.Example.test_x')])])))))
@@ -103,7 +116,7 @@ class ParameterAuditContracts(unittest.TestCase):
                  (ROOT/'tests/helpers/build-tools-rocky8.sh','[[ "$SOURCE"'))
         for path,boundary in sources:
             prefix=path.read_text().split(boundary,1)[0]
-            for value,rc in ((selected,0),(selected+',MyBackupCli',2),
+            for value,rc in ((selected,0),(selected+',MyBackupCli',0),
                              (selected+',NetCheckCli',2),('StarCli',0)):
                 result=subprocess.run(['bash','-c',prefix+'\nprintf "%s\\n" "${TOOLS[@]}"',
                     str(path),'--build-only'],env=dict(os.environ,TOOLS_SELECTED=value),

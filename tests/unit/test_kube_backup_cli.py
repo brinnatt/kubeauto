@@ -13,7 +13,14 @@ from unittest.mock import Mock, patch
 
 from tools.k8stools import KubeBackupCli as backup_cli
 
-from tools.k8stools.KubeBackupCli import BackupConfig, KubernetesBackupManager
+from tools.k8stools.KubeBackupCli import (
+    BackupConfig,
+    KubernetesBackupManager,
+    KubernetesRestoreManager,
+    ResourceTransformer,
+    RestoreConfig,
+    TransformationRule,
+)
 
 
 class _ListResponse:
@@ -25,6 +32,107 @@ class _ListResponse:
 
 
 class KubeBackupCliTests(unittest.TestCase):
+    def test_execute_backup_propagates_archive_and_validation_failures(self):
+        with tempfile.TemporaryDirectory(prefix="kube-backup-failure-") as directory:
+            for archive_result, validation_result in ((False, True), (True, False)):
+                with self.subTest(archive=archive_result, validation=validation_result):
+                    manager = KubernetesBackupManager.__new__(KubernetesBackupManager)
+                    manager.config = BackupConfig(
+                        namespace="fixture-ns",
+                        resources=[],
+                        output_dir=directory,
+                        create_tarball=True,
+                        backup_name="fixture",
+                    )
+                    manager.k8s_client = Mock()
+                    manager.k8s_client.version_api.get_code.return_value = {
+                        "gitVersion": "v1.36.6", "major": "1", "minor": "36"
+                    }
+                    manager.backup_stats = {
+                        "total_resources": 0,
+                        "successful_backups": 0,
+                        "failed_backups": 0,
+                        "start_time": 0,
+                        "end_time": None,
+                    }
+                    manager.log_backup_summary = Mock()
+                    manager.create_backup_archive = Mock(return_value=archive_result)
+                    manager.validate_backup = Mock(return_value=validation_result)
+
+                    self.assertFalse(manager.execute_backup())
+                    self.assertEqual(manager.backup_stats["failed_backups"], 1)
+
+    def test_validate_backup_accepts_empty_scope_without_backup_errors(self):
+        with tempfile.TemporaryDirectory(prefix="kube-backup-empty-scope-") as directory:
+            manager = KubernetesBackupManager.__new__(KubernetesBackupManager)
+            manager.backup_stats = {"failed_backups": 0}
+            self.assertTrue(manager.validate_backup(directory))
+
+            manager.backup_stats = {"failed_backups": 1}
+            self.assertFalse(manager.validate_backup(directory))
+
+    def test_backup_crds_counts_namespaced_enumeration_failure(self):
+        manager = KubernetesBackupManager.__new__(KubernetesBackupManager)
+        manager.config = BackupConfig(namespace="fixture-ns", include_crds=True)
+        manager.backup_stats = {
+            "total_resources": 0,
+            "successful_backups": 0,
+            "failed_backups": 0,
+        }
+        manager.k8s_client = Mock()
+        manager.k8s_client.list_resources.return_value = [{
+            "apiVersion": "apiextensions.k8s.io/v1",
+            "kind": "CustomResourceDefinition",
+            "metadata": {"name": "widgets.example.test"},
+            "spec": {
+                "group": "example.test",
+                "scope": "Namespaced",
+                "names": {"plural": "widgets", "kind": "Widget"},
+                "versions": [{"name": "v1", "served": True, "storage": True}],
+            },
+        }]
+        resource = Mock()
+        resource.get.side_effect = backup_cli.ApiException(status=500, reason="fixture")
+        manager.k8s_client.dynamic_client.resources.get.return_value = resource
+        manager.backup_resources_parallel = Mock(return_value=(1, 0))
+
+        manager.backup_crds("/fixture-output")
+
+        self.assertEqual(manager.backup_stats["failed_backups"], 1)
+
+    def test_restore_apply_false_is_failed_and_execute_restore_returns_false(self):
+        with tempfile.TemporaryDirectory(prefix="kube-restore-failure-") as directory:
+            root = Path(directory)
+            (root / "backup-metadata.json").write_text("{}", encoding="utf-8")
+            manifest_dir = root / "fixture-ns" / "ConfigMap"
+            manifest_dir.mkdir(parents=True)
+            (manifest_dir / "fixture.yaml").write_text(json.dumps({
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "metadata": {"name": "fixture", "namespace": "fixture-ns"},
+            }), encoding="utf-8")
+
+            manager = KubernetesRestoreManager.__new__(KubernetesRestoreManager)
+            manager.config = RestoreConfig(
+                backup_dir=str(root),
+                create_namespaces=False,
+            )
+            manager.k8s_client = Mock()
+            manager.k8s_client.apply_resource.return_value = False
+            manager.transformer = ResourceTransformer(TransformationRule())
+            manager.restore_stats = {
+                "total_resources": 0,
+                "successful_restores": 0,
+                "failed_restores": 0,
+                "start_time": 0,
+                "end_time": None,
+            }
+
+            self.assertFalse(manager.execute_restore())
+            self.assertEqual(manager.restore_stats["total_resources"], 1)
+            self.assertEqual(manager.restore_stats["successful_restores"], 0)
+            self.assertEqual(manager.restore_stats["failed_restores"], 1)
+
     def test_explicit_context_selects_default_kubeconfig_before_incluster_credentials(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'kubeconfig'

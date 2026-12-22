@@ -91,13 +91,15 @@ class MigrationCliContractTests(unittest.TestCase):
     def test_selected_build_keeps_backup_branch_and_migration_provenance_separate(self):
         runner = (ROOT / "tests/run_tools_regression.sh").read_text()
         helper = (ROOT / "tests/helpers/build-tools-rocky8.sh").read_text()
-        self.assertIn('"$TOOLS_SELECTED" == MigrationCli', runner)
-        self.assertIn('"$TOOLS_SELECTED" == MigrationCli', helper)
+        self.assertIn('MigrationCli|', runner)
+        self.assertIn('MigrationCli|', helper)
+        self.assertIn('declare -A seen_tools=()', helper)
+        self.assertIn('IFS=, read -r -a TOOLS', helper)
         self.assertIn("dist/mysql-migration-build.json", runner)
         self.assertIn("selected == {'MigrationCli'}", runner)
         self.assertIn("PyMySQL==1.1.2 cryptography==45.0.5", helper)
         # Guard checks happen before a remote build can run.
-        for value in ("MigrationCli,StarCli", "UnknownCli", "MigrationCli,MigrationCli"):
+        for value in ("UnknownCli", "MigrationCli,MigrationCli"):
             env = dict(os.environ, TOOLS_SELECTED=value)
             result = subprocess.run(["bash", str(ROOT / "tests/run_tools_regression.sh"), "--build-only"], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)
@@ -379,6 +381,106 @@ class MigrationCliContractTests(unittest.TestCase):
                                         manager.execute_migration(task)
         self.assertTrue(validator_ctor.call_args.args[0].table_checksum)
         self.assertEqual(fake_validator.validate.call_count, 1)
+
+    def test_failed_task_preserves_audit_and_records_rollback_failure(self):
+        options = MOD.MigrationOptions(rollback_on_failure=True, per_table=False)
+        manager = MOD.MigrationManager(
+            options, MOD.ProcessRegistry(), MOD.HostConcurrencyLimiter()
+        )
+        task = MOD.MigrationTask(
+            MOD.DatabaseConfig("source", 3306, "u", "p", "db"),
+            MOD.DatabaseConfig("target", 3306, "u", "p", "db2"),
+            options,
+        )
+        source = mock.Mock()
+        target = mock.Mock()
+        rollback_target = mock.Mock()
+        source.get_server_info.return_value = MOD.ServerInfo(
+            "8.0.46", (8, 0, 46), "OFF", False, 1
+        )
+        target.get_server_info.return_value = MOD.ServerInfo(
+            "8.4.4", (8, 4, 4), "OFF", False, 2
+        )
+        source.get_tables.return_value = []
+        source.estimate_database_bytes.return_value = 0
+        rollback_target.drop_database.side_effect = OSError("rollback fixture failure")
+
+        with mock.patch.object(
+            MOD, "DatabaseConnector", side_effect=[source, target, rollback_target]
+        ), mock.patch.object(
+            MOD.subprocess, "check_output", return_value="mysqldump  Ver 8.4.4"
+        ), mock.patch.object(
+            manager.preflight, "check_target_empty"
+        ), mock.patch.object(
+            manager, "_migrate_whole_database",
+            side_effect=RuntimeError("import fixture failure"),
+        ):
+            with self.assertRaises(MOD.MigrationTaskFailure) as raised:
+                manager.execute_migration(task)
+
+        audit = raised.exception.audit
+        self.assertEqual(audit["status"], "failed")
+        self.assertIn("compatibility", audit)
+        self.assertEqual(audit["rollback"], "failed: rollback fixture failure")
+        self.assertTrue(manager.dump_manager.cleanup())
+
+    def test_cleanup_failure_is_reported_as_failure(self):
+        manager = MOD.MigrationManager(
+            MOD.MigrationOptions(), MOD.ProcessRegistry(), MOD.HostConcurrencyLimiter()
+        )
+        try:
+            with mock.patch.object(
+                MOD.shutil, "rmtree", side_effect=OSError("cleanup fixture failure")
+            ):
+                self.assertFalse(manager.dump_manager.cleanup())
+            self.assertTrue(os.path.exists(manager.dump_manager.temp_dir))
+        finally:
+            MOD.shutil.rmtree(manager.dump_manager.temp_dir, ignore_errors=True)
+
+    def test_main_preserves_task_audit_and_fails_on_cleanup_error(self):
+        with tempfile.TemporaryDirectory(prefix="migration-main-contract-") as directory:
+            report_dir = Path(directory)
+            audit = {
+                "task_id": "source->target",
+                "status": "failed",
+                "error": "import fixture failure",
+                "compatibility": {"migration_label": "fixture"},
+                "rollback": "failed: rollback fixture failure",
+            }
+
+            def execute(_manager, _task):
+                raise MOD.MigrationTaskFailure("import fixture failure", audit)
+
+            def failed_cleanup():
+                return False
+
+            with mock.patch.object(
+                sys,
+                "argv",
+                [
+                    "MigrationCli",
+                    "--source",
+                    "source:3306:source_db:u:p",
+                    "--target",
+                    "target:3306:target_db:u:p",
+                    "--report-dir",
+                    str(report_dir),
+                ],
+            ), mock.patch.object(MOD, "check_dependencies"), mock.patch.object(
+                MOD, "setup_signal_handlers"
+            ), mock.patch.object(
+                MOD.MigrationManager, "execute_migration", execute
+            ), mock.patch.object(
+                MOD.MySQLDumpManager, "cleanup", side_effect=failed_cleanup
+            ), self.assertRaises(SystemExit) as raised:
+                MOD.main()
+
+            self.assertEqual(raised.exception.code, MOD.EXIT_FAILURE)
+            report_path = next(report_dir.glob("migration_report_*.json"))
+            report = json.loads(report_path.read_text())
+            self.assertEqual(report["summary"]["cleanup"], "failed")
+            self.assertEqual(report["summary"]["exit_code"], MOD.EXIT_FAILURE)
+            self.assertEqual(report["tasks"], [audit])
 
 
 if __name__ == "__main__":

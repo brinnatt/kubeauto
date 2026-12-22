@@ -144,7 +144,7 @@ kubectl --kubeconfig /etc/kubeconfig/dr --context dr-cluster \
 以下是独立任务，选择前确认权限/范围；正式执行前先加 dry-run 核对：
 
 - **平台配置：**`KubeBackupCli backup --kubeconfig /etc/kubeconfig/prod --context prod-cluster --all-namespaces --include-crds --tar --output-dir /srv/k8s-backups --backup-name platform-before-upgrade --max-workers 8`。include-crds 会遍历全 CRD/CR，大幅增加范围，不等于已安装目标控制器；换唯一备份名避免混轮。
-- **只取指定配置：**backup 用 `-n orders --resources configmaps --include-names orders-config,orders-flags --field-selector 'metadata.namespace=orders'`，并保留本轮 output-dir/name。排除模式改为 `--exclude-names orders-scratch`，与 include 互斥。
+- **只取指定配置：**backup 用 `-n orders --resources configmaps --include-names orders-config,orders-flags --field-selector 'metadata.namespace=orders'`，并保留本轮 output-dir/name。排除模式改为 `--exclude-names orders-scratch`，与 include 互斥。 筛选结果可以为空，此时仍会写入备份元数据并成功退出；只有 API、写盘或校验发生错误才失败。
 - **按应用标签：**增加 `--label-selector 'app=orders-api,env=prod'`；label/field/name 筛选为 AND，不补缺少标签的 Secret/ConfigMap。field-selector 受各 API 类型限制。
 - **保留环境字符串：**restore 加 `--env-namespace-substitute off`；默认 auto 按支持边界替换，`all` 更广，先审查。`--env-mapping OLD_VAR=` 是删除变量，不能表达空值。
 - **其它工作负载补丁：**确认相同结构后重复 `--merge-patch-kind StatefulSet`。备份父目录选择可写 `--backup-dir /srv/k8s-backups --backup-name "$KUBE_BACKUP_NAME"`。

@@ -134,7 +134,9 @@ PY
 run_tool backup "${common[@]}" --namespace "$SOURCE_NS" --resources deployments,services --include-names kb-demo,kb-service --backup-name include --output-dir "$WORKDIR"
 test -f "$WORKDIR/include/$SOURCE_NS/Deployment/Deployment-kb-demo.yaml"
 run_tool backup "${common[@]}" --namespace "$SOURCE_NS" --resources deployments --exclude-names kb-demo --backup-name exclude --output-dir "$WORKDIR"
+test -f "$WORKDIR/exclude/backup-metadata.json"
 test ! -e "$WORKDIR/exclude/$SOURCE_NS/Deployment/Deployment-kb-demo.yaml"
+echo "KUBE_BACKUP_EMPTY_FILTER_PASS metadata=1 rc=0"
 run_tool backup "${common[@]}" --all-namespaces --resources configmaps --include-names kb-config --backup-name all-ns --output-dir "$WORKDIR"
 test -f "$WORKDIR/all-ns/$SOURCE_NS/ConfigMap/ConfigMap-kb-config.yaml"
 run_tool backup "${common[@]}" --namespace "$SOURCE_NS" --resources configmaps --backup-name dry --output-dir "$WORKDIR" --dry-run

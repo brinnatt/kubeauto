@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-CAL-03",
+    "TL-CAL-05",
+    "TL-CAL-06",
+    "TL-CAL-07"
+  ],
+  "command": "bash tests/run_tools_regression.sh --calico-live",
+  "markers": [
+    "TOOLS_CALICO_FIXTURE_READY kubernetes=1.36.6 calico=3.32.4",
+    "TOOLS_CALICO_PROBE_SSH_PASS identity=ephemeral hostkey=authenticated",
+    "CALICO_HOST_DATAPLANE_PASS",
+    "CALICO_POD_DATAPLANE_PASS",
+    "CALICO_BOTH_DATAPLANE_PASS",
+    "CALICO_STAGED_FAILURE_RECOVERY_PASS",
+    "CALICO_BUSINESS_SCOPED_CLEAN_PASS",
+    "CALICO_LIVE_REGRESSION_PASS context=context-tools-calico-gate host=192.168.47.131 deny_source=192.168.47.132",
+    "TOOLS_CALICO_FIXTURE_SCOPED_CLEAN_PASS",
+    "TOOLS_CALICO_EXIT rc=0"
+  ],
+  "files": {
+    "tools/k8stools/CalicoPolicyCli.py": "6eafa6f12884f2f585ff7bbd2890013cb27096352e0609bb3d664354094d41ea",
+    "dist/CalicoPolicyCli-rocky8": "53a081ddd881f5bad54dc3dcf3de64b796f68c5c563d111673c8ca0e18f5ed5f",
+    "dist/calico-build.json": "b73bac606afb9c1918d9b5f61d6bec71607cce2cef5eb73c1bc566b049c2b621",
+    "tests/helpers/tools-calico-lab.py": "fd785e9c6c25578474cc84c7e8b8fd028ce89b9dd93ba677b87b2c5071ae9249",
+    "tests/helpers/tools-calico-delivery.py": "9ed474d186aaa74fa640d0163b88f76e01d91a507fd856b45b576f111d830dd4",
+    "tests/helpers/calico-live-regression.sh": "998c62d603aea3637cee2a835a9f0820ca2d5920febf90b516d24a8fe3a857e4",
+    "tests/unit/test_tools_calico_lab_contract.py": "8815ef63cf8a60267d7eff2f89ea43aa0d310a5dd2b37843f1b0b040760a33f3",
+    "tests/unit/test_calico_stage_failure_contract.py": "3bdfbb33c1c7e77e57ea4f01703d0e53949e8925568dad32ed2a173900b9fa09",
+    "logs/tools-calico-live-20261221-140103/console.log": "c4980fa54805dd9b0c9a582224b8c680d70152c8c00e8acac7df1532e068a2cd",
+    "logs/tools-calico-live-20261221-140103/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-calico-live-20261221-140103/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-calico-live-20261221-140103/evidence.tar.gz": "af9e71b4e5ff8d2fdb8c992814969fa65d0142b0bca5a23bd760250c7ae12999"
+  },
+  "boundary": "固定 Calico live runner 在干净租约 Kubernetes 1.36.6、Calico 3.32.4 etcd fixture 上使用当前 CalicoPolicyCli 运行 host、pod、both 三层 plan/validate/apply/delete 及分阶段失败恢复，覆盖允许与拒绝源、备份/后校验、重复操作和基线恢复。远端临时授权、命名空间、策略资源、监听器、节点和 fixture 目录均由 runner 清理，并以 durable state、归档和 SHA256 绑定本次当前源码与制品。",
+  "qualification": {
+    "live_run": "logs/tools-calico-live-20261221-140103/console.log",
+    "durable_exit": 0,
+    "durable_finalized": 0,
+    "cleanup_marker": "TOOLS_CALICO_FIXTURE_SCOPED_CLEAN_PASS"
+  },
+  "official": [
+    {
+      "url": "https://docs.tigera.io/calico/latest/reference/calicoctl/resources/hostendpoint",
+      "version": "Calico 3.32.4"
+    },
+    {
+      "url": "https://docs.tigera.io/calico/latest/reference/calicoctl/resources/globalnetworkpolicy",
+      "version": "Calico 3.32.4"
+    }
+  ]
+}

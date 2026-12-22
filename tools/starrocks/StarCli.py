@@ -3528,6 +3528,8 @@ class StarRocksDeployer:
         else:
             logger.warning("未设置root密码，建议使用 --root-password 参数设置密码", extra={"to_stdout": True})
 
+        setup_failed = False
+
         # 2. 设置root用户属性（max_user_connections）
         logger.info("设置root用户属性...", extra={"to_stdout": True})
         sql = f"ALTER USER 'root' SET PROPERTIES (\"max_user_connections\" = \"{max_user_connections}\");"
@@ -3535,7 +3537,8 @@ class StarRocksDeployer:
         if success:
             logger.info(f"✓ 设置 root 用户 max_user_connections = {max_user_connections}", extra={"to_stdout": True})
         else:
-            logger.warning(f"设置 root 用户属性失败: {msg}", extra={"to_stdout": True})
+            setup_failed = True
+            logger.error(f"设置 root 用户属性失败: {msg}", extra={"to_stdout": True})
 
         # 3. 设置系统变量
         logger.info("设置系统变量...", extra={"to_stdout": True})
@@ -3551,8 +3554,12 @@ class StarRocksDeployer:
             if success:
                 logger.info(f"✓ 设置 {var_name} = {var_value}", extra={"to_stdout": True})
             else:
-                logger.warning(f"设置 {var_name} 失败: {msg}", extra={"to_stdout": True})
+                setup_failed = True
+                logger.error(f"设置 {var_name} 失败: {msg}", extra={"to_stdout": True})
 
+        if setup_failed:
+            logger.error("=== Post-deployment设置失败 ===", extra={"to_stdout": True})
+            return False
         logger.info("=== Post-deployment设置完成 ===", extra={"to_stdout": True})
         return True
 
@@ -6283,8 +6290,6 @@ def main():
         success = verify(node_type="CN") if deploy_type == "cn" else verify()
 
     if success:
-        logger.info("=== 部署成功 ===", extra={"to_stdout": True})
-
         # Post-deployment setup
         if args.setup:
             fe_host_setup = args.fe_host or config.get("fe_host") or "127.0.0.1"
@@ -6335,6 +6340,8 @@ def main():
             if not status_success:
                 logger.error("=== 集群状态查询失败 ===", extra={"to_stdout": True})
                 sys.exit(1)
+
+        logger.info("=== 部署成功 ===", extra={"to_stdout": True})
     else:
         logger.error("=== 部署失败 ===", extra={"to_stdout": True})
         sys.exit(1)

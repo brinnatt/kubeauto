@@ -67,6 +67,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import posixpath
+import uuid
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union, cast
@@ -3705,7 +3707,11 @@ class KafkaRecordManager:
         try:
             r = run_command(self._command("kafka-console-consumer.sh", tail),
                             capture_output=True, timeout=timeout or _kafka_cli_timeout_sec(120))
-            return r.stdout or ""
+            output = r.stdout or ""
+            if not output.strip():
+                logger.error("consume 成功退出但未读回任何消息", extra={"to_stdout": True})
+                return None
+            return output
         except CommandExecutionError as e:
             logger.error("consume 失败: %s", e, extra={"to_stdout": True})
             return None
@@ -4767,7 +4773,11 @@ def _run_remote_deploy(
         exit_on_finish: bool = True
 ) -> Optional[bool]:
     """由前置机经 SSH 在目标机执行 kafkacli，标准输出与错误回显到本地。
-    exit_on_finish=False 时仅返回是否成功且不 sys.exit（供 --batch 串行调用下一台）。"""
+    exit_on_finish=False 时仅返回是否成功且不 sys.exit（供 --batch 串行调用下一台）。
+
+    本次上传的脚本和配置放入 remote_workdir 下的唯一会话目录，所有路径均在
+    该目录内回收，避免覆盖或删除用户已有的远程文件。
+    """
     ssh_user = config.get("ssh_user") or args.ssh_user
     _sp_raw = config.get("ssh_port")
     if _sp_raw is None or _sp_raw == "":
@@ -4790,97 +4800,135 @@ def _run_remote_deploy(
         logger.error(f"初始化 SSH 失败: {e}", extra={"to_stdout": True})
         sys.exit(EXIT_ERROR)
 
-    # 检查远程是否有 kafkacli（与 StarCli 远程探测 starcli 一致）
-    check_cmd = "command -v kafkacli 2>/dev/null || true"
-    success, which_out = ssh.run_command(check_cmd, timeout=20)
-    remote_script = None
-    if not success or not (which_out or "").strip():
-        logger.info(f"远程 {host}:{port} 未找到 kafkacli，将复制本地脚本到远程", extra={"to_stdout": True})
-        local_script = (Path(sys.executable).resolve() if getattr(sys, "frozen", False) else
-                        Path(__file__).resolve() if __file__ and Path(__file__).exists() else None)
-        if not local_script or not local_script.exists():
-            which_k = shutil.which("kafkacli")
-            local_script = Path(which_k).resolve() if which_k and Path(which_k).exists() else None
-        if not local_script or not local_script.exists():
-            logger.error("无法解析本地 kafkacli 路径；PATH 或当前目录须包含可执行脚本", extra={"to_stdout": True})
-            sys.exit(EXIT_ERROR)
-        ok, out = ssh.run_command(f"mkdir -p {shlex.quote(remote_workdir)}", timeout=20)
+    class _RemoteDeployAbort(Exception):
+        pass
+
+    remote_session_dir: Optional[str] = None
+    session_allocated = False
+    result = False
+
+    def ensure_session_dir() -> str:
+        nonlocal remote_session_dir, session_allocated
+        if remote_session_dir:
+            return remote_session_dir
+        base = str(remote_workdir).rstrip("/") or "/"
+        session_name = f".kafkacli-{uuid.uuid4().hex}"
+        remote_session_dir = posixpath.join(base, session_name)
+        session_allocated = True
+        ok, out = ssh.run_command(
+            f"mkdir -p -- {shlex.quote(base)} && mkdir -- {shlex.quote(remote_session_dir)}",
+            timeout=20,
+        )
         if not ok:
-            logger.error(f"创建远程目录失败: {out}", extra={"to_stdout": True})
-            sys.exit(EXIT_ERROR)
-        remote_script = f"{remote_workdir}/kafka_deploy" + ("" if getattr(sys, "frozen", False) else ".py")
-        if not ssh.copy_file(str(local_script), remote_script):
-            logger.error("复制脚本到远程失败", extra={"to_stdout": True})
-            sys.exit(EXIT_ERROR)
-        executable, output = ssh.run_command(f"chmod +x {shlex.quote(remote_script)}", timeout=10)
-        if not executable:
-            logger.error("设置远程工具执行权限失败: %s", output, extra={"to_stdout": True})
-            sys.exit(EXIT_ERROR)
-        logger.info(f"已复制脚本到远程: {remote_script}", extra={"to_stdout": True})
-    else:
-        test_cmd = "kafkacli --help 2>&1 | head -5 || true"
-        ok_help, help_out = ssh.run_command(test_cmd, timeout=20)
-        if not ok_help:
-            logger.warning(f"远程 kafkacli --help 探测异常: {help_out}", extra={"to_stdout": True})
+            logger.error(f"创建远程会话目录失败: {out}", extra={"to_stdout": True})
+            raise _RemoteDeployAbort()
+        return remote_session_dir
+
+    def abort(message: str) -> None:
+        logger.error(message, extra={"to_stdout": True})
+        raise _RemoteDeployAbort()
+
+    try:
+        # 检查远程是否有 kafkacli（与 StarCli 远程探测 starcli 一致）
+        check_cmd = "command -v kafkacli 2>/dev/null || true"
+        success, which_out = ssh.run_command(check_cmd, timeout=20)
+        remote_script = None
+        if not success or not (which_out or "").strip():
+            logger.info(f"远程 {host}:{port} 未找到 kafkacli，将复制本地脚本到远程", extra={"to_stdout": True})
+            local_script = (Path(sys.executable).resolve() if getattr(sys, "frozen", False) else
+                            Path(__file__).resolve() if __file__ and Path(__file__).exists() else None)
+            if not local_script or not local_script.exists():
+                which_k = shutil.which("kafkacli")
+                local_script = Path(which_k).resolve() if which_k and Path(which_k).exists() else None
+            if not local_script or not local_script.exists():
+                abort("无法解析本地 kafkacli 路径；PATH 或当前目录须包含可执行脚本")
+            session_dir = ensure_session_dir()
+            remote_script = f"{session_dir}/kafka_deploy" + ("" if getattr(sys, "frozen", False) else ".py")
+            if not ssh.copy_file(str(local_script), remote_script):
+                abort("复制脚本到远程失败")
+            executable, output = ssh.run_command(f"chmod +x {shlex.quote(remote_script)}", timeout=10)
+            if not executable:
+                abort(f"设置远程工具执行权限失败: {output}")
+            logger.info(f"已复制脚本到远程: {remote_script}", extra={"to_stdout": True})
         else:
-            logger.debug("远程 kafkacli 可用")
+            test_cmd = "kafkacli --help 2>&1 | head -5 || true"
+            ok_help, help_out = ssh.run_command(test_cmd, timeout=20)
+            if not ok_help:
+                logger.warning(f"远程 kafkacli --help 探测异常: {help_out}", extra={"to_stdout": True})
+            else:
+                logger.debug("远程 kafkacli 可用")
 
-    remote_config_path = None
-    if args.config:
-        if not remote_script:
-            ssh.run_command(f"mkdir -p {shlex.quote(remote_workdir)}", timeout=20)
-        remote_config_path = f"{remote_workdir}/config.json"
-        # SSH routing belongs to this caller. The target consumes only its
-        # business configuration, so it cannot recursively forward itself.
-        local_keys = {"target_host", "ssh_user", "ssh_port", "ssh_key", "remote_workdir",
-                      "disable_ssh_host_check", "nodes", "batch"}
-        payload = {key: value for key, value in config.items() if key not in local_keys}
-        with tempfile.TemporaryDirectory(prefix="cli-remote-config-") as directory:
-            transport = Path(directory) / "config.json"
-            with transport.open("x", encoding="utf-8") as stream:
-                os.chmod(str(transport), 0o600)
-                json.dump(payload, stream, ensure_ascii=False)
-            copied = ssh.copy_file(str(transport), remote_config_path)
-        if not copied:
-            logger.error("复制配置文件到远程失败", extra={"to_stdout": True})
-            sys.exit(EXIT_ERROR)
+        remote_config_path = None
+        if args.config:
+            session_dir = ensure_session_dir()
+            remote_config_path = f"{session_dir}/config.json"
+            # SSH routing belongs to this caller. The target consumes only its
+            # business configuration, so it cannot recursively forward itself.
+            local_keys = {"target_host", "ssh_user", "ssh_port", "ssh_key", "remote_workdir",
+                          "disable_ssh_host_check", "nodes", "batch"}
+            payload = {key: value for key, value in config.items() if key not in local_keys}
+            with tempfile.TemporaryDirectory(prefix="cli-remote-config-") as directory:
+                transport = Path(directory) / "config.json"
+                with transport.open("x", encoding="utf-8") as stream:
+                    os.chmod(str(transport), 0o600)
+                    json.dump(payload, stream, ensure_ascii=False)
+                copied = ssh.copy_file(str(transport), remote_config_path)
+            if not copied:
+                abort("复制配置文件到远程失败")
 
-    remote_cmd = _build_remote_command(argv, remote_config_path, remote_script,
-                                       remote_python=not getattr(sys, "frozen", False))
-    def redact(text: str) -> str:
-        for key in set(config) | set(vars(args)):
-            if "password" in key:
-                for value in (config.get(key), getattr(args, key, None)):
-                    if value:
-                        text = text.replace(shlex.quote(str(value)), "***").replace(str(value), "***")
-        return text
+        remote_cmd = _build_remote_command(argv, remote_config_path, remote_script,
+                                           remote_python=not getattr(sys, "frozen", False))
 
-    logger.info(f"正在远程主机 {host}:{port} 执行...", extra={"to_stdout": True})
-    logger.info(f"远程命令: {redact(remote_cmd)}", extra={"to_stdout": True})
-    success, output = ssh.run_command(f"{remote_cmd} 2>&1", timeout=3600)
-    if success:
-        if output:
-            for line in output.strip().split("\n"):
-                logger.info(redact(line), extra={"to_stdout": True})
-        if not exit_on_finish:
-            return True
-        sys.exit(EXIT_OK)
-    if output:
-        logger.error("远程执行失败，完整输出:", extra={"to_stdout": True})
-        for line in output.strip().split("\n"):
-            logger.error(f"  {redact(line)}", extra={"to_stdout": True})
-    else:
-        logger.error("远程执行失败（无输出）", extra={"to_stdout": True})
-    logger.error(f"命令: {redact(remote_cmd)}", extra={"to_stdout": True})
-    logger.error(f"目标: {host}:{port} (用户: {ssh_user})", extra={"to_stdout": True})
-    if not output:
-        logger.error("远程失败排查（本脚本约定，非 Kafka 项目文档）：", extra={"to_stdout": True})
-        logger.error("  1. 目标机是否已将 kafkacli 安装到 PATH，或本次是否已成功复制脚本到远程", extra={"to_stdout": True})
-        logger.error("  2. 在目标机手动执行: kafkacli --help", extra={"to_stdout": True})
-        logger.error("  3. 检查目标机 Python3、SSH 与环境变量", extra={"to_stdout": True})
-    if not exit_on_finish:
-        return False
-    sys.exit(EXIT_ERROR)
+        def redact(text: str) -> str:
+            for key in set(config) | set(vars(args)):
+                if "password" in key:
+                    for value in (config.get(key), getattr(args, key, None)):
+                        if value:
+                            text = text.replace(shlex.quote(str(value)), "***").replace(str(value), "***")
+            return text
+
+        logger.info(f"正在远程主机 {host}:{port} 执行...", extra={"to_stdout": True})
+        logger.info(f"远程命令: {redact(remote_cmd)}", extra={"to_stdout": True})
+        success, output = ssh.run_command(f"{remote_cmd} 2>&1", timeout=3600)
+        if success:
+            if output:
+                for line in output.strip().split("\n"):
+                    logger.info(redact(line), extra={"to_stdout": True})
+            result = True
+        else:
+            if output:
+                logger.error("远程执行失败，完整输出:", extra={"to_stdout": True})
+                for line in output.strip().split("\n"):
+                    logger.error(f"  {redact(line)}", extra={"to_stdout": True})
+            else:
+                logger.error("远程执行失败（无输出）", extra={"to_stdout": True})
+            logger.error(f"命令: {redact(remote_cmd)}", extra={"to_stdout": True})
+            logger.error(f"目标: {host}:{port} (用户: {ssh_user})", extra={"to_stdout": True})
+            if not output:
+                logger.error("远程失败排查（本脚本约定，非 Kafka 项目文档）：", extra={"to_stdout": True})
+                logger.error("  1. 目标机是否已将 kafkacli 安装到 PATH，或本次是否已成功复制脚本到远程", extra={"to_stdout": True})
+                logger.error("  2. 在目标机手动执行: kafkacli --help", extra={"to_stdout": True})
+                logger.error("  3. 检查目标机 Python3、SSH 与环境变量", extra={"to_stdout": True})
+    except _RemoteDeployAbort:
+        result = False
+    except Exception as e:
+        logger.error(f"远程交接失败: {e}", extra={"to_stdout": True})
+        result = False
+    finally:
+        if session_allocated and remote_session_dir:
+            try:
+                cleaned, cleanup_output = ssh.run_command(
+                    f"rm -rf -- {shlex.quote(remote_session_dir)}", timeout=20
+                )
+            except Exception as e:
+                cleaned, cleanup_output = False, str(e)
+            if not cleaned:
+                logger.error(f"清理远程会话目录失败: {cleanup_output}", extra={"to_stdout": True})
+                result = False
+
+    if exit_on_finish:
+        sys.exit(EXIT_OK if result else EXIT_ERROR)
+    return result
 
 
 class _KCliHelpFormatter(argparse.RawDescriptionHelpFormatter, argparse.ArgumentDefaultsHelpFormatter):

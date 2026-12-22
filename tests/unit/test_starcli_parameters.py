@@ -132,7 +132,112 @@ class StarCliParameters(unittest.TestCase):
         self.assertIn('--helper peer.invalid:19010',line)
         self.assertIn('--host_type FQDN',line)
 
+    def test_status_failure_exits_nonzero_and_blocks_success_marker(self):
+        self.config.write_text('{}')
+        with mock.patch.object(sys, 'argv', [
+            'StarCli', '--config', str(self.config), '--deploy', 'be',
+            '--starrocks-home', '/fixture', '--storage-root-path', '/fixture/data',
+            '--fe-host', 'fe.invalid', '--fe-query-port', '19030',
+            '--root-password', 'private', '--status',
+        ]), mock.patch.object(self.module, 'StarRocksDeployer') as factory,                 mock.patch.object(self.module.logger, 'info') as info_log,                 mock.patch.object(self.module.logger, 'error') as error_log:
+            owner = factory.return_value
+            owner.check_environment.return_value = (True, [])
+            owner.deploy_be.return_value = True
+            owner.show_cluster_status.return_value = False
+            with self.assertRaises(SystemExit) as failure:
+                self.module.main()
+
+        self.assertEqual(failure.exception.code, 1)
+        owner.show_cluster_status.assert_called_once_with(
+            fe_host='fe.invalid', fe_query_port=19030, password='private'
+        )
+        messages = [call.args[0] for call in info_log.call_args_list + error_log.call_args_list
+                    if call.args]
+        self.assertIn('=== 集群状态查询失败 ===', messages)
+        self.assertNotIn('=== 部署成功 ===', messages)
+
+    def test_success_marker_follows_setup_and_status(self):
+        self.config.write_text('{}')
+        events = []
+        with mock.patch.object(sys, 'argv', [
+            'StarCli', '--config', str(self.config), '--deploy', 'be',
+            '--starrocks-home', '/fixture', '--storage-root-path', '/fixture/data',
+            '--fe-host', 'fe.invalid', '--fe-query-port', '19030',
+            '--root-password', 'private', '--setup', '--status',
+        ]), mock.patch.object(self.module, 'StarRocksDeployer') as factory,                 mock.patch.object(self.module.logger, 'info',
+                                  side_effect=lambda message, *args, **kwargs: events.append(('info', message))):
+            owner = factory.return_value
+            owner.check_environment.return_value = (True, [])
+            owner.deploy_be.return_value = True
+            owner.setup_cluster.side_effect = lambda **kwargs: events.append(('setup', kwargs)) or True
+            owner.show_cluster_status.side_effect = lambda **kwargs: events.append(('status', kwargs)) or True
+            self.module.main()
+
+        setup_index = next(index for index, event in enumerate(events) if event[0] == 'setup')
+        status_index = next(index for index, event in enumerate(events) if event[0] == 'status')
+        marker_index = next(
+            index for index, event in enumerate(events)
+            if event == ('info', '=== 部署成功 ===')
+        )
+        self.assertLess(setup_index, status_index)
+        self.assertLess(status_index, marker_index)
+
+    def test_cleanup_failure_exits_nonzero_and_blocks_cleanup_success_marker(self):
+        self.config.write_text('{}')
+        with mock.patch.object(sys, 'argv', [
+            'StarCli', '--config', str(self.config), '--clean', '--deploy', 'be',
+            '--starrocks-home', '/fixture', '--fe-host', 'fe.invalid',
+            '--fe-query-port', '19030', '--root-password', 'private',
+        ]), mock.patch.object(self.module, 'StarRocksDeployer') as factory,                 mock.patch.object(self.module.logger, 'info') as info_log,                 mock.patch.object(self.module.logger, 'error') as error_log:
+            factory.return_value.clean_deployment.return_value = False
+            with self.assertRaises(SystemExit) as failure:
+                self.module.main()
+
+        self.assertEqual(failure.exception.code, 1)
+        factory.return_value.clean_deployment.assert_called_once_with(
+            'be', backup_config=True, fe_host='fe.invalid',
+            fe_query_port=19030, password='private'
+        )
+        messages = [call.args[0] for call in info_log.call_args_list + error_log.call_args_list
+                    if call.args]
+        self.assertIn('=== 清理失败 ===', messages)
+        self.assertNotIn('=== 清理完成 ===', messages)
+
     def test_setup_status_and_clean_use_selected_endpoint_and_failures_propagate(self):
+        deployer = self.module.StarRocksDeployer(str(self.base))
+        with mock.patch.object(deployer, '_execute_sql', side_effect=[
+            (True, ''),
+            (False, 'injected-sql-failure'),
+            (True, ''),
+            (True, ''),
+            (True, ''),
+        ]):
+            self.assertFalse(deployer.setup_cluster(
+                fe_host='fe.invalid', fe_query_port=19030, root_password='private'
+            ))
+
+        self.config.write_text('{}')
+        with mock.patch.object(sys, 'argv', [
+            'StarCli', '--config', str(self.config), '--deploy', 'be',
+            '--starrocks-home', '/fixture', '--storage-root-path', '/fixture/data',
+            '--fe-host', 'fe.invalid', '--fe-query-port', '19030',
+            '--root-password', 'private', '--setup',
+        ]), mock.patch.object(self.module, 'StarRocksDeployer') as factory:
+            owner = factory.return_value
+            owner.check_environment.return_value = (True, [])
+            owner.deploy_be.return_value = True
+            owner.setup_cluster.return_value = False
+            with mock.patch.object(self.module.logger, 'info') as info_log, \
+                    mock.patch.object(self.module.logger, 'error') as error_log, \
+                    self.assertRaises(SystemExit) as failure:
+                self.module.main()
+        self.assertEqual(failure.exception.code, 1)
+        messages = [call.args[0] for call in info_log.call_args_list + error_log.call_args_list
+                    if call.args]
+        self.assertIn("=== Post-deployment设置失败 ===", messages)
+        self.assertNotIn("=== 部署成功 ===", messages)
+        owner.setup_cluster.assert_called_once()
+
         for operation in ('setup','status'):
             factory,owner=self.routed({},'--deploy','be','--starrocks-home','/fixture',
                 '--storage-root-path','/fixture/data','--fe-host','fe.invalid','--fe-query-port','19030',

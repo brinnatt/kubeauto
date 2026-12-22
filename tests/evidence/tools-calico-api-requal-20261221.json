@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-CAL-01",
+    "TL-CAL-02",
+    "TL-CAL-04",
+    "TL-CAL-08",
+    "TL-CAL-09"
+  ],
+  "command": "bash tests/run_tools_regression.sh --calico-delete-live; KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_tools_api_fixture_contract",
+  "host": "root@192.168.122.243",
+  "context": "isolated Kubernetes 1.36.6 + etcd 3.6.16 + Calico datastore fixture",
+  "markers": [
+    "TOOLS_API_READY_PASS kubernetes=1.36.6 etcd=3.6.16 clusters=2",
+    "TOOLS_CALICO_POLICY_API_PASS executors=2 layers=3 plan=validated update=readback backup=nonempty data_plane=unclaimed",
+    "TOOLS_CALICO_DELETE_API_PASS real_crds=3.32.4 executors=2 layers=3 faults=4 retry=ok foreign=unchanged",
+    "TOOLS_API_SCOPED_CLEAN_PASS processes=0 pki=removed ports=free",
+    "TOOLS_API_EXIT rc=0",
+    "Ran 7 tests",
+    "OK"
+  ],
+  "files": {
+    "tools/k8stools/CalicoPolicyCli.py": "6eafa6f12884f2f585ff7bbd2890013cb27096352e0609bb3d664354094d41ea",
+    "dist/CalicoPolicyCli-rocky8": "53a081ddd881f5bad54dc3dcf3de64b796f68c5c563d111673c8ca0e18f5ed5f",
+    "dist/calico-build.json": "b73bac606afb9c1918d9b5f61d6bec71607cce2cef5eb73c1bc566b049c2b621",
+    "tests/helpers/tools-api-fixture.py": "b6f381400945d8c5b264fe9eb5c3af7e6cd584d976fba7e4cde93cd4b151235b",
+    "tests/helpers/tools-execution-boundary-live.py": "911ec569b843d117147327b2a0aeb46fd4ee6889e2412d332c7efaa1b47a41f2",
+    "tests/unit/test_tools_api_fixture_contract.py": "93a404aa6751560d9df595ae78d9834e6f5008243bb6df119d9f01f5dba8b1ed",
+    "tests/run_tools_regression.sh": "a60065b26325ce7c13aa9ec0f1eb2825c8d18673128f35375c76652f419756aa",
+    "logs/tools-api-c1be25a6325d/console.log": "06101174e939191e5bab6b2de47a271338f99586abd1368329a801202b364245",
+    "logs/tools-api-c1be25a6325d/state.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-api-c1be25a6325d/state.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-api-c1be25a6325d/evidence.tar.gz": "3d159f8df4896c4bb6ddecedba2305edb53c22b67cf28d6ed0ff8cee4c2e223c",
+    "logs/tools-api-c1be25a6325d/contracts.log": "f263138ae788c4339ee4edfbda86ed6de3a5de29dbc7589ccf91582305db7a40"
+  },
+  "fixture": {
+    "crd_version": "v3.32.4",
+    "crd_manifest_sha256": "e117b1f4761557d937dcab09242557345661edda7d12c62d7e56dbbe4ed12c5c",
+    "calico_datastore": "etcdv3",
+    "calicoctl_endpoint": "http://127.0.0.1:12379"
+  },
+  "qualification": {
+    "live_run": "logs/tools-api-c1be25a6325d/console.log",
+    "durable_exit": 0,
+    "durable_finalized": 0,
+    "cleanup_markers": [
+      "TOOLS_API_SCOPED_CLEAN_PASS",
+      "TOOLS_API_REMOTE_CLEAN_PASS"
+    ]
+  },
+  "boundary": "固定 tools API runner 在独占远端租约上启动两个 loopback Kubernetes API、独立 etcd 前缀和官方 Calico 3.32.4 CRD。kubectl executor 的 GNP/HEP 通过 Kubernetes API，calicoctl executor 的 host 对象通过 etcdv3 datastore readback，Pod NetworkPolicy 始终通过 Kubernetes API。覆盖 plan、create/update、备份、post-verify、delete、重复 delete、失败传播、重试、外部资源保留和 scoped cleanup。",
+  "official": [
+    {
+      "url": "https://docs.tigera.io/calico/latest/reference/calicoctl/resources/globalnetworkpolicy",
+      "version": "Calico 3.32.4"
+    },
+    {
+      "url": "https://docs.tigera.io/calico/latest/reference/calicoctl/resources/hostendpoint",
+      "version": "Calico 3.32.4"
+    }
+  ]
+}

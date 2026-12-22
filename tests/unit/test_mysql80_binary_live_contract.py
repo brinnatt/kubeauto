@@ -120,7 +120,7 @@ class NativeRunnerContracts(unittest.TestCase):
                 self.assertEqual([call.args[0].name for call in physical.verify_record.call_args_list],
                     ['mysql80-physical-8.0.33.json','mysql80-physical-8.0.46.json','mysql80-physical-full.json'])
                 self.assertEqual([call.args[0] for call in audit.verify_record.call_args_list],
-                    ['mysql84-physical-requal-20261125','mysql-backup-portability-20261125'])
+                    ['mysql84-physical-requal-20261221','mysql-backup-portability-20261125'])
                 self.assertEqual(len(native.call_args_list),3)
                 physical.verify_record.side_effect=ValueError('stale owning raw record')
                 with mock.patch.object(GATE,'run') as remote:

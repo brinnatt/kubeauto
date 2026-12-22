@@ -65,7 +65,7 @@ def cleanup_owned(work, processes, streams):
     print('TOOLS_API_SCOPED_CLEAN_PASS processes=0 pki=removed ports=free', flush=True)
 
 
-def calico_policy_scenario(root, work, command, apply, get, kubectl):
+def calico_policy_scenario(root, work, command, apply, get, calico_get, kubectl):
     """Real schema/admission/storage coverage, without any worker or CNI claim."""
     namespace = 'tools-calico-policy'
     apply('a', {'apiVersion':'v1','kind':'Namespace','metadata':{'name':namespace}})
@@ -76,6 +76,11 @@ def calico_policy_scenario(root, work, command, apply, get, kubectl):
         'status':{'addresses':[{'type':'InternalIP','address':'10.250.1.2'},
                                {'type':'ExternalIP','address':'198.51.100.2'}]}}))
     tool = str(root/'CalicoPolicyCli')
+    def host_readback(executor, resource, name):
+        if executor == 'calicoctl':
+            return calico_get('a', resource, name)
+        return get('a', resource + '.crd.projectcalico.org', name)
+
     for executor in ('kubectl','calicoctl'):
         for layer in ('host','pod','both'):
             name = 'tools-'+executor+'-'+layer
@@ -98,14 +103,14 @@ def calico_policy_scenario(root, work, command, apply, get, kubectl):
                 command(common+['apply',*flags,'--confirm','--apply-staged','--post-verify',
                         '--backup','--backup-dir',str(backup)],name+'-'+attempt)
             if layer in ('host','both'):
-                gnp=get('a','globalnetworkpolicies.crd.projectcalico.org',name)
+                gnp=host_readback(executor, 'globalnetworkpolicy', name)
                 if gnp['spec'].get('order')!=12.5 or not gnp['spec'].get('applyOnForward'):
                     raise ValueError('TOOLS_CALICO_GNP_FIELDS_CHANGED '+name)
                 if gnp['spec'].get('performanceHints')!=['AssumeNeededOnEveryNode']:
                     raise ValueError('TOOLS_CALICO_GNP_HINT_CHANGED '+name)
                 if '19100' not in json.dumps(gnp['spec']) or 'fd00::/8' not in json.dumps(gnp['spec']):
                     raise ValueError('TOOLS_CALICO_GNP_SCOPE_CHANGED '+name)
-                hep=get('a','hostendpoints.crd.projectcalico.org',name+'-tools-fixture')
+                hep=host_readback(executor, 'hostendpoint', name+'-tools-fixture')
                 if (hep['spec']['interfaceName']!='eth0' or hep['spec']['profiles']!=['projectcalico-default-allow']
                         or '198.51.100.2' not in hep['spec']['expectedIPs']):
                     raise ValueError('TOOLS_CALICO_HEP_FIELDS_CHANGED '+name)
@@ -119,7 +124,8 @@ def calico_policy_scenario(root, work, command, apply, get, kubectl):
                     '-n',namespace,'--k8s-np-name',name],name+'-delete')
             for kind in (['globalnetworkpolicies.crd.projectcalico.org','hostendpoints.crd.projectcalico.org']
                          if layer in ('host','both') else []):
-                if json.loads(kubectl('a','get',kind,'-o','json').stdout)['items']:
+                if (calico_get('a', kind, None).get('items', []) if executor == 'calicoctl' else
+                        json.loads(kubectl('a','get',kind,'-o','json').stdout)['items']):
                     raise ValueError('TOOLS_CALICO_DELETE_NOT_EMPTY '+name)
             if layer in ('pod','both') and kubectl('a','get','networkpolicy',name,'-n',namespace,check=False).returncode==0:
                 raise ValueError('TOOLS_CALICO_POD_DELETE_NOT_EMPTY '+name)
@@ -242,8 +248,10 @@ def main():
     processes, streams = [], []
     env = dict(os.environ, KUBECONFIG=str(work/'config'), KUBERNETES_SERVICE_HOST='127.0.0.1',
                KUBERNETES_SERVICE_PORT='1', DATASTORE_TYPE='kubernetes')
-    def command(argv, name, input=None, check=True):
-        result = subprocess.run([str(x) for x in argv], env=env, input=input, capture_output=True, text=True, timeout=90)
+    calico_env = dict(env, DATASTORE_TYPE='etcdv3', ETCD_ENDPOINTS='http://127.0.0.1:12379')
+    def command(argv, name, input=None, check=True, datastore=False):
+        command_env = calico_env if datastore or ('--executor' in argv and 'calicoctl' in argv) else env
+        result = subprocess.run([str(x) for x in argv], env=command_env, input=input, capture_output=True, text=True, timeout=90)
         (logs/(name+'.log')).write_text(result.stdout+result.stderr)
         if check and result.returncode:
             raise ValueError('TOOLS_API_COMMAND_REFUSED '+name+'\n'+(result.stdout+result.stderr)[-3500:])
@@ -259,6 +267,17 @@ def main():
         kubectl(context, 'apply', '-f', '-', input=json.dumps(obj))
     def get(context, kind, name, namespace=None):
         return json.loads(kubectl(context, 'get', kind, name, *(['-n', namespace] if namespace else []), '-o', 'json').stdout)
+    def calico_get(context, kind, name=None):
+        resource = {
+            'globalnetworkpolicies.crd.projectcalico.org': 'globalnetworkpolicy',
+            'hostendpoints.crd.projectcalico.org': 'hostendpoint',
+        }.get(kind, kind)
+        argv = ['/usr/local/bin/calicoctl', 'get', resource]
+        if name:
+            argv.append(name)
+        argv.extend(['-o', 'json'])
+        result = command(argv, 'calicoctl-get-'+kind+('-'+name if name else '-list'), datastore=True)
+        return json.loads(result.stdout)
     def interrupted(signum, frame):
         raise InterruptedError('TOOLS_API_INTERRUPTED '+str(signum))
     for signum in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(signum,interrupted)
@@ -331,7 +350,7 @@ def main():
             kubectl('a','wait','--for=condition=Established','crd/'+crd['metadata']['name'],'--timeout=60s')
         apply('a',{'apiVersion':'crd.projectcalico.org/v1','kind':'ClusterInformation',
                    'metadata':{'name':'default'},'spec':{'calicoVersion':'v3.32.4','datastoreReady':True}})
-        calico_policy_scenario(root, work, command, apply, get, kubectl)
+        calico_policy_scenario(root, work, command, apply, get, calico_get, kubectl)
         calico=root/'CalicoPolicyCli'
         def seed():
             apply('a',{'apiVersion':'crd.projectcalico.org/v1','kind':'GlobalNetworkPolicy','metadata':{'name':'tools-owned'},'spec':{'selector':'all()','types':['Ingress']}})

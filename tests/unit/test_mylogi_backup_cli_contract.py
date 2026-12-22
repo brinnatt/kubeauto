@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import os
 import subprocess
 import sys
@@ -31,6 +33,139 @@ class MyLogiBackupCliContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.module = load_module()
+
+    def test_timer_remove_disable_now_failure_does_not_publish_marker_or_delete_units(self):
+        with tempfile.TemporaryDirectory(prefix="mylogi-timer-remove-disable-") as directory:
+            base = Path(directory)
+            systemctl = base / "systemctl"
+            calls = base / "systemctl.calls"
+            systemctl.write_text(
+                "#!" + sys.executable + "\n"
+                "import os, sys\n"
+                "with open(os.environ['MYLOGI_SYSTEMCTL_CALLS'], 'a') as handle:\n"
+                "    handle.write(' '.join(sys.argv[1:]) + '\\n')\n"
+                "if sys.argv[1:3] == ['disable', '--now']:\n"
+                "    print('injected-disable-failure', file=sys.stderr)\n"
+                "    raise SystemExit(17)\n"
+            )
+            systemctl.chmod(0o700)
+            unit_dir = base / "units"
+            unit_dir.mkdir()
+            service = unit_dir / self.module.SERVICE_NAME
+            timer = unit_dir / self.module.TIMER_NAME
+            service.write_text("service fixture\n")
+            timer.write_text("timer fixture\n")
+            module = load_module()
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.dict(os.environ, {
+                "MYLOGI_SYSTEMCTL": str(systemctl),
+                "MYLOGI_SYSTEMCTL_CALLS": str(calls),
+                "MYLOGI_SYSTEMD_UNIT_DIR": str(unit_dir),
+                "MYLOGI_LOG_FILE": str(base / "mylogi.log"),
+            }), mock.patch.object(module.os, "geteuid", return_value=0), \
+                    contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = module.main(["timer", "remove"])
+            for handler in list(module.LOGGER.handlers):
+                handler.close()
+                module.LOGGER.removeHandler(handler)
+
+            self.assertEqual(result, 1)
+            self.assertIn("MYSQL_BACKUP_FAILED", stderr.getvalue())
+            self.assertIn("injected-disable-failure", stderr.getvalue())
+            self.assertNotIn("MYSQL_BACKUP_TIMER_REMOVED", stdout.getvalue())
+            self.assertTrue(service.exists())
+            self.assertTrue(timer.exists())
+            self.assertEqual(calls.read_text().splitlines(), ["disable --now " + self.module.TIMER_NAME])
+
+    def test_timer_remove_success_publishes_marker_after_units_and_reload(self):
+        with tempfile.TemporaryDirectory(prefix="mylogi-timer-remove-success-") as directory:
+            base = Path(directory)
+            systemctl = base / "systemctl"
+            calls = base / "systemctl.calls"
+            systemctl.write_text(
+                "#!" + sys.executable + "\n"
+                "import os, sys\n"
+                "with open(os.environ['MYLOGI_SYSTEMCTL_CALLS'], 'a') as handle:\n"
+                "    handle.write(' '.join(sys.argv[1:]) + '\\n')\n"
+            )
+            systemctl.chmod(0o700)
+            unit_dir = base / "units"
+            unit_dir.mkdir()
+            (unit_dir / self.module.SERVICE_NAME).write_text("service fixture\n")
+            (unit_dir / self.module.TIMER_NAME).write_text("timer fixture\n")
+            module = load_module()
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.dict(os.environ, {
+                "MYLOGI_SYSTEMCTL": str(systemctl),
+                "MYLOGI_SYSTEMCTL_CALLS": str(calls),
+                "MYLOGI_SYSTEMD_UNIT_DIR": str(unit_dir),
+                "MYLOGI_LOG_FILE": str(base / "mylogi.log"),
+            }), mock.patch.object(module.os, "geteuid", return_value=0), \
+                    contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = module.main(["timer", "remove"])
+            for handler in list(module.LOGGER.handlers):
+                handler.close()
+                module.LOGGER.removeHandler(handler)
+
+            self.assertEqual(result, 0)
+            self.assertIn("MYSQL_BACKUP_TIMER_REMOVED", stdout.getvalue())
+            self.assertEqual(stderr.getvalue(), "")
+            self.assertFalse((unit_dir / self.module.SERVICE_NAME).exists())
+            self.assertFalse((unit_dir / self.module.TIMER_NAME).exists())
+            self.assertEqual(calls.read_text().splitlines(), [
+                "disable --now " + self.module.TIMER_NAME,
+                "daemon-reload",
+                "reset-failed " + self.module.SERVICE_NAME,
+            ])
+
+    def test_timer_remove_cleanup_failure_is_nonzero_without_success_marker(self):
+        with tempfile.TemporaryDirectory(prefix="mylogi-timer-remove-cleanup-") as directory:
+            base = Path(directory)
+            systemctl = base / "systemctl"
+            calls = base / "systemctl.calls"
+            systemctl.write_text(
+                "#!" + sys.executable + "\n"
+                "import os, sys\n"
+                "with open(os.environ['MYLOGI_SYSTEMCTL_CALLS'], 'a') as handle:\n"
+                "    handle.write(' '.join(sys.argv[1:]) + '\\n')\n"
+                "if sys.argv[1:] == ['reset-failed', os.environ['MYLOGI_SERVICE_NAME']]:\n"
+                "    print('injected-reset-failed-failure', file=sys.stderr)\n"
+                "    raise SystemExit(23)\n"
+            )
+            systemctl.chmod(0o700)
+            unit_dir = base / "units"
+            unit_dir.mkdir()
+            (unit_dir / self.module.SERVICE_NAME).write_text("service fixture\n")
+            (unit_dir / self.module.TIMER_NAME).write_text("timer fixture\n")
+            module = load_module()
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.dict(os.environ, {
+                "MYLOGI_SYSTEMCTL": str(systemctl),
+                "MYLOGI_SYSTEMCTL_CALLS": str(calls),
+                "MYLOGI_SYSTEMD_UNIT_DIR": str(unit_dir),
+                "MYLOGI_SERVICE_NAME": self.module.SERVICE_NAME,
+                "MYLOGI_LOG_FILE": str(base / "mylogi.log"),
+            }), mock.patch.object(module.os, "geteuid", return_value=0), \
+                    contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = module.main(["timer", "remove"])
+            for handler in list(module.LOGGER.handlers):
+                handler.close()
+                module.LOGGER.removeHandler(handler)
+
+            self.assertEqual(result, 1)
+            self.assertIn("MYSQL_BACKUP_FAILED", stderr.getvalue())
+            self.assertIn("injected-reset-failed-failure", stderr.getvalue())
+            self.assertNotIn("MYSQL_BACKUP_TIMER_REMOVED", stdout.getvalue())
+            self.assertFalse((unit_dir / self.module.SERVICE_NAME).exists())
+            self.assertFalse((unit_dir / self.module.TIMER_NAME).exists())
+            self.assertEqual(calls.read_text().splitlines(), [
+                "disable --now " + self.module.TIMER_NAME,
+                "daemon-reload",
+                "reset-failed " + self.module.SERVICE_NAME,
+            ])
 
     def test_ignore_error_cannot_publish_a_partial_dump(self):
         for target in self.module.NATIVE_TARGETS:

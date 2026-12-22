@@ -185,8 +185,8 @@ CalicoPolicyCli.py - 维护者说明
 8. --backup 与 --apply-staged（降低操作窗口风险，不替代人工核对）
 -------------------------------------------------------------------------------
 
-  --backup：在覆盖同名/同标签资源前尝试 get 并写入本地文件；备份失败不阻止 apply，
-  【生产影响】不应视为唯一回滚手段，重大变更仍应用 GitOps 或集群备份。
+  --backup：在覆盖同名/同标签资源前 get 并写入本地文件；读取失败会停止 apply 并返回非 0，
+  资源明确不存在时跳过对应备份。备份文件仍不应视为唯一回滚手段，重大变更仍应用 GitOps 或集群备份。
     apply 且 --executor calicoctl 时：主机层 GNP/HEP 备份走 calicoctl get（与 etcd 数据存储一致）；
     HEP 多对象为合并 JSON（hostendpoints-kubeauto.json），非 kubectl -l YAML。
     --executor kubectl 时：主机层仍走 kubectl get projectcalico 资源名（与 KDD/CRD 一致）。
@@ -1274,12 +1274,31 @@ def _calicoctl_get_profile_yaml(
     )
 
 
+def _backup_not_found(result: subprocess.CompletedProcess) -> bool:
+    """Return true only for a missing object, never for a missing API resource."""
+    text = "\n".join((result.stderr or "", result.stdout or "")).lower()
+    if "could not find the requested resource" in text or "could not find requested resource" in text:
+        return False
+    return any(token in text for token in (
+        "notfound",
+        "not found",
+        "does not exist",
+    ))
+
+
+def _backup_failure(label: str, result: subprocess.CompletedProcess) -> CalicoHostFwError:
+    detail = (result.stderr or result.stdout or "").strip()[:500]
+    return CalicoHostFwError(
+        f"{label} 备份读取失败，已停止 apply" + (f": {detail}" if detail else "")
+    )
+
+
 def _backup_host_resources_calicoctl(
     calicoctl: str,
     context: Optional[str],
     policy_name: str,
     backup_dir: str,
-) -> None:
+) -> bool:
     """etcd 等经 calicoctl 管理的主机层：备份与 kubectl CRD 路径分离，避免空备份。"""
     r = run_cmd(
         [*_calicoctl_argv(calicoctl, context), "get", "globalnetworkpolicy", policy_name, "-o", "yaml"],
@@ -1290,13 +1309,12 @@ def _backup_host_resources_calicoctl(
         with open(path, "w", encoding="utf-8") as f:
             f.write(r.stdout or "")
         logger.info("已备份现有 GlobalNetworkPolicy（calicoctl）-> %s", path)
-    elif r.returncode != 0:
-        logger.info(
-            "无现有 GlobalNetworkPolicy 可备份或 calicoctl get 失败（可忽略）: %s",
-            (r.stderr or r.stdout or "").strip()[:300],
-        )
+    elif r.returncode != 0 and _backup_not_found(r):
+        logger.info("无现有 GlobalNetworkPolicy，跳过 GNP 备份文件")
+    elif r.returncode == 0:
+        raise CalicoHostFwError("GlobalNetworkPolicy 备份读取为空，已停止 apply")
     else:
-        logger.info("无现有 GlobalNetworkPolicy（calicoctl 返回空）；跳过 GNP 备份文件")
+        raise _backup_failure("GlobalNetworkPolicy", r)
 
     rj = run_cmd(
         [*_calicoctl_argv(calicoctl, context), "get", "hostendpoints", "-o", "json"],
@@ -1307,20 +1325,17 @@ def _backup_host_resources_calicoctl(
             [*_calicoctl_argv(calicoctl, context), "get", "hep", "-o", "json"],
             timeout=_timeout_sec(),
         )
-    if rj.returncode != 0 or not (rj.stdout or "").strip():
-        logger.info(
-            "备份 HostEndpoint（calicoctl JSON）失败或无输出（可忽略）: %s",
-            (rj.stderr or "").strip()[:300],
-        )
-        return
+    if rj.returncode != 0:
+        raise _backup_failure("HostEndpoint", rj)
+    if not (rj.stdout or "").strip():
+        raise CalicoHostFwError("HostEndpoint 备份读取为空，已停止 apply")
     try:
         data = json.loads(rj.stdout or "{}")
-    except json.JSONDecodeError:
-        logger.info("calicoctl get hep -o json 无法解析，跳过 HEP 备份")
-        return
+    except json.JSONDecodeError as exc:
+        raise CalicoHostFwError("HostEndpoint 备份 JSON 无法解析，已停止 apply") from exc
     items = data.get("items")
     if not isinstance(items, list):
-        return
+        raise CalicoHostFwError("HostEndpoint 备份响应缺少 items，已停止 apply")
     kept: List[Dict[str, Any]] = []
     for item in items:
         if not isinstance(item, dict):
@@ -1332,13 +1347,14 @@ def _backup_host_resources_calicoctl(
         kept.append(item)
     if not kept:
         logger.info("当前无带本工具标签的 HostEndpoint，跳过 HEP 备份 JSON")
-        return
+        return True
     out_doc = {"apiVersion": data.get("apiVersion") or "projectcalico.org/v3", "kind": "List", "items": kept}
     path2 = os.path.join(backup_dir, "hostendpoints-kubeauto.json")
     with open(path2, "w", encoding="utf-8") as f:
         json.dump(out_doc, f, indent=2, ensure_ascii=False)
         f.write("\n")
     logger.info("已备份带工具标签的 HostEndpoint（calicoctl JSON，共 %d 条）-> %s", len(kept), path2)
+    return True
 
 
 def _calicoctl_managed_hostendpoint_names(
@@ -1398,7 +1414,7 @@ def backup_managed_resources(
     calicoctl: str = "calicoctl",
     k8s_np_name: Optional[str] = None,
     k8s_namespace: Optional[str] = None,
-) -> None:
+) -> bool:
     os.makedirs(backup_dir, exist_ok=True)
     base = kubectl_base(kubectl, context)
 
@@ -1419,11 +1435,12 @@ def backup_managed_resources(
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(r.stdout or "")
                 logger.info("已备份现有 GlobalNetworkPolicy -> %s", path)
-            elif r.returncode != 0:
-                logger.info(
-                    "无现有 GlobalNetworkPolicy 可备份或 get 失败（可忽略）: %s",
-                    (r.stderr or "").strip()[:300],
-                )
+            elif r.returncode == 0:
+                raise CalicoHostFwError("GlobalNetworkPolicy 备份读取为空，已停止 apply")
+            elif _backup_not_found(r):
+                logger.info("无现有 GlobalNetworkPolicy，跳过 GNP 备份文件")
+            else:
+                raise _backup_failure("GlobalNetworkPolicy", r)
             hep_res = (
                 _kubectl_projectcalico_resource(kubectl, context, "hostendpoint")
                 or "hostendpoints.projectcalico.org"
@@ -1445,6 +1462,10 @@ def backup_managed_resources(
                 with open(path2, "w", encoding="utf-8") as f:
                     f.write(r2.stdout or "")
                 logger.info("已备份现有 HostEndpoint（工具标签） -> %s", path2)
+            elif r2.returncode == 0:
+                raise CalicoHostFwError("HostEndpoint 备份读取为空，已停止 apply")
+            else:
+                raise _backup_failure("HostEndpoint", r2)
 
     if backup_pod_resources and k8s_np_name and k8s_namespace:
         r3 = run_cmd(
@@ -1459,11 +1480,14 @@ def backup_managed_resources(
             with open(path3, "w", encoding="utf-8") as f:
                 f.write(r3.stdout or "")
             logger.info("已备份现有 NetworkPolicy -> %s", path3)
-        elif r3.returncode != 0:
-            logger.info(
-                "无现有 NetworkPolicy 可备份或 get 失败（可忽略）: %s",
-                (r3.stderr or "").strip()[:300],
-            )
+        elif r3.returncode == 0:
+            raise CalicoHostFwError("NetworkPolicy 备份读取为空，已停止 apply")
+        elif _backup_not_found(r3):
+            logger.info("无现有 NetworkPolicy，跳过 NetworkPolicy 备份文件")
+        else:
+            raise _backup_failure("NetworkPolicy", r3)
+
+    return True
 
 
 def cmd_preflight(args: argparse.Namespace) -> int:
@@ -1979,7 +2003,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
                 parse_pod_label_list(list(args.pod_labels)),
                 args.pod_selector_all,
             )
-        backup_managed_resources(
+        if not backup_managed_resources(
             args.kubectl,
             args.context,
             policy_name,
@@ -1990,7 +2014,8 @@ def cmd_apply(args: argparse.Namespace) -> int:
             calicoctl=args.calicoctl,
             k8s_np_name=np_name if tl in ("pod", "both") else None,
             k8s_namespace=ns_bak,
-        )
+        ):
+            raise CalicoHostFwError("备份未完成，已停止 apply")
 
     def _emit(manifest: str, executor: str) -> None:
         apply_manifest(
@@ -2524,7 +2549,7 @@ def build_parser() -> argparse.ArgumentParser:
             f"主机层：--executor calicoctl 时用 calicoctl get（HEP 为 JSON 清单）；"
             f"否则 kubectl get projectcalico 资源；"
             f"Pod 层备份同名 NetworkPolicy（目录默认 {LOG_DIR}/calico_host_fw_backup/<UTC>）。"
-            f"【生产】备份失败不中止 apply，不可替代变更评审与 GitOps。"
+            f"读取失败会中止 apply 并返回非 0；明确不存在的对象可跳过备份。"
         ),
     )
     com_apply.add_argument(

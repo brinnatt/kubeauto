@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-KAF-03",
+    "TL-KAF-04",
+    "TL-KAF-05"
+  ],
+  "command": "bash tests/run_tools_regression.sh --kafka-live; KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kafka_cli_contract -q",
+  "markers": [
+    "KAFKA_INITIAL_VOTERS_FORMAT_PASS cluster_node_directory=verified",
+    "KAFKA_CLI_LIVE_REGRESSION_PASS topic=kafkacli_delivery_topic group=kafkacli_delivery_group_1 messages=2",
+    "KAFKA_CLI_MULTINODE_REGRESSION_PASS controllers=3 brokers=2 topic=kafkacli_multi_delivery moved_topic=kafkacli_move_delivery",
+    "TOOLS_KAFKA_EXIT rc=0",
+    "KAFKA_DURABLE_STATUS rc=0 finalized=0",
+    "TOOLS_CLEAN_VERIFY_PASS scope=kafka host=root@192.168.122.2 nodes=5",
+    "Ran 13 tests",
+    "OK"
+  ],
+  "files": {
+    "tools/kafka/KafkaCli.py": "f31cef12898c3e03846be486182796f342ae41ea2100bc6e84baf014590e9eca",
+    "dist/KafkaCli-rocky8": "32f66f5067e44416c9fffee382ced82e8b40e51ae8bde85c711e3e679674d0bc",
+    "dist/kafka-build.json": "ba09192f7df5264d88747f291acb4e96a7620157558459302f4e4d4c901a52b0",
+    "tests/helpers/kafka-cli-live-regression.sh": "63f3a947596bbce9e3e6d7acc2185cf87d0af68935d4ba7b526aa748eabbd369",
+    "tests/helpers/kafka-cli-multinode-regression.sh": "2fcd76e2e7418b4dea79de765bd7912f8d6be602daa9a8831151dff299d20596",
+    "tests/unit/test_kafka_cli_contract.py": "2480eaaf72d7b19e1f4720f61b84c02299a5b1adc48defd602497d000128ceb2",
+    "logs/tools-kafka-live-20261221-110555.log": "8a64eebca7c21e1e737aab03ee8a13257b1f87993d41778dd87fa50c788d248f",
+    "logs/tools-kafka-contract-20261221-110349.log": "b02fe0b82981a97e14377725ec1c60157a8eaf1035f07af59c932cd1379a70cb",
+    "logs/tools-kafka-contract-20261221-110349.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-kafka-contract-20261221-110349.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "boundary": "当前 Kafka 4.3.1 单节点、多节点、SASL/SASL_SSL、远程交接、不可用 broker produce/consume、空 topic consume、合同测试和 scoped cleanup 的同一轮证据。"
+}

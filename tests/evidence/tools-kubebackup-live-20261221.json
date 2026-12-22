@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-KB-01",
+    "TL-KB-02",
+    "TL-KB-03",
+    "TL-KB-04",
+    "TL-KB-05"
+  ],
+  "command": "bash tests/run_tools_regression.sh --kube-backup-live; KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kube_backup_cli tests.unit.test_kubebackup_parameters -v",
+  "host": "root@192.168.122.243",
+  "context": "context-k8s-dev",
+  "markers": [
+    "KUBE_BACKUP_EMPTY_FILTER_PASS metadata=1 rc=0",
+    "KUBE_BACKUP_CLEAN_VERIFY_PASS scope=kb-fixture,kb-restore,kbwidgets.tools.example.com",
+    "KUBE_BACKUP_LIVE_REGRESSION_PASS host=root@192.168.122.243 context=context-k8s-dev",
+    "TOOLS_KUBE_BACKUP_EXIT rc=0",
+    "TOOLS_CLEAN_VERIFY_PASS scope=kube-backup host=root@192.168.122.243",
+    "Ran 19 tests in 0.173s",
+    "OK"
+  ],
+  "files": {
+    "tools/k8stools/KubeBackupCli.py": "b83d8ea6daae4aac1f86175f1308fe1d936947a7a33a090d3bc9ebcb7d6bf6a5",
+    "dist/KubeBackupCli-rocky8": "a781cda5dbcc97ce22eda0bf5ea68360e83c014d9fb1dd186cce7b8f0b8e595f",
+    "dist/kube-backup-build.json": "1285c96e25d54486984c7bbe50c6bb7f5bd06a556b31f85080dc21ec722692d6",
+    "tests/unit/test_kube_backup_cli.py": "77556235dbb19b613fb8bbcf6856be8cff33921c3e8c9d64fb4b3f9e1b9dc2a3",
+    "tests/unit/test_kubebackup_parameters.py": "dbc64ac9fd66dfcc4eda47eda35db9166aefad83134cbe3b915e7935f7cea940",
+    "logs/tools-kube-backup-live-20261221-103042.log": "10ffdee2cb05e357ec282a07212b74e7fefd008175aabb042b9e292ea7bbb6be",
+    "logs/tools-kube-backup-live-tools-kube-backup-live-20261221-103042.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-kube-backup-live-tools-kube-backup-live-20261221-103042.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-kubebackup-contract-20261221.log": "ce9b4deaaa970739178d3cab85983efc80a9d60fb6c96b52f2eb660f3d35ec1b",
+    "logs/tools-kubebackup-contract-20261221.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-kubebackup-contract-20261221.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "boundary": "固定 tools runner 在授权 Kubernetes 集群执行 backup/restore 完整闭环，覆盖资源过滤、CRD/CR、tar、dry-run、namespace/env/image mapping、merge patch、server-side restore、partial failure、重试幂等、非法路径和 mapping 拒绝、RBAC 403，并完成远端 namespace、CRD、资源和临时目录清理。当前源码、当前 Rocky 8 onefile 制品、构建元数据、focused contract、durable exit/finalized 与 live log 均按 SHA256 绑定。",
+  "qualification": {
+    "live_run": "logs/tools-kube-backup-live-20261221-103042.log",
+    "durable_exit": 0,
+    "durable_finalized": 0,
+    "cleanup_marker": "TOOLS_CLEAN_VERIFY_PASS scope=kube-backup host=root@192.168.122.243"
+  }
+}

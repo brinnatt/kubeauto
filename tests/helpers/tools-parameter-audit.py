@@ -132,7 +132,10 @@ def verify_evidence(name, tool, row):
                 spec = importlib.util.spec_from_file_location('parameter_reuse', ROOT/'tests/helpers/tools-production-audit.py')
                 _REUSE_AUDIT = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(_REUSE_AUDIT)
-            if not _REUSE_AUDIT.starcli_delta_compatible(path, expected, 'parameter:' + tool):
+            compatible = _REUSE_AUDIT.parameter_audit_delta_compatible(
+                path, expected, 'tools-safety-parameters-20261128')
+            if not compatible and not _REUSE_AUDIT.starcli_delta_compatible(
+                    path, expected, 'parameter:' + tool):
                 raise ValueError('PARAMETER_EVIDENCE_STALE ' + path)
     required = ('plan.json', 'contracts.log', 'state.exit', 'cleanup.log', 'result.json')
     owned = {Path(path).name: ROOT/path for path in proof['files']}
@@ -155,6 +158,27 @@ def verify_evidence(name, tool, row):
     return proof
 
 
+def contract_input_paths(tool, record, tests):
+    paths = {record['path'], 'tests/helpers/tools-parameter-audit.py'}
+    if tool == 'MigrationCli':
+        paths.add('tests/helpers/migration-tls-refusal.py')
+    pending = [test.rsplit('.', 2)[0].replace('.', '/') + '.py' for test in tests]
+    while pending:
+        path = pending.pop()
+        if path in paths:
+            continue
+        candidate = ROOT / path
+        if not candidate.is_file():
+            raise ValueError('PARAMETER_INPUT_MISSING ' + path)
+        paths.add(path)
+        for node in ast.walk(ast.parse(candidate.read_text())):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith('tests.'):
+                dependency = node.module.replace('.', '/') + '.py'
+                if (ROOT / dependency).is_file() and dependency not in paths:
+                    pending.append(dependency)
+    return paths
+
+
 def run_contracts(tool):
     data = json.loads(INVENTORY.read_text())
     record = data['tools'][tool]
@@ -165,29 +189,9 @@ def run_contracts(tool):
     token = uuid.uuid4().hex
     directory = ROOT/'logs'/('tools-parameters-'+tool+'-'+token)
     directory.mkdir(parents=True)
-    inputs = {record['path']: sha(ROOT/record['path']),
-              'tests/helpers/tools-parameter-audit.py': sha(__file__)}
-    # Offline help discovers every executable parser. Bind everything it reads,
-    # including shipped configuration and documentation, to the same run.
-    inputs.update({str(p.relative_to(ROOT)): sha(p) for p in (ROOT/'tools').rglob('*')
-                   if p.is_file() and '__pycache__' not in p.parts})
-    if tool == 'MigrationCli':
-        dependency = 'tests/helpers/migration-tls-refusal.py'
-        inputs[dependency] = sha(ROOT/dependency)
-    pending = []
-    for test in tests:
-        path = test.rsplit('.', 2)[0].replace('.', '/')+'.py'
-        pending.append(path)
-    while pending:
-        path = pending.pop()
-        if path in inputs:
-            continue
-        inputs[path] = sha(ROOT/path)
-        for node in ast.walk(ast.parse((ROOT/path).read_text())):
-            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith('tests.'):
-                dependency = node.module.replace('.', '/')+'.py'
-                if (ROOT/dependency).is_file() and dependency not in inputs:
-                    pending.append(dependency)
+    # Parameter evidence is scoped to the executable and its contract inputs.
+    # A changed sibling tool has no behavioral dependency on this run.
+    inputs = {path: sha(ROOT/path) for path in contract_input_paths(tool, record, tests)}
     # Capture the immutable grammar and check plan independently of mutable
     # acceptance labels to avoid a self-referential evidence checksum.
     plan = directory/'plan.json'

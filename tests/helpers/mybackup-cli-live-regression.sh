@@ -139,7 +139,13 @@ fi
 docker run -d --name "$MYSQL_CTN" --label kubeauto.mysql-backup=physical --network none -e TZ=Asia/Shanghai -e MYSQL_ROOT_PASSWORD="$PASSWORD" -v "$ROOT/mysql:/var/lib/mysql" -v "$ROOT/logs:/var/lib/mysql-logs" -v "$ROOT/tmp:/var/lib/mysql-tmp" "$MYSQL_IMAGE" --socket=/var/lib/mysql/mysql.sock --innodb-buffer-pool-size=64M --performance-schema=OFF --server-id=84 "${server_flags[@]}" --binlog-format=ROW --gtid-mode="$GTID" --enforce-gtid-consistency="$GTID" >/dev/null
 echo active >"$ROOT/mysql.state"
 for _ in $(seq 1 90); do mysql --user=root --password="$PASSWORD" --socket="$ROOT/mysql/mysql.sock" -e 'SELECT 1' >/dev/null 2>&1 && break; sleep 2; done
-mysql --user=root --password="$PASSWORD" --socket="$ROOT/mysql/mysql.sock" -e 'SELECT 1' >/dev/null
+if ! mysql --user=root --password="$PASSWORD" --socket="$ROOT/mysql/mysql.sock" -e 'SELECT 1' >/dev/null; then
+  if [[ -n "${MYBACKUP_EVIDENCE_DIR:-}" ]]; then
+    docker inspect "$MYSQL_CTN" >"$MYBACKUP_EVIDENCE_DIR/mysql.inspect.json" 2>&1 || true
+    docker logs "$MYSQL_CTN" >"$MYBACKUP_EVIDENCE_DIR/mysql-startup-failure.log" 2>&1 || true
+  fi
+  exit 1
+fi
 actual_version="$(mysql --user=root --password="$PASSWORD" --socket="$ROOT/mysql/mysql.sock" -N -e 'SELECT VERSION()')"
 [[ "$actual_version" == "$EXPECTED_VERSION"* ]] || { echo "MYBACKUP_VERSION_MISMATCH expected=$EXPECTED_VERSION actual=$actual_version" >&2; exit 3; }
 echo "MYBACKUP_VERSION_VERIFIED version=$actual_version"

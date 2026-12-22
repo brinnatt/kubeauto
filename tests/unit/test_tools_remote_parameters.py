@@ -102,7 +102,8 @@ class RemoteParameterContracts(unittest.TestCase):
                     self.assertNotIn(key,payload)
                 self.assertEqual(payload[secret_flag],'private-secret')
                 self.assertEqual(mode,0o600)
-                command=ssh.run_command.call_args.args[0]
+                commands = [call.args[0] for call in ssh.run_command.call_args_list]
+                command = next(item for item in reversed(commands) if not item.startswith('rm -rf --'))
                 self.assertNotIn('--target-host',command)
                 self.assertNotIn('--ssh-port',command)
                 self.assertIn('--config',shlex.split(command))

@@ -21,7 +21,13 @@ BACKUP_PASSWORD='MyLogiBackup_7c2d1b'
 cleanup() {
   set +e
   if [[ -n "${MYLOGI_EVIDENCE_DIR:-}" ]]; then
+    mkdir -p "$MYLOGI_EVIDENCE_DIR"
     docker cp "$TOOL_CTN:/tmp/mysql_backup.log" "$MYLOGI_EVIDENCE_DIR/logical-$VERSION-product.log" 2>/dev/null || true
+    for output in /tmp/mylogi-${VERSION}-negative-*.out; do
+      [[ -f "$output" ]] || continue
+      cp "$output" "$MYLOGI_EVIDENCE_DIR/"
+    done
+    cp "/tmp/mylogi-${VERSION}-pull.out" "$MYLOGI_EVIDENCE_DIR/" 2>/dev/null || true
     for container in "$DB_CTN" "$RESTORE_CTN"; do
       docker logs "$container" >"$MYLOGI_EVIDENCE_DIR/$container.log" 2>&1 || true
       docker inspect --format '{{json .State}}' "$container" >"$MYLOGI_EVIDENCE_DIR/$container-state.json" 2>/dev/null || true
@@ -40,13 +46,28 @@ trap 'rc=$?; echo "MYLOGI_LIVE_COMMAND_FAILED line=$LINENO rc=$rc command=$BASH_
 
 fail_expected() {
   local label="$1"
+  local output="/tmp/mylogi-${VERSION}-negative-${label}.out"
   shift
-  if "$@" >"/tmp/mylogi-${VERSION}-negative.out" 2>&1; then
+  if "$@" >"$output" 2>&1; then
     echo "MYLOGI_EXPECTED_FAILURE_MISSED case=$label" >&2
-    cat "/tmp/mylogi-${VERSION}-negative.out" >&2
+    cat "$output" >&2
     return 1
   fi
-  rm -f "/tmp/mylogi-${VERSION}-negative.out"
+  grep -Fq 'MYSQL_BACKUP_FAILED' "$output" || {
+    echo "MYLOGI_FAILURE_MARKER_MISSING case=$label" >&2
+    cat "$output" >&2
+    return 1
+  }
+  if grep -Fq 'MYSQL_BACKUP_OK' "$output"; then
+    echo "MYLOGI_SUCCESS_MARKER_NOT_SUPPRESSED case=$label" >&2
+    cat "$output" >&2
+    return 1
+  fi
+  if [[ -n "${MYLOGI_EVIDENCE_DIR:-}" ]]; then
+    mkdir -p "$MYLOGI_EVIDENCE_DIR"
+    cp "$output" "$MYLOGI_EVIDENCE_DIR/"
+  fi
+  echo "MYLOGI_EXPECTED_FAILURE_PASS case=$label"
 }
 
 docker rm -f "$SIGNAL_CTN" "$RESTORE_CTN" "$TOOL_CTN" "$DB_CTN" >/dev/null 2>&1 || true
@@ -324,6 +345,20 @@ docker exec "$TOOL_CTN" env HOME=/root MYLOGI_SYSTEMCTL=/tmp/fake-systemctl \
 docker exec "$TOOL_CTN" grep -q 'OnCalendar=\*-\*-\* 01:01:00' /tmp/systemd/mysql-logi-backup.timer
 docker exec "$TOOL_CTN" env HOME=/root MYLOGI_SYSTEMCTL=/tmp/fake-systemctl \
   /tmp/MyLogiBackupCli timer status
+docker exec "$TOOL_CTN" sh -c 'cat > /tmp/fail-systemctl <<"EOF"
+#!/bin/sh
+case "$1" in
+  disable) echo injected-timer-remove-failure >&2; exit 17 ;;
+  is-enabled|is-active) exit 0 ;;
+  *) exit 0 ;;
+esac
+EOF
+chmod 0755 /tmp/fail-systemctl'
+fail_expected timer-remove-failure docker exec "$TOOL_CTN" env HOME=/root \
+  MYLOGI_SYSTEMCTL=/tmp/fail-systemctl MYLOGI_SYSTEMD_UNIT_DIR=/tmp/systemd \
+  /tmp/MyLogiBackupCli timer remove
+docker exec "$TOOL_CTN" test -e /tmp/systemd/mysql-logi-backup.service
+docker exec "$TOOL_CTN" test -e /tmp/systemd/mysql-logi-backup.timer
 docker exec "$TOOL_CTN" env HOME=/root MYLOGI_SYSTEMCTL=/tmp/fake-systemctl \
   MYLOGI_SYSTEMD_UNIT_DIR=/tmp/systemd /tmp/MyLogiBackupCli timer remove
 docker exec "$TOOL_CTN" test ! -e /tmp/systemd/mysql-logi-backup.timer

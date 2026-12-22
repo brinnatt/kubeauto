@@ -39,6 +39,14 @@ def main():
                 output.write(remaining); output.flush()
                 sys.stdout.buffer.write(remaining); sys.stdout.buffer.flush()
                 log.with_suffix('.remote-status').write_text(' '.join(outcome) + '\n')
+                for suffix in ('exit', 'finalized'):
+                    subprocess.run(
+                        ['scp', '-q', '-o', 'BatchMode=yes',
+                         host + ':' + remote + '/state.' + suffix,
+                         str(log.with_suffix('.' + suffix))],
+                        check=True, timeout=45)
+                    if log.with_suffix('.' + suffix).read_text().strip() != outcome[0 if suffix == 'exit' else 1]:
+                        raise SystemExit('MIGRATION_DURABLE_STATE_MISMATCH ' + suffix)
                 subprocess.run(ssh + ["{}rm -rf '{}'".format(sudo, remote)], check=True, timeout=25)
                 subprocess.run(ssh + ["test ! -e '{}'".format(remote)], check=True, timeout=25)
                 print('MIGRATION_EVIDENCE_COLLECTED sha256=' + expected, flush=True)

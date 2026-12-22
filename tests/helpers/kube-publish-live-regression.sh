@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 TOOL=${KUBE_PUBLISH_TOOL:?KUBE_PUBLISH_TOOL is required}
-TARGETS=${KUBE_PUBLISH_TARGETS:-192.168.122.217:22 192.168.122.210-210:22 192.168.122.216:22}
+TARGETS=${KUBE_PUBLISH_TARGETS:-192.168.122.193:22 192.168.122.210-210:22 192.168.122.246:22}
 NAMESPACE=kubeauto-kp-live
 SOURCE_IMAGE=hub.talkedu.cn/kubeauto/pause@sha256:1d048b53f4285cc9d20fbb8d7be785c50e9e4ccf4cf1194d9b176001862d900a
 SOURCE_PACK_IMAGE=hub.talkedu.cn/kubeauto/pause:3.10
@@ -31,7 +31,7 @@ PY
 
 remote_cleanup() {
   local host
-  for host in 192.168.122.217 192.168.122.210 192.168.122.216; do
+  for host in 192.168.122.193 192.168.122.210 192.168.122.246; do
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$host" \
       "nerdctl -n '$NAMESPACE' rmi '$TEST_IMAGE' >/dev/null 2>&1 || true" || true
   done
@@ -76,6 +76,9 @@ SOURCE_REPO_DIGESTS=$(docker image inspect "$SOURCE_IMAGE" --format '{{json .Rep
   exit 3
 }
 SOURCE_ID=$(docker image inspect "$SOURCE_IMAGE" --format '{{.Id}}')
+# The pinned fixture is digest-addressed. Create the documented tag locally
+# before exercising pack/config precedence so the test owns the alias it uses.
+docker tag "$SOURCE_IMAGE" "$SOURCE_PACK_IMAGE"
 SOURCE_PACK_ID=$(docker image inspect "$SOURCE_PACK_IMAGE" --format '{{.Id}}')
 [[ "$SOURCE_PACK_ID" == "$SOURCE_ID" ]] || {
   echo "KUBE_PUBLISH_FIXTURE_TAG_MISMATCH image=$SOURCE_PACK_IMAGE" >&2
@@ -93,7 +96,7 @@ docker image inspect "$TEST_IMAGE" >/dev/null
 cli --pack "$TEST_IMAGE" --output-dir "$PACK_DIR" --distribute $TARGETS \
   --remote-runtime nerdctl --namespace "$NAMESPACE" --disable-ssh-host-check
 find "$PACK_DIR" -maxdepth 1 -type f -name 'images_batch_*.tar' -print -quit | grep -q .
-for host in 192.168.122.217 192.168.122.210 192.168.122.216; do
+for host in 192.168.122.193 192.168.122.210 192.168.122.246; do
   assert_remote_image "$host" "$SOURCE_ID"
   ! ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$host" \
     "find /tmp -maxdepth 1 -type d -name 'images_*' -mmin -5 -print -quit | grep -q ."
@@ -115,7 +118,7 @@ SENTINEL=/tmp/kubeauto-kp-live-injected
 ! test -e "$SENTINEL"
 expect_failure cli --download "demo;touch $SENTINEL"
 expect_failure cli --distribute "bad;touch $SENTINEL" --tar "$CONFIG_TAR"
-expect_failure cli --distribute 192.168.122.217 --tar "$BASE/bad;name.tar"
+expect_failure cli --distribute 192.168.122.193 --tar "$BASE/bad;name.tar"
 ! test -e "$SENTINEL"
 
 # Delete is restricted to the test tag. A source image remains after local and remote test-tag deletion.
@@ -123,19 +126,19 @@ printf 'yes\n' | cli --delete "$TEST_IMAGE" --delete-hosts $TARGETS --remote-run
   --namespace "$NAMESPACE" --disable-ssh-host-check
 ! docker image inspect "$TEST_IMAGE" >/dev/null 2>&1
 docker image inspect "$SOURCE_IMAGE" >/dev/null
-for host in 192.168.122.217 192.168.122.210 192.168.122.216; do
+for host in 192.168.122.193 192.168.122.210 192.168.122.246; do
   ! ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$host" \
     "nerdctl -n '$NAMESPACE' image inspect '$TEST_IMAGE' >/dev/null 2>&1"
 done
 
 # A failed second target cleans only this session's generated tar and preserves user data; retry succeeds.
 docker pull "$TEST_IMAGE" >/dev/null
-expect_failure cli --pack "$TEST_IMAGE" --output-dir "$RECOVERY_DIR" --distribute 192.168.122.217 192.168.122.246:1 \
+expect_failure cli --pack "$TEST_IMAGE" --output-dir "$RECOVERY_DIR" --distribute 192.168.122.193 192.168.122.246:1 \
   --remote-runtime nerdctl --namespace "$NAMESPACE" --disable-ssh-host-check
 test -f "$USER_FILE"
 ! find "$RECOVERY_DIR" -maxdepth 1 -type f -name 'images_batch_*.tar' -print -quit | grep -q .
-cli --pack "$TEST_IMAGE" --output-dir "$RECOVERY_DIR" --distribute 192.168.122.217 \
+cli --pack "$TEST_IMAGE" --output-dir "$RECOVERY_DIR" --distribute 192.168.122.193 \
   --remote-runtime nerdctl --namespace "$NAMESPACE" --disable-ssh-host-check
-assert_remote_image 192.168.122.217 "$SOURCE_ID"
+assert_remote_image 192.168.122.193 "$SOURCE_ID"
 
 echo "KUBE_PUBLISH_LIVE_REGRESSION_PASS source=$SOURCE_IMAGE image=$TEST_IMAGE targets=3 namespace=$NAMESPACE"

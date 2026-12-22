@@ -7918,6 +7918,37 @@
           "grammar": {
             "command": [],
             "options": [
+              "--physical-only"
+            ],
+            "dest": "physical_only",
+            "action": "_StoreTrueAction",
+            "default": false,
+            "required": false,
+            "nargs": 0,
+            "choices": null,
+            "type": null
+          },
+          "status": "pass",
+          "checks": [
+            {
+              "test": "tests.unit.test_mysql_parameter_routing.MyBackupParameterRouting.test_physical_only_is_forwarded_only_to_restore_chain_commands",
+              "kind": "behavior",
+              "assertion": "physical-only 精确传递到 checksum、restore-dry-run 和 restore，并保持无 binlog PITR 参数边界"
+            },
+            {
+              "test": "tests.unit.test_mysql_parameter_routing.MyBackupParameterRouting.test_physical_only_is_rejected_for_non_restore_chain_commands",
+              "kind": "rejection",
+              "assertion": "full、incr、binlog、purge 使用 physical-only 在配置加载前拒绝"
+            }
+          ],
+          "evidence": [
+            "tests/evidence/tools-parameters-MyBackupCli.json"
+          ]
+        },
+        {
+          "grammar": {
+            "command": [],
+            "options": [
               "--confirm-destructive-restore"
             ],
             "dest": "confirm_destructive_restore",

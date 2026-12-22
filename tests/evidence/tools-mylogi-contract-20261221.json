@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-MLB-14"
+  ],
+  "command": "KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_mylogi_backup_cli_contract.MyLogiBackupCliContractTests.test_timer_remove_disable_now_failure_does_not_publish_marker_or_delete_units",
+  "markers": [
+    "Ran 1 test",
+    "OK"
+  ],
+  "files": {
+    "tools/mysqltools/MyLogiBackupCli.py": "c4919f58e031699b656443d517e7627271aa530763889e4f714d2421b0f51cd8",
+    "tests/unit/test_mylogi_backup_cli_contract.py": "9209df3555255553fd694fc9914fc16894b21f42e717c379fa55b6030990e61b",
+    "logs/tools-mylogi-contract-20261221-110408.log": "0fed98fe565212a86c7e2dbb62281e0481456a1690a91767da66ebcc96d3844b",
+    "logs/tools-mylogi-contract-20261221-110408.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-mylogi-contract-20261221-110408.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "boundary": "本地确定性合同使用临时 systemctl 包装器、临时 unit 目录和临时日志，验证 disable --now 失败传播、unit 保留和成功 marker 禁止。"
+}

@@ -5,11 +5,11 @@ set -Eeuo pipefail
 ROOT="${TOOLS_CROSS_ROOT:?TOOLS_CROSS_ROOT is required}"
 WORK="${TOOLS_CROSS_WORK:?TOOLS_CROSS_WORK is required}"
 HOST_LABEL="${TOOLS_CROSS_HOST_LABEL:?TOOLS_CROSS_HOST_LABEL is required}"
-TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
+TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli StarMigrtCli)
 shopt -s nullglob
 
 mkdir -p "$WORK"
-mkdir -p "$WORK/help-runtime" "$WORK/net-runtime"
+mkdir -p "$WORK/help-runtime" "$WORK/net-runtime" "$WORK/kafka-log" "$WORK/starrocks-log"
 printf '%s\n' keep-customer-input >"$WORK/customer-input.keep"
 
 for tool in "${TOOLS[@]}"; do
@@ -29,7 +29,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 for tool in "${TOOLS[@]}"; do
-  TMPDIR="$WORK/help-runtime" "$ROOT/$tool" --help >"$WORK/$tool.stdout" 2>"$WORK/$tool.stderr" &
+  TMPDIR="$WORK/help-runtime" KAFKA_LOG_DIR="$WORK/kafka-log" STARROCKS_LOG_DIR="$WORK/starrocks-log" "$ROOT/$tool" --help >"$WORK/$tool.stdout" 2>"$WORK/$tool.stderr" &
   pids+=("$!")
 done
 

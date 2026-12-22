@@ -9,10 +9,22 @@ BUILD_SOURCE="/tmp/kubeauto-rocky8-build-source"
 BUILD_OUTPUT="/tmp/kubeauto-rocky8-tools-output"
 BUILD_GATE="/tmp/kubeauto-tools-build-gate"
 BUILD_LOG="/tmp/kubeauto-tools-build-live.log"
-TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
+TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli StarMigrtCli)
 if [[ -n "${TOOLS_SELECTED:-}" ]]; then
-  [[ ( "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == KafkaCli || "$TOOLS_SELECTED" == StarCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ) && "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+  [[ "${1:---preflight}" == --build-only ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+  [[ "$TOOLS_SELECTED" != ,* && "$TOOLS_SELECTED" != *, && "$TOOLS_SELECTED" != *,,* ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
   IFS=, read -r -a TOOLS <<<"$TOOLS_SELECTED"
+  (( ${#TOOLS[@]} > 0 )) || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+  declare -A seen_tools=()
+  for tool in "${TOOLS[@]}"; do
+    [[ -n "$tool" ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+    [[ -z "${seen_tools[$tool]:-}" ]] || { echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2; }
+    seen_tools[$tool]=1
+    case "$tool" in
+      CalicoPolicyCli|NetCheckCli|KafkaCli|MyBackupCli|MyLogiBackupCli|MigrationCli|StarCli|KubeBackupCli|KubePublishCli|OvpnUserCli|StarMigrtCli) ;;
+      *) echo TOOLS_SELECTED_SCOPE_REFUSED >&2; exit 2 ;;
+    esac
+  done
 fi
 BUILD_SUDO="sudo"
 [[ "$BUILD_HOST" == root@* ]] && BUILD_SUDO=""
@@ -27,7 +39,7 @@ fi
 
 usage() {
   cat <<'EOF'
-用法: tests/run_tools_regression.sh [--preflight|--status|--build-only|--star-artifact-prepare|--cross-live|--calico-live|--kafka-live|--kube-backup-live|--kube-publish-live|--migration-live|--mybackup-live|--mybackup-physical-live|--mylogi-backup-live|--mysql-backup-live|--star-live|--full]
+用法: tests/run_tools_regression.sh [--preflight|--status|--build-only|--star-artifact-prepare|--cross-live|--calico-live|--kafka-live|--kube-backup-live|--kube-publish-live|--migration-live|--mybackup-live|--mybackup-physical-live|--mylogi-backup-live|--mysql-backup-live|--star-live|--starmigrt-full|--full|--calico-delete-live|--execution-audit-preflight|--netcheck-live|--ovpn-config-live|--remote-bootstrap-live|--supply-chain-audit|--star-compose-preflight|--star-compose-status|--star-compose-be|--star-compose-cn|--star-compose-full]
 
   --preflight  校验 tools 矩阵、脚本语法和独立导入边界（无远程变更）
   --starmigrt-preflight  仅新 StarRocks 逻辑迁移工具的本地静态/CLI合同，无远程变更
@@ -40,7 +52,7 @@ usage() {
   --parameter-final  最终核验全部参数、所属业务、当前源码和限定清理证据
   --parameter-contracts  运行 TOOLS_PARAMETER_TOOL 指定工具的隔离参数合同
   --publish-load-live  仅KubePublish源码/冻结程序的Docker及nerdctl真实SSH加载故障与重试
-  --build-only 在固定 Rocky 8.10/glibc 2.28 环境构建并校验十个冻结工具
+  --build-only 在固定 Rocky 8.10/glibc 2.28 环境构建并校验 11 个冻结工具
   --star-artifact-prepare 从官方固定 URL 原子准备并校验 StarRocks 3.5.12/3.5.14 归档
   --cross-live 在 131 的 Rocky 8.10 宿主及固定 Debian/Ubuntu 容器验证兼容性与隔离性
   --calico-live 在授权 Calico 集群运行 CalicoPolicyCli 完整 host/pod/both 回归
@@ -225,6 +237,7 @@ PY_BUILD_INPUTS
       test -x "$stage/$tool"
     done
     test "$(find "$stage" -maxdepth 1 -type f | wc -l)" -eq "${#TOOLS[@]}"
+    mkdir -p "$ROOT/dist"
     # Keep the target-built binary as the only live input; a developer-host
     # dist/ binary can require a newer glibc than the Rocky 8.10 contract.
     for tool in "${TOOLS[@]}"; do
@@ -426,7 +439,7 @@ PY_ARTIFACT_PROOF
   --cross-live)
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
     bash -n "$ROOT/tests/helpers/tools-cross-host-regression.sh"
-    cross_host=root@192.168.47.138
+    cross_host=ubuntu@192.168.47.138
     cross_labels=(ubuntu-24.04 rocky-8.10 debian-12)
     cross_images=(
       rockylinux/rockylinux@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6
@@ -519,8 +532,14 @@ PY_ARTIFACT_PROOF
     ;;
   --kube-backup-live)
     KUBE_BACKUP_HOST="${KUBE_BACKUP_TEST_HOST:-root@192.168.122.243}"
-    KUBE_BACKUP_CONTEXT="${KUBE_BACKUP_TEST_CONTEXT:-context-cluster1}"
     [[ "$KUBE_BACKUP_HOST" == root@192.168.122.243 ]] || { echo "KUBE_BACKUP_LIVE_BLOCKED_UNAUTHORIZED_HOST" >&2; exit 2; }
+    if [[ -n "${KUBE_BACKUP_TEST_CONTEXT:-}" ]]; then
+      KUBE_BACKUP_CONTEXT="$KUBE_BACKUP_TEST_CONTEXT"
+    else
+      KUBE_BACKUP_CONTEXT="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$KUBE_BACKUP_HOST" kubectl config current-context)"
+      [[ -n "$KUBE_BACKUP_CONTEXT" ]] || { echo "KUBE_BACKUP_LIVE_CONTEXT_DISCOVERY_FAILED" >&2; exit 2; }
+    fi
+    echo "KUBE_BACKUP_LIVE_CONTEXT context=$KUBE_BACKUP_CONTEXT"
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
     lock="${TMPDIR:-/tmp}/kubeauto-tools-kube-backup-run.lock"
     exec 9>"$lock"
@@ -539,8 +558,10 @@ PY_ARTIFACT_PROOF
     test "$(cat "${state}.finalized")" = 0
     grep -q '^KUBE_BACKUP_LIVE_REGRESSION_PASS ' "$gate_log"
     grep -q '^KUBE_BACKUP_CLEAN_VERIFY_PASS ' "$gate_log"
+    cp "${state}.exit" "$ROOT/logs/tools-kube-backup-live-$(basename "$gate_log" .log).exit"
+    cp "${state}.finalized" "$ROOT/logs/tools-kube-backup-live-$(basename "$gate_log" .log).finalized"
+    echo "TOOLS_CLEAN_VERIFY_PASS scope=kube-backup host=$KUBE_BACKUP_HOST" | tee -a "$gate_log"
     rm -f "${state}.pid" "${state}.exit" "${state}.finalized"
-    echo "TOOLS_CLEAN_VERIFY_PASS scope=kube-backup host=$KUBE_BACKUP_HOST"
     ;;
   --kafka-live)
     KAFKA_HOST="${KAFKA_TEST_HOST:-root@192.168.122.2}"
@@ -620,9 +641,9 @@ PY_ARTIFACT_PROOF
     ;;
   --kube-publish-live)
     KUBE_PUBLISH_HOST="${KUBE_PUBLISH_TEST_HOST:-root@192.168.122.2}"
-    KUBE_PUBLISH_TARGETS="${KUBE_PUBLISH_TEST_TARGETS:-192.168.122.217:22 192.168.122.210-210:22 192.168.122.216:22}"
+    KUBE_PUBLISH_TARGETS="${KUBE_PUBLISH_TEST_TARGETS:-192.168.122.193:22 192.168.122.210-210:22 192.168.122.246:22}"
     [[ "$KUBE_PUBLISH_HOST" == root@192.168.122.2 ]] || { echo "KUBE_PUBLISH_LIVE_BLOCKED_UNAUTHORIZED_HOST" >&2; exit 2; }
-    [[ "$KUBE_PUBLISH_TARGETS" == "192.168.122.217:22 192.168.122.210-210:22 192.168.122.216:22" ]] || { echo "KUBE_PUBLISH_LIVE_BLOCKED_UNAUTHORIZED_TARGETS" >&2; exit 2; }
+    [[ "$KUBE_PUBLISH_TARGETS" == "192.168.122.193:22 192.168.122.210-210:22 192.168.122.246:22" ]] || { echo "KUBE_PUBLISH_LIVE_BLOCKED_UNAUTHORIZED_TARGETS" >&2; exit 2; }
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
     lock="${TMPDIR:-/tmp}/kubeauto-tools-kube-publish-run.lock"
     exec 9>"$lock"
@@ -653,7 +674,7 @@ PY_ARTIFACT_PROOF
     grep -q '^KUBE_PUBLISH_LIVE_REGRESSION_PASS ' "$gate_log"
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "$KUBE_PUBLISH_HOST" \
       "! test -e /tmp/kubeauto-kp-live; ! docker image inspect 127.0.0.1:5000/kubeauto-kp-live:v1 >/dev/null 2>&1"
-    for target in 192.168.122.217 192.168.122.210 192.168.122.216; do
+    for target in 192.168.122.193 192.168.122.210 192.168.122.246; do
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$target" \
         "! nerdctl -n kubeauto-kp-live image inspect 127.0.0.1:5000/kubeauto-kp-live:v1 >/dev/null 2>&1"
     done
@@ -794,11 +815,87 @@ PYMIGBUILD
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "cat '$remote_log' 2>/dev/null; cat /tmp/tools-mybackup-file.log 2>/dev/null" | tee "$gate_log"
     gate_rc="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "cat '${state}.exit'")"; test "$gate_rc" -eq 0
     finalized_rc="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "cat '${state}.finalized'")"; test "$finalized_rc" -eq 0
-    grep -q '^MYBACKUP_CLI_LIVE_REGRESSION_PASS ' "$gate_log"
+    grep -q "^$marker" "$gate_log"
+    if [[ "$physical_only" == 1 ]]; then
+      rm -rf "$local_evidence"
+      mkdir -p "$local_evidence/raw"
+      scp -q -o BatchMode=yes -o StrictHostKeyChecking=no -r "$MYBACKUP_HOST:$remote_evidence/." "$local_evidence/raw/"
+      ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "cat '$remote_log'" >"$local_evidence/raw/remote.log"
+      printf '%s\n' "$gate_rc" >"$local_evidence/raw/durable.exit"
+      printf '%s\n' "$finalized_rc" >"$local_evidence/raw/durable.finalized"
+    fi
     cleanup_mybackup_live
     ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "rm -f '${state}.pid' '${state}.exit' '${state}.finalized'"
-    ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "! docker ps -a --format '{{.Names}}' | grep -qx tools-mbk-mysql; ! test -e /tmp/MyBackupCli-tools-live.py; ! test -e /tmp/mybackup-cli-live-regression.sh; ! test -e /tmp/tools-mbk-live; ! test -e '$remote_log'; ! test -e '${state}.pid'; ! test -e '${state}.exit'; ! test -e '${state}.finalized'"
-    echo "TOOLS_CLEAN_VERIFY_PASS scope=mybackup host=$MYBACKUP_HOST" | tee -a "$gate_log"
+    ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$MYBACKUP_HOST" "! docker ps -a --format '{{.Names}}' | grep -qx tools-mbk-mysql; ! test -e /tmp/MyBackupCli-tools-live.py; ! test -e /tmp/mybackup-cli-live-regression.sh; ! test -e /tmp/mybackup-lifecycle.sh; ! test -e /tmp/mybackup-physical-only-live.sh; ! test -e /tmp/tools-mbk-live; ! test -e /tmp/tools-mbk-live-evidence; ! test -e '$remote_log'; ! test -e '${state}.pid'; ! test -e '${state}.exit'; ! test -e '${state}.finalized'"
+    clean_marker="TOOLS_CLEAN_VERIFY_PASS scope=mybackup host=$MYBACKUP_HOST"
+    echo "$clean_marker" | tee -a "$gate_log"
+    if [[ "$physical_only" == 1 ]]; then
+      printf '%s\n' "$clean_marker" >"$local_evidence/raw/cleanup-status"
+      archive="$local_evidence.evidence.tar.gz"
+      tar -C "$local_evidence" -czf "$archive" raw
+      evidence_json="$ROOT/tests/evidence/mybackup-physical-only-$(date +%Y%m%d).json"
+      "$PY" - "$ROOT" "$gate_log" "$archive" "$local_evidence/raw" "$evidence_json" "$MYBACKUP_HOST" "$gate_rc" "$finalized_rc" <<'PY_MYBACKUP_EVIDENCE'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+gate_log = Path(sys.argv[2])
+archive = Path(sys.argv[3])
+raw_dir = Path(sys.argv[4])
+output = Path(sys.argv[5])
+host = sys.argv[6]
+gate_rc = int(sys.argv[7])
+finalized_rc = int(sys.argv[8])
+
+def sha(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+inputs = {}
+for name in (
+    'tools/mysqltools/MyBackupCli.py',
+    'tools/mysqltools/mybackup.conf.example',
+    'tests/run_tools_regression.sh',
+    'tests/helpers/mybackup-cli-live-regression.sh',
+    'tests/helpers/mybackup-physical-only-live.sh',
+    'tests/helpers/run-durable-gate.sh',
+):
+    path = root / name
+    inputs[name] = sha(path)
+
+raw = Path(raw_dir)
+files = {}
+for path in sorted(raw.rglob('*')):
+    if path.is_file():
+        files['logs/' + raw.parent.name + '/raw/' + str(path.relative_to(raw))] = sha(path)
+files[str(Path(gate_log).relative_to(root))] = sha(Path(gate_log))
+files[str(Path(archive).relative_to(root))] = sha(Path(archive))
+markers = [line.strip() for line in Path(gate_log).read_text().splitlines() if 'MYBACKUP_PHYSICAL_ONLY_' in line or line.startswith('TOOLS_CLEAN_VERIFY_PASS ')]
+record = {
+    'tool': 'MyBackupCli',
+    'date': output.stem.rsplit('-', 1)[-1],
+    'result': 'pass',
+    'scope': ['TL-MBK-14', 'TL-MBK-15', 'TL-MBK-16'],
+    'command': 'bash tests/run_tools_regression.sh --mybackup-physical-live',
+    'host': host,
+    'markers': markers,
+    'durable': {'exit': gate_rc, 'finalized': finalized_rc},
+    'inputs': inputs,
+    'files': files,
+    'archive': str(Path(archive).relative_to(root)),
+    'archive_sha256': sha(Path(archive)),
+    'boundaries': ['MySQL 8.4.4/PXB 8.4.0-5.1 fixed digest fixture', 'full-only and full-plus-incremental physical-only restore', 'no binlog archive', 'SQL readiness delay and failure propagation', 'isolated host root@192.168.122.2'],
+}
+output.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
+PY_MYBACKUP_EVIDENCE
+      grep -q '"result": "pass"' "$evidence_json"
+      echo "MYBACKUP_PHYSICAL_ONLY_EVIDENCE_PASS path=${evidence_json#$ROOT/} archive=${archive#$ROOT/}" | tee -a "$gate_log"
+    fi
     ;;
   --mylogi-backup-live)
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
@@ -1059,10 +1156,10 @@ PY_CLEAN_MAINTENANCE_PREFLIGHT
     test "$gate_rc" -eq 0
     test "$(cat "${state}.exit")" = 0
     test "$(cat "${state}.finalized")" = 0
-    for marker in TOOLS_STAR_ARTIFACT_PASS TOOLS_BUILD_PASS TOOLS_CROSS_LIVE_REGRESSION_PASS CALICO_LIVE_REGRESSION_PASS KUBE_BACKUP_LIVE_REGRESSION_PASS KAFKA_CLI_LIVE_REGRESSION_PASS KUBE_PUBLISH_LIVE_REGRESSION_PASS MIGRATION_CLI_LIVE_REGRESSION_PASS MYBACKUP_CLI_LIVE_REGRESSION_PASS MYLOGI_BACKUP_LIVE_REGRESSION_PASS STARCLI_LIVE_REGRESSION_PASS TOOLS_FULL_INNER_PASS; do
+    for marker in TOOLS_STAR_ARTIFACT_PASS TOOLS_BUILD_PASS TOOLS_CROSS_LIVE_REGRESSION_PASS CALICO_LIVE_REGRESSION_PASS KUBE_BACKUP_LIVE_REGRESSION_PASS KAFKA_CLI_LIVE_REGRESSION_PASS KUBE_PUBLISH_LIVE_REGRESSION_PASS MIGRATION_CLI_LIVE_REGRESSION_PASS MYBACKUP_CLI_LIVE_REGRESSION_PASS MYLOGI_BACKUP_LIVE_REGRESSION_PASS STARCLI_LIVE_REGRESSION_PASS "STARMIGRT_GATE_PASS stage=full" "TOOLS_CLEAN_VERIFY_PASS scope=starmigrt" TOOLS_FULL_INNER_PASS; do
       grep -q "^$marker" "$gate_log"
     done
-    test "$(grep -c '^TOOLS_CLEAN_VERIFY_PASS ' "$gate_log")" -ge 9
+    test "$(grep -c '^TOOLS_CLEAN_VERIFY_PASS ' "$gate_log")" -ge 10
     ! grep -Eq '(_REGRESSION_FAILED|_GATE_FAILED|TOOLS_[A-Z_]+_EXIT rc=[^0])' "$gate_log"
     rm -f "${state}.pid" "${state}.exit" "${state}.finalized"
     echo "TOOLS_FULL_REGRESSION_PASS log=$gate_log"

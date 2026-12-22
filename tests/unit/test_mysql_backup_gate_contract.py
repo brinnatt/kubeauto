@@ -13,6 +13,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class MysqlBackupGateTests(unittest.TestCase):
+    def test_mybackup_lifecycle_entry_uses_lifecycle_marker(self):
+        source = (ROOT / 'tests/run_tools_regression.sh').read_text()
+        branch = source.split('  --mybackup-live|--mybackup-physical-live)', 1)[1]
+        self.assertIn("if [[ \"$lifecycle\" == 1 ]]; then", branch)
+        self.assertIn("marker='MYBACKUP_LIFECYCLE_PASS '", branch)
+        self.assertIn("marker='MYBACKUP_CLI_LIVE_REGRESSION_PASS '", branch)
+        self.assertLess(branch.index("marker='MYBACKUP_LIFECYCLE_PASS '"),
+                        branch.index("if [[ \"$physical_only\" == 1 ]]; then"))
+
     def test_pending_prerequisite_refuses_real_launcher_before_ssh(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -42,13 +51,13 @@ class MysqlBackupGateTests(unittest.TestCase):
             self.assertNotIn('ssh:', result.stderr)
 
     def test_selected_build_refuses_unrelated_or_malformed_scope_before_remote_access(self):
-        for value in ('MyBackupCli,', 'MyBackupCli,StarCli', 'MyBackupCli,MyLogiBackupCli,MyBackupCli'):
+        for value in ('MyBackupCli,', 'MyBackupCli,MyLogiBackupCli,MyBackupCli', 'UnknownCli'):
             result = subprocess.run(['bash', str(ROOT/'tests/run_tools_regression.sh'), '--build-only'],
                                     env=dict(os.environ, TOOLS_SELECTED=value), capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)
             self.assertIn('TOOLS_SELECTED_SCOPE_REFUSED', result.stderr)
 
-    def test_help_delivery_selection_matches_the_ten_changed_tools_and_not_starmigrt(self):
+    def test_help_delivery_selection_accepts_registered_tools_and_rejects_malformed_scope(self):
         selection = 'CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli'
         for name in ('tests/run_tools_regression.sh', 'tests/helpers/build-tools-rocky8.sh'):
             source = (ROOT/name).read_text()
@@ -62,7 +71,7 @@ class MysqlBackupGateTests(unittest.TestCase):
                     env=dict(os.environ, TOOLS_SELECTED=selection), capture_output=True, text=True)
                 self.assertEqual(accepted.returncode, 0, accepted.stderr)
                 self.assertEqual(accepted.stdout.splitlines(), selection.split(','))
-                for bad in (selection+',StarMigrtCli', selection+',MyBackupCli', selection+','):
+                for bad in (selection+',', selection+',MyBackupCli', selection+',StarMigrtCli,StarMigrtCli'):
                     refused = subprocess.run(['bash', str(script), '--build-only'],
                         env=dict(os.environ, TOOLS_SELECTED=bad), capture_output=True, text=True)
                     self.assertEqual(refused.returncode, 2, refused.stderr)
@@ -70,7 +79,9 @@ class MysqlBackupGateTests(unittest.TestCase):
     def test_selected_kubernetes_tools_build_only_pinned_dependencies_and_separate_provenance(self):
         helper = (ROOT/'tests/helpers/build-tools-rocky8.sh').read_text()
         runner = (ROOT/'tests/run_tools_regression.sh').read_text()
-        self.assertIn('"$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli', helper)
+        self.assertIn('IFS=, read -r -a TOOLS <<<"$TOOLS_SELECTED"', helper)
+        for tool in ('MyBackupCli', 'KubeBackupCli', 'KubePublishCli'):
+            self.assertIn(tool, helper)
         self.assertIn('kubernetes==35.0.0 PyYAML==6.0.3 tenacity==9.1.2', helper)
         block = runner.split("<<'PY_BUILD_PROOF'\n", 1)[1].split('\nPY_BUILD_PROOF', 1)[0]
         with tempfile.TemporaryDirectory() as directory:

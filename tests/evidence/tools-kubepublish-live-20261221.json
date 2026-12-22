@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "rc": 0,
+  "scope": [
+    "TL-KP-01",
+    "TL-KP-02",
+    "TL-KP-03",
+    "TL-KP-04",
+    "TL-KP-05"
+  ],
+  "command": "bash tests/run_tools_regression.sh --kube-publish-live; KUBEAUTO_LOG_DIR=<temporary> .venv/bin/python -B -m unittest tests.unit.test_kube_publish_cli_contract tests.unit.test_kubepublish_parameters -v",
+  "host": "root@192.168.122.2",
+  "targets": [
+    "192.168.122.193:22",
+    "192.168.122.210-210:22",
+    "192.168.122.246:22"
+  ],
+  "markers": [
+    "KUBE_PUBLISH_LIVE_REGRESSION_PASS source=hub.talkedu.cn/kubeauto/pause@sha256:1d048b53f4285cc9d20fbb8d7be785c50e9e4ccf4cf1194d9b176001862d900a image=127.0.0.1:5000/kubeauto-kp-live:v1 targets=3 namespace=kubeauto-kp-live",
+    "TOOLS_KUBE_PUBLISH_EXIT rc=0",
+    "KUBE_PUBLISH_DURABLE_STATUS rc=0 finalized=0",
+    "Ran 19 tests in 0.171s",
+    "OK"
+  ],
+  "files": {
+    "tools/k8stools/KubePublishCli.py": "c4a6061043fc79b079f8b4131d370f1a4a5c7c0b71e35885f608111bad004c9e",
+    "dist/KubePublishCli-rocky8": "12bbc6031ae3744bbffd28671c12da4bc831e6273d47ff3921e53ef7a34a7ebf",
+    "dist/kube-publish-build.json": "8dfccad3a49dd69e17155748e25cfb89f5f303ac990bb9e0b5651ab31d2f365b",
+    "tests/unit/test_kube_publish_cli_contract.py": "47ec6f2d28e56fe4d40e1d7b4673dcec9fa206048c3c5e184de89916766f1a4b",
+    "tests/unit/test_kubepublish_parameters.py": "0d1e5b9e49038d4e90a03c6e6f1a8274d8a9a5e8540c50ff82341b0f51aec541",
+    "logs/tools-kube-publish-live-20261221-103848.log": "3ef1ebb4af64fc2cc99629caff288ba0e4c9f89cdcc6f6404c5a7d1617260c5e",
+    "logs/tools-kubepublish-contract-20261221.log": "5083a3adfa57665a39d9945309383bfc7aacf2d76eec12346f665cc4ff3b1e26",
+    "logs/tools-kubepublish-contract-20261221.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-kubepublish-contract-20261221.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "boundary": "固定 tools runner 在授权 Docker/nerdctl 主机完成镜像下载、打包、三目标分发与清理，覆盖 Docker 和 nerdctl 远端加载、delete 保护、已有 tar 保留、分发部分失败的原子清理、重试、SSH host:port 校验和命令注入拒绝。运行使用当前源码和当前 Rocky 8 onefile 制品，focused contract 与 live log 按 SHA256 绑定，durable rc/finalized 均为 0。",
+  "qualification": {
+    "live_run": "logs/tools-kube-publish-live-20261221-103848.log",
+    "durable": {
+      "rc": 0,
+      "finalized": 0
+    },
+    "cleanup": "TOOLS_CLEAN_VERIFY_PASS scope=kube-publish host=root@192.168.122.2 targets=3"
+  }
+}

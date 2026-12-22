@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-18",
+  "tool": "KafkaCli",
+  "result": "audit-only",
+  "acceptance": "no-pass-claim",
+  "purpose": "审计现场结果是否满足 TL-KAF-03/04/05/06 evidence 契约；本文件不是 PASS evidence，不改变矩阵状态。",
+  "current_run": {
+    "command": "bash tests/run_tools_regression.sh --kafka-live",
+    "host": "root@192.168.122.2",
+    "fixture": "固定 Kafka 4.3.1 归档；控制机及五节点 Kafka 夹具",
+    "log": "logs/tools-kafka-live-20261218-213704.log",
+    "log_sha256": "268b6b5f9d2408976fefe81e0378292137fd8f7edfe1373a2e4fdb3f7659b236",
+    "observed_markers": [
+      "KAFKA_INITIAL_VOTERS_FORMAT_PASS cluster_node_directory=verified",
+      "KAFKA_CLI_LIVE_REGRESSION_PASS topic=kafkacli_delivery_topic group=kafkacli_delivery_group_1 messages=2",
+      "KAFKA_CLI_MULTINODE_REGRESSION_PASS controllers=3 brokers=2 topic=kafkacli_multi_delivery moved_topic=kafkacli_move_delivery",
+      "TOOLS_KAFKA_EXIT rc=0",
+      "KAFKA_DURABLE_STATUS rc=0 finalized=0",
+      "TOOLS_CLEAN_VERIFY_PASS scope=kafka host=root@192.168.122.2 nodes=5"
+    ],
+    "durable": {
+      "rc": 0,
+      "finalized": 0
+    },
+    "cleanup": "TOOLS_CLEAN_VERIFY_PASS 已观察"
+  },
+  "focused_contract_test": {
+    "command": "KUBEAUTO_LOG_DIR=<temporary> python3 -B -m unittest tests.unit.test_kafka_cli_contract -q",
+    "rc": 0,
+    "tests": 13,
+    "scope": [
+      "空或全空白 consume 读回返回非 0",
+      "远程脚本 scp 失败传播并回收唯一会话目录",
+      "远程配置 scp 失败传播并回收唯一会话目录",
+      "远程执行失败传播并回收唯一会话目录",
+      "远程清理失败覆盖远程成功结果"
+    ],
+    "boundary": "本地确定性合同；没有形成现场远程故障注入 evidence。"
+  },
+  "case_audit": {
+    "TL-KAF-03": {
+      "matrix_status": "pending",
+      "audit_status": "partial-current-live",
+      "current_proven": [
+        "官方 Kafka 4.3.1 现场单节点及多节点 broker/controller 生命周期执行到成功 marker。",
+        "topic create/describe/list、produce、consume、group list/describe、broker/topic config describe 和 status 已执行。",
+        "现场消息 value kafkacli-message-1、kafkacli-message-2 读回成功，消息数量为 2。",
+        "多节点现场完成 3 controller、2 broker、topic 副本、reassignment/decommission 相关路径并到成功 marker。"
+      ],
+      "current_not_proven": [
+        "当前现场脚本没有执行空或全空白 topic 的 consume 失败现场场景。",
+        "当前现场只核对 group describe 含 topic，没有把 committed offset、end offset/lag 与 Kafka API 结果逐项比对。",
+        "当前现场消息核对的是 value，未形成消息 key/value 双字段的可绑定原始记录。"
+      ],
+      "required_evidence_before_pass": [
+        "同一现场 run 的空 consume 非 0 原始输出及退出码。",
+        "同一现场 run 的 group committed offset、topic end offset/lag 与 Kafka API 逐项核对记录。",
+        "当前源码、runner、现场日志、durable 状态和清理结果的 SHA256 绑定。"
+      ],
+      "proposed_matrix_binding": "保持 status=pending，evidence 留空。"
+    },
+    "TL-KAF-04": {
+      "matrix_status": "pending",
+      "audit_status": "partial-current-live",
+      "current_proven": [
+        "现场错误 broker 的 topic-list 连接失败返回非 0。",
+        "现场错误 SASL 凭据的 topic-list 返回失败，日志检查未发现 wrong_secret。",
+        "现场执行了 SASL_PLAINTEXT 和 SASL_SSL 的成功 produce/consume 读回。",
+        "多节点现场执行了恶意 target-host 输入拒绝及 sentinel 不产生检查。"
+      ],
+      "current_not_proven": [
+        "当前现场没有分别证明 broker 不可用时 produce 和 consume 两个入口均返回非 0。",
+        "当前现场没有形成恶意 config、用户名和密码输入的完整原始脱敏证据绑定。",
+        "当前现场日志没有按 TL-KAF-04 契约保存每个安全失败子场景的独立退出码记录。"
+      ],
+      "required_evidence_before_pass": [
+        "produce 连接不可用和 consume 连接不可用的现场命令、输出摘要及非 0 退出码。",
+        "恶意配置/用户名/密码输入与脱敏结果的原始证据。",
+        "当前输入 SHA256 与同一现场日志、durable、cleanup 的绑定。"
+      ],
+      "proposed_matrix_binding": "保持 status=pending，evidence 留空。"
+    },
+    "TL-KAF-05": {
+      "matrix_status": "pending",
+      "audit_status": "partial-current-live",
+      "current_proven": [
+        "多节点现场执行了消费中断路径，脚本检查中断 consumer 返回非 0。",
+        "多节点现场检查了 Kafka console consumer 不遗留。",
+        "多节点现场执行了 target-host 注入拒绝和 sentinel 不产生检查。",
+        "现场最终输出 durable rc=0/finalized=0 和 scoped cleanup marker。"
+      ],
+      "current_not_proven": [
+        "当前 --kafka-live 现场没有注入 SSH 失败、scp 失败、远程执行失败和远程清理失败。",
+        "当前 --kafka-live 现场没有同时保存远程会话成功路径与失败路径目录回收的逐项原始证据。",
+        "当前现场没有形成覆盖所有工具子进程的无孤儿进程证明，只检查了中断 consumer 相关进程。"
+      ],
+      "required_evidence_before_pass": [
+        "SSH/scp/远程执行/清理失败注入各自的现场非 0 结果和首错记录。",
+        "成功与失败远程会话目录的存在性前后核对。",
+        "故障后临时凭据、子进程及 KafkaCli 远程会话范围内的清理证据。"
+      ],
+      "proposed_matrix_binding": "保持 status=pending，evidence 留空。"
+    },
+    "TL-KAF-06": {
+      "matrix_status": "pending",
+      "audit_status": "historical-evidence-not-reusable-for-current-input",
+      "current_proven": [
+        "当前本地合同测试 13 项通过，覆盖 KafkaCli 远程脚本/配置/执行/清理失败传播的确定性行为。",
+        "当前现场日志不是 remote-bootstrap-live 入口的日志，不能作为 TL-KAF-06 现场交接证据。"
+      ],
+      "historical_evidence": {
+        "path": "tests/evidence/tools-remote-bootstrap-20261125.json",
+        "declared_scope": [
+          "TL-KAF-06",
+          "TL-SR-06"
+        ],
+        "declared_result": "pass",
+        "reuse_decision": "不能绑定当前工作区",
+        "reason": [
+          "历史 evidence 绑定的 KafkaCli、冻结产物和 runner 输入与当前工作区 SHA 不同。",
+          "历史 remote-bootstrap runner 证据只记录成功交接和预期缺参数拒绝，没有覆盖矩阵要求的每类远程失败注入。"
+        ]
+      },
+      "required_evidence_before_pass": [
+        "当前工作区输入下执行 bash tests/run_tools_regression.sh --remote-bootstrap-live。",
+        "source/frozen 真实 CLI 交接、上传 SHA256、唯一会话目录和最终清理的当前 run evidence。",
+        "脚本 scp、配置 scp、chmod、远程执行和清理失败的确定性合同结果与当前输入绑定。"
+      ],
+      "proposed_matrix_binding": "保持 status=pending，evidence 留空；不得复用 2026-11-25 旧 PASS。"
+    }
+  },
+  "input_sha256": {
+    "tools/kafka/KafkaCli.py": "f31cef12898c3e03846be486182796f342ae41ea2100bc6e84baf014590e9eca",
+    "tests/helpers/kafka-cli-live-regression.sh": "ae9f7eedc157c1d3d52534c9f81675670ff21e9e583eb574d593446b235cf9f0",
+    "tests/helpers/kafka-cli-multinode-regression.sh": "2fcd76e2e7418b4dea79de765bd7912f8d6be602daa9a8831151dff299d20596",
+    "tests/helpers/tools-execution-boundary-live.py": "6112112b5ee148034a5b4322d118eb02839f9f38b49d05ff6c85558b336dddae",
+    "tests/run_tools_regression.sh": "e3e464907587f1acc29efe8c82004eab1c8bdcebf1babbe48ecf737c061d6594",
+    "tests/tools-test-matrix.yaml": "976f322d4f02e08e7c0dd39f74d4ddb9f129a7d72e3f2500c62b98acae979ec5"
+  },
+  "historical_reuse_check": {
+    "evidence": "tests/evidence/tools-kafka-parameters-20261128.json",
+    "sha256": "df731a5f29e883bb087dcc0b3d27fda3ae9b3c0ab04fbc9ef0f6957a6c2b1ed1",
+    "decision": "not-reusable-for-current-TL-KAF-03-06-binding",
+    "missing_referenced_files": [
+      "dist/kafka-build.json",
+      "logs/tools-kafka-supply-chain-20261128/apache-sha512.txt",
+      "logs/tools-parameters-kafka-release-retry-20261128.log",
+      "logs/tools-parameters-kafka-release-retry-20261128.exit",
+      "logs/tools-parameters-kafka-release-retry-20261128.finalized",
+      "logs/tools-parameters-remote-current-20261128.log",
+      "logs/tools-parameters-remote-current-20261128.exit",
+      "logs/tools-parameters-remote-current-20261128.finalized"
+    ],
+    "mismatched_current_inputs": {
+      "tools/kafka/KafkaCli.py": {
+        "historical": "781010899313d5fa6210881aaa56aac2d0784026078e4b7d3feb54b222b00b42",
+        "current": "f31cef12898c3e03846be486182796f342ae41ea2100bc6e84baf014590e9eca"
+      },
+      "dist/KafkaCli-rocky8": {
+        "historical": "ad9216073504580baa7ab376b38f8a6e5c5712acf48b42d11273525bd5834290",
+        "current": "eb8af09992c1e99b18420f51447c4c6b1c81bad7887bdacb54f4bf285a11cee5"
+      }
+    }
+  },
+  "matrix_binding_draft": {
+    "action": "no matrix edit in this audit",
+    "TL-KAF-03": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "TL-KAF-04": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "TL-KAF-05": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "TL-KAF-06": {
+      "status": "pending",
+      "evidence": ""
+    }
+  },
+  "scope_boundary": [
+    "未修改产品实现。",
+    "未修改 tests/tools-test-matrix.yaml。",
+    "未提交、未推送、未清理共享工作区或现场资源。",
+    "本文件只记录审计结论和后续 evidence 绑定条件。"
+  ]
+}

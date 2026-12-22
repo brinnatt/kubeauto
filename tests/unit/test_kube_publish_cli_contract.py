@@ -71,6 +71,94 @@ class KubePublishCliContractTests(unittest.TestCase):
         result = self.run_cli()
         self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
 
+    def test_download_requires_all_images_to_succeed(self):
+        manager = mock.Mock()
+        manager.batch_pull.return_value = 1
+        with mock.patch.object(self.tool, "ImageManager", return_value=manager):
+            self.assertFalse(
+                self.tool.download_images(
+                    ["example/first:v1", "example/second:v1"], "docker"
+                )
+            )
+
+    def test_pack_requires_all_existing_images_and_cleans_partial_archives(self):
+        with tempfile.TemporaryDirectory() as directory:
+            partial = Path(directory) / "images_batch_partial.tar"
+            manager = mock.Mock()
+            manager.image_exists.return_value = True
+
+            def create_partial_archive(images, output_dir):
+                partial.write_bytes(b"partial")
+                return [str(partial)]
+
+            manager.batch_save.side_effect = create_partial_archive
+            with mock.patch.object(self.tool, "ImageManager", return_value=manager):
+                success, files = self.tool.pack_images(
+                    ["example/first:v1", "example/second:v1"],
+                    "docker",
+                    directory,
+                )
+            self.assertFalse(success)
+            self.assertEqual(files, [])
+            self.assertFalse(partial.exists())
+
+    def test_pack_rejects_missing_archive_even_when_count_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            existing = Path(directory) / "images_batch_existing.tar"
+            missing = Path(directory) / "images_batch_missing.tar"
+            existing.write_bytes(b"fixture")
+            manager = mock.Mock()
+            manager.image_exists.return_value = True
+            manager.batch_save.return_value = [str(existing), str(missing)]
+            with mock.patch.object(self.tool, "ImageManager", return_value=manager):
+                success, files = self.tool.pack_images(
+                    ["example/first:v1", "example/second:v1"],
+                    "docker",
+                    directory,
+                )
+            self.assertFalse(success)
+            self.assertEqual(files, [])
+            self.assertTrue(existing.exists())
+
+    def test_local_delete_requires_all_existing_images_to_succeed(self):
+        manager = mock.Mock()
+        manager.image_exists.return_value = True
+        manager.batch_delete.return_value = 1
+        with mock.patch.object(self.tool, "ImageManager", return_value=manager), \
+                mock.patch.object(self.tool, "input", return_value="yes"):
+            self.assertFalse(
+                self.tool._delete_images_local(
+                    ["example/first:v1", "example/second:v1"], "docker"
+                )
+            )
+
+    def test_remote_delete_requires_all_images_per_host_to_succeed(self):
+        ssh = mock.Mock()
+        ssh.run_command.side_effect = [(True, ""), (False, "fixture failure")]
+        with mock.patch.object(self.tool, "SSHManager", return_value=ssh), \
+                mock.patch.object(self.tool, "_remote_ssh_runtime_ready", return_value=True), \
+                mock.patch.object(self.tool, "input", return_value="yes"):
+            self.assertFalse(
+                self.tool._delete_images_remote(
+                    ["example/first:v1", "example/second:v1"],
+                    [("fixture.example", 22)],
+                    "docker",
+                )
+            )
+        ssh.close.assert_called_once_with()
+
+    def test_cleanup_reports_unlink_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            old_tar = Path(directory) / "images_batch_old.tar"
+            old_tar.write_bytes(b"fixture")
+            with mock.patch.object(Path, "unlink", side_effect=OSError("fixture")):
+                self.assertFalse(self.tool.cleanup_old_auto_files(directory))
+
+            session_tar = Path(directory) / "session.tar"
+            session_tar.write_bytes(b"fixture")
+            with mock.patch.object(Path, "unlink", side_effect=OSError("fixture")):
+                self.assertFalse(self.tool.cleanup_session_files([str(session_tar)]))
+
     def test_partial_remote_distribution_is_failure(self):
         source = TOOL.read_text(encoding="utf-8")
         self.assertIn("if success_hosts == len(hosts):", source)

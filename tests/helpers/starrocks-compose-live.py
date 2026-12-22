@@ -434,10 +434,22 @@ class Worker:
         execution = self.base / "e"
         if len(os.fsencode(execution / "containerd/containerd-debug.sock")) > 104:
             raise ValueError("Private runtime socket path exceeds 104 bytes")
-        return [self.runtime / "dockerd", "--host", self.env["DOCKER_HOST"],
-                "--data-root", str(self.base / "docker-data"), "--exec-root", str(execution),
-                "--pidfile", str(self.base / "dockerd.pid"), "--bridge=none", "--iptables=false",
-                "--ip6tables=false", "--ip-forward=false", "--ip-masq=false"]
+        # Keep every daemon setting in an isolated config file.  Passing the
+        # same settings as flags lets a host /etc/docker/daemon.json override
+        # or conflict with this disposable daemon.
+        config = self.base / "daemon.json"
+        config.write_text(json.dumps({
+            "hosts": [self.env["DOCKER_HOST"]],
+            "data-root": str(self.base / "docker-data"),
+            "exec-root": str(execution),
+            "pidfile": str(self.base / "dockerd.pid"),
+            "bridge": "none",
+            "iptables": False,
+            "ip6tables": False,
+            "ip-forward": False,
+            "ip-masq": False,
+        }, sort_keys=True) + "\n")
+        return [self.runtime / "dockerd", "--config-file", str(config)]
 
     def setup_route(self, mode, refs):
         self.mode = mode

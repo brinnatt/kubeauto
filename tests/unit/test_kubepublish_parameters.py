@@ -66,6 +66,14 @@ class KubePublishParameters(unittest.TestCase):
         ops['cleanup_session_files'].assert_called_once_with(['owned.tar'])
         ops['cleanup_old_auto_files'].assert_not_called()
 
+    def test_cleanup_failure_returns_nonzero_after_successful_operation(self):
+        ops = self.invoke(
+            '--pack', 'example/app:v1', '--output-dir', self.base, '--cleanup',
+            expected=1, fail='cleanup_old_auto_files',
+        )
+        ops['pack_images'].assert_called_once()
+        ops['cleanup_old_auto_files'].assert_called_once_with(str(self.base))
+
     def test_delete_local_and_remote_apply_runtime_namespace_and_ssh_port(self):
         ops=self.invoke('--delete','example/app:v1','--namespace','fixture-ns')
         self.assertEqual(ops['delete_images'].call_args.args[:4],(['example/app:v1'],'docker','fixture-ns',None))

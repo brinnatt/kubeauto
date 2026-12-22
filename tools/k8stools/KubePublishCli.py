@@ -775,16 +775,38 @@ def pack_images(images: List[str], runtime: str, output_dir: str, namespace: str
 
     logger.info(f"将打包 {len(existing_images)} 个镜像")
 
+    # 只回收本次打包新建的归档，保留输出目录中已有的用户文件。
+    output_path = Path(output_dir)
+    preexisting_files = {
+        file_path.resolve()
+        for file_path in output_path.glob("*")
+        if file_path.is_file()
+    } if output_path.is_dir() else set()
+
     # 批量保存
     saved_files = manager.batch_save(existing_images, output_dir)
 
-    if saved_files:
-        total_size = sum(os.path.getsize(f) for f in saved_files if os.path.exists(f)) / (1024 * 1024)
+    archives_complete = (
+        len(saved_files) == len(existing_images)
+        and all(Path(file_path).is_file() for file_path in saved_files)
+    )
+    if archives_complete:
+        total_size = sum(os.path.getsize(f) for f in saved_files) / (1024 * 1024)
         logger.info(f"✓ 打包完成: {len(saved_files)} 个文件，总共 {total_size:.1f}MB")
         return True, saved_files
-    else:
-        logger.error("✗ 打包失败")
-        return False, []
+
+    logger.error(
+        f"✗ 打包失败：实际生成 {len(saved_files)}/{len(existing_images)} 个有效镜像归档"
+    )
+    for file_path in saved_files:
+        archive_path = Path(file_path)
+        if archive_path.resolve() in preexisting_files:
+            continue
+        try:
+            archive_path.unlink(missing_ok=True)
+        except OSError as e:
+            logger.warning(f"清理不完整打包文件失败 {file_path}: {e}")
+    return False, []
 
 
 def delete_images(
@@ -846,12 +868,12 @@ def _delete_images_local(images: List[str], runtime: str, namespace: str = "k8s.
     # 批量删除
     success_count = manager.batch_delete(existing_images)
 
-    if success_count > 0:
+    if success_count == len(existing_images):
         logger.info(f"✓ 删除完成: {success_count}/{len(existing_images)} 个镜像成功")
         return True
-    else:
-        logger.error("✗ 删除失败")
-        return False
+
+    logger.error(f"✗ 删除失败: {success_count}/{len(existing_images)} 个镜像成功")
+    return False
 
 
 def _delete_images_remote(
@@ -919,13 +941,16 @@ def _delete_images_remote(
                             logger.error("  {}".format(line))
                     failed_images.append(img)
 
-            if success_count > 0:
+            if success_count == len(images):
                 logger.info(f"✓ 主机 {host}:{port} 删除完成: {success_count}/{len(images)} 个镜像成功")
-                if failed_images:
-                    logger.warning(f"  失败的镜像: {', '.join(failed_images)}")
                 success_hosts += 1
             else:
-                logger.error(f"✗ 主机 {host}:{port} 删除失败")
+                logger.error(
+                    f"✗ 主机 {host}:{port} 删除失败: "
+                    f"{success_count}/{len(images)} 个镜像成功"
+                )
+                if failed_images:
+                    logger.warning(f"  失败的镜像: {', '.join(failed_images)}")
 
         except Exception as e:
             logger.error(f"主机 {host}:{port} 处理异常: {e}")
@@ -954,12 +979,12 @@ def download_images(images: List[str], runtime: str, namespace: str = "k8s.io") 
     # 批量下载
     success_count = manager.batch_pull(images)
 
-    if success_count > 0:
+    if success_count == len(images):
         logger.info(f"✓ 下载完成: {success_count}/{len(images)} 个镜像成功")
         return True
-    else:
-        logger.error("✗ 下载失败")
-        return False
+
+    logger.error(f"✗ 下载失败: {success_count}/{len(images)} 个镜像成功")
+    return False
 
 
 def distribute_images(
@@ -1218,15 +1243,16 @@ def load_json_config(config_file: str) -> Dict[str, Any]:
         sys.exit(1)
 
 
-def cleanup_session_files(packed_files: List[str]) -> None:
+def cleanup_session_files(packed_files: List[str]) -> bool:
     """清理本次会话产生的文件（失败时调用）
     
     Args:
         packed_files: 本次会话产生的文件列表
     """
     if not packed_files:
-        return
-    
+        return True
+
+    cleanup_ok = True
     logger.info(f"清理本次会话产生的文件 ({len(packed_files)} 个)")
     for file_path in packed_files:
         try:
@@ -1236,9 +1262,12 @@ def cleanup_session_files(packed_files: List[str]) -> None:
                 logger.debug(f"已删除: {file_obj.name}")
         except Exception as e:
             logger.warning(f"清理文件失败 {file_path}: {e}")
+            cleanup_ok = False
+
+    return cleanup_ok
 
 
-def cleanup_old_auto_files(output_dir: str) -> None:
+def cleanup_old_auto_files(output_dir: str) -> bool:
     """清理旧的自动生成文件（images_batch_*.tar格式）
     
     Args:
@@ -1247,12 +1276,13 @@ def cleanup_old_auto_files(output_dir: str) -> None:
     try:
         output_path = Path(output_dir)
         if not output_path.exists():
-            return
-        
+            return True
+
         old_tar_files = list(output_path.glob("images_batch_*.tar"))
         if not old_tar_files:
-            return
-        
+            return True
+
+        cleanup_ok = True
         logger.info(f"清理旧的自动生成tar文件 ({len(old_tar_files)} 个)")
         for old_tar in old_tar_files:
             try:
@@ -1260,8 +1290,11 @@ def cleanup_old_auto_files(output_dir: str) -> None:
                 logger.debug(f"已删除: {old_tar.name}")
             except OSError as e:
                 logger.warning(f"无法删除旧文件 {old_tar.name}: {e}")
+                cleanup_ok = False
+        return cleanup_ok
     except Exception as ex:
         logger.warning(f"清理旧文件时出错: {ex}")
+        return False
 
 
 def show_examples():
@@ -1836,12 +1869,14 @@ def main():
         # ACID原子性：如果分发失败，清理本次会话产生的文件
         if not success:
             logger.warning("分发失败，清理本次会话产生的文件（保证原子性）")
-            cleanup_session_files(packed_files)
+            if not cleanup_session_files(packed_files):
+                logger.error("清理本次会话文件失败")
             return 1
 
     # 如果用户指定了--cleanup，在所有操作成功后清理旧的自动生成文件
-    if args.cleanup:
-        cleanup_old_auto_files(args.output_dir)
+    if args.cleanup and not cleanup_old_auto_files(args.output_dir):
+        logger.error("清理旧的自动生成tar文件失败")
+        return 1
 
     logger.info("=== 所有操作完成 ===")
     return 0

@@ -30,6 +30,8 @@ class ToolsMatrixContractTests(unittest.TestCase):
         fixture=(ROOT/'tests/helpers/tools-cross-host-regression.sh').read_text()
         self.assertIn('TMPDIR="$WORK/net-runtime"',fixture)
         self.assertIn('TMPDIR="$WORK/help-runtime"',fixture)
+        self.assertIn('KAFKA_LOG_DIR="$WORK/kafka-log"',fixture)
+        self.assertIn('STARROCKS_LOG_DIR="$WORK/starrocks-log"',fixture)
         self.assertIn('kill -0 "$protected_pid"\ntest -d "$runtime"',fixture)
         self.assertIn('wait "$protected_pid"',fixture)
         self.assertIn('remaining=("$WORK/net-runtime"/*)',fixture)
@@ -215,7 +217,7 @@ timeout() { shift 3; "$@"; }
         self.assertIn("TOOLS_STARCLI_EXIT", text)
         self.assertIn("--cross-live", text)
         self.assertIn("TOOLS_CROSS_LIVE_REGRESSION_PASS", text)
-        self.assertIn("cross_host=root@192.168.47.138", text)
+        self.assertIn("cross_host=ubuntu@192.168.47.138", text)
         self.assertIn("9df39a1d5bfac0249f0eef61a3ff74fcf7576c5947f23127c57e92267ad98ced", text)
         self.assertIn("e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6", text)
         self.assertIn("deadline=$((SECONDS + 180))", text)
@@ -223,11 +225,15 @@ timeout() { shift 3; "$@"; }
         self.assertIn("TOOLS_FULL_REGRESSION_PASS", text)
         self.assertIn("TOOLS_FULL_INNER_PASS", text)
         self.assertIn("TOOLS_CLEAN_VERIFY_PASS scope=all-tools", text)
+        self.assertIn("STARMIGRT_GATE_PASS stage=full", text)
+        self.assertIn("TOOLS_CLEAN_VERIFY_PASS scope=starmigrt", text)
+        self.assertIn("grep -c '^TOOLS_CLEAN_VERIFY_PASS ' \"$gate_log\")\" -ge 10", text)
         full = (ROOT / "tests/helpers/tools-full-regression.sh").read_text(encoding="utf-8")
         for option in (
             "--preflight", "--star-artifact-prepare", "--build-only", "--cross-live", "--calico-live",
             "--kube-backup-live", "--kafka-live", "--kube-publish-live",
             "--migration-live", "--mybackup-live", "--mylogi-backup-live", "--star-live",
+            "--starmigrt-full",
         ):
             self.assertIn(f"run_stage {option}", full)
         fixture = (ROOT / "tests/helpers/prepare-starrocks-fixture.sh").read_text(encoding="utf-8")
@@ -259,6 +265,24 @@ timeout() { shift 3; "$@"; }
         star_branch = text[text.index("  --star-live)"):]
         self.assertNotIn('"cat \'${state}.exit\'"', star_branch)
         self.assertNotIn("run_enterprise_regression.sh", text)
+
+    def test_starmigrt_full_gate_contract_binds_marker_evidence_and_cleanup(self):
+        helper = (ROOT / "tests/helpers/starmigrt-live.py").read_text(encoding="utf-8")
+        full = (ROOT / "tests/helpers/tools-full-regression.sh").read_text(encoding="utf-8")
+        self.assertIn("run_stage --starmigrt-full", full)
+        self.assertIn("accepted = IDS if stage == 'full' else IDS[:-1]", helper)
+        self.assertIn("required = ['STARMIGRT_CASE_PASS ' + i for i in IDS[:-1]]", helper)
+        self.assertIn("'STARMIGRT_PARAMETERS_REAL_PASS'", helper)
+        self.assertIn("'STARMIGRT_PERFORMANCE_PASS rows=10000001'", helper)
+        self.assertIn("'TOOLS_CLEAN_VERIFY_PASS scope=starmigrt'", helper)
+        self.assertIn("'STARMIGRT_GATE_PASS stage=' + stage", helper)
+        self.assertIn("if inputs() != plan['inputs']", helper)
+        self.assertIn("record(stage, directory)", helper)
+        self.assertIn("ROOT / 'tests/evidence'", helper)
+        self.assertIn("ROOT / 'tests/tools-test-matrix.yaml'", helper)
+        self.assertIn("'state.exit', 'state.finalized'", helper)
+        self.assertIn("or not result['clean']", helper)
+        self.assertIn("print('TOOLS_CLEAN_VERIFY_PASS scope=starmigrt'", helper)
 
     def test_mylogi_fixture_signals_container_process_and_uses_host_tar(self):
         fixture = (ROOT / "tests/helpers/mylogi-backup-live-regression.sh").read_text(

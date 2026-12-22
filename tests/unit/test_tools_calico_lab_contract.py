@@ -71,11 +71,11 @@ kubectl(){ ssh; }
         self.assertEqual(len(LAB.NODES),6)
 
     def test_configuration_disables_unrelated_products_and_checks_resolved_version(self):
-        source={'calico_ver':'v3.28.4','mysql_install':'yes','ceph_install':'yes',
+        source={'calico_ver':'v3.32.4','mysql_install':'yes','ceph_install':'yes',
                 'redis_install':'yes','dns_install':'yes','K8S_VER':'1.34.13'}
         result=LAB.configure(source)
-        self.assertEqual(result['K8S_VER'],'1.33.6')
-        self.assertEqual(result['calico_ver'],'v3.28.4')
+        self.assertEqual(result['K8S_VER'],'1.36.6')
+        self.assertEqual(result['calico_ver'],'v3.32.4')
         self.assertTrue(all(v=='no' for k,v in result.items() if k.endswith('_install')))
         self.assertEqual(source['mysql_install'],'yes')
         with self.assertRaisesRegex(ValueError,'SOURCE_VERSION_REFUSED'):
@@ -94,7 +94,7 @@ kubectl(){ ssh; }
         for image,source,target in LAB.BINS:self.assertRegex(image,r'@sha256:[0-9a-f]{64}$')
         text=(ROOT/'tests/helpers/tools-calico-lab.py').read_text()
         self.assertIn("('01','02','03','04','05','06')",text)
-        self.assertNotIn("product('download'",text)
+        self.assertIn("product('download','-a')",text)
         self.assertNotIn("product('setup',NAME,'90')",text)
         self.assertIn("admit(states)",text)
         self.assertLess(text.index('admit(states)'),text.index('ROOT.mkdir(mode=0o700)'))
@@ -107,14 +107,13 @@ kubectl(){ ssh; }
 class CalicoHandoffContracts(unittest.TestCase):
     def test_probe_authorization_restores_exact_bytes_and_mode_and_refuses_foreign_changes(self):
         import shlex
-        import sys
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'authorized_keys'
             def execute(argv,**kwargs):
                 command=shlex.split(argv[-1])
-                self.assertEqual(command[:2],['python3','-c'])
-                code=command[2].replace("'/root/.ssh/authorized_keys'",repr(str(path)))
-                return subprocess.run([sys.executable,'-B','-c',code],check=True,**kwargs)
+                self.assertEqual(command[:2],['sh','-c'])
+                script=command[2].replace('/root/.ssh/authorized_keys',str(path))
+                return subprocess.run(['bash','-c',script,*command[3:]],check=True,**kwargs)
             with patch.object(LAB,'run',side_effect=execute):
                 for old in (b'original key\n',b'original key'):
                     path.write_bytes(old);path.chmod(0o640)
@@ -137,6 +136,21 @@ class CalicoHandoffContracts(unittest.TestCase):
         source=(ROOT/'service/cluster/downloader.py').read_text()
         self.assertIn('"/k8s", self.kube_bin_dir',source)
 
+    def test_fixture_installs_native_ansible_before_setup(self):
+        source=(ROOT/'tests/helpers/tools-calico-lab.py').read_text()
+        self.assertIn("product('download','-a')",source)
+        self.assertLess(source.index("product('download','-a')"),
+                        source.index("product('setup',NAME,step)"))
+
+    def test_binary_host_is_runtime_selected_and_allowlisted(self):
+        self.assertEqual(LAB.BINARY_HOST, 'root@192.168.47.138')
+        source=(ROOT/'tests/helpers/tools-calico-delivery.py').read_text()
+        self.assertIn("BINARY_HOST=os.environ.get('TOOLS_CALICO_BINARY_HOST','root@192.168.122.2')",source)
+        self.assertIn('--index-url https://repo.huaweicloud.com/repository/pypi/simple',source)
+        self.assertIn('--trusted-host repo.huaweicloud.com',source)
+        self.assertIn("'TOOLS_CALICO_BINARY_HOST='+BINARY_HOST",source)
+        self.assertIn("TOOLS_CALICO_BINARY_HOST_REFUSED",source)
+
     def test_control_kubeconfig_is_restored_with_original_permissions(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'config';path.write_bytes(b'fixture');path.chmod(0o644)
@@ -156,6 +170,25 @@ class CalicoHandoffContracts(unittest.TestCase):
         self.assertEqual(calls[0][-1],'mkdir -m 700 /tmp/tools-calico-business')
         self.assertEqual(calls[-1][-1],'rm -rf /tmp/tools-calico-business')
         self.assertIn('root@192.168.47.131',calls[-1])
+
+    def test_live_launcher_uses_runtime_source_snapshot_and_preserves_first_failure(self):
+        source=(ROOT/'tests/helpers/tools-calico-delivery.py').read_text()
+        self.assertIn('recover_stale_remote()',source)
+        self.assertIn('ensure_remote_python(source_path)',source)
+        self.assertIn("'TOOLS_CALICO_SOURCE='+source_path",source)
+        self.assertIn('TOOLS_CALICO_PYTHON=',source)
+        self.assertIn('TOOLS_CALICO_BINARY_HOST=',source)
+        self.assertIn("BINARY_HOST=os.environ.get('TOOLS_CALICO_BINARY_HOST','root@192.168.122.2')",source)
+        self.assertIn('evidence_error=',source)
+        self.assertIn('TOOLS_CALICO_REMOTE_NONZERO',source)
+        self.assertIn('TOOLS_CALICO_EVIDENCE_COLLECTION_FAILED',source)
+
+    def test_node_service_probe_uses_shell_only(self):
+        source=(ROOT/'tests/helpers/tools-calico-lab.py').read_text()
+        self.assertIn('systemctl is-active',source)
+        self.assertIn("if test -d /etc/kubernetes",source)
+        self.assertIn("if test -f /root/.kube/config",source)
+        self.assertNotIn('python3 -c',source)
 
     def test_live_launcher_and_remote_lifecycle_have_no_ready_marker_shortcut(self):
         remote=(ROOT/'tests/helpers/tools-calico-lab.py').read_text()

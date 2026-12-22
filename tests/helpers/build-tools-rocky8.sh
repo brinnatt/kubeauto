@@ -8,11 +8,22 @@ PRIMARY_IMAGE="docker.sparkcr.cn/rockylinux/rockylinux:8.10"
 HUAWEI_IMAGE="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/rockylinux/rockylinux:8.10"
 FALLBACK_IMAGE="rockylinux/rockylinux:8.10"
 CONTAINER=kubeauto-rocky8-tools-build
-TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli)
+TOOLS=(CalicoPolicyCli NetCheckCli KafkaCli MyBackupCli MyLogiBackupCli MigrationCli StarCli KubeBackupCli KubePublishCli OvpnUserCli StarMigrtCli)
 
 if [[ -n "${TOOLS_SELECTED:-}" ]]; then
-  [[ "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli || "$TOOLS_SELECTED" == MyBackupCli || "$TOOLS_SELECTED" == MyLogiBackupCli || "$TOOLS_SELECTED" == MigrationCli || "$TOOLS_SELECTED" == MyBackupCli,MyLogiBackupCli,MigrationCli || "$TOOLS_SELECTED" == KubeBackupCli || "$TOOLS_SELECTED" == KubePublishCli || "$TOOLS_SELECTED" == MyBackupCli,KubeBackupCli,KubePublishCli || "$TOOLS_SELECTED" == KafkaCli || "$TOOLS_SELECTED" == StarCli || "$TOOLS_SELECTED" == KafkaCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == MyBackupCli,CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli || "$TOOLS_SELECTED" == CalicoPolicyCli || "$TOOLS_SELECTED" == CalicoPolicyCli,OvpnUserCli || "$TOOLS_SELECTED" == NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli || "$TOOLS_SELECTED" == CalicoPolicyCli,NetCheckCli,KafkaCli,MyBackupCli,MyLogiBackupCli,MigrationCli,StarCli,KubeBackupCli,KubePublishCli,OvpnUserCli ]] || { echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2; }
+  [[ "$TOOLS_SELECTED" != ,* && "$TOOLS_SELECTED" != *, && "$TOOLS_SELECTED" != *,,* ]] || { echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2; }
   IFS=, read -r -a TOOLS <<<"$TOOLS_SELECTED"
+  (( ${#TOOLS[@]} > 0 )) || { echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2; }
+  declare -A seen_tools=()
+  for tool in "${TOOLS[@]}"; do
+    [[ -n "$tool" ]] || { echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2; }
+    [[ -z "${seen_tools[$tool]:-}" ]] || { echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2; }
+    seen_tools[$tool]=1
+    case "$tool" in
+      CalicoPolicyCli|NetCheckCli|KafkaCli|MyBackupCli|MyLogiBackupCli|MigrationCli|StarCli|KubeBackupCli|KubePublishCli|OvpnUserCli|StarMigrtCli) ;;
+      *) echo TOOLS_BUILD_SCOPE_REFUSED >&2; exit 2 ;;
+    esac
+  done
 fi
 
 [[ "$SOURCE" == /tmp/kubeauto-rocky8-build-source ]]

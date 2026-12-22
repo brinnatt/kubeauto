@@ -27,4 +27,5 @@ run_stage --migration-live
 run_stage --mybackup-live
 run_stage --mylogi-backup-live
 run_stage --star-live
+run_stage --starmigrt-full
 echo "TOOLS_FULL_INNER_PASS"

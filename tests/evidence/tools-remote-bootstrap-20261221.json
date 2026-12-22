@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-21",
+  "result": "pass",
+  "scope": [
+    "TL-KAF-06",
+    "TL-SR-06"
+  ],
+  "host": "root@192.168.47.141; Anolis 23.3",
+  "command": "bash tests/run_tools_regression.sh --remote-bootstrap-live",
+  "rc": 0,
+  "durable_rc": 0,
+  "finalized": 0,
+  "markers": [
+    "TOOLS_EXECUTION_BOUNDARY_PREFLIGHT_PASS",
+    "REMOTE_BOOTSTRAP_HANDOFF_PASS tool=KafkaCli mode=source",
+    "REMOTE_BOOTSTRAP_HANDOFF_PASS tool=KafkaCli mode=frozen",
+    "REMOTE_BOOTSTRAP_HANDOFF_PASS tool=StarCli mode=source",
+    "REMOTE_BOOTSTRAP_HANDOFF_PASS tool=StarCli mode=frozen",
+    "TOOLS_BOOTSTRAP_SCOPED_CLEAN_PASS host=root@192.168.47.141",
+    "TOOLS_REMOTE_BOOTSTRAP_PASS"
+  ],
+  "boundaries": [
+    "固定 runner 先执行本地执行边界合同，再通过真实 SSH 入口交接 KafkaCli 和 StarCli 的源码与冻结产物。",
+    "源码入口由 Python 执行，冻结产物直接执行，远端缺少业务参数时必须返回预期拒绝。",
+    "KafkaCli 和 StarCli 的远端工作目录使用本轮唯一目录，上传内容和清理结果由产品入口及 scoped cleanup 核验。",
+    "未部署 broker、StarRocks 服务或业务数据，不对远端业务集群能力作额外声明。"
+  ],
+  "files": {
+    "tools/kafka/KafkaCli.py": "f31cef12898c3e03846be486182796f342ae41ea2100bc6e84baf014590e9eca",
+    "tools/starrocks/StarCli.py": "b6f5405accffbb68bf86cf467be7a537b8e153b4e4eb674898f42032122a9f24",
+    "dist/KafkaCli-rocky8": "32f66f5067e44416c9fffee382ced82e8b40e51ae8bde85c711e3e679674d0bc",
+    "dist/StarCli-rocky8": "f975f68f933eba41f7f17ea28ac6265b0ee66bfdc9465dba5c52ee65b6c49857",
+    "dist/kafka-build.json": "ba09192f7df5264d88747f291acb4e96a7620157558459302f4e4d4c901a52b0",
+    "dist/starcli-build.json": "6808aefc16801a2e18cf84eedd93ed48f5bc7d0426a22aa4e1d6c6f9a287fb12",
+    "tests/helpers/tools-execution-boundary-live.py": "911ec569b843d117147327b2a0aeb46fd4ee6889e2412d332c7efaa1b47a41f2",
+    "tests/unit/test_tools_execution_boundary_contract.py": "f78c891aa241b378b56e854c5458a63a4188621cf33ef46374a7604fcbcfcaea",
+    "tests/unit/test_kafka_cli_contract.py": "2480eaaf72d7b19e1f4720f61b84c02299a5b1adc48defd602497d000128ceb2",
+    "logs/tools-remote-bootstrap-20261221-114434.log": "b68373af78da18ac0ce27634258819a60d3a2ebea0c549c270846c410f59bc60",
+    "logs/tools-remote-bootstrap-20261221-114434.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/tools-remote-bootstrap-20261221-114434.finalized": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "cleanup": {
+    "marker": "TOOLS_BOOTSTRAP_SCOPED_CLEAN_PASS host=root@192.168.47.141",
+    "remote_workdir_removed": true,
+    "default_logs_removed": true
+  },
+  "boundary": "当前源码、当前冻结产物、当前远程执行边界 helper 和真实 .141 SSH 交接的同一轮证据。"
+}

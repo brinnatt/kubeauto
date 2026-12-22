@@ -19,13 +19,16 @@ import yaml
 
 ROOT = Path('/tmp/tools-calico-lab')
 BASE = ROOT/'product'
-SOURCE = Path('/usr/local/kubeauto')
+SOURCE = Path(os.environ.get('TOOLS_CALICO_SOURCE', '/usr/local/kubeauto'))
 NAME = 'tools-calico-gate'
 NODES = tuple('192.168.47.'+str(n) for n in range(131,137))
-SSH = ['ssh','-o','BatchMode=yes','-o','ConnectTimeout=8']
-PYTHON = '/usr/local/kubeauto/.venv/bin/python'
-BINS = (('hub.talkedu.cn/kubeauto/kubeauto-k8s-bin@sha256:8b0a468b83e4f74ad081cb36a0c39fe71d45f45aaf94283361ffa931cc0e1d76','/k8s','kube-bin'),
-        ('hub.talkedu.cn/kubeauto/kubeauto-ext-bin@sha256:86d53e65b24595d450ce7f7d83c06914a0f7180641eb32bf5e2e5601b0d0fdfb','/extra','extra-bin'))
+SSH = ['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=no','-o','ConnectTimeout=8']
+PYTHON = os.environ.get('TOOLS_CALICO_PYTHON', '/usr/local/kubeauto/.venv/bin/python')
+BINARY_HOST = os.environ.get('TOOLS_CALICO_BINARY_HOST', 'root@192.168.47.138')
+if BINARY_HOST not in ('root@192.168.47.138', 'root@192.168.122.2'):
+    raise ValueError('TOOLS_CALICO_BINARY_HOST_REFUSED')
+BINS = (('hub.talkedu.cn/kubeauto/kubeauto-k8s-bin@sha256:edcdc1fd30e7e6b3adafa5400fcbe8c22603b77e2b12af229dd02c41f015b2da','/k8s','kube-bin'),
+        ('hub.talkedu.cn/kubeauto/kubeauto-ext-bin@sha256:05a317feab539479968bbbb1e8b7aea9df660a1b195bb926d111139a694ba1be','/extra','extra-bin'))
 
 
 def run(argv, **kwargs):
@@ -46,13 +49,14 @@ def inventory(base=BASE):
 
 
 def configure(data):
-    if data.get('calico_ver')!='v3.28.4':
+    if data.get('calico_ver')!='v3.32.4':
         raise ValueError('TOOLS_CALICO_FIXTURE_SOURCE_VERSION_REFUSED')
     result=dict(data)
     for key in result:
         if key.endswith('_install'):result[key]='no'
-    result.update(K8S_VER='1.33.6',CLUSTER_NAME=NAME,KUBE_RESERVED_ENABLED='no',
-                  SYS_RESERVED_ENABLED='no',SYS_RESERVED_ENFORCE='no',REGISTRY_HOST_IP='192.168.47.130')
+    result.update(K8S_VER='1.36.6',KUBELET_FAIL_CGROUP_V1=False,CLUSTER_NAME=NAME,
+                  KUBE_RESERVED_ENABLED='no',SYS_RESERVED_ENABLED='no',
+                  SYS_RESERVED_ENFORCE='no',REGISTRY_HOST_IP='192.168.122.2')
     return result
 
 
@@ -74,51 +78,88 @@ def product(*args):
 def stage_binaries():
     remote='/tmp/tools-calico-bins-'+uuid.uuid4().hex
     try:
-        run([*SSH,'root@192.168.47.138','mkdir '+remote])
+        run([*SSH,BINARY_HOST,'mkdir '+remote])
         for index,(image,source,target) in enumerate(BINS):
             name='tools-calico-extract-'+str(index)
             command=("set -e; mkdir '"+remote+'/'+target+"'; cid=$(docker create --name "+name+" '"+image+"'); "
                      "trap 'docker rm -f \"$cid\" >/dev/null' EXIT; docker cp \"$cid:"+source+"/.\" '"+remote+'/'+target+"'")
-            run([*SSH,'root@192.168.47.138',command])
-        run([*SSH,'root@192.168.47.138',"tar -C '"+remote+"' -czf '"+remote+"/bins.tgz' kube-bin extra-bin"])
-        run(['scp','-q','-o','BatchMode=yes','root@192.168.47.138:'+remote+'/bins.tgz',ROOT/'bins.tgz'])
+            run([*SSH,BINARY_HOST,command])
+        run([*SSH,BINARY_HOST,"tar -C '"+remote+"' -czf '"+remote+"/bins.tgz' kube-bin extra-bin"])
+        run(['scp','-q','-o','BatchMode=yes',BINARY_HOST+':'+remote+'/bins.tgz',ROOT/'bins.tgz'])
         with tarfile.open(ROOT/'bins.tgz') as bundle:
             for member in bundle.getmembers():
                 if Path(member.name).is_absolute() or '..' in Path(member.name).parts or member.issym() or member.islnk():
                     raise ValueError('TOOLS_CALICO_BINARY_ARCHIVE_REFUSED')
             bundle.extractall(BASE)
         version=subprocess.check_output([str(BASE/'kube-bin/kubelet'),'--version'],text=True).strip()
-        if version!='Kubernetes v1.33.6':raise ValueError('TOOLS_CALICO_KUBELET_VERSION_REFUSED '+version)
+        if version!='Kubernetes v1.36.6':raise ValueError('TOOLS_CALICO_KUBELET_VERSION_REFUSED '+version)
         hashes={str(p.relative_to(BASE)):hashlib.sha256(p.read_bytes()).hexdigest()
                 for name in ('kube-bin','extra-bin') for p in (BASE/name).rglob('*') if p.is_file()}
         (ROOT/'binary-sha256.json').write_text(json.dumps(hashes,indent=2)+'\n')
     finally:
-        run([*SSH,'root@192.168.47.138',"rm -rf '"+remote+"'"])
+        run([*SSH,BINARY_HOST,"rm -rf '"+remote+"'"])
 
 
 def probe_authorization(line, saved=None, host=None):
-    code = '''import base64,json,pathlib,sys
-p=pathlib.Path('/root/.ssh/authorized_keys')
-data=json.loads(sys.stdin.read())
-line=base64.b64decode(data['line'])
-if data['saved'] is None:
-    old=p.read_bytes() if p.exists() else b''
-    state=dict(old=base64.b64encode(old).decode(),mode=p.stat().st_mode & 0o777 if p.exists() else None)
-    new=old+(b'' if not old or old.endswith(b'\\n') else b'\\n')+line
-    p.parent.mkdir(mode=0o700,exist_ok=True)
-    p.write_bytes(new);p.chmod(0o600)
-    print(json.dumps(state))
-else:
-    state=data['saved'];old=base64.b64decode(state['old'])
-    expected=old+(b'' if not old or old.endswith(b'\\n') else b'\\n')+line
-    if p.read_bytes()!=expected:raise ValueError('TOOLS_CALICO_PROBE_AUTH_CHANGED')
-    if state['mode'] is None:p.unlink()
-    else:p.write_bytes(old);p.chmod(state['mode'])
-'''
     import base64
-    payload=json.dumps(dict(line=base64.b64encode(line).decode(),saved=saved))
-    result=run([*SSH,'root@'+(host or NODES[1]),'python3 -c '+shlex.quote(code)], input=payload,capture_output=True,text=True)
-    return json.loads(result.stdout) if saved is None else None
+    line_b64=base64.b64encode(line).decode()
+    script=r'''set -eu
+file=/root/.ssh/authorized_keys
+action=$1
+read_line() { IFS= read -r value || true; printf '%s' "$value"; }
+line_b64=$(read_line)
+line=$(printf '%s' "$line_b64" | base64 -d)
+if test "$action" = setup; then
+    old_present=0
+    old_b64=
+    old_mode=
+    if test -e "$file"; then
+        old_present=1
+        old_b64=$(base64 < "$file" | tr -d '\n')
+        old_mode=$(stat -c %a "$file")
+    fi
+    mkdir -p "$(dirname "$file")"
+    if test -s "$file" && test "$(tail -c 1 "$file" | od -An -t x1 | tr -d ' \n')" != 0a; then
+        printf '\n' >> "$file"
+    fi
+    printf '%s' "$line" >> "$file"
+    chmod 600 "$file"
+    printf '%s\n%s\n%s\n' "$old_present" "$old_b64" "$old_mode"
+    exit 0
+fi
+old_present=$(read_line)
+old_b64=$(read_line)
+old_mode=$(read_line)
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+if test "$old_present" = 1; then
+    printf '%s' "$old_b64" | base64 -d > "$tmp"
+fi
+if test -s "$tmp" && test "$(tail -c 1 "$tmp" | od -An -t x1 | tr -d ' \n')" != 0a; then
+    printf '\n' >> "$tmp"
+fi
+printf '%s' "$line" >> "$tmp"
+cmp -s "$file" "$tmp"
+if test "$old_present" = 1; then
+    printf '%s' "$old_b64" | base64 -d > "$file"
+    chmod "$old_mode" "$file"
+else
+    rm -f "$file"
+fi
+'''
+    payload=line_b64+'\n'
+    if saved is None:
+        action='setup'
+    else:
+        action='restore'
+        payload += str(saved['old_present'])+'\n'+saved['old']+'\n'+str(saved['mode'] or '')+'\n'
+    result=run([*SSH,'root@'+(host or NODES[1]),'sh -c '+shlex.quote(script)+' sh '+action],
+               input=payload,capture_output=True,text=True)
+    if saved is not None:
+        return None
+    values=result.stdout.splitlines()
+    if len(values)<3:raise ValueError('TOOLS_CALICO_PROBE_AUTH_STATE_REFUSED')
+    return dict(old_present=values[0],old=values[1],mode=values[2] or None)
 
 
 @contextlib.contextmanager
@@ -161,7 +202,7 @@ def business(probe_only=False):
             'CALICO_CONTEXT':'context-'+NAME,'CALICO_HOST_IP':NODES[0],
             'CALICO_DENY_HOST':NODES[1],
             'CALICO_ALLOW_HOST':NODES[2],
-            'CALICO_PROBE_IMAGE':'registry.talkschool.cn:5000/brinnatt/busybox@sha256:94dee190d1e5f7dce9017bfe7113441013efb471bfe3964f031e8906a95df781'}
+            'CALICO_PROBE_IMAGE':'registry.talkschool.cn:5000/brinnatt/busybox@sha256:fd8663109bb420203f8189c978de757bf14dfcfdca0911cc60e95c42d1ad49d9'}
         with probe_identity(directory) as identity:
             if not probe_only:
                 environment.update(identity)
@@ -192,9 +233,19 @@ def main():
             lease=stack.enter_context(open('/var/lock/'+name,'a'))
             fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
         states={}
-        probe="import json,pathlib,subprocess; units=['etcd','kubelet','containerd','docker','kube-apiserver']; print(json.dumps(dict(units=[subprocess.run(['systemctl','is-active',u],capture_output=True,text=True).stdout.strip() for u in units],kubernetes=pathlib.Path('/etc/kubernetes').exists(),kubeconfig=pathlib.Path('/root/.kube/config').exists())))"
+        remote_probe = (
+            'for unit in etcd kubelet containerd docker kube-apiserver; do '
+            'systemctl is-active "$unit" 2>/dev/null || true; '
+            'done; '
+            'if test -d /etc/kubernetes; then echo true; else echo false; fi; '
+            'if test -f /root/.kube/config; then echo true; else echo false; fi'
+        )
         for ip in NODES:
-            states[ip]=json.loads(subprocess.check_output([*SSH,'root@'+ip,'python3 -c '+shlex.quote(probe)],text=True))
+            values=subprocess.check_output(
+                [*SSH,'root@'+ip,'sh -c '+shlex.quote(remote_probe)],text=True
+            ).splitlines()
+            if len(values)!=7:raise ValueError('TOOLS_CALICO_FIXTURE_PROBE_REFUSED '+ip)
+            states[ip]=dict(units=values[:5],kubernetes=values[5]=='true',kubeconfig=values[6]=='true')
         admit(states)
         ROOT.mkdir(mode=0o700)
         (ROOT/'owner.json').write_text(json.dumps(dict(nodes=NODES,states=states,images=BINS)))
@@ -208,6 +259,11 @@ def main():
         cleanup_errors=[]
         try:
             stage_binaries()
+            # The fixture stages pinned binaries separately, but setup still
+            # requires the native Ansible runtime through the product download
+            # entry point. Keep that prerequisite explicit so the lab exercises
+            # the same installation contract as a customer control host.
+            product('download','-a')
             product('new',NAME)
             cluster=BASE/'clusters'/NAME
             config=cluster/'config.yml'
@@ -220,7 +276,7 @@ def main():
             kubeconfig=cluster/'kubectl.kubeconfig'
             kubectl=str(BASE/'kube-bin/kubectl')
             run([kubectl,'--kubeconfig='+str(kubeconfig),'wait','nodes','--all','--for=condition=Ready','--timeout=180s'])
-            print('TOOLS_CALICO_FIXTURE_READY kubernetes=1.33.6 calico=3.28.4',flush=True)
+            print('TOOLS_CALICO_FIXTURE_READY kubernetes=1.36.6 calico=3.32.4',flush=True)
             business()
         finally:
             if owned:
