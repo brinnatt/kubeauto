@@ -80,13 +80,19 @@ mount_target="$(findmnt -T "$HOST_DATA" -rn -o TARGET 2>/dev/null || true)"
   exit 2
 }
 
-docker pull "$IMAGE_REF" >"/tmp/mylogi-${VERSION}-pull.out"
-repo_digests="$(docker image inspect "$IMAGE_REF" --format '{{json .RepoDigests}}')"
-expected_digest="${IMAGE_REF##*@}"
-printf '%s\n' "$repo_digests" | grep -Fq "$expected_digest" || {
-  echo "MYLOGI_FIXTURE_DIGEST_MISMATCH image=$IMAGE_REF actual=$repo_digests" >&2
-  exit 3
+inspect_fixture() {
+  docker image inspect "$IMAGE_REF" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -Fxq "$IMAGE_REF"
 }
+
+if inspect_fixture 2>/dev/null; then
+  printf 'Using verified local image %s\n' "$IMAGE_REF" >"/tmp/mylogi-${VERSION}-pull.out"
+else
+  docker pull "$IMAGE_REF" >"/tmp/mylogi-${VERSION}-pull.out" 2>&1
+  inspect_fixture || {
+    echo "MYLOGI_FIXTURE_DIGEST_MISMATCH image=$IMAGE_REF" >&2
+    exit 3
+  }
+fi
 echo "MYLOGI_FIXTURE_PROVENANCE version=$VERSION image=$IMAGE_REF"
 
 docker run --rm --entrypoint sh -v "$TOOL:/tmp/MyLogiBackupCli:ro" "$IMAGE_REF" -ec '

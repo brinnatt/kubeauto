@@ -22,6 +22,35 @@ class MysqlBackupGateTests(unittest.TestCase):
         self.assertLess(branch.index("marker='MYBACKUP_LIFECYCLE_PASS '"),
                         branch.index("if [[ \"$physical_only\" == 1 ]]; then"))
 
+    def test_logical_fixture_reuses_only_the_exact_repo_digest(self):
+        fixture = (ROOT / 'tests/helpers/mylogi-backup-live-regression.sh').read_text()
+        image_gate = fixture[fixture.index('inspect_fixture()'):fixture.index('echo "MYLOGI_FIXTURE_PROVENANCE')]
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / 'fixture.sh'
+            trace = Path(directory) / 'pulls'
+            script.write_text('set -euo pipefail\n' + """
+IMAGE_REF=registry.example/mysql@sha256:abc
+docker() {
+    if [[ "$1" == pull ]]; then
+        echo "$2" >>"$TRACE"
+        return "$PULL_RC"
+    fi
+    echo "$REPO_DIGEST"
+}
+""" + image_gate.replace('"/tmp/mylogi-${VERSION}-pull.out"', '"$TRACE.out"'))
+            for repo_digest, pull_rc, expected_rc, pulls in (
+                ('registry.example/mysql@sha256:abc', '7', 0, []),
+                ('other.example/mysql@sha256:abc', '0', 3, ['registry.example/mysql@sha256:abc']),
+                ('', '7', 7, ['registry.example/mysql@sha256:abc']),
+            ):
+                with self.subTest(repo_digest=repo_digest, pull_rc=pull_rc):
+                    trace.write_text('')
+                    result = subprocess.run(['bash', str(script)], capture_output=True, text=True,
+                                            env=dict(os.environ, TRACE=str(trace), REPO_DIGEST=repo_digest,
+                                                     PULL_RC=pull_rc))
+                    self.assertEqual(result.returncode, expected_rc, result.stderr)
+                    self.assertEqual(trace.read_text().splitlines(), pulls)
+
     def test_pending_prerequisite_refuses_real_launcher_before_ssh(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
