@@ -116,35 +116,29 @@ class TestDeliveryProcessContract(unittest.TestCase):
                     self.assertIn("rc=0", result.stdout)
                     self.assertIn("failure_markers=1", result.stdout)
 
-    def test_jumper_prep_finalizes_success_and_failure_for_the_supervisor(self):
-        prep = (ROOT / "tests/helpers/regression-jumper-prep.sh").read_text()
-        startup = prep.split("\n# -a installs", 1)[0]
-        summary = "remote_job_summary()" + RUNNER.split("remote_job_summary()", 1)[1].split("remote_log_tail()", 1)[0]
-        with tempfile.TemporaryDirectory(prefix="kubeauto-jumper-finalizer-") as temporary:
-            directory = Path(temporary)
-            prefix = directory / "state"
-            for rc in (0, 7):
-                with self.subTest(rc=rc):
-                    for suffix in ("exit", "finalized", "finalized.part"):
-                        (directory / f"state.{suffix}").write_text("42\n")
-                    script = startup.replace(
-                        "STATE_PREFIX=/tmp/kubeauto-regression-jumper", f'STATE_PREFIX="{prefix}"')
-                    script += '\ntest ! -e "${STATE_PREFIX}.exit"\ntest ! -e "${STATE_PREFIX}.finalized"\n'
-                    script += 'test ! -e "${STATE_PREFIX}.finalized.part"\n'
-                    result = subprocess.run(["bash", "-c", script + f"exit {rc}\n"],
-                                            text=True, capture_output=True, timeout=5)
-                    self.assertEqual(result.returncode, rc, result.stderr)
-                    for suffix in ("exit", "finalized"):
-                        self.assertEqual((directory / f"state.{suffix}").read_text(), f"{rc}\n")
-                    self.assertFalse((directory / "state.finalized.part").exists())
-                    log = directory / "live.log"
-                    log.write_text(f"REGRESSION_JUMPER_EXIT rc={rc}\n")
-                    script = summary + f'\nlocal_ssh() {{ bash -c "$1"; }}\nremote_job_summary local_ssh "" "{prefix}" "{log}"\n'
-                    result = subprocess.run(["bash", "-c", script], text=True,
-                                            capture_output=True, timeout=5)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn("state=exited", result.stdout)
-                    self.assertIn(f"rc={rc}", result.stdout)
+    def test_core_preps_delegate_durable_state_to_the_fixed_wrapper(self):
+        jumper = (ROOT / "tests/helpers/regression-jumper-prep.sh").read_text()
+        for prep, label, terminal in ((AIO_PREP, "regression-aio-prep-full.sh", "REGRESSION_AIO_EXIT"),
+                                      (jumper, "regression-jumper-prep.sh", "REGRESSION_JUMPER_EXIT")):
+            self.assertIn("fixed durable wrapper", prep)
+            self.assertNotIn("STATE_PREFIX=", prep)
+            self.assertNotIn(".finalized.part", prep)
+            self.assertNotIn(terminal, prep)
+            self.assertIn("run-durable-gate.sh", RUNNER)
+            self.assertIn(label, RUNNER)
+        aio = RUNNER.split('echo "========== PHASE 2:', 1)[1].split(
+            'echo "========== PHASE 3:', 1
+        )[0]
+        jumper_gate = RUNNER.split('echo "========== PHASE 3:', 1)[1].split(
+            'echo "========== REGRESSION COMPLETE', 1
+        )[0]
+        for block, terminal, marker in ((aio, "REGRESSION_AIO_EXIT", "REGRESSION_FULL_COMPLETE"),
+                                        (jumper_gate, "REGRESSION_JUMPER_EXIT", "G7_JUMPER_PASS")):
+            self.assertIn(".finalized", block)
+            self.assertIn("ga_gate_record_remote", block)
+            self.assertIn(terminal, block)
+            self.assertIn(marker, block)
+            self.assertIn("LAB_CLEAN_VERIFY_PASS", block)
 
     def test_supervisor_process_snapshot_cannot_block_on_stuck_pstree(self):
         function = "remote_process_tree()" + RUNNER.split("remote_process_tree()", 1)[1].split("remote_diagnostics()", 1)[0]

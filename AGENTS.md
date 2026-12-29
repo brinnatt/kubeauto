@@ -213,7 +213,7 @@ Use the fixed runner instead of ad-hoc SSH command sequences. It owns source syn
 上述命令按所属矩阵、[执行效率契约](#test-engineering-and-execution-efficiency-contract)及
 [测试门禁阶梯](#mandatory-test-gate-change-ladder)使用，不是每次任务的必跑清单。
 
-Do not commit runtime logs, PID files, Python caches, remote cluster directories, or registry data. Preserve reusable knowledge in tests, helpers, the matrix, or documentation. 本地单元/合同测试（含直接调用 unittest 的聚焦测试）须在导入产品模块前将 `KUBEAUTO_LOG_DIR` 指向本轮临时目录，并在退出时回收；沿用 `tests/run_unit_tests.sh` 或 `upgrade/README.md` 的既有隔离方式，不把测试日志留在工作区。上游源码核对所需的 Git clone 放在工作区外；需保留在证据目录中的固定源码使用不含 `.git` 的快照，不遗留嵌套仓库或相应 IDE VCS 映射。已有正式证据绑定的原始日志不得作为临时垃圾删除。
+Do not commit runtime logs, PID files, Python caches, remote cluster directories, or registry data. Preserve reusable knowledge in tests, helpers, the matrix, or documentation. 本地单元/合同测试（含直接调用 unittest 的聚焦测试）须在导入产品模块前将 `KUBEAUTO_LOG_DIR` 指向本轮临时目录，并在退出时回收；沿用 `tests/run_unit_tests.sh` 或 `upgrade/README.md` 的既有隔离方式，不把测试日志留在工作区。上游源码核对所需的 Git clone 放在工作区外；需保留在证据目录中的固定源码使用不含 `.git` 的快照，不遗留嵌套仓库或相应 IDE VCS 映射。已发布且可回读的正式证据不依赖诊断日志本身。未封存、调查中或仍被正式证据直接引用的原始材料不得作为临时垃圾删除，封存记录通过固定入口验证后才可按所属 runner 清理。
 
 ## 六仓协作与安全边界
 

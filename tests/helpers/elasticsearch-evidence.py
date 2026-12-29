@@ -172,9 +172,9 @@ def refresh(root):
                 except (OSError, SyntaxError, KeyError, ValueError, tarfile.TarError):
                     matches=False
                 if not matches:affected.add(name)
-            if case.get('subcases'):
+            if case.get('subcases') or 'terminal' in record or filename.startswith('tests/evidence/elasticsearch-runs/'):
                 try:
-                    lines=b'\n'.join(check.bound_file(root,item) for item in record['raw_logs']).decode().splitlines()
+                    lines=check.accepted_lines(root,filename,record,case)
                     check.require_case_markers(case,lines)
                 except (OSError, KeyError, TypeError, ValueError):
                     affected.add('mandatory isolation subcases')
@@ -315,13 +315,29 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
         for case in cases:
             try:check.verify_evidence(root,str(current_path.relative_to(root)),case)
             except (OSError,KeyError,TypeError,ValueError,tarfile.TarError):continue
-            case.update(status='pass',evidence=[str(current_path.relative_to(root))])
+            accepted = seal(root, check, dict(current, case_ids=[case['id']]), [case], lines)
+            case.update(status='pass',evidence=[str(accepted.relative_to(root))])
             case.pop('pending_reason',None)
             print('ELASTICSEARCH_CHILD_EVIDENCE_ACCEPTED id='+case['id']+' module='+module,flush=True)
     matrix['acceptance']['accepted']=sum(case['status']=='pass' for case in matrix['cases'])
     matrix['meta']['result']='PASS' if matrix['acceptance']['accepted']==59 else 'PENDING'
     (root/'tests/elasticsearch-test-matrix.yaml').write_text(yaml.safe_dump(matrix,allow_unicode=True,sort_keys=False))
     retain_history(root)
+
+
+def seal(root, check, record, cases, lines):
+    try:
+        from ga_receipt import write_record
+    except ModuleNotFoundError:
+        from tests.helpers.ga_receipt import write_record
+    selected = [case for case in cases if case['id'] in record['case_ids']]
+    for item in record.get('provenance', []):
+        check.bound_file(root, item)
+    record['terminal'] = check.terminal_facts(record, selected, lines)
+    target = write_record(root / 'tests/evidence/elasticsearch-runs', record)
+    for case in selected:
+        check.verify_evidence(root, str(target.relative_to(root)), case)
+    return target
 
 
 def publish(root,directory,marker,scope):
@@ -365,14 +381,9 @@ def publish(root,directory,marker,scope):
         doc_record['dependencies'][str(path.relative_to(root))]=digest(path)
         doc_record['case_dependencies']={'ES-58':dict(doc_record['dependencies'])}
         if documentation.exists():raise ValueError('documentation evidence identity already exists')
-    destination.write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')
-    try:
-        if doc_record:documentation.write_text(json.dumps(doc_record,sort_keys=True,indent=2)+'\n')
-        for case in cases:
-            path=documentation if case['id']=='ES-58' else destination
-            check.verify_evidence(root,str(path.relative_to(root)),case)
-    except Exception:
-        destination.unlink();documentation.unlink(missing_ok=True);raise
+    destination = seal(root, check, record, cases, lines)
+    if doc_record:
+        documentation = seal(root, check, doc_record, cases, lines)
     for case in cases:
         path=documentation if case['id']=='ES-58' else destination
         case.update(status='pass',evidence=[str(path.relative_to(root))])

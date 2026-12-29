@@ -124,8 +124,8 @@ def qualify_os_matrix(matrix: Path, source_sha256: str | None = None) -> int:
     for row in profiles:
         binding = row["evidence"]
         path = (logs.parent / binding["path"]).resolve()
-        if logs not in path.parents:
-            raise ValueError("OS evidence must be inside ignored logs/: " + row["id"])
+        if logs not in path.parents and path.parent != logs.parent / "tests/evidence/ceph-runs":
+            raise ValueError("OS evidence outside permitted directories: " + row["id"])
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != binding["sha256"]:
             raise ValueError("OS evidence checksum mismatch: " + row["id"])

@@ -71,6 +71,14 @@ class CephCaseEvidenceTests(unittest.TestCase):
             self.assertEqual(data["meta"]["result"], "PENDING")
             record = json.loads((root / "logs/ceph-cases/static-1/CEPH-01.json").read_text())
             self.assertEqual(record["cleanup"], "read-only-no-fixtures")
+            import shutil
+            shutil.rmtree(root / "logs")
+            with patch.object(evidence, "source_dependencies", return_value=before["CEPH-01"]):
+                self.assertEqual(evidence.audit_matrix(root), [])
+                target, = (root / "tests/evidence/ceph-runs").glob("*.json")
+                target.write_text("{}")
+                with self.assertRaisesRegex(ValueError, "checksum"):
+                    evidence.audit_matrix(root)
 
     def test_dependency_audit_returns_only_the_changed_case_to_pending(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -211,12 +219,16 @@ class CephCaseEvidenceTests(unittest.TestCase):
                 root = Path(directory)
                 matrix, _, _ = self.fixture(root, "")
                 path = root / "logs/rocky9.json"
-                payload = dict(id=scope, source_sha256=launch, durable_rc=0, failure_markers=0)
+                payload = dict(id=scope, source_sha256=launch, durable_rc=0, finalized_rc=0,
+                               run_id="os-run", markers=["CEPH_CLEAN_VERIFY_PASS", "LAB_CLEAN_VERIFY_PASS"],
+                               failure_markers=0)
                 if fault == "exit":
                     payload["durable_rc"] = 1
                 if fault == "failure":
                     payload["failure_markers"] = 1
                 raw = (json.dumps(payload) + "\n").encode()
+                (path.parent / 'durable.exit').write_text('0\n0\n')
+                (path.parent / 'live.log').write_text('\n'.join(payload["markers"]))
                 path.write_bytes(raw)
                 data = yaml.safe_load(matrix.read_text())
                 row = next(row for row in data["os_qualification"]["profiles"] if row["id"] == scope)

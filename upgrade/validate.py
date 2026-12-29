@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only validation and evidence status for the Kubernetes upgrade matrix."""
+"""Validate Kubernetes upgrade evidence and seal verified live results."""
 from __future__ import annotations
 
 import argparse
@@ -8,8 +8,12 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests/helpers'))
+from ga_receipt import read_record, write_record
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,9 +84,67 @@ def check_hash(root: Path, name: str, expected: str, *, evidence=False) -> None:
         raise Invalid(f'missing or stale input: {name}')
 
 
+def accepted_proof(root, case, *, publishing=False):
+    path = owned_path(root, case['evidence'])
+    directory = root / 'upgrade/accepted-runs'
+    if path.parent == directory:
+        if publishing:
+            raise Invalid('publication requires original execution records')
+        envelope = read_record(path, directory)
+        if envelope['schema'] != 1 or envelope['case'] != case['id']:
+            raise Invalid('wrong sealed upgrade case')
+        return envelope['proof']
+    return read_mapping(path)
+
+
+def seal_case(root, data, identity):
+    """Publish only after the owning validator has checked the original execution."""
+    case = next((row for row in data['cases'] if row['id'] == identity), None)
+    if case is None:
+        raise Invalid(f'unknown case: {identity}')
+    if case['status'] != 'pass':
+        raise Invalid('only validated pass rows can be sealed')
+    proof = accepted_proof(root, case, publishing=True)
+    if 'raw_records' in proof:
+        _, errors = validate_harbor_maintenance(root, dict(data, cases=[dict(item, status='pending') if item['id'] != identity
+                                                   else item for item in data['cases']]))
+        if errors:
+            raise Invalid(str(errors))
+        facts = []
+        for record in proof['raw_records']:
+            if record['kind'] == 'actions':
+                facts.append({'kind': 'actions', 'status': 'completed', 'conclusion': 'success',
+                              'head_sha': record['head_sha'], 'run_id': record['run_id']})
+            else:
+                facts.append({'kind': 'durable', 'marker': record['marker'], 'exit_marker': record['exit_marker'],
+                              'exit': 0, 'finalized': 0, 'failure_markers': 0})
+    else:
+        evidence_valid(root, data['meta'], case)
+        if proof['method'] != 'live':
+            raise Invalid('only live upgrade execution requires sealing')
+        log = owned_path(root, proof['log']['path']).read_text().splitlines()
+        if not all(any(line == marker or line.startswith(marker+' ') for line in log)
+                   for marker in (proof['success_marker'], proof['cleanup_marker'])):
+            raise Invalid('original log lacks exact business or cleanup marker')
+        terminal = [line for line in log if re.match(r'^[A-Z][A-Z0-9_]*_EXIT rc=', line)]
+        if (not terminal or terminal[-1] != log[-1] or len(set(terminal)) != len(terminal) or
+                any(not re.fullmatch(r'[A-Z][A-Z0-9_]*_EXIT rc=0', line) for line in terminal) or
+                any(re.match(r'^[A-Z][A-Z0-9_]*_(?:FAIL|FAILED|FIRST_FAILURE)(?: |$)', line) for line in log)):
+            raise Invalid('missing or conflicting upgrade terminal marker')
+        if any(type(proof[key]) is not int for key in ('durable_rc', 'finalized_rc', 'failure_markers')):
+            raise Invalid('invalid durable exit types')
+        facts = {'success': proof['success_marker'], 'cleanup': proof['cleanup_marker'],
+                 'exit': 0, 'finalized': 0, 'failure_markers': 0}
+    if proof != accepted_proof(root, case, publishing=True):
+        raise Invalid('execution identity changed while sealing')
+    return write_record(root / 'upgrade/accepted-runs', {'schema': 1, 'case': identity,
+                        'proof': proof, 'terminal': facts})
+
+
 def evidence_valid(root: Path, meta: dict, case: dict) -> None:
     path = owned_path(root, case['evidence'])
-    data = read_mapping(path)
+    data = accepted_proof(root, case)
+    sealed = path.parent == root / "upgrade/accepted-runs"
     if (data.get('schema_version') != 1 or data.get('accepted') is not True or
             data.get('source') != meta['source'] or data.get('target') != meta['target'] or
             not isinstance(data.get('case_ids'), list) or case['id'] not in data['case_ids']):
@@ -105,9 +167,16 @@ def evidence_valid(root: Path, meta: dict, case: dict) -> None:
         if name == str(path.relative_to(root)) or name.endswith('/test-matrix.yaml'):
             raise Invalid('evidence cannot depend on itself or mutable acceptance status')
         check_hash(root, name, digest)
+    diagnostics = {data[key]['path'] for key in ('log', 'durable_exit', 'durable_finalized')
+                   if key in data}
     for ref in refs:
         if not isinstance(ref, dict):
             raise Invalid('evidence reference must be a path/SHA256 mapping')
+        if sealed and (ref['path'] in diagnostics or '/raw/' in ref['path']):
+            owned_path(root, ref['path'])
+            if not SHA256.fullmatch(ref['sha256']):
+                raise Invalid('invalid diagnostic digest')
+            continue
         check_hash(root, ref['path'], ref['sha256'], evidence=True)
     if data['method'] in ('analysis', 'reuse'):
         applicability = data.get('applicability')
@@ -128,6 +197,12 @@ def evidence_valid(root: Path, meta: dict, case: dict) -> None:
             raise Invalid('live evidence requires durable success, business and cleanup assertions')
         if case['id'] == 'UPG-15' and data['cleanup_marker'] != 'LAB_CLEAN_VERIFY_PASS':
             raise Invalid('final run requires LAB_CLEAN_VERIFY_PASS')
+        if sealed:
+            terminal = read_record(path, path.parent)['terminal']
+            if terminal != {'success': data['success_marker'], 'cleanup': data['cleanup_marker'],
+                            'exit': 0, 'finalized': 0, 'failure_markers': 0}:
+                raise Invalid('incomplete upgrade terminal result')
+            return
         for key in ('log', 'durable_exit', 'durable_finalized'):
             ref = data.get(key)
             if not isinstance(ref, dict):
@@ -156,7 +231,8 @@ def validate_harbor_maintenance(root: Path, data: dict) -> tuple[dict, list[str]
                 raise Invalid('invalid status or capability group')
             if case['status'] != 'pass':
                 continue
-            proof = read_mapping(owned_path(root, case['evidence']))
+            proof = accepted_proof(root, case)
+            proof_path = owned_path(root, case['evidence'])
             if (proof.get('accepted') is not True or case['id'] not in proof.get('case_ids', []) or
                     proof.get('target') != data['target'] or not proof.get('claim')):
                 raise Invalid('accepted evidence identity differs')
@@ -183,6 +259,22 @@ def validate_harbor_maintenance(root: Path, data: dict) -> tuple[dict, list[str]
                     raise Invalid('both native server scopes require independent cleanup receipts')
             for name, checksum in proof['input_files'].items():
                 check_hash(root, name, checksum)
+            if proof_path.parent == root / 'upgrade/accepted-runs':
+                facts = read_record(proof_path, proof_path.parent)['terminal']
+                if len(facts) != len(proof['raw_records']):
+                    raise Invalid('missing Harbor execution facts')
+                for fact, record in zip(facts, proof['raw_records']):
+                    if record['kind'] == 'actions':
+                        expected = {'kind': 'actions', 'status': 'completed', 'conclusion': 'success',
+                                    'head_sha': record['head_sha'], 'run_id': record['run_id']}
+                    elif record['kind'] == 'durable':
+                        expected = {'kind': 'durable', 'marker': record['marker'], 'exit_marker': record['exit_marker'],
+                                    'exit': 0, 'finalized': 0, 'failure_markers': 0}
+                    else:
+                        raise Invalid('unknown terminal evidence')
+                    if fact != expected:
+                        raise Invalid('Harbor terminal result differs')
+                continue
             for record in proof['raw_records']:
                 path = Path(record['path'])
                 if not path.is_absolute() or path.is_symlink() or path.is_relative_to(root):
@@ -202,7 +294,8 @@ def validate_harbor_maintenance(root: Path, data: dict) -> tuple[dict, list[str]
                                     for suffix in ('.exit', '.finalized')) or
                             log.splitlines().count(record['marker']) != 1 or
                             'Traceback (most recent call last)' in log or
-                            record['exit_marker']+' rc=0' not in log):
+                            [line for line in log.splitlines() if line.startswith(record['exit_marker']+' rc=')]
+                            != [record['exit_marker']+' rc=0']):
                         raise Invalid('durable exit, success marker or cleanup is incomplete')
                 else:
                     raise Invalid('unsupported execution evidence type')
@@ -310,7 +403,7 @@ def component_status(root: Path, directory: Path, data: dict, component_id: str)
         row = {k: case[k] for k in ('id', 'desc', 'status', 'evidence')}
         row['subcases'] = case.get('subcases', [])
         if case.get('evidence'):
-            receipt = read_mapping(owned_path(root, case['evidence']))
+            receipt = accepted_proof(root, case)
             row['recorded_evidence'] = {k: receipt[k] for k in (
                 'accepted', 'source', 'target', 'method', 'claim', 'applicability', 'run_id') if k in receipt}
             row['reference_count'] = len(receipt.get('references', []))
@@ -439,6 +532,7 @@ def combination_errors(root: Path, directory: Path, meta: dict) -> list[str]:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('matrix', type=Path)
+    parser.add_argument('--ga-history', action='store_true')
     parser.add_argument('--status', action='store_true')
     parser.add_argument('--component', help='component id from the selected release; requires --status')
     parser.add_argument('--evidence-root', type=Path,
@@ -447,7 +541,18 @@ def main(argv=None) -> int:
     parser.add_argument('--final-prerequisites', action='store_true')
     parser.add_argument('--combination-preflight', action='store_true',
                         help='read-only freeze completeness check, not compatibility certification')
+    parser.add_argument('--seal-case', help='publish one checked live proof and print its immutable relative path')
     args = parser.parse_args(argv)
+    if args.ga_history:
+        if any(value for key, value in vars(args).items() if key not in ('matrix', 'ga_history')):
+            parser.error('--ga-history requires only the original matrix')
+        matrix = args.matrix.resolve()
+        if not matrix.is_relative_to(ROOT / 'upgrade'):
+            parser.error('expected an owning upgrade matrix')
+        return subprocess.call([sys.executable, '-B', str(ROOT / 'tests/helpers/ga_history.py'),
+                                '--matrix', str(matrix.relative_to(ROOT)), '--check-source', '--compare'])
+    if args.seal_case and (args.status or args.require_pass or args.final_prerequisites or args.combination_preflight or args.evidence_root):
+        parser.error('--seal-case is an independent publication operation')
     if args.component and not args.status:
         parser.error('--component requires --status')
     try:
@@ -455,6 +560,14 @@ def main(argv=None) -> int:
         matrix = args.matrix.resolve()
         if args.evidence_root and not matrix.is_relative_to(root / 'upgrade'):
             raise Invalid('matrix must belong to the explicit evidence root upgrade/')
+        if args.seal_case:
+            if not matrix.is_relative_to(root / 'upgrade'):
+                raise Invalid('publication requires an owning upgrade matrix')
+            data, errors = validate(root, matrix)
+            if errors:
+                raise Invalid(str(errors))
+            print(seal_case(root, data, args.seal_case).relative_to(root))
+            return 0
         data, errors = validate(root, matrix)
         if args.require_pass or args.final_prerequisites:
             errors += [f"{c['id']}: prerequisite is {c['status']}" for c in data['cases']

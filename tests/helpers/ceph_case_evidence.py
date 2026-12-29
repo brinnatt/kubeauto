@@ -11,6 +11,11 @@ from pathlib import Path
 
 import yaml
 
+try:
+    from ga_receipt import write_record, replace_bytes
+except ModuleNotFoundError:
+    from tests.helpers.ga_receipt import write_record, replace_bytes
+
 
 OWNERS = {
     "CEPH-01": "verify_matrix_contract", "CEPH-02": "verify_supply_chain",
@@ -283,6 +288,20 @@ def restore_reviewed_os(root: Path, review_path: Path, originals: list[Path], su
 def validate_record(root: Path, record: dict) -> None:
     if record["dependencies"] != source_dependencies(root, record["id"]):
         raise ValueError("changed module dependencies: " + record["id"])
+    if "acceptance_version" in record:
+        if (record["acceptance_version"] != 1 or record.get("finalized_rc") != 0
+                or record["durable_rc"] != 0 or record["failure_markers"] != 0
+                or not record.get("run_id") or not re.fullmatch("[a-f0-9]{64}", record["log_sha256"])):
+            raise ValueError("incomplete Ceph terminal facts")
+        if record["id"].startswith("CEPH-OS-"):
+            if not {"CEPH_CLEAN_VERIFY_PASS", "LAB_CLEAN_VERIFY_PASS"} <= set(record["markers"]):
+                raise ValueError("missing OS cleanup")
+        else:
+            if (not record["expected_marker"] or record["terminal_marker"] not in ("CEPH_STATIC_EXIT rc=0", "CEPH_GATE_EXIT rc=0")
+                    or record["cleanup"] not in ("read-only-no-fixtures", "CEPH_MODULE_CLEAN_VERIFY_PASS", "LAB_CLEAN_VERIFY_PASS")
+                    or record["cleanup"] == "read-only-no-fixtures" and record["id"] not in {"CEPH-01", "CEPH-02"}):
+                raise ValueError("incomplete Ceph business or cleanup boundary")
+        return
     log = root / record["log"]
     if (root / "logs").resolve() not in log.resolve().parents:
         raise ValueError("evidence log must be inside ignored logs/")
@@ -290,6 +309,23 @@ def validate_record(root: Path, record: dict) -> None:
         raise ValueError("evidence log checksum mismatch")
     if record["durable_rc"] != 0 or record["failure_markers"] != 0:
         raise ValueError("module did not complete successfully")
+
+
+def record_location(root, path):
+    return (root / "logs").resolve() in path.parents or path.parent == root.resolve() / "tests/evidence/ceph-runs"
+
+
+def checked_record(root, path, checksum):
+    raw = path.read_bytes()
+    if not record_location(root, path) or digest(raw) != checksum:
+        raise ValueError('invalid evidence location or checksum')
+    record = json.loads(raw)
+    if path.parent == root.resolve() / 'tests/evidence/ceph-runs':
+        if path.stem != checksum or record.get('acceptance_version') != 1:
+            raise ValueError('invalid sealed Ceph identity')
+    elif 'acceptance_version' in record:
+        raise ValueError('runtime draft cannot sign a sealed case')
+    return record
 
 
 def audit_matrix(root: Path) -> list[str]:
@@ -304,13 +340,8 @@ def audit_matrix(root: Path) -> list[str]:
         if not binding:
             raise ValueError("completed module lacks bound evidence: " + case["id"])
         path = (root / binding[1]).resolve()
-        if (root / "logs").resolve() not in path.parents:
-            raise ValueError("module record must be inside ignored logs/")
-        raw = path.read_bytes()
-        if digest(raw) != binding[2]:
-            raise ValueError("module record checksum mismatch")
-        record = json.loads(raw)
-        if record["id"] != case["id"]:
+        record = checked_record(root, path, binding[2])
+        if record["id"] != case["id"] or record.get("expected_marker") != case["expected_marker"]:
             raise ValueError("module evidence identity mismatch")
         if record["dependencies"] == source_dependencies(root, case["id"]):
             validate_record(root, record)
@@ -330,9 +361,7 @@ def audit_matrix(root: Path) -> list[str]:
             continue
         binding = profile["evidence"]
         path = (root / binding["path"]).resolve()
-        if (root / "logs").resolve() not in path.parents or digest(path.read_bytes()) != binding["sha256"]:
-            raise ValueError("OS record location or checksum mismatch")
-        record = json.loads(path.read_bytes())
+        record = checked_record(root, path, binding["sha256"])
         if record["id"] != profile["id"] or "dependencies" not in record:
             raise ValueError("OS record needs dependency impact analysis: " + profile["id"])
         if record["dependencies"] == source_dependencies(root, profile["id"]):
@@ -363,7 +392,6 @@ def bind_os_dependencies(root: Path, before: dict, scopes: list[str], original_s
     matrix = root / "tests/ceph-test-matrix.yaml"
     content = matrix.read_text()
     rows = {row["id"]: row for row in yaml.safe_load(content)["os_qualification"]["profiles"]}
-    replacements = []
     for scope in scopes:
         row = rows[scope]
         if row["status"] != "pass":
@@ -380,27 +408,29 @@ def bind_os_dependencies(root: Path, before: dict, scopes: list[str], original_s
             raise ValueError("OS evidence does not belong to the completed launch")
         if before[scope] != source_dependencies(root, scope):
             raise ValueError("OS execution dependencies changed")
+        if payload.get("finalized_rc") != 0:
+            raise ValueError("missing OS supervisor fence")
+        payload["acceptance_version"] = 1
         payload["dependencies"] = before[scope]
         log = path.parent / "live.log"
         payload["log"] = str(log.relative_to(root))
+        text = log.read_text()
+        if ((path.parent / 'durable.exit').read_text().splitlines() != ['0', '0'] or
+                re.search(r'CEPH_(?:STAGE|OS_PROBE)_FAIL|\[FAIL\]|Traceback', text)):
+            raise ValueError('OS terminal verification failed')
+        for marker in payload["markers"]:
+            expected = marker if marker in ("CEPH_CLEAN_VERIFY_PASS", "LAB_CLEAN_VERIFY_PASS") else marker + ' id=' + scope
+            if expected not in text:
+                raise ValueError('OS marker missing: ' + expected)
         payload["log_sha256"] = digest(log.read_bytes())
-        target = path if path.stem.endswith("-dependencies") else path.with_name(path.stem + "-dependencies.json")
-        raw = (json.dumps(payload, sort_keys=True, indent=2) + "\n").encode()
-        if target.exists() and target.read_bytes() != raw:
-            raise ValueError("refusing to overwrite a different OS evidence record")
-        replacements.append((target, raw))
-        binding = {"path": str(target.relative_to(root)), "sha256": digest(raw)}
+        validate_record(root, payload)
+        target = write_record(root / "tests/evidence/ceph-runs", payload)
+        binding = {"path": str(target.relative_to(root)), "sha256": digest(target.read_bytes())}
         pattern = r"(?m)^(\s+- \{id: " + re.escape(scope) + r",[^\n]*?, status: pass, evidence: ).*(\})$"
         content, count = re.subn(pattern, lambda match: match[1] + json.dumps(binding) + match[2], content)
         if count != 1:
             raise ValueError("cannot bind OS dependency evidence")
-    for path, raw in replacements:
-        part = path.with_suffix(".part")
-        part.write_bytes(raw)
-        part.replace(path)
-    part = matrix.with_suffix(".part")
-    part.write_text(content)
-    part.replace(matrix)
+    replace_bytes(matrix, content.encode())
     print("CEPH_OS_DEPENDENCY_BIND_PASS profiles=" + str(len(scopes)))
 
 
@@ -449,7 +479,7 @@ def publish(root: Path, log: Path, state: Path, before: dict, run_id: str,
             if profile["status"] != "pass":
                 raise ValueError("full delivery requires current OS qualification: " + profile["id"])
             path = (root / profile["evidence"]["path"]).resolve()
-            if ((root / "logs").resolve() not in path.parents
+            if (not record_location(root, path)
                     or digest(path.read_bytes()) != profile["evidence"]["sha256"]):
                 raise ValueError("OS qualification evidence checksum or location mismatch")
             record = json.loads(path.read_bytes())
@@ -480,7 +510,7 @@ def publish(root: Path, log: Path, state: Path, before: dict, run_id: str,
         dependencies = source_dependencies(root, scope)
         if before.get(scope) != dependencies:
             raise ValueError("module source changed during execution: " + scope)
-        record = dict(id=scope, run_id=run_id, dependencies=dependencies,
+        record = dict(acceptance_version=1, finalized_rc=0, id=scope, run_id=run_id, dependencies=dependencies,
                       log=str((directory / "live.log").relative_to(root)), log_sha256=digest(text.encode()),
                       durable_rc=0, failure_markers=0, expected_marker=marker, terminal_marker=terminal[0],
                       cleanup="read-only-no-fixtures" if readonly else clean_markers[-1])
@@ -490,6 +520,7 @@ def publish(root: Path, log: Path, state: Path, before: dict, run_id: str,
     for record in records:
         target = directory / (record["id"] + ".json")
         target.write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
+        target = write_record(root / "tests/evidence/ceph-runs", record)
         boundary = "cleanup=read-only-no-fixtures" if readonly else clean_markers[-1]
         evidence = (f"{record['expected_marker']}; run_id={run_id}; {terminal[0]}; durable_rc=0; failure_markers=0; "
                     f"{boundary}; record={target.relative_to(root)}; sha256={digest(target.read_bytes())}")
@@ -511,9 +542,7 @@ def publish(root: Path, log: Path, state: Path, before: dict, run_id: str,
     result = "PASS" if full else "PENDING"
     content = re.sub(r"(?m)^  result: \w+$", "  result: " + result, content)
     content = re.sub(r'(?m)^  overall_assessment:.*$', f'  overall_assessment: "{passed}/28 {result}"', content)
-    part = matrix.with_suffix(".part")
-    part.write_text(content)
-    part.replace(matrix)
+    replace_bytes(matrix, content.encode())
     print(f"CEPH_MODULE_EVIDENCE_PASS cases={len(scopes)} matrix_pass={passed}/28 delivery={result}")
 
 

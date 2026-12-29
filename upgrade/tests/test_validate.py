@@ -59,6 +59,40 @@ class UpgradeEvidenceContracts(unittest.TestCase):
         self.matrix_path.write_text(yaml.safe_dump(self.data))
         return gate.validate(self.root, self.matrix_path)[1]
 
+    def test_live_seal_survives_diagnostic_removal_and_refuses_bad_results(self):
+        proof = self.accepted_baseline()
+        case = self.data['cases'][0]
+        case['success_marker'] = 'UPGRADE_PASS'
+        proof.update(method='live', run_id='fixture', durable_rc=0, finalized_rc=0,
+                     failure_markers=0, business_assertions=['version checked'],
+                     success_marker='UPGRADE_PASS', cleanup_marker='CLEAN_PASS')
+        console = 'UPGRADE_PASS\nCLEAN_PASS\nUPGRADE_EXIT rc=0\n'
+        paths = {key: self.release / key for key in ('log', 'durable_exit', 'durable_finalized')}
+
+        def prepare(text, rc='0'):
+            for key, path in paths.items():
+                path.write_text(text if key == 'log' else rc)
+                proof[key] = dict(path=str(path.relative_to(self.root)), sha256=self.digest(path))
+            self.receipt.write_text(json.dumps(proof))
+
+        for text in (console.replace('CLEAN_PASS', 'UNCLEAN_PASS'), '[FAIL] error\n' + console,
+                     console + 'UPGRADE_EXIT rc=1\n', console.split('UPGRADE_EXIT')[0],
+                     console + 'UPGRADE_EXIT rc=0\n'):
+            prepare(text)
+            with self.assertRaises(gate.Invalid):
+                gate.seal_case(self.root, self.data, case['id'])
+        prepare(console, '1')
+        with self.assertRaises(gate.Invalid):
+            gate.seal_case(self.root, self.data, case['id'])
+        prepare(console)
+        sealed = gate.seal_case(self.root, self.data, case['id'])
+        case['evidence'] = str(sealed.relative_to(self.root))
+        for path in paths.values():
+            path.unlink()
+        self.assertEqual(self.check(), [])
+        sealed.write_bytes(sealed.read_bytes() + b' ')
+        self.assertTrue(self.check())
+
     def test_pending_design_can_be_counted_without_live_execution(self):
         self.assertEqual(self.check(), [])
         counts = gate.snapshot(self.data)

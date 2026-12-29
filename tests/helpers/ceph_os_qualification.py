@@ -362,7 +362,7 @@ def finalize(args: argparse.Namespace) -> None:
         for marker in payload["markers"]:
             if marker + " id=" + row["id"] not in log:
                 raise ValueError("qualification draft claims missing marker: " + marker)
-        payload.update(durable_rc=0, failure_markers=0)
+        payload.update(durable_rc=0, finalized_rc=0, failure_markers=0)
         payload["markers"] += ["CEPH_CLEAN_VERIFY_PASS", "LAB_CLEAN_VERIFY_PASS"]
         path = directory / (row["id"] + ".json")
         atomic_json(path, payload)

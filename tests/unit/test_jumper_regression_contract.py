@@ -40,8 +40,8 @@ class TestJumperRegressionContract(unittest.TestCase):
     def test_outer_runner_always_cleans_after_jumper(self):
         script = (ROOT / "tests/run_enterprise_regression.sh").read_text()
         monitor = script.index("jumper-130 ssh130")
-        cleanup = script.index('run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh"', monitor)
-        failure = script.index('fail "G7 jumper regression failed', cleanup)
+        cleanup = script.index('bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify 2>&1 | tee -a "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?', monitor)
+        failure = script.index('fail "G7 jumper regression or cleanup failed', cleanup)
 
         self.assertLess(monitor, cleanup)
         self.assertLess(cleanup, failure)

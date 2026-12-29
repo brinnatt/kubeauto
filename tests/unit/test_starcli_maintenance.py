@@ -479,16 +479,36 @@ class MaintenanceRunnerContracts(unittest.TestCase):
 
     def test_image_readback_rejects_changed_pins_and_raw_logs(self):
         pins={key:json.loads((ROOT/'tests/evidence'/('starrocks-compose-image-'+key+'.json')).read_text())['image'] for key in ('rustfs','aws-cli')}
+        import datetime
+        import hashlib
+        import zipfile
+        self.runner.ROOT = self.base
+        evidence = self.base / 'tests/evidence'
+        evidence.mkdir(parents=True)
+        raw = self.base / 'logs/starcli-maintenance-20261213-images-readback'
+        raw.mkdir(parents=True)
+        run = dict(id=42, head_sha='a'*40, head_branch='fixture', conclusion='success',
+                   updated_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        (raw/'run.json').write_text(json.dumps(run))
+        jobs = [dict(name=name, conclusion=status) for name,status in
+                [('plan','success'),('complete','success'),('prepare','skipped'),('release','skipped')]]
+        (raw/'jobs.json').write_text(json.dumps(dict(jobs=jobs)))
+        plan = ''.join(f"Z DUAL_REGISTRY_VERIFY_PASS image={pin['fallback']} digest={pin['digest']}\n"
+                       for pin in pins.values())
+        archive = raw/'actions-logs.zip'
+        with zipfile.ZipFile(archive,'w') as output:
+            output.writestr('plan/11_Finalize release plan.txt',plan+'Z IMAGE_PLAN_PASS mode=readback items=0 shards=0')
+            output.writestr('complete/2_Confirm requested scope.txt','Z IMAGE_RELEASE_PASS mode=readback count=2')
+        files = {str(path.relative_to(self.base)):hashlib.sha256(path.read_bytes()).hexdigest() for path in raw.iterdir()}
+        proof = dict(rc=0,result='pass',mode='readback',mutation='none',images=pins,inputs={},files=files,
+                     run_id=42,head=run['head_sha'],tag=run['head_branch'])
+        (evidence/'tools-starcli-maintenance-images-20261213.json').write_text(json.dumps(proof))
         self.runner.verify_image_readback(pins)
-        pins['rustfs']=dict(pins['rustfs'],digest='sha256:changed')
-        with self.assertRaisesRegex(ValueError,'pins invalid'):self.runner.verify_image_readback(pins)
-        real_read=Path.read_bytes
-        def changed(path):
-            if path.name=='actions-logs.zip':return b'changed raw evidence'
-            return real_read(path)
-        pins['rustfs']=json.loads((ROOT/'tests/evidence/starrocks-compose-image-rustfs.json').read_text())['image']
-        with mock.patch.object(Path,'read_bytes',changed):
-            with self.assertRaisesRegex(ValueError,'raw changed'):self.runner.verify_image_readback(pins)
+        with self.assertRaisesRegex(ValueError,'pins invalid'):
+            self.runner.verify_image_readback(dict(pins,rustfs=dict(pins['rustfs'],digest='sha256:changed')))
+        archive.write_bytes(b'changed raw evidence')
+        with self.assertRaisesRegex(ValueError,'raw changed'):
+            self.runner.verify_image_readback(pins)
 
     def test_fixture_config_readback_accepts_mysql_newline_and_checks_value_and_cardinality(self):
         self.runner.verify_fixture_config('NAME\tVALUE\nscanner_thread_pool_thread_num\t6\n','scanner_thread_pool_thread_num',6)

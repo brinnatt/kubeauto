@@ -1395,7 +1395,14 @@ Validate YAML parsing and count every `status: pass`, `status: pending`, and `st
 
 ## Logs and retained knowledge
 
-Runtime logs belong under `logs/` and are ignored by Git. They are transient diagnostic evidence and may include host-specific or obsolete data. Do not commit them.
+Runtime logs belong under `logs/` and are ignored by Git. They are transient diagnostic material and may include host-specific or obsolete data. Do not commit them.
+
+A successful owning gate must publish its result before its diagnostic workspace is cleaned. The published record under `tests/evidence/gate-runs/` is content-addressed and contains the source commit, exact non-diagnostic input digests, business markers, cleanup markers, both durable terminal facts, and digests of the console and cleanup output. `python3 -B tests/helpers/ga_gate_result.py verify <record>` validates the record without opening the deleted diagnostics. Add `--current` when the current checkout must also match the frozen inputs.
+
+`tests/helpers/ga_history.py --check-source --compare` reads the committed historical index and reports whether current matrices differ from the reviewed historical source. It preserves the original matrix identity and does not grant a new execution result. Historical GA remains reusable when its accepted scope and declared inputs remain applicable. A changed input or changed contract requires the owning gate's scoped review and the smallest necessary new evidence.
+固定入口按 owning gate 读取对应历史范围，均为只读操作，不启动现场回归。核心使用 `bash tests/run_enterprise_regression.sh --ga-history`，工具使用 `bash tests/run_tools_regression.sh --ga-history`，升级使用 `.venv/bin/python -B upgrade/validate.py upgrade/v1.36.6/test-matrix.yaml --ga-history`。它们只输出历史索引、矩阵差异和依赖变化，不能代替当前执行验收。
+
+For a new live result, the owning runner must use `tests/helpers/ga_gate_result.sh`, capture inputs before execution, verify the product success marker and scoped cleanup marker, require both durable files to contain `0`, and publish the record before removing diagnostics. The runner's final terminal marker must be unique and the last console line. A failed, interrupted, incomplete, or conflicting run cannot publish a record.
 
 When a log teaches a reusable lesson, convert that lesson into one or more of:
 
@@ -1404,7 +1411,7 @@ When a log teaches a reusable lesson, convert that lesson into one or more of:
 - an enterprise-matrix evidence entry;
 - this handbook or another maintained document.
 
-Then remove the raw log when it is no longer needed for the active investigation.
+After the owning record is durably published and verified, remove raw logs and temporary diagnostics according to the runner's cleanup boundary. Preserve original raw material while an investigation, an unpublished result, or a formal evidence reference still needs it.
 
 MongoDB 实验室的 Longhorn 系统快照会保留已删除的容量注入文件及旧日志块，卷内 `df` 恢复不等于宿主空间已释放。`--mongodb-storage-reclaim` 使用固定 1.10.1 原生 `snapshotDelete`、`trimFilesystem`、`snapshotPurge` 回收三个源卷的内部快照和空闲块；先验证源 CR UID、PVC/PV/CSI 绑定、卷和 engine UID、两个健康 RW 副本，拒绝用户快照、未知标签、重建或外部卷。它不修改卷配置，不直接删除副本文件，原生操作支持失败后重入。容量压力和监控容量模块结束后自动执行此收尾；每个 worker 必须保留至少 16 GiB 且 25% 宿主余量，预期 `MONGODB_STORAGE_RECLAIM_PASS`。该标志只证明夹具回收，不签收 MongoDB 业务模块；随后仍须验证源库、备份及原失败模块。
 

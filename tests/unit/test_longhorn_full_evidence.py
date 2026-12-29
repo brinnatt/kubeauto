@@ -1226,6 +1226,16 @@ exit "$rc"
             with self.subTest(lines=lines),self.assertRaises(ValueError):
                 self.m.archive_nested('v2-disk-lifecycle',lines)
 
+    def test_longhorn_only_records_after_full_import(self):
+        launcher = (ROOT/'tests/run_enterprise_regression.sh').read_text()
+        body = launcher[launcher.index('    LONGHORN_GA_HANDOFF='):]
+        self.assertIn('longhorn_dispatch "$MODE"', body)
+        self.assertLess(body.index('read -r outer'), body.index('ga_gate_record "$0 --longhorn-only" longhorn/full'))
+        self.assertIn("--marker 'LONGHORN_FULL_CASES_VERIFIED count=54 fresh=true'", body)
+        self.assertIn('--cleanup LAB_CLEAN_VERIFY_PASS', body)
+        owner = (HELPERS/'longhorn-full-evidence.py').read_text()
+        self.assertLess(owner.index("write(work/'accepted-full.json'"), owner.index("os.environ.get('LONGHORN_GA_HANDOFF')"))
+
     def test_focused_53_dispatch_and_baseline_do_not_depend_on_full_ready(self):
         script='source "$1"\nlonghorn_launch() { printf "%s\\n" "$@"; }\nlonghorn_full_launch() { exit 99; }\nlonghorn_dispatch "$2"'
         for option,mode in (('--longhorn-v2-observability','v2-observability'),

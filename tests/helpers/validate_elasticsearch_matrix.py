@@ -309,6 +309,35 @@ def bound_file(root, binding):
     return raw
 
 
+def terminal_facts(record, cases, lines):
+    """Extract only owning markers after the launch and both exits were verified."""
+    cleanup = record['scoped_cleanup_marker']
+    if not cleanup or cleanup not in lines:
+        raise ValueError('missing scoped cleanup marker')
+    observed = {}
+    for case in cases:
+        require_case_markers(case, lines)
+        observed[case['id']] = [case['success_marker']] + [row['success_marker'] for row in case.get('subcases', [])]
+    return {'schema': 1, 'exit': 0, 'finalized': 0, 'failure_markers': 0,
+            'cleanup': cleanup, 'observed': observed}
+
+
+def accepted_lines(root, filename, record, case):
+    if 'terminal' not in record and not filename.startswith('tests/evidence/elasticsearch-runs/'):
+        return b'\n'.join(bound_file(root, item) for item in record['raw_logs']).decode().splitlines()
+    raw = (root / filename).read_bytes()
+    if filename != 'tests/evidence/elasticsearch-runs/' + hashlib.sha256(raw).hexdigest() + '.json':
+        raise ValueError('scoped record digest mismatch')
+    facts = record['terminal']
+    lines = facts['observed'][case['id']] + [facts['cleanup']]
+    if (set(facts['observed']) != set(record['case_ids']) or facts['schema'] != 1 or
+            facts['exit'] != 0 or facts['finalized'] != 0 or facts['failure_markers'] != 0 or
+            not facts['cleanup'] or facts['cleanup'] != record['scoped_cleanup_marker'] or
+            set(record['durable']) != {'exit', 'finalized'}):
+        raise ValueError('incomplete Elasticsearch terminal facts')
+    return lines
+
+
 def verify_evidence(root, filename, case, *, historical=False):
     path = (root / filename).resolve()
     if Path(filename).is_absolute() or not path.is_relative_to(root):
@@ -327,10 +356,12 @@ def verify_evidence(root, filename, case, *, historical=False):
     for source, checksum in inputs.items():
         if not re.fullmatch(r'[a-f0-9]{64}', checksum) or (not historical and not dependency_matches(root, record, case, source, checksum)):
             raise ValueError('evidence dependency differs from its identity')
-    logs = b'\n'.join(bound_file(root, binding) for binding in record['raw_logs']).decode()
-    require_case_markers({'success_marker':case['success_marker']} if historical else case, logs.splitlines())
-    if record['scoped_cleanup_marker'] not in logs.splitlines():
+    lines = accepted_lines(root, filename, record, case)
+    require_case_markers({'success_marker':case['success_marker']} if historical else case, lines)
+    if record['scoped_cleanup_marker'] not in lines:
         raise ValueError('raw log lacks scoped cleanup marker')
+    if 'terminal' in record:
+        return record
     for state in ('exit', 'finalized'):
         if bound_file(root, record['durable'][state]).strip() != b'0':
             raise ValueError('durable child exit or supervisor fence is not zero')

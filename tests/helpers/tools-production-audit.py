@@ -1240,44 +1240,30 @@ def audit():
     print('TOOLS_PRODUCTION_EXECUTION_AUDIT_PASS scripts=14 python=11 shell=3', flush=True)
 
 
-def record_final(log):
+def verify_final(log):
     audit()
     raw = Path(log).resolve()
     if raw.parent != ROOT/'logs' or not raw.name.startswith('mysql-backups-full-'):
         raise ValueError('TOOLS_FINAL_LOG_SCOPE_REFUSED')
     names = [raw.with_suffix(suffix) for suffix in ('.log', '.exit', '.finalized', '.remote-status', '.evidence.tar.gz')]
-    names += [ROOT/AUDIT, ROOT/'tests/evidence/mysql-backup-qualification-20261125.json',
-              ROOT/'tests/evidence/mysql80-physical-full.json', ROOT/'tests/run_tools_regression.sh',
-              ROOT/'tests/evidence/mysql80-binary-full.json',
-              ROOT/'tests/helpers/tools-production-audit.py']
-    proof = {'date': '2026-11-25', 'scope': ['TL-X-09'], 'result': 'pass', 'rc': 0,
-             'command': 'MYSQL_BACKUP_STAGE=full bash tests/run_tools_regression.sh --mysql-backup-live',
-             'markers': ['MYSQL_BACKUP_RELEASE_PASS stage=full', 'MYSQL_BACKUP_RELEASE_EXIT rc=0',
-                         'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release',
-                         'MYBACKUP_NATIVE_BACKUP_PASS', 'MYBACKUP_NATIVE_PREPARE_PASS', 'MYBACKUP_RESTORE_READBACK_PASS'],
-             'files': {str(path.relative_to(ROOT)): sha(path) for path in names},
-             'boundary': 'One clean MySQL8.4 physical + three-version logical + portability final run. '
-                         'Separate accepted clean 16-combination MySQL8.0 final retained with original identities. '
-                         'Native single-instance, primary-replica and asynchronous dual-primary final '
-                         'binds both exact Rocky releases, both MySQL versions and GTID OFF/ON. '
-                         'Other tools use their owning accepted evidence; no claim of rerunning every tool business.'}
+    markers = ['MYSQL_BACKUP_RELEASE_PASS stage=full', 'MYSQL_BACKUP_RELEASE_EXIT rc=0',
+               'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release', 'MYBACKUP_NATIVE_BACKUP_PASS',
+               'MYBACKUP_NATIVE_PREPARE_PASS', 'MYBACKUP_RESTORE_READBACK_PASS']
     for version in ('8.0.46', '8.4.4', '9.2.0'):
-        proof['markers'] += ['MYLOGI_'+kind+'_PASS version='+version for kind in (
+        markers += ['MYLOGI_'+kind+'_PASS version='+version for kind in (
             'NATIVE_ARCHIVE_DIAGNOSTICS', 'REAL_TIMER_EXECUTION', 'RESTORE_READBACK')]
-    proof['markers'] += ['MYSQL_BACKUP_PORTABILITY_PASS runtime='+runtime+' tools=2'
+    markers += ['MYSQL_BACKUP_PORTABILITY_PASS runtime='+runtime+' tools=2'
                          for runtime in ('rocky8', 'debian12', 'ubuntu24')]
     text = raw.read_text()
-    if any(marker not in text for marker in proof['markers']) or re.search(r'FATAL ERROR|Traceback|_FAILED|_FAIL\b', text):
+    if any(marker not in text for marker in markers) or re.search(r'FATAL ERROR|Traceback|_FAILED|_FAIL\b', text):
         raise ValueError('TOOLS_FINAL_MARKERS_REFUSED')
-    for path in names[:5]:
+    if not names[-1].is_file() or not names[-1].stat().st_size:
+        raise ValueError('TOOLS_FINAL_ARCHIVE_MISSING')
+    for path in names[1:-1]:
         if path.suffix in ('.exit', '.finalized') and path.read_text().strip() != '0':
             raise ValueError('TOOLS_FINAL_DURABLE_REFUSED')
         if path.suffix == '.remote-status' and path.read_text().split() != ['0', '0']:
             raise ValueError('TOOLS_FINAL_REMOTE_REFUSED')
-    target = ROOT/('tests/evidence/'+FINAL+'.json')
-    target.write_text(json.dumps(proof, ensure_ascii=False, indent=2)+'\n')
-    verify_record(FINAL)
-    print('TOOLS_AFFECTED_FINAL_PASS scope=mysql-backup-and-tools-execution-audit', flush=True)
 
 
 def status():
@@ -1373,43 +1359,9 @@ def parameter_final():
     print('TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance', flush=True)
 
 
-def record_parameter_final(log):
-    parameter_final()
-    raw = Path(log).resolve()
-    if raw.parent != ROOT/'logs' or not raw.name.startswith('tools-parameters-final-') or raw.suffix != '.log':
-        raise ValueError('TOOLS_PARAMETER_FINAL_LOG_SCOPE_REFUSED')
-    names = [raw.with_suffix(suffix) for suffix in ('.log', '.exit', '.finalized')]
-    for path in names[1:]:
-        if path.read_text().strip() != '0':
-            raise ValueError('TOOLS_PARAMETER_FINAL_DURABLE_REFUSED')
-    inventory = read('tests/tools-parameter-coverage.json')['tools']
-    contexts = sum(len(tool['parameters']) for tool in inventory.values())
-    markers = ['TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools={} contexts={}'.format(len(inventory), contexts),
-               'TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance',
-               'TOOLS_PARAMETERS_FINAL_EXIT rc=0']
-    text = raw.read_text()
-    if any(marker not in text for marker in markers) or re.search(r'Traceback|_FAILED|_FAIL\b', text):
-        raise ValueError('TOOLS_PARAMETER_FINAL_MARKERS_REFUSED')
-    names += [ROOT/AUDIT, ROOT/'tests/tools-parameter-coverage.json']
-    names += list((ROOT/'tests/evidence').glob('tools-parameters-*.json'))
-    names = [path for path in names if path.name != 'tools-parameters-final-20261128.json']
-    names += [ROOT/('tests/evidence/'+owner+'.json') for owner in RECORDS]
-    proof = dict(date='2026-11-28', result='pass', rc=0, scope=['TL-PAR-12'], markers=markers,
-                 inputs={name: sha(ROOT/name) for name in (
-                     'tests/helpers/tools-production-audit.py', 'tests/run_tools_regression.sh')},
-                 files={str(path.relative_to(ROOT)): sha(path) for path in names},
-                 boundary='Current complete parser inventory, every behavioral assertion plan and raw outcome, '
-                          'all owning clean business scenarios, build provenance, security and cleanup verified. '
-                          'Unchanged accepted MySQL and StarMigrt business evidence retains its exact scope; '
-                          'this final acceptance does not relabel it as newly executed.')
-    (ROOT/'tests/evidence/tools-parameters-final-20261128.json').write_text(
-        json.dumps(proof, ensure_ascii=False, indent=2)+'\n')
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('dependencies', 'audit', 'status', 'record-final',
-                                         'parameter-final', 'record-parameter-final'))
+    parser.add_argument('stage', choices=('dependencies', 'audit', 'status', 'verify-final', 'parameter-final'))
     parser.add_argument('log', nargs='?')
     args = parser.parse_args()
     if args.stage == 'dependencies':
@@ -1421,7 +1373,7 @@ if __name__ == '__main__':
         status()
     elif args.stage == 'parameter-final':
         parameter_final()
-    elif args.stage == 'record-parameter-final':
-        record_parameter_final(args.log)
     else:
-        record_final(args.log)
+        if not args.log:
+            parser.error('verify-final requires its original console path')
+        verify_final(args.log)

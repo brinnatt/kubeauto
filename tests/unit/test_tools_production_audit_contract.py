@@ -265,7 +265,13 @@ class ProductionAuditContracts(unittest.TestCase):
     def test_final_launcher_calls_the_real_read_only_admission(self):
         launcher = (ROOT/'tests/run_tools_regression.sh').read_text()
         header, branch = GATE.launcher_execution(launcher, '--parameter-final')
-        self.assertEqual(branch.strip(), '"$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" parameter-final')
+        self.assertIn('source "$ROOT/tests/helpers/ga_gate_result.sh"', branch)
+        self.assertIn('run-durable-gate.sh', branch)
+        self.assertIn('TOOLS_PARAMETERS_FINAL_EXIT', branch)
+        self.assertIn('ga_gate_inputs', branch)
+        self.assertIn('ga_gate_record', branch)
+        self.assertIn('TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS', branch)
+        self.assertIn('TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance', branch)
         self.assertIn('set -euo pipefail', header)
         # Exercise the actual shell entry point with a pending business item.
         # Copy the real helper so its root resolves to this isolated fixture.
@@ -276,7 +282,14 @@ class ProductionAuditContracts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root/'tests/helpers').mkdir(parents=True)
-            for name in ('tests/run_tools_regression.sh', 'tests/helpers/tools-production-audit.py'):
+            (root/'logs').mkdir()
+            subprocess.run(['git', 'init', '-q', directory], check=True)
+            subprocess.run(['git', '-C', directory, '-c', 'user.name=fixture',
+                            '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture', '--allow-empty'], check=True)
+            for name in ('tests/run_tools_regression.sh', 'tests/helpers/tools-production-audit.py',
+                         'tests/helpers/ga_gate_result.sh', 'tests/helpers/ga_gate_result.py',
+                         'tests/helpers/ga_receipt.py', 'tests/helpers/run-durable-gate.sh',
+                         'tests/helpers/tools-parameter-audit.py', 'tests/tools-parameter-coverage.json'):
                 shutil.copy2(ROOT/name, root/name)
             cases = [dict(id='TL-PAR-%02d'%n, parameter_tool='tool'+str(n), status='pass')
                      for n in range(1, 12)]
@@ -286,7 +299,7 @@ class ProductionAuditContracts(unittest.TestCase):
                                     env=dict(os.environ, PYTHON=sys.executable, KUBEAUTO_LOG_DIR=directory),
                                     capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('TOOLS_PARAMETER_FINAL_PREREQUISITES_REFUSED TL-CAL-03', result.stderr)
+        self.assertIn('TOOLS_PARAMETER_FINAL_PREREQUISITES_REFUSED TL-CAL-03', result.stdout + result.stderr)
         self.assertNotIn('TOOLS_CLEAN_VERIFY_PASS', result.stdout)
 
     def test_parameter_final_refuses_missing_business_or_stale_current_evidence(self):

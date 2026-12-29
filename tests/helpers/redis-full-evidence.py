@@ -24,24 +24,27 @@ def verify_stages(directory, evidence):
         log = (path / 'first-run.log').read_text()
         if ((path / 'durable.exit').read_text().strip() != '0' or
                 (path / 'durable.finalized').read_text().strip() != '0' or
-                not re.search(r'^REDIS_GATE_EXIT rc=0$', log, re.MULTILINE) or
+                [row for row in log.splitlines() if row.startswith('REDIS_GATE_EXIT')] != ['REDIS_GATE_EXIT rc=0'] or
                 re.search(r'\[FAIL\]|REDIS_[A-Z_]*(?:FAIL|FIRST_FAILURE)\b', log)):
             raise ValueError('full stage lacks durable, failure-free success: ' + stage)
         module = 'idempotence' if stage == 'final-idempotence' else stage
         evidence.frozen_dependencies(path / 'launch-source.json', module)
         if module in evidence.CASES | evidence.PARTIAL:
-            evidence.verify_log(module, log, 'state=exited rc=0')
+            _, markers = evidence.verify_log(module, log, 'state=exited rc=0')
         else:
             marker = ('REDIS_LAB_CLEANUP_PASS' if stage in ('clean-before', 'clean-after') else
                       'REDIS_LAB_CLEAN_VERIFY_PASS' if stage.endswith('-verify') else
                       'REDIS_INSTALL_MODULE_PASS' if stage == 'install' else
                       'REDIS_FOCUSED_MODULE_PASS module=upgrade-prepare')
-            if not any(line == marker or line.startswith(marker + ' ') for line in log.splitlines()):
+            markers = [line for line in log.splitlines() if line == marker or line.startswith(marker + ' ')]
+            if not markers:
                 raise ValueError('full stage business marker missing: ' + stage)
         if stage == 'clean-after' and any(marker not in log.splitlines() for marker in
                 ('REDIS_CLEAN_VERIFY_PASS','LAB_CLEAN_VERIFY_PASS','REDIS_LAB_CLEAN_VERIFY_PASS')):
             raise ValueError('complete owned Redis/CSI/core cleanup evidence missing')
-        records[stage] = {'durable_rc': 0, 'failure_markers': 0,
+        if stage == 'clean-after':
+            markers += ['REDIS_CLEAN_VERIFY_PASS', 'LAB_CLEAN_VERIFY_PASS', 'REDIS_LAB_CLEAN_VERIFY_PASS']
+        records[stage] = {'durable_rc': 0, 'finalized_rc': 0, 'failure_markers': 0, 'markers': markers,
                           'log_sha256': evidence.digest(path / 'first-run.log'),
                           'launch_source_sha256': evidence.digest(path / 'launch-source.json')}
     return records
@@ -57,7 +60,11 @@ def main():
     evidence=importlib.util.module_from_spec(spec);spec.loader.exec_module(evidence)
     log_path=args.directory/'first-run.log'
     log=log_path.read_text();state=(args.directory/'durable-status.txt').read_text()
-    if (not re.search(r'\bstate=exited\b.*\brc=0\b',state) or
+    summary = state.partition(' latest=')[0]
+    if ((args.directory / 'durable.exit').read_text().splitlines() != ['0', '0'] or
+            [row for row in log.splitlines() if row.startswith('REDIS_GATE_EXIT')] != ['REDIS_GATE_EXIT rc=0'] or
+            any(re.findall(rf'\b{key}=(\S+)', summary) != [value]
+                for key, value in (('state', 'exited'), ('rc', '0'), ('failure_markers', '0'))) or
             re.search(r'\[FAIL\]|REDIS_[A-Z_]*(?:FAIL|FIRST_FAILURE)\b',log) or
             any(log.splitlines().count(marker)!=1 for marker in
                 ('REDIS_FULL_GATE_PASS','REDIS_DELIVERY_BRANCH_PASS')) or
@@ -69,13 +76,13 @@ def main():
         raise ValueError('local delivery source differs from the frozen executed source')
     stages=verify_stages(args.directory,evidence)
     doc={'schema':1,'case_ids':[f'REDIS-{i:02d}' for i in range(1,25)],
-         'acceptance':'complete clean full Redis regression','durable_rc':0,'failure_markers':0,
+         'acceptance':'complete clean full Redis regression','durable_rc':0,'finalized_rc':0,'failure_markers':0,
          'runner':'bash tests/run_enterprise_regression.sh --redis-only',
          'dependencies':dependencies,'stages':stages,'log_sha256':evidence.digest(log_path),
          'launch_source_sha256':evidence.digest(manifest),
          'cleanup_scope':'All owned Redis, CSI and core fixtures on exact leased 131-136; other clusters and registry cache preserved',
          'markers':['REDIS_FULL_GATE_PASS','REDIS_DELIVERY_BRANCH_PASS','LAB_CLEAN_VERIFY_PASS',
-                    'REDIS_LAB_CLEAN_VERIFY_PASS','REDIS_CLEAN_VERIFY_PASS']}
+                    'REDIS_LAB_CLEAN_VERIFY_PASS','REDIS_CLEAN_VERIFY_PASS','REDIS_GATE_EXIT rc=0']}
     with args.output.open('x') as out:
         json.dump(doc,out,indent=2);out.write('\n');out.flush();os.fsync(out.fileno())
     matrix=root/'tests/redis-test-matrix.yaml';original=matrix.read_text();updated=original

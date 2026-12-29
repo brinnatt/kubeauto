@@ -30,7 +30,10 @@ class StarCliLogGate(unittest.TestCase):
             self.assertEqual(result.returncode,2)
             self.assertIn('TOOLS_SELECTED_SCOPE_REFUSED',result.stderr)
         for name in files[:2]:
-            self.assertIn('"$TOOLS_SELECTED" == StarCli ||', (ROOT/name).read_text())
+            script = (ROOT/name).read_text()
+            self.assertIn('IFS=, read -r -a TOOLS', script)
+            self.assertIn('|StarCli|', script)
+            self.assertIn('case "$tool" in', script)
 
     def test_lease_refusal_stops_before_remote_mutation(self):
         # Execute the actual launcher with an SSH stub which refuses the host lease.

@@ -47,6 +47,7 @@ usage() {
   --starmigrt-qualify    仅迁移工具的冻结、真实双实例往返、安全和恢复资格
   --starmigrt-full       前置1–6通过后，迁移工具最终干净完整回归
   --status     输出当前 tools 矩阵状态
+  --ga-history  回读历史 tools 验收及矩阵差异
   --production-audit  只读核验11个CLI及3个shell的配置消费、执行边界和原始证据
   --parameter-status  只读核验实际参数树及逐参数行为证据，列出缺口
   --parameter-final  最终核验全部参数、所属业务、当前源码和限定清理证据
@@ -76,11 +77,43 @@ EOF
 }
 
 case "${1:---preflight}" in
+  --ga-history)
+    [[ $# == 1 ]] || exit 2
+    "$PY" -B "$ROOT/tests/helpers/ga_history.py" --matrix tests/tools-test-matrix.yaml --check-source --compare
+    ;;
   --parameter-status)
     "$PY" -B "$ROOT/tests/helpers/tools-parameter-audit.py" status
     ;;
   --parameter-final)
-    "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" parameter-final
+    source "$ROOT/tests/helpers/ga_gate_result.sh"
+    ga_gate_enable_cleanup
+    ga_gate_inputs tests/run_tools_regression.sh tests/tools-test-matrix.yaml \
+      tests/helpers/tools-production-audit.py tests/helpers/tools-parameter-audit.py \
+      tests/tools-parameter-coverage.json
+    mkdir -p "$ROOT/logs"
+    state="$GA_GATE_WORK/run"
+    gate_log="$ROOT/logs/tools-parameters-final-${GA_GATE_WORK##*/}.log"
+    bash "$ROOT/tests/helpers/run-durable-gate.sh" "$state" TOOLS_PARAMETERS_FINAL_EXIT \
+      "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" parameter-final \
+      2>&1 | tee "$gate_log"
+    test "$(cat "${state}.exit")" = 0
+    test "$(cat "${state}.finalized")" = 0
+    grep -Fx 'TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance' "$gate_log" > "$GA_GATE_WORK/cleanup.log"
+    cat "${state}.exit" "${state}.finalized" > "$GA_GATE_WORK/fences"
+    parameter_marker=$("$PY" -B - "$ROOT/tests/tools-parameter-coverage.json" <<'PY_MARKER'
+import json
+import sys
+from pathlib import Path
+
+inventory = json.loads(Path(sys.argv[1]).read_text())['tools']
+contexts = sum(len(tool['parameters']) for tool in inventory.values())
+print(f'TOOLS_ALL_PARAMETERS_ACCEPTANCE_PASS tools={len(inventory)} contexts={contexts}')
+PY_MARKER
+    )
+    ga_gate_record "$0 --parameter-final" tools/parameters TOOLS_PARAMETERS_FINAL_EXIT \
+      "$gate_log" "$GA_GATE_WORK/fences" \
+      --marker "$parameter_marker" \
+      --cleanup 'TOOLS_CLEAN_VERIFY_PASS scope=all-tools-parameter-acceptance'
     ;;
   --parameter-contracts)
     "$PY" -B "$ROOT/tests/helpers/tools-parameter-audit.py" run --tool "${TOOLS_PARAMETER_TOOL:?指定独立工具名}"
@@ -299,8 +332,12 @@ PY_BUILD_PROOF
     stage="${MYSQL_BACKUP_STAGE:-full}"
     [[ "$stage" == physical || "$stage" == logical || "$stage" == portability || "$stage" == full ]] || exit 2
     bash -n "$ROOT/tests/helpers/mysql-backups-regression.sh"
+    source "$ROOT/tests/helpers/ga_gate_result.sh"
+    ga_gate_enable_cleanup
     backup_test_tmp="$(mktemp -d /tmp/kubeauto-mysql-backup-contract.XXXXXX)"
-    trap 'rm -rf "$backup_test_tmp"' EXIT
+    trap 'rm -rf "$backup_test_tmp"; ga_gate_cleanup_workspace' EXIT
+    trap 'rm -rf "$backup_test_tmp"; ga_gate_cleanup_workspace; exit 130' INT
+    trap 'rm -rf "$backup_test_tmp"; ga_gate_cleanup_workspace; exit 143' TERM
     KUBEAUTO_LOG_DIR="$backup_test_tmp" PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest tests.unit.test_mybackup_cli_contract tests.unit.test_mylogi_backup_cli_contract tests.unit.test_mysql_backup_gate_contract tests.unit.test_tools_matrix_contract -q
     if [[ "$stage" == full ]]; then
       "$PY" - "$MATRIX" <<'PYGATE'
@@ -375,6 +412,14 @@ PY_ARTIFACT_PROOF
     for tool in MyBackupCli MyLogiBackupCli; do
       test -x "$ROOT/dist/$tool-rocky8"
     done
+    if [[ "$stage" == full ]]; then
+      ga_gate_inputs tests/run_tools_regression.sh tests/tools-test-matrix.yaml \
+        tests/helpers/tools-production-audit.py tests/helpers/mysql-backups-regression.sh \
+        tests/helpers/mybackup-cli-live-regression.sh tests/helpers/mylogi-backup-live-regression.sh \
+        tests/helpers/supervise-mysql-backups.py tools/mysqltools/MyBackupCli.py \
+        tools/mysqltools/MyLogiBackupCli.py tools-onefile.spec \
+        dist/MyBackupCli-rocky8 dist/MyLogiBackupCli-rocky8 dist/mysql-backup-build.json
+    fi
     host=ubuntu@192.168.47.138
     remote=/tmp/kubeauto-mysql-backup-release
     state="$ROOT/logs/mysql-backups-$stage-$(date +%Y%m%d-%H%M%S)"
@@ -396,7 +441,14 @@ PY_ARTIFACT_PROOF
     grep -q "^MYSQL_BACKUP_RELEASE_PASS stage=$stage$" "$state.log"
     grep -q '^TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release' "$state.log"
     if [[ "$stage" == full ]]; then
-      "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" record-final "$state.log"
+      "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" verify-final "$state.log"
+      grep -E '^TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release( |$)' "$state.log" > "$GA_GATE_WORK/cleanup.log"
+      test "$(cat "${state}.exit")" = 0
+      test "$(cat "${state}.finalized")" = 0
+      ga_gate_record "$0 --mysql-backup-live" tools/mysql-backup/full MYSQL_BACKUP_RELEASE_EXIT \
+        "$state.log" "$state.remote-status" \
+        --marker 'MYSQL_BACKUP_RELEASE_PASS stage=full' \
+        --cleanup 'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release'
     fi
     ;;
   --star-artifact-prepare)
@@ -1143,10 +1195,17 @@ PY_CLEAN_MAINTENANCE_PREFLIGHT
     fi
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX" --require-pass
     bash -n "$ROOT/tests/helpers/tools-full-regression.sh"
-    state="${TMPDIR:-/tmp}/kubeauto-tools-full"
-    gate_log="$ROOT/logs/tools-full-$(date +%Y%m%d-%H%M%S).log"
     mkdir -p "$ROOT/logs"
-    rm -f "${state}.pid" "${state}.exit" "${state}.finalized"
+    exec 9>"${TMPDIR:-/tmp}/kubeauto-tools-full.lock"
+    flock -n 9 || { echo TOOLS_FULL_BLOCKED_BUSY >&2; exit 2; }
+    source "$ROOT/tests/helpers/ga_gate_result.sh"
+    ga_gate_enable_cleanup
+    mapfile -t tool_sources < <(git -C "$ROOT" ls-files "tools/*.py")
+    ((${#tool_sources[@]} > 0)) || exit 1
+    ga_gate_inputs tests/run_tools_regression.sh tests/tools-test-matrix.yaml tests/helpers/tools-full-regression.sh \
+      tools-onefile.spec "${tool_sources[@]}"
+    state="$GA_GATE_WORK/run"
+    gate_log="$ROOT/logs/tools-full-${GA_GATE_WORK##*/}.log"
     set +e
     TOOLS_ROOT="$ROOT" PYTHON="$PY" bash "$ROOT/tests/helpers/run-durable-gate.sh" \
       "$state" TOOLS_FULL_EXIT bash "$ROOT/tests/helpers/tools-full-regression.sh" \
@@ -1156,12 +1215,30 @@ PY_CLEAN_MAINTENANCE_PREFLIGHT
     test "$gate_rc" -eq 0
     test "$(cat "${state}.exit")" = 0
     test "$(cat "${state}.finalized")" = 0
-    for marker in TOOLS_STAR_ARTIFACT_PASS TOOLS_BUILD_PASS TOOLS_CROSS_LIVE_REGRESSION_PASS CALICO_LIVE_REGRESSION_PASS KUBE_BACKUP_LIVE_REGRESSION_PASS KAFKA_CLI_LIVE_REGRESSION_PASS KUBE_PUBLISH_LIVE_REGRESSION_PASS MIGRATION_CLI_LIVE_REGRESSION_PASS MYBACKUP_CLI_LIVE_REGRESSION_PASS MYLOGI_BACKUP_LIVE_REGRESSION_PASS STARCLI_LIVE_REGRESSION_PASS "STARMIGRT_GATE_PASS stage=full" "TOOLS_CLEAN_VERIFY_PASS scope=starmigrt" TOOLS_FULL_INNER_PASS; do
-      grep -q "^$marker" "$gate_log"
+    proof_markers=()
+    for marker in TOOLS_STAR_ARTIFACT_PASS TOOLS_BUILD_PASS TOOLS_CROSS_LIVE_REGRESSION_PASS CALICO_LIVE_REGRESSION_PASS KUBE_BACKUP_LIVE_REGRESSION_PASS KAFKA_CLI_LIVE_REGRESSION_PASS KUBE_PUBLISH_LIVE_REGRESSION_PASS MIGRATION_CLI_LIVE_REGRESSION_PASS MYBACKUP_CLI_LIVE_REGRESSION_PASS MYLOGI_BACKUP_LIVE_REGRESSION_PASS STARCLI_LIVE_REGRESSION_PASS "STARMIGRT_GATE_PASS stage=full" TOOLS_FULL_INNER_PASS; do
+      proof_markers+=(--marker "$marker")
     done
-    test "$(grep -c '^TOOLS_CLEAN_VERIFY_PASS ' "$gate_log")" -ge 10
-    ! grep -Eq '(_REGRESSION_FAILED|_GATE_FAILED|TOOLS_[A-Z_]+_EXIT rc=[^0])' "$gate_log"
-    rm -f "${state}.pid" "${state}.exit" "${state}.finalized"
+    ! grep -Eq '(_REGRESSION_FAILED|_GATE_FAILED|TOOLS_[A-Z_]+_EXIT rc=[^0])' "$gate_log" || exit 1
+    cleanup_proofs=(
+      "TOOLS_CLEAN_VERIFY_PASS scope=cross-tools"
+      "TOOLS_CLEAN_VERIFY_PASS scope=calico"
+      "TOOLS_CLEAN_VERIFY_PASS scope=kube-backup"
+      "TOOLS_CLEAN_VERIFY_PASS scope=kafka"
+      "TOOLS_CLEAN_VERIFY_PASS scope=kube-publish"
+      "TOOLS_CLEAN_VERIFY_PASS scope=migration"
+      "TOOLS_CLEAN_VERIFY_PASS scope=mybackup"
+      "TOOLS_CLEAN_VERIFY_PASS scope=mylogi-backup"
+      "TOOLS_CLEAN_VERIFY_PASS scope=starcli"
+      "TOOLS_CLEAN_VERIFY_PASS scope=starmigrt"
+    )
+    for proof in "${cleanup_proofs[@]}"; do
+      proof_markers+=(--cleanup "$proof")
+    done
+    grep -E '^TOOLS_CLEAN_VERIFY_PASS ' "$gate_log" > "$GA_GATE_WORK/cleanup.log"
+    cat "${state}.exit" "${state}.finalized" > "$GA_GATE_WORK/fences"
+    ga_gate_record "$0 --full" tools/full TOOLS_FULL_EXIT "$gate_log" "$GA_GATE_WORK/fences" \
+      "${proof_markers[@]}"
     echo "TOOLS_FULL_REGRESSION_PASS log=$gate_log"
     echo "TOOLS_CLEAN_VERIFY_PASS scope=all-tools"
     ;;

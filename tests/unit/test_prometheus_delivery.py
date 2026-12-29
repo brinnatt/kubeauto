@@ -572,10 +572,12 @@ class PrometheusDeliveryTests(unittest.TestCase):
             self.assertIn(phrase, GATE)
 
     def test_durable_terminal_fence_precedes_prometheus_cleanup(self):
-        self.assertIn('rm -f "${STATE_PREFIX}.exit" "${STATE_PREFIX}.finalized"', DURABLE_GATE)
+        self.assertIn('rm -f "${STATE_PREFIX}.pid" "${STATE_PREFIX}.exit" "${STATE_PREFIX}.finalized"', DURABLE_GATE)
+        self.assertIn('publish_state "${STATE_PREFIX}.exit" "$rc"', DURABLE_GATE)
+        self.assertIn('publish_state "${STATE_PREFIX}.finalized" "$rc"', DURABLE_GATE)
         self.assertLess(
-            DURABLE_GATE.index('printf \'%s\\n\' "$rc" > "${STATE_PREFIX}.exit"'),
-            DURABLE_GATE.index('printf \'%s\\n\' "$rc" > "${STATE_PREFIX}.finalized"'),
+            DURABLE_GATE.index('printf \'%s rc=%s\\n\' "$EXIT_LABEL" "$rc"'),
+            DURABLE_GATE.index('publish_state "${STATE_PREFIX}.finalized" "$rc"'),
         )
         self.assertIn("test -r '${state_prefix}.finalized'", RUNNER)
         self.assertIn("state=finalizing", RUNNER)

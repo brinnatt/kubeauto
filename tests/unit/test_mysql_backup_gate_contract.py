@@ -55,7 +55,7 @@ docker() {
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in ('tests/run_tools_regression.sh', 'tests/tools-test-matrix.yaml',
-                         'tests/helpers/validate_tools_test_matrix.py', 'tests/helpers/mysql-backups-regression.sh', 'tools-onefile.spec'):
+                         'tests/helpers/validate_tools_test_matrix.py', 'tests/helpers/ga_gate_result.sh', 'tests/helpers/mysql-backups-regression.sh', 'tools-onefile.spec'):
                 target = root/name; target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT/name, target)
             shutil.copytree(ROOT/'tools', root/'tools', ignore=shutil.ignore_patterns('__pycache__'))
@@ -238,7 +238,7 @@ docker() {
         import json
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            for name in ('tests/run_tools_regression.sh','tests/tools-test-matrix.yaml','tests/helpers/validate_tools_test_matrix.py','tests/helpers/mysql-backups-regression.sh','tools-onefile.spec'):
+            for name in ('tests/run_tools_regression.sh','tests/tools-test-matrix.yaml','tests/helpers/validate_tools_test_matrix.py','tests/helpers/ga_gate_result.sh', 'tests/helpers/mysql-backups-regression.sh','tools-onefile.spec'):
                 target=root/name; target.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(ROOT/name,target)
             shutil.copytree(ROOT/'tools',root/'tools',ignore=shutil.ignore_patterns('__pycache__'))
             matrix_path=root/'tests/tools-test-matrix.yaml'; matrix=yaml.safe_load(matrix_path.read_text())

@@ -227,7 +227,10 @@ timeout() { shift 3; "$@"; }
         self.assertIn("TOOLS_CLEAN_VERIFY_PASS scope=all-tools", text)
         self.assertIn("STARMIGRT_GATE_PASS stage=full", text)
         self.assertIn("TOOLS_CLEAN_VERIFY_PASS scope=starmigrt", text)
-        self.assertIn("grep -c '^TOOLS_CLEAN_VERIFY_PASS ' \"$gate_log\")\" -ge 10", text)
+        branch = text[text.index('    proof_markers=()'):]
+        self.assertEqual(branch.split('    )', 1)[0].count('"TOOLS_CLEAN_VERIFY_PASS scope='), 10)
+        self.assertIn('proof_markers+=(--cleanup "$proof")', branch)
+        self.assertLess(branch.index('ga_gate_record'), branch.index('TOOLS_FULL_REGRESSION_PASS'))
         full = (ROOT / "tests/helpers/tools-full-regression.sh").read_text(encoding="utf-8")
         for option in (
             "--preflight", "--star-artifact-prepare", "--build-only", "--cross-live", "--calico-live",

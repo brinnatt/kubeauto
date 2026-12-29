@@ -4,22 +4,10 @@
 set -euo pipefail
 
 BASE=/usr/local/kubeauto
-STATE_PREFIX=/tmp/kubeauto-regression-aio
 export PYTHONPATH="$BASE"
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 
-# Publish durable state for the development-host supervisor.  The PID alone is
-# insufficient because a finished process can disappear between two polls;
-# the EXIT record preserves the exact result even after SSH reconnects.
-rm -f "${STATE_PREFIX}.exit"
-printf '%s\n' "$$" > "${STATE_PREFIX}.pid"
-finish() {
-  local rc=$?
-  trap - EXIT
-  printf '%s\n' "$rc" > "${STATE_PREFIX}.exit"
-  exit "$rc"
-}
-trap finish EXIT
+# The fixed durable wrapper owns both exit records and the terminal line.
 
 # Every Kubernetes sandbox requires pause.  Preloading all default images before
 # setup prevents a node from being permanently NotReady when its CNI DaemonSet
@@ -42,5 +30,4 @@ set +e
 timeout --signal=TERM --kill-after=30s 14400s bash /tmp/regression-full.sh
 rc=$?
 set -e
-echo "REGRESSION_AIO_EXIT rc=$rc"
 exit "$rc"

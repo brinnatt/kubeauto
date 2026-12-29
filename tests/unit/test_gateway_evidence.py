@@ -26,7 +26,7 @@ class DocumentationEvidence(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         for relative in ('tests/helpers/gateway-evidence.py', 'tests/helpers/gateway-runner.py',
-                         'tests/run_gateway_regression.sh'):
+                         'tests/helpers/ga_receipt.py', 'tests/run_gateway_regression.sh'):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
@@ -71,7 +71,7 @@ class DocumentationEvidence(unittest.TestCase):
             directory = self.root / 'runs' / case['module']
             directory.mkdir(parents=True, exist_ok=True)
             log = directory / 'console.log'
-            log.write_text(case['success_marker'] + '\nGATEWAY_GATE_EXIT rc=0\n')
+            log.write_text(case['success_marker'] + '\nLAB_CLEAN_VERIFY_PASS\nGATEWAY_GATE_EXIT rc=0\n')
             for suffix in ('exit', 'finalized'):
                 (directory / ('state.' + suffix)).write_text('0\n')
             proof = {'module': case['module'], 'rc': 0, 'cleanup_verified': True,
@@ -85,6 +85,35 @@ class DocumentationEvidence(unittest.TestCase):
         return subprocess.run(['bash', str(self.root / 'tests/run_gateway_regression.sh'), mode],
                               cwd=self.root, capture_output=True, text=True,
                               env=dict(os.environ, PATH=str(self.root) + ':' + os.environ['PATH']), timeout=15)
+
+    def test_fresh_record_survives_pruning_and_rejects_tamper(self):
+        case = self.matrix['cases'][0]
+        original = self.root / case['evidence']
+        proof = json.loads(original.read_bytes())
+        with patch.object(gate, 'MATRIX', self.root / 'tests/gateway-test-matrix.yaml'), patch.object(gate, '_source_commit', return_value='a'*40):
+            gate.publish(self.matrix, case, proof)
+        shutil.rmtree(Path(proof['log']).parent)
+        result = self.cli('status')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(original.exists())
+        path = self.root / case['evidence']
+        path.write_text(path.read_text() + ' ')
+        self.assertNotEqual(self.cli('status').returncode, 0)
+
+    def test_fresh_record_refuses_bad_terminal_and_failed_log_before_publication(self):
+        case = self.matrix['cases'][0]
+        proof = json.loads((self.root / case['evidence']).read_bytes())
+        log = Path(proof['log'])
+        terminal = log.parent / 'state.finalized'
+        terminal.write_text('1')
+        with self.assertRaises(ValueError):
+            gate.publish(self.matrix, case, proof)
+        terminal.write_text('0\n')
+        log.write_text(log.read_text() + 'GATEWAY_FAILED\n')
+        proof['log_sha256'] = gate.digest(log)
+        with self.assertRaisesRegex(ValueError, 'failure'):
+            gate.publish(self.matrix, case, proof)
+        self.assertFalse((self.root / 'tests/evidence/gateway-runs').exists())
 
     def test_status_accepts_current_documents(self):
         result = self.cli('status')

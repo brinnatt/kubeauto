@@ -136,13 +136,22 @@ class GateContracts(unittest.TestCase):
             finally:scenario.log.close()
 
     def test_build_reuse_does_not_accept_changed_product(self):
-        proof=json.loads((ROOT/'tests/evidence/starmigrt-full.json').read_text())
-        case=dict(id='TL-SD-01',evidence='tests/evidence/starmigrt-full.json')
-        current=dict(proof['inputs']);current['tests/helpers/starmigrt-live.py']='new business assertions'
-        with patch.object(gate,'inputs',return_value=current):gate.evidence(case)
-        current[gate.PRODUCT]='different product'
-        with patch.object(gate,'inputs',return_value=current):
-            with self.assertRaisesRegex(ValueError,'stale'):gate.evidence(case)
+        case = dict(id='TL-SD-01', evidence='proof.json')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate, 'ROOT', Path(tmp)):
+            base = Path(tmp)
+            frozen = {gate.PRODUCT: 'original', 'tools-onefile.spec': 'spec'}
+            (base/'binary').write_bytes(b'fixture')
+            (base/'result').write_text(json.dumps(dict(inputs=frozen, clean=True, binary_sha256=gate.sha(base/'binary'))))
+            (base/'exit').write_text('0')
+            proof = dict(inputs=frozen, ids=[case['id']], rc=0, files={'result': gate.sha(base/'result')},
+                         durable=['exit'], result='result', binary='binary')
+            (base/'proof.json').write_text(json.dumps(proof))
+            current = dict(frozen, **{'tests/helpers/starmigrt-live.py': 'new business assertions'})
+            with patch.object(gate, 'inputs', return_value=current):
+                gate.evidence(case)
+                current[gate.PRODUCT] = 'different product'
+                with self.assertRaisesRegex(ValueError, 'stale'):
+                    gate.evidence(case)
 
     def test_performance_monitor_runs_source_cli_and_checks_result(self):
         import sys

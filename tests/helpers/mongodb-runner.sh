@@ -78,6 +78,10 @@ PY
   if [[ "$focus" == artifacts ]]; then
     echo MONGODB_FULL_ARTIFACTS_PASS
   else
+    # Preserve the final cleanup proof after the parent removes its stage directory.
+    grep -Fx 'LAB_CLEAN_VERIFY_PASS' "$directory/full-$step-clean.log" >/dev/null || return
+    grep -Fx 'LAB_CLEAN_VERIFY_PASS' "$directory/full-$step-clean.log" \
+      | sed 's/^/MONGODB_FINAL_CLEAN /' || return
     echo MONGODB_FULL_PASS
   fi
 }
@@ -139,6 +143,13 @@ printf "MONGODB_DURABLE_LAUNCHED\n"'
     wait "$launcher_pid" || true
     return 1
   fi
+  if [[ "$module" == full ]] && ! ga_gate_inputs tests/run_enterprise_regression.sh \
+    tests/mongodb-test-matrix.yaml tests/helpers/mongodb-runner.sh tests/helpers/mongodb-install-gate.sh \
+    tests/helpers/mongodb-*.py tests/helpers/lab-wipe-nodes.sh; then
+    printf 'CANCEL\n\n' >&"$in_fd"
+    wait "$launcher_pid" || true
+    return 1
+  fi
   printf '%s\n' "--$module" "$recovery_client" >&"$in_fd"
   read -r -t 30 ready <&"$out_fd" || return 1
   [[ "$ready" == MONGODB_DURABLE_LAUNCHED ]] || return 1
@@ -150,6 +161,15 @@ printf "MONGODB_DURABLE_LAUNCHED\n"'
   remote_job_summary ssh_mongodb '' /tmp/kubeauto-mongodb-gate /tmp/kubeauto-mongodb-live.log > "$directory/durable-status.txt"
   ssh_mongodb 'cat /tmp/kubeauto-mongodb-live.log' > "$directory/first-run.log"
   if rg -q '^\[FAIL\]|^MONGODB_[A-Z_]*(FAIL|FIRST_FAILURE)( |$)' "$directory/first-run.log"; then rc=1; fi
+  if [[ "$module" == full && "$rc" == 0 ]]; then
+    grep -Fx 'MONGODB_FINAL_CLEAN LAB_CLEAN_VERIFY_PASS' "$directory/first-run.log" \
+      > "$GA_GATE_WORK/cleanup.log" || return
+    ssh_mongodb 'cat /tmp/kubeauto-mongodb-gate.exit /tmp/kubeauto-mongodb-gate.finalized' \
+      > "$GA_GATE_WORK/fences" || return
+    ga_gate_record 'bash tests/run_enterprise_regression.sh --mongodb-only' mongodb/full MONGODB_GATE_EXIT \
+      "$directory/first-run.log" "$GA_GATE_WORK/fences" --marker MONGODB_FULL_PASS \
+      --cleanup 'MONGODB_FINAL_CLEAN LAB_CLEAN_VERIFY_PASS' || return
+  fi
   echo "MONGODB_DIAGNOSTICS_SAVED directory=$directory"
   return "$rc"
 }

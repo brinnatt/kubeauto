@@ -146,6 +146,10 @@ def verify_log(module, log, state):
             continue
         if isinstance(value, str) and '\n' not in value and '\r' not in value:
             lines.append(value)
+    summary = state.partition(' latest=')[0]
+    if ([line for line in log.splitlines() if line.startswith('REDIS_GATE_EXIT')] != ['REDIS_GATE_EXIT rc=0'] or
+            re.findall(r'\brc=(\S+)', summary) != ['0'] or re.findall(r'\bstate=(\S+)', summary) != ['exited']):
+        raise ValueError('conflicting or missing Redis terminal status')
     if (not re.search(r'\bstate=exited\b.*\brc=0\b', state) or
             any(not any(line == m or line.startswith(m + ' ') for line in lines) for m in required) or
             re.search(r'\[FAIL\]|REDIS_[A-Z_]*(?:FAIL|FIRST_FAILURE)\b', log)):
@@ -187,10 +191,12 @@ def main():
     log_path, state_path = args.directory / 'first-run.log', args.directory / 'durable-status.txt'
     log, state = log_path.read_text(), state_path.read_text()
     case, markers = verify_log(args.module, log, state)
+    if (args.directory / 'durable.exit').read_text().splitlines() != ['0', '0']:
+        raise ValueError('Redis supervisor has not finalized cleanly')
     doc = {'schema': 1, 'case_ids': [case], 'module': args.module,
            'acceptance': 'complete module' if args.module in CASES else 'partial matrix item',
            'runner': 'bash tests/run_enterprise_regression.sh --redis-' + args.module,
-           'durable_rc': 0, 'failure_markers': 0, 'markers': markers,
+           'durable_rc': 0, 'finalized_rc': 0, 'failure_markers': 0, 'markers': markers,
            'log_sha256': digest(log_path), 'durable_status_sha256': digest(state_path),
            'dependencies': frozen_dependencies(args.directory / 'launch-source.json', args.module),
            'launch_source_sha256': digest(args.directory / 'launch-source.json'),

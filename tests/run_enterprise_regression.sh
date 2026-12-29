@@ -18,7 +18,6 @@ require_command() {
   }
 }
 
-require_command rsync
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOST138="ubuntu@192.168.47.138"
@@ -50,6 +49,13 @@ CEPH_TEST_HOST="${CEPH_TEST_HOST:-root@192.168.47.130}"
 CEPH_TEST_JUMPER="${CEPH_TEST_JUMPER:-}"
 LOG="${ROOT}/logs/enterprise-regression-$(date +%Y%m%d-%H%M).log"
 MODE="${1:-run}"
+if [[ "$MODE" == --ga-history ]]; then
+  [[ $# == 1 ]] || exit 2
+  history_python="$ROOT/.venv/bin/python"
+  [[ -x "$history_python" ]] || history_python="$(command -v python3.12 || command -v python3)"
+  exec "$history_python" -B "$ROOT/tests/helpers/ga_history.py" --matrix tests/enterprise-test-matrix.yaml --check-source --compare
+fi
+require_command rsync
 mkdir -p "${ROOT}/logs"
 
 # Documentation navigation is a shared delivery contract. Run it before any
@@ -79,6 +85,7 @@ fi
 exec 3>&1 4>&2
 
 ssh138() { ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$HOST138" "$@"; }
+ssh138_sudo() { ssh138 "sudo $*"; }
 ssh130() { ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$HOST130" "$@"; }
 ssh137() { ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$HOST137" "$@"; }
 ssh128() { ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$HOST128" "$@"; }
@@ -879,6 +886,7 @@ stage_cephadm_artifact() {
 }
 
 source "$ROOT/tests/helpers/ceph_evidence_runner.sh"
+source "$ROOT/tests/helpers/ga_gate_result.sh"
 
 if [[ "$MODE" == --ceph-production-by-id ]]; then
   # Reuse the prepared, published v1.36.6 installation; never sync over its payload.
@@ -928,11 +936,26 @@ fi
 
 if [[ "$MODE" == --longhorn-* ]]; then
   source "$ROOT/tests/helpers/longhorn-runner.sh"
-  longhorn_dispatch "$MODE"
+  if [[ "$MODE" == --longhorn-only ]]; then
+    ga_gate_enable_cleanup
+    ga_gate_inputs tests/run_enterprise_regression.sh tests/longhorn-test-matrix.yaml \
+      tests/helpers/longhorn-runner.sh tests/helpers/longhorn-full.sh tests/helpers/longhorn-full-evidence.py
+    LONGHORN_GA_HANDOFF="$GA_GATE_WORK/outer" longhorn_dispatch "$MODE"
+    read -r outer < "$GA_GATE_WORK/outer"
+    [[ "$outer" == "$ROOT/logs/longhorn-cases/full-"* ]]
+    cat "$outer/durable-exit" "$outer/durable-finalized" > "$GA_GATE_WORK/fences"
+    grep -Fx LAB_CLEAN_VERIFY_PASS "$outer/gate.log" | tail -1 > "$GA_GATE_WORK/cleanup.log"
+    ga_gate_record "$0 --longhorn-only" longhorn/full LONGHORN_GATE_EXIT "$outer/gate.log" "$GA_GATE_WORK/fences" \
+      --marker LONGHORN_DELIVERY_BRANCH_PASS --marker 'LONGHORN_FULL_CASES_VERIFIED count=54 fresh=true' \
+      --cleanup LAB_CLEAN_VERIFY_PASS
+  else
+    longhorn_dispatch "$MODE"
+  fi
   exit $?
 fi
 
 if [[ "$MODE" == --mongodb-* ]]; then
+  ga_gate_enable_cleanup
   source "$ROOT/tests/helpers/mongodb-runner.sh"
   mongodb_dispatch "$MODE"
   exit $?
@@ -1297,6 +1320,9 @@ fi
 
 if [[ "$MODE" == "--logging-only" ]]; then
   echo "========== Independent Logging delivery gate =========="
+  ga_gate_enable_cleanup
+  ga_gate_inputs tests/run_enterprise_regression.sh tests/logging-test-matrix.yaml \
+    tests/helpers/logging-regression.sh tests/helpers/logging-cleanup.sh tests/helpers/kafka-cleanup.sh
   cancel_remote_job logging ssh_logging '' /tmp/kubeauto-logging-gate
   unit_python="$ROOT/.venv/bin/python"; [[ -x "$unit_python" ]] || unit_python="$(command -v python3)"
   "$unit_python" "$ROOT/tests/helpers/validate-test-matrix.py" "$ROOT/tests/logging-test-matrix.yaml" | tee -a "$LOG"
@@ -1320,17 +1346,26 @@ if [[ "$MODE" == "--logging-only" ]]; then
   monitor_remote_job logging ssh_logging '' /tmp/kubeauto-logging-gate /tmp/kubeauto-logging-live.log "$logging_success_marker" || logging_rc=$?
   cleanup_rc=0
   ssh_logging "bash /usr/local/kubeauto/tests/helpers/logging-cleanup.sh" || cleanup_rc=$?
+  cleanup_markers=(--cleanup LOGGING_CLEAN_VERIFY_PASS)
+  ssh_logging "bash /usr/local/kubeauto/tests/helpers/logging-cleanup.sh --verify" | tee "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
   if [[ "$logging_solution" == efk && "$logging_delivery" == kafka-buffer ]]; then
     ssh_logging "bash /usr/local/kubeauto/tests/helpers/kafka-cleanup.sh" || cleanup_rc=$?
+    ssh_logging "bash /usr/local/kubeauto/tests/helpers/kafka-cleanup.sh --verify" | tee -a "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
+    cleanup_markers+=(--cleanup KAFKA_CLEAN_VERIFY_PASS)
   fi
-  ssh_logging "bash /usr/local/kubeauto/tests/helpers/logging-cleanup.sh" --verify || cleanup_rc=$?
   [[ "$logging_rc" -eq 0 && "$cleanup_rc" -eq 0 ]] || exit 1
+  grep -Eq "^LOGGING_CLEAN_VERIFY_PASS( |$)" "$GA_GATE_WORK/cleanup.log"
+  ga_gate_record_remote ssh_logging /tmp/kubeauto-logging-gate /tmp/kubeauto-logging-live.log \
+    "$0 --logging-only" "logging/$logging_solution/$logging_delivery/${logging_focus_case:-full}" LOGGING_GATE_EXIT \
+    --marker "$logging_success_marker" "${cleanup_markers[@]}"
   echo LOGGING_DELIVERY_BRANCH_PASS
   exit 0
 fi
 
 if [[ "$MODE" == "--mysql-only" ]]; then
   echo "========== Independent MySQL/PXC delivery gate =========="
+  ga_gate_enable_cleanup
+  ga_gate_inputs tests/run_enterprise_regression.sh tests/mysql-test-matrix.yaml tests/helpers/mysql-regression.sh tests/helpers/mysql-cleanup.sh
   cancel_remote_job mysql-pxc ssh_mysql '' /tmp/kubeauto-mysql-gate
   echo ">>> focused MySQL/PXC unit and contract tests"
   "$ROOT/.venv/bin/python" -m unittest \
@@ -1365,7 +1400,7 @@ if [[ "$MODE" == "--mysql-only" ]]; then
   echo ">>> scoped MySQL/PXC cleanup before run"
   ssh_mysql "env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/mysql-cleanup.sh"
   ssh_mysql "env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/mysql-cleanup.sh --verify"
-  ssh_mysql "rm -f /tmp/kubeauto-mysql-live.log /tmp/kubeauto-mysql-gate.pid /tmp/kubeauto-mysql-gate.exit; nohup env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/run-durable-gate.sh /tmp/kubeauto-mysql-gate MYSQL_PXC_GATE_EXIT bash /usr/local/kubeauto/tests/helpers/mysql-regression.sh >/tmp/kubeauto-mysql-live.log 2>&1 </dev/null &"
+  ssh_mysql "rm -f /tmp/kubeauto-mysql-live.log /tmp/kubeauto-mysql-gate.pid /tmp/kubeauto-mysql-gate.exit /tmp/kubeauto-mysql-gate.finalized; nohup env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/run-durable-gate.sh /tmp/kubeauto-mysql-gate MYSQL_PXC_GATE_EXIT bash /usr/local/kubeauto/tests/helpers/mysql-regression.sh >/tmp/kubeauto-mysql-live.log 2>&1 </dev/null &"
   mysql_rc=0
   monitor_remote_job \
     mysql-pxc ssh_mysql '' /tmp/kubeauto-mysql-gate \
@@ -1374,11 +1409,15 @@ if [[ "$MODE" == "--mysql-only" ]]; then
   cleanup_rc=0
   echo ">>> scoped MySQL/PXC cleanup after run"
   ssh_mysql "env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/mysql-cleanup.sh" || cleanup_rc=$?
-  ssh_mysql "env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/mysql-cleanup.sh --verify" || cleanup_rc=$?
+  ssh_mysql "env ${mysql_runtime_env} bash /usr/local/kubeauto/tests/helpers/mysql-cleanup.sh --verify" | tee "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
   if [[ "$mysql_rc" -ne 0 || "$cleanup_rc" -ne 0 ]]; then
     echo "[FAIL] MySQL/PXC gate rc=${mysql_rc}; cleanup rc=${cleanup_rc}" >&2
     exit 1
   fi
+  grep -Eq "^MYSQL_CLEAN_VERIFY_PASS( |$)" "$GA_GATE_WORK/cleanup.log"
+  ga_gate_record_remote ssh_mysql /tmp/kubeauto-mysql-gate /tmp/kubeauto-mysql-live.log \
+    "$0 --mysql-only" mysql/full MYSQL_PXC_GATE_EXIT \
+    --marker MYSQL_PXC_FULL_GATE_PASS --cleanup MYSQL_CLEAN_VERIFY_PASS
   echo MYSQL_PXC_DELIVERY_BRANCH_PASS
   matrix_counts
   echo
@@ -1405,6 +1444,7 @@ if [[ "$MODE" == --redis-sentinel-data || "$MODE" == --redis-sentinel-security |
   ssh_redis 'cat /tmp/kubeauto-redis-live.log' > "$redis_diagnostics/first-run.log"
   echo "REDIS_DIAGNOSTICS_SAVED directory=$redis_diagnostics"
   if [[ "$redis_module_rc" -eq 0 ]]; then
+    ssh_redis 'cat /tmp/kubeauto-redis-gate.exit /tmp/kubeauto-redis-gate.finalized' > "$redis_diagnostics/durable.exit"
     case "$redis_module" in
       sentinel-data|sentinel-security|sentinel-failure|sentinel-quorum|idempotence|persistence|tls-rotation|password-rotation|backup|performance|observability|capacity|cluster-install|cluster-data|cluster-failure|cluster-rebalance|stability|platform|maintenance-rolling|maintenance-drain|upgrade-sentinel|upgrade-cluster|cleanup-qualification|crd-upgrade|cluster-snapshot)
         "${REDIS_PYTHON:-$ROOT/.venv/bin/python}" "$ROOT/tests/helpers/redis-evidence.py" "$redis_module" "$redis_diagnostics" \
@@ -1494,12 +1534,13 @@ if [[ "$MODE" == "--redis-only" ]]; then
   monitor_remote_job redis ssh_redis '' /tmp/kubeauto-redis-gate /tmp/kubeauto-redis-live.log REDIS_DELIVERY_BRANCH_PASS || redis_rc=$?
   remote_job_summary ssh_redis '' /tmp/kubeauto-redis-gate /tmp/kubeauto-redis-live.log > "$redis_diagnostics/durable-status.txt"
   ssh_redis 'cat /tmp/kubeauto-redis-live.log' > "$redis_diagnostics/first-run.log"
+  [[ "$redis_rc" -eq 0 ]] || exit "$redis_rc"
+  ssh_redis 'cat /tmp/kubeauto-redis-gate.exit /tmp/kubeauto-redis-gate.finalized' > "$redis_diagnostics/durable.exit"
   redis_stage_directory="$(sed -n 's/^REDIS_FULL_EVIDENCE_DIRECTORY path=//p' "$redis_diagnostics/first-run.log")"
   [[ "$redis_stage_directory" =~ ^/var/tmp/kubeauto-redis-full\.[a-zA-Z0-9]+$ ]] || exit 1
   mkdir "$redis_diagnostics/stages"
   ssh_redis "tar -C '$redis_stage_directory' -cf - ." | tar -C "$redis_diagnostics/stages" -xf -
   echo "REDIS_DIAGNOSTICS_SAVED directory=$redis_diagnostics"
-  [[ "$redis_rc" == 0 ]] || exit "$redis_rc"
   "${REDIS_PYTHON:-$ROOT/.venv/bin/python}" "$ROOT/tests/helpers/redis-full-evidence.py" "$redis_diagnostics" \
     "$ROOT/tests/evidence/redis-${redis_diagnostics##*/}.json"
   matrix_counts
@@ -1510,6 +1551,8 @@ fi
 
 if [[ "$MODE" == "--kafka-only" ]]; then
   echo "========== Independent Kafka delivery gate =========="
+  ga_gate_enable_cleanup
+  ga_gate_inputs tests/run_enterprise_regression.sh tests/kafka-test-matrix.yaml tests/helpers/kafka-regression.sh tests/helpers/kafka-cleanup.sh
   cancel_remote_job kafka ssh_kafka '' /tmp/kubeauto-kafka-gate
   echo ">>> focused Kafka unit and contract tests"
   unit_python="$ROOT/.venv/bin/python"
@@ -1553,11 +1596,15 @@ if [[ "$MODE" == "--kafka-only" ]]; then
   cleanup_rc=0
   echo ">>> scoped Kafka cleanup after run"
   ssh_kafka "bash /usr/local/kubeauto/tests/helpers/kafka-cleanup.sh" || cleanup_rc=$?
-  ssh_kafka "bash /usr/local/kubeauto/tests/helpers/kafka-cleanup.sh --verify" || cleanup_rc=$?
+  ssh_kafka "bash /usr/local/kubeauto/tests/helpers/kafka-cleanup.sh --verify" | tee "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
   if [[ "$kafka_rc" -ne 0 || "$cleanup_rc" -ne 0 ]]; then
     echo "[FAIL] Kafka gate rc=${kafka_rc}; cleanup rc=${cleanup_rc}" >&2
     exit 1
   fi
+  grep -Eq "^KAFKA_CLEAN_VERIFY_PASS( |$)" "$GA_GATE_WORK/cleanup.log"
+  ga_gate_record_remote ssh_kafka /tmp/kubeauto-kafka-gate /tmp/kubeauto-kafka-live.log \
+    "$0 --kafka-only" kafka/full KAFKA_GATE_EXIT \
+    --marker KAFKA_FULL_GATE_PASS --cleanup KAFKA_CLEAN_VERIFY_PASS
   echo KAFKA_DELIVERY_BRANCH_PASS
   matrix_counts
   echo
@@ -1571,25 +1618,41 @@ if [[ "$MODE" == "--prometheus-only" ]]; then
     192.168.122.243 192.168.122.246 192.168.122.217
     192.168.122.210 192.168.122.216 192.168.122.193
   )
+  prom_finished=no
   prometheus_cleanup() {
     local gate_rc=$? cleanup_rc=0
     trap - EXIT INT TERM
     set +e
     echo ">>> mandatory Prometheus lab cleanup"
     bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --rocky-only "${prom_nodes[@]}" || cleanup_rc=$?
-    bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify --rocky-only "${prom_nodes[@]}" || cleanup_rc=$?
+    if [[ -n "${GA_GATE_WORK:-}" ]]; then
+      bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify --rocky-only "${prom_nodes[@]}" \
+        | tee "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
+    else
+      bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify --rocky-only "${prom_nodes[@]}" || cleanup_rc=$?
+    fi
     ssh_prom "rm -rf /usr/local/kubeauto/clusters/prometheus-gate /usr/local/kubeauto/clusters/prometheus-gate.hosts" || cleanup_rc=$?
     if [[ "$gate_rc" -eq 0 && "$cleanup_rc" -ne 0 ]]; then
       gate_rc=$cleanup_rc
     fi
-    if [[ "$gate_rc" -eq 0 ]]; then
+    if [[ "$gate_rc" -eq 0 && "$prom_finished" == yes ]]; then
+      ga_gate_record_remote ssh_prom /tmp/kubeauto-prometheus-gate /tmp/kubeauto-prometheus-live.log \
+        "$0 --prometheus-only" prometheus/full PROMETHEUS_GATE_EXIT \
+        --marker PROMETHEUS_FULL_GATE_PASS --cleanup LAB_CLEAN_VERIFY_PASS || exit $?
       echo PROMETHEUS_DELIVERY_BRANCH_PASS
       matrix_counts
       echo
     fi
+    ga_gate_cleanup_workspace
     exit "$gate_rc"
   }
-  trap prometheus_cleanup EXIT INT TERM
+  trap prometheus_cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  ga_gate_inputs tests/run_enterprise_regression.sh tests/enterprise-test-matrix.yaml \
+    tests/helpers/prometheus-regression.sh tests/helpers/prometheus-artifact-gate.sh \
+    tests/helpers/prometheus-optional-artifact-gate.sh tests/helpers/prometheus-optional-regression.sh \
+    tests/helpers/lab-wipe-nodes.sh
   unit_python="$ROOT/.venv/bin/python"
   [[ -x "$unit_python" ]] || unit_python="$(command -v python3)"
   "$unit_python" -m unittest tests.unit.test_prometheus_delivery tests.unit.test_six_repo_version_sync -v
@@ -1627,6 +1690,7 @@ if [[ "$MODE" == "--prometheus-only" ]]; then
     echo "[FAIL] Prometheus gate failed rc=${prom_rc}" >&2
     exit 1
   fi
+  prom_finished=yes
   exit 0
 fi
 
@@ -2965,6 +3029,13 @@ pass() { echo "[PASS] $*"; }
 fail() { echo "[FAIL] $*"; exit 1; }
 run()  { echo ">>> $*"; "$@"; }
 
+ga_gate_enable_cleanup
+core_inputs=(tests/run_enterprise_regression.sh tests/enterprise-test-matrix.yaml
+  tests/helpers/lab-wipe-nodes.sh tests/helpers/sync-kubeauto.sh tests/run_unit_tests.sh)
+if [[ "$MODE" != --jumper-only ]]; then
+  ga_gate_inputs "${core_inputs[@]}" tests/helpers/regression-aio-prep-full.sh tests/helpers/regression-full.sh
+fi
+
 echo "========== PHASE 0: local unit tests (G0) =========="
 run bash "$ROOT/tests/run_unit_tests.sh"
 pass G0-local-unit
@@ -3005,43 +3076,52 @@ pass G0-deploy-sync
 
 echo "========== PHASE 2: Ubuntu aio 138 full cluster regression (G0-G6, Tier2/3) =========="
 if [[ "$MODE" != "--jumper-only" ]]; then
-  scp138 "$ROOT/tests/helpers/regression-full.sh" "$HOST138:/tmp/regression-full.sh"
-  scp138 "$ROOT/tests/helpers/regression-aio-prep-full.sh" "$HOST138:/tmp/regression-aio-prep-full.sh"
-  # Remove followers left by the pre-supervisor implementation. The current
-  # stream uses tail --pid=<job>, so it exits with the job and is not matched.
+  scp138 "$ROOT/tests/helpers/regression-full.sh" "$ROOT/tests/helpers/regression-aio-prep-full.sh" \
+    "$ROOT/tests/helpers/run-durable-gate.sh" "$HOST138:/tmp/"
+  # The fixed durable wrapper owns pid, exit and finalized state.
   ssh138 "sudo pkill -f '^tail -n (0|60) -[fF] /tmp/kubeauto-regression-live.log$' || true"
-  ssh138 "sudo rm -f /tmp/kubeauto-regression-live.log /tmp/kubeauto-regression-aio.pid /tmp/kubeauto-regression-aio.exit; sudo nohup bash /tmp/regression-aio-prep-full.sh >/tmp/kubeauto-regression-live.log 2>&1 </dev/null &"
+  ssh138 "sudo rm -f /tmp/kubeauto-regression-live.log /tmp/kubeauto-regression-aio.pid /tmp/kubeauto-regression-aio.exit /tmp/kubeauto-regression-aio.finalized; sudo nohup bash /tmp/run-durable-gate.sh /tmp/kubeauto-regression-aio REGRESSION_AIO_EXIT bash /tmp/regression-aio-prep-full.sh >/tmp/kubeauto-regression-live.log 2>&1 </dev/null &"
   monitor_remote_job \
     aio-138 ssh138 sudo /tmp/kubeauto-regression-aio \
     /tmp/kubeauto-regression-live.log REGRESSION_FULL_COMPLETE
+  # The focused AIO run leaves the cluster available for inspection. Only
+  # the complete path owns its subsequent teardown and publication.
+  if [[ "$MODE" == run ]]; then
+    run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh"
+    run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify | tee "$GA_GATE_WORK/cleanup.log"
+    ga_gate_record_remote ssh138_sudo /tmp/kubeauto-regression-aio \
+      /tmp/kubeauto-regression-live.log "$0 run" enterprise/core-aio REGRESSION_AIO_EXIT \
+      --marker REGRESSION_FULL_COMPLETE --cleanup LAB_CLEAN_VERIFY_PASS
+  fi
   pass G2-G6-aio-138
 fi
 
 echo "========== PHASE 3: Rocky jumper 130 regression (G7) =========="
 if [[ "$MODE" != "--aio-only" ]]; then
-  # 130 and 138 both allocate 131-136.  They must never run concurrently.
-  # When running the complete suite, prove the AIO lab has been cleaned before
-  # the jumper is allowed to build its independent cluster.
   if [[ "$MODE" == run ]]; then
-    run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh"
-    run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify
     run bash "$ROOT/tests/helpers/sync-kubeauto.sh" "$HOST130"
   fi
+  ga_gate_inputs "${core_inputs[@]}" tests/helpers/regression-jumper-prep.sh \
+    tests/helpers/regression-jumper.sh tests/helpers/kubernetes-production-smoke.sh
   scp -o BatchMode=yes -o StrictHostKeyChecking=no \
-    "$ROOT/tests/helpers/regression-jumper.sh" "$HOST130:/tmp/regression-jumper.sh"
-  scp -o BatchMode=yes -o StrictHostKeyChecking=no \
-    "$ROOT/tests/helpers/regression-jumper-prep.sh" "$HOST130:/tmp/regression-jumper-prep.sh"
-  ssh130 "rm -f /tmp/kubeauto-jumper-live.log /tmp/kubeauto-regression-jumper.pid /tmp/kubeauto-regression-jumper.exit; nohup bash /tmp/regression-jumper-prep.sh >/tmp/kubeauto-jumper-live.log 2>&1 </dev/null &"
+    "$ROOT/tests/helpers/regression-jumper.sh" "$ROOT/tests/helpers/regression-jumper-prep.sh" \
+    "$ROOT/tests/helpers/run-durable-gate.sh" "$HOST130:/tmp/"
+  ssh130 "rm -f /tmp/kubeauto-jumper-live.log /tmp/kubeauto-regression-jumper.pid /tmp/kubeauto-regression-jumper.exit /tmp/kubeauto-regression-jumper.finalized; nohup bash /tmp/run-durable-gate.sh /tmp/kubeauto-regression-jumper REGRESSION_JUMPER_EXIT bash /tmp/regression-jumper-prep.sh >/tmp/kubeauto-jumper-live.log 2>&1 </dev/null &"
   jumper_rc=0
   monitor_remote_job \
     jumper-130 ssh130 '' /tmp/kubeauto-regression-jumper \
     /tmp/kubeauto-jumper-live.log G7_JUMPER_PASS || jumper_rc=$?
 
-  # Diagnostics are emitted by monitor_remote_job before it returns.  Always
-  # clean afterward so a failed G7 attempt cannot contaminate the next run.
-  run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh"
-  run bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify
-  [[ "$jumper_rc" -eq 0 ]] || fail "G7 jumper regression failed (rc=$jumper_rc); lab cleanup verified"
+  cleanup_rc=0
+  bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" 2>&1 | tee "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
+  bash "$ROOT/tests/helpers/lab-wipe-nodes.sh" --verify 2>&1 | tee -a "$GA_GATE_WORK/cleanup.log" || cleanup_rc=$?
+  if [[ "$jumper_rc" -ne 0 || "$cleanup_rc" -ne 0 ]]; then
+    fail "G7 jumper regression or cleanup failed; inspect diagnostics"
+  fi
+  ga_gate_record_remote ssh130 /tmp/kubeauto-regression-jumper \
+    /tmp/kubeauto-jumper-live.log \
+    "$0 $MODE" enterprise/core-jumper REGRESSION_JUMPER_EXIT \
+    --marker G7_JUMPER_PASS --cleanup LAB_CLEAN_VERIFY_PASS
   pass G7-jumper-130
 fi
 
