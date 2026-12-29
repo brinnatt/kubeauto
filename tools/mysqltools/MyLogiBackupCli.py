@@ -789,13 +789,16 @@ def timer_remove(_args):
         raise BackupError("停用 timer 失败{}".format(
             ": " + detail if detail else "，exit_code={}".format(disabled.returncode)
         ))
+    # systemd may unload an inactive oneshot as soon as the timer stops.
+    state = run_command([systemctl, "show", "--property=ActiveState", "--value", SERVICE_NAME])
+    if state.stdout.strip() == "failed":
+        run_command([systemctl, "reset-failed", SERVICE_NAME])
     for name in (SERVICE_NAME, TIMER_NAME):
         try:
             (unit_dir / name).unlink()
         except FileNotFoundError:
             pass
     run_command([systemctl, "daemon-reload"])
-    run_command([systemctl, "reset-failed", SERVICE_NAME])
     emit("MYSQL_BACKUP_TIMER_REMOVED", timer=TIMER_NAME)
 
 

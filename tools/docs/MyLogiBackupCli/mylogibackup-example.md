@@ -150,7 +150,7 @@ sudo journalctl -u mysql-logi-backup.service --since today
 sudo MyLogiBackupCli timer remove
 ```
 
-确认 `MYSQL_BACKUP_TIMER_REMOVED` 和 timer 已移除，正在运行的备份另查；历史归档不随 remove 删除。
+确认命令退出 0 并输出 `MYSQL_BACKUP_TIMER_REMOVED`。用 `sudo systemctl list-timers --all mysql-logi-backup.timer` 核对列表中已无该任务。如移除时备份正在执行，可用 `sudo journalctl -u mysql-logi-backup.service --no-pager -n 30` 确认该次备份结果。历史归档保留。
 
 ## 5. 调整参数和非默认环境
 

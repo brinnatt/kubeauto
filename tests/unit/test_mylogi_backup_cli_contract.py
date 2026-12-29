@@ -88,6 +88,11 @@ class MyLogiBackupCliContractTests(unittest.TestCase):
                 "import os, sys\n"
                 "with open(os.environ['MYLOGI_SYSTEMCTL_CALLS'], 'a') as handle:\n"
                 "    handle.write(' '.join(sys.argv[1:]) + '\\n')\n"
+                "if sys.argv[1] == 'show':\n"
+                "    print('inactive')\n"
+                "if sys.argv[1] == 'reset-failed':\n"
+                "    print('Unit mysql-logi-backup.service not loaded.', file=sys.stderr)\n"
+                "    raise SystemExit(1)\n"
             )
             systemctl.chmod(0o700)
             unit_dir = base / "units"
@@ -116,8 +121,8 @@ class MyLogiBackupCliContractTests(unittest.TestCase):
             self.assertFalse((unit_dir / self.module.TIMER_NAME).exists())
             self.assertEqual(calls.read_text().splitlines(), [
                 "disable --now " + self.module.TIMER_NAME,
+                "show --property=ActiveState --value " + self.module.SERVICE_NAME,
                 "daemon-reload",
-                "reset-failed " + self.module.SERVICE_NAME,
             ])
 
     def test_timer_remove_cleanup_failure_is_nonzero_without_success_marker(self):
@@ -130,6 +135,8 @@ class MyLogiBackupCliContractTests(unittest.TestCase):
                 "import os, sys\n"
                 "with open(os.environ['MYLOGI_SYSTEMCTL_CALLS'], 'a') as handle:\n"
                 "    handle.write(' '.join(sys.argv[1:]) + '\\n')\n"
+                "if sys.argv[1] == 'show':\n"
+                "    print('failed')\n"
                 "if sys.argv[1:] == ['reset-failed', os.environ['MYLOGI_SERVICE_NAME']]:\n"
                 "    print('injected-reset-failed-failure', file=sys.stderr)\n"
                 "    raise SystemExit(23)\n"
@@ -159,11 +166,11 @@ class MyLogiBackupCliContractTests(unittest.TestCase):
             self.assertIn("MYSQL_BACKUP_FAILED", stderr.getvalue())
             self.assertIn("injected-reset-failed-failure", stderr.getvalue())
             self.assertNotIn("MYSQL_BACKUP_TIMER_REMOVED", stdout.getvalue())
-            self.assertFalse((unit_dir / self.module.SERVICE_NAME).exists())
-            self.assertFalse((unit_dir / self.module.TIMER_NAME).exists())
+            self.assertTrue((unit_dir / self.module.SERVICE_NAME).exists())
+            self.assertTrue((unit_dir / self.module.TIMER_NAME).exists())
             self.assertEqual(calls.read_text().splitlines(), [
                 "disable --now " + self.module.TIMER_NAME,
-                "daemon-reload",
+                "show --property=ActiveState --value " + self.module.SERVICE_NAME,
                 "reset-failed " + self.module.SERVICE_NAME,
             ])
 

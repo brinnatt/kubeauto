@@ -107,7 +107,7 @@ sudo journalctl -u mysql-logi-backup.service --since today
 sudo MyLogiBackupCli timer remove
 ```
 
-出现 `MYSQL_BACKUP_TIMER_REMOVED` 后确认定时器已移除；正在运行的备份状态须另查，历史归档保留。普通工具容器内无 systemd 时不使用 timer。
+退出 0 且出现 `MYSQL_BACKUP_TIMER_REMOVED` 表示定时器已停用，两个 unit 文件已移除，systemd 已重新加载。正在运行的备份可通过 service journal 确认结果，历史归档保留。普通工具容器内无 systemd 时请在宿主机管理定时任务。
 
 ## 把一次成功备份完整带入每日计划
 

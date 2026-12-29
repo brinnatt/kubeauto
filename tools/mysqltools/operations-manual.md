@@ -610,7 +610,7 @@ sudo MyLogiBackupCli timer status
 
 `--exec-path` 必须是实际安装的可执行文件绝对路径。看到 `MYSQL_BACKUP_TIMER_INSTALLED` 和 `MYSQL_BACKUP_TIMER_OK` 表示任务已安装且 timer 状态正常，不表示业务备份已经完成；还须检查实际执行记录中的 `MYSQL_BACKUP_OK` 和 service 退出结果。
 
-修改已安装任务时重新执行 `timer install`，同时声明完整的库范围、压缩方式和原生参数；新配置只影响以后启动的任务。回退时用上一个已验证参数集重新安装。停止计划任务使用 `sudo MyLogiBackupCli timer remove`，预期 `MYSQL_BACKUP_TIMER_REMOVED`；它不删除历史备份归档。
+修改已安装任务时重新执行 `timer install`，同时声明完整的库范围、压缩方式和原生参数；新配置只影响以后启动的任务。回退时用上一个已验证参数集重新安装。退役计划任务使用 `sudo MyLogiBackupCli timer remove`。退出 0 且出现 `MYSQL_BACKUP_TIMER_REMOVED` 后，定时器已停用、两个 unit 文件已移除，历史备份归档保留。若移除失败，先读取命令诊断，再检查 `systemctl status mysql-logi-backup.timer mysql-logi-backup.service` 并按失败步骤排查。
 
 ## Python 调用的扩展入口
 
