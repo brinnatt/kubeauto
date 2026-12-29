@@ -170,6 +170,27 @@ def audit(root, index, selected=None, case_id=None, *, compare=False):
     return summary
 
 
+def tools_reuse(root, index):
+    """Read the reviewed tools baseline only. Never satisfy a live prerequisite."""
+    matrix = 'tests/tools-test-matrix.yaml'
+    entry = index['matrices'][matrix]
+    raw, _ = historical_bytes(root, index, matrix, entry['sha256'])
+    accepted = rows(raw)
+    if any(row['status'] != 'pass' for row in accepted.values()):
+        raise ReceiptError('tools baseline contains unaccepted cases')
+    all_refs = set(REFERENCE.findall(raw.decode()))
+    refs = all_refs & index['records'].keys()
+    missing = sorted(all_refs - index['records'].keys())
+    if 'tests/evidence/tools-production-execution-audit-20261128.json' not in refs:
+        raise ReceiptError('production audit is outside the accepted matrix')
+    for name in sorted(refs):
+        historical_bytes(root, index, name, index['records'][name])
+    print('TOOLS_HISTORICAL_UNINDEXED_REFS ' + ','.join(missing) if missing else
+          'TOOLS_HISTORICAL_UNINDEXED_REFS none')
+    print(f'TOOLS_HISTORICAL_ACCEPTANCE cases={len(accepted)} records={len(refs)} '
+          f'inputs=historical-records basis={index["basis"]} commit={index["commit"]}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', help='historical case ID within --matrix')
@@ -178,7 +199,13 @@ def main():
     parser.add_argument('--compare', action='store_true', help='list exact row changes for owning-gate impact analysis')
     parser.add_argument('--receipt', type=Path, help='validate one independent receipt')
     parser.add_argument('--require-executed', action='store_true')
+    parser.add_argument('--tools-reuse', action='store_true')
     args = parser.parse_args()
+    if args.tools_reuse:
+        if any(value for key, value in vars(args).items() if key != 'tools_reuse'):
+            parser.error('tools reuse is a separate historical check')
+        tools_reuse(ROOT, load_index(ROOT))
+        return
     if args.case and not args.matrix:
         parser.error('--case requires --matrix')
     if args.receipt and (args.case or args.matrix or args.check_source or args.compare):

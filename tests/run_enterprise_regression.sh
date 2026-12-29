@@ -941,10 +941,11 @@ if [[ "$MODE" == --longhorn-* ]]; then
     ga_gate_inputs tests/run_enterprise_regression.sh tests/longhorn-test-matrix.yaml \
       tests/helpers/longhorn-runner.sh tests/helpers/longhorn-full.sh tests/helpers/longhorn-full-evidence.py
     LONGHORN_GA_HANDOFF="$GA_GATE_WORK/outer" longhorn_dispatch "$MODE"
-    read -r outer < "$GA_GATE_WORK/outer"
+    { read -r outer && read -r final_clean; } < "$GA_GATE_WORK/outer"
     [[ "$outer" == "$ROOT/logs/longhorn-cases/full-"* ]]
     cat "$outer/durable-exit" "$outer/durable-finalized" > "$GA_GATE_WORK/fences"
-    grep -Fx LAB_CLEAN_VERIFY_PASS "$outer/gate.log" | tail -1 > "$GA_GATE_WORK/cleanup.log"
+    [[ "$final_clean" == "$ROOT/logs/longhorn-full/"*/stages/final-clean.log ]]
+    cp "$final_clean" "$GA_GATE_WORK/cleanup.log"
     ga_gate_record "$0 --longhorn-only" longhorn/full LONGHORN_GATE_EXIT "$outer/gate.log" "$GA_GATE_WORK/fences" \
       --marker LONGHORN_DELIVERY_BRANCH_PASS --marker 'LONGHORN_FULL_CASES_VERIFIED count=54 fresh=true' \
       --cleanup LAB_CLEAN_VERIFY_PASS

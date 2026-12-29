@@ -1502,6 +1502,7 @@ def import_result(directory,outer):
     if os.environ.get('LONGHORN_GA_HANDOFF'):
         with Path(os.environ['LONGHORN_GA_HANDOFF']).open('x') as handoff:
             handoff.write(str(outer)+'\n')
+            handoff.write(str(referenced(result['final_clean']).parent.parent/'stages/final-clean.log')+'\n')
     print('LONGHORN_FULL_IMPORT_PASS cases=54 durable_rc=0 finalized=0',flush=True)
     return accepted
 

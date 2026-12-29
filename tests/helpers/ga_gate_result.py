@@ -7,9 +7,9 @@ import re
 import subprocess
 
 if __package__:
-    from .ga_receipt import read_record, write_record
+    from .ga_receipt import read_record, reject_symlink_components, write_record
 else:
-    from ga_receipt import read_record, write_record
+    from ga_receipt import read_record, reject_symlink_components, write_record
 
 ROOT = Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / 'tests/evidence/gate-runs'
@@ -17,7 +17,7 @@ SHA256 = re.compile(r'^[0-9a-f]{64}$')
 COMMIT = re.compile(r'^[0-9a-f]{40}$')
 FAILURE = re.compile(
     r'^\[FAIL\]|^\[ERROR\]|^ERROR:|^Traceback \(most recent call last\)|'
-    r'^[A-Z][A-Z_0-9]*(?:_FAIL|_FAILED|_FIRST_FAILURE)(?: |$)|'
+    r'^[A-Z][A-Z_0-9]*(?:_FAIL|_FAILED|_FIRST_FAILURE)(?:[ :\t]|$)|'
     r'^[A-Z][A-Z_0-9]*_EXIT rc=(?!0$)'
 )
 DIAGNOSTIC_PARTS = {'logs', '.cache', 'tmp', '.venv', 'build', '__pycache__'}
@@ -37,8 +37,9 @@ def relative_input(name):
     path = Path(name)
     if not path.parts or path.is_absolute() or '..' in path.parts or str(path) != name:
         raise ValueError(f'input path is not repository-relative: {name}')
-    if path.parts[0] in DIAGNOSTIC_PARTS or path.suffix in {'.log', '.pid', '.exit', '.finalized'}:
+    if DIAGNOSTIC_PARTS.intersection(path.parts) or path.suffix in {'.log', '.pid', '.exit', '.finalized'}:
         raise ValueError(f'diagnostic cannot be an owning-gate input: {name}')
+    reject_symlink_components(ROOT / name)
     return name
 
 

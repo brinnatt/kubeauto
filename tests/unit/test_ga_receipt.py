@@ -35,6 +35,34 @@ class GaReceiptContracts(unittest.TestCase):
             run_id="run-1",
         )
 
+    def test_tools_history_survives_matrix_and_record_replacement(self):
+        from tests.helpers import ga_history
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        index = ga_history.load_index(ga_history.ROOT)
+        matrix = 'tests/tools-test-matrix.yaml'
+        audit = 'tests/evidence/tools-production-execution-audit-20261128.json'
+        originals = {name: (ga_history.ROOT / name).read_bytes() for name in (matrix, audit)}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in originals:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'changed')
+            def original(command, ref):
+                self.assertEqual(command, 'show')
+                commit, name = ref.split(':', 1)
+                self.assertEqual(commit, index['commit'])
+                return originals[name]
+            selected = dict(index, records={audit: index['records'][audit]})
+            with patch.object(ga_history, 'git', side_effect=original), redirect_stdout(StringIO()) as output:
+                ga_history.tools_reuse(root, selected)
+                self.assertIn('TOOLS_HISTORICAL_ACCEPTANCE', output.getvalue())
+                originals[audit] = b'tampered'
+                with self.assertRaisesRegex(ReceiptError, 'digest mismatch'):
+                    ga_history.tools_reuse(root, selected)
+
     def test_receipt_reads_without_any_diagnostic_file(self):
         receipt = self.receipt(diagnostics="pruned")
         with tempfile.TemporaryDirectory() as directory:

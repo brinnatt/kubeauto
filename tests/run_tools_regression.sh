@@ -48,6 +48,7 @@ usage() {
   --starmigrt-full       前置1–6通过后，迁移工具最终干净完整回归
   --status     输出当前 tools 矩阵状态
   --ga-history  回读历史 tools 验收及矩阵差异
+  --production-audit --historical  只读核对原验收矩阵与已收录记录，当前执行仍须通过所属门禁
   --production-audit  只读核验11个CLI及3个shell的配置消费、执行边界和原始证据
   --parameter-status  只读核验实际参数树及逐参数行为证据，列出缺口
   --parameter-final  最终核验全部参数、所属业务、当前源码和限定清理证据
@@ -173,6 +174,11 @@ PY_MARKER
     "$PY" -B "$ROOT/tests/helpers/tools-supply-chain-audit.py"
     ;;
   --production-audit)
+    if [[ $# == 2 && "$2" == --historical ]]; then
+      "$PY" -B "$ROOT/tests/helpers/ga_history.py" --tools-reuse
+      exit 0
+    fi
+    [[ $# == 1 ]] || exit 2
     "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" audit
     ;;
   --status)

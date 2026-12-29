@@ -1402,6 +1402,10 @@ A successful owning gate must publish its result before its diagnostic workspace
 `tests/helpers/ga_history.py --check-source --compare` reads the committed historical index and reports whether current matrices differ from the reviewed historical source. It preserves the original matrix identity and does not grant a new execution result. Historical GA remains reusable when its accepted scope and declared inputs remain applicable. A changed input or changed contract requires the owning gate's scoped review and the smallest necessary new evidence.
 固定入口按 owning gate 读取对应历史范围，均为只读操作，不启动现场回归。核心使用 `bash tests/run_enterprise_regression.sh --ga-history`，工具使用 `bash tests/run_tools_regression.sh --ga-history`，升级使用 `.venv/bin/python -B upgrade/validate.py upgrade/v1.36.6/test-matrix.yaml --ga-history`。它们只输出历史索引、矩阵差异和依赖变化，不能代替当前执行验收。
 
+工具历史审计使用 `bash tests/run_tools_regression.sh --production-audit --historical`。它按索引摘要优先读取相同内容，文件变化或缺失时从原提交取回并复核摘要。`TOOLS_HISTORICAL_UNINDEXED_REFS` 列出原树中未收录的引用，保留原矩阵结论及其证明边界。`--production-audit` 和 `--parameter-final` 继续核验当前执行所需的输入和原始材料。历史查询成功只表示原验收可回读。矩阵行一致时仍须核对所属场景的代码、配置和制品。
+
+新记录发布后，用 `.venv/bin/python -B tests/helpers/ga_gate_result.py verify <记录路径>` 回读，复用时加 `--current` 检查冻结输入。将已核验的记录随所属验收提交并核对远端，再按范围清理诊断。保留历史索引、原提交和正式记录。缺少终态、清理失败或摘要冲突时保留现场，按原运行身份定位首个失败。
+
 For a new live result, the owning runner must use `tests/helpers/ga_gate_result.sh`, capture inputs before execution, verify the product success marker and scoped cleanup marker, require both durable files to contain `0`, and publish the record before removing diagnostics. The runner's final terminal marker must be unique and the last console line. A failed, interrupted, incomplete, or conflicting run cannot publish a record.
 
 When a log teaches a reusable lesson, convert that lesson into one or more of:

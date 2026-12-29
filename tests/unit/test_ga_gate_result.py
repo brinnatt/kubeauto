@@ -59,6 +59,21 @@ class GaGateResultContracts(unittest.TestCase):
                     log.read_text(), fences.read_text(), args.terminal,
                     args.marker, cleanup.read_text(), args.cleanup)
 
+    def test_failure_delimiters_and_diagnostic_aliases(self):
+        for marker in ('BUSINESS_FAILED: reason', 'STEP_FAIL\treason', 'RUN_FIRST_FAILURE:'):
+            with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, 'failure marker'):
+                ga_gate_result.verify_terminal(
+                    marker + '\nBUSINESS_PASS\nRUNNER_EXIT rc=0\n', '0\n0\n',
+                    'RUNNER_EXIT', ['BUSINESS_PASS'], 'CLEAN_PASS', ['CLEAN_PASS'])
+        ga_gate_result.verify_terminal('EXPECTED_FAILURE_RECOVERY_PASS\nRUNNER_EXIT rc=0',
+                                       '0\n0\n', 'RUNNER_EXIT', ['EXPECTED_FAILURE_RECOVERY_PASS'],
+                                       'CLEAN_PASS', ['CLEAN_PASS'])
+        with TemporaryDirectory() as directory, patch.object(ga_gate_result, 'ROOT', Path(directory)):
+            (Path(directory) / 'alias').symlink_to('logs')
+            for name in ('alias/input', 'tests/logs/data'):
+                with self.assertRaises(ValueError):
+                    ga_gate_result.relative_input(name)
+
     def test_terminal_marker_must_be_unique_and_last(self):
         with self.assertRaisesRegex(ValueError, 'terminal'):
             ga_gate_result.verify_terminal(

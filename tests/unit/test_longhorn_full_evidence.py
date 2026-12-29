@@ -1164,7 +1164,15 @@ exit "$rc"
             self.assertRaises(ValueError,self.m.import_result,self.work,outer)
             self.assertFalse((self.work/'accepted-full.json').exists())
             (outer/'durable-finalized').write_text('0\n')
-            accepted=self.m.import_result(self.work,outer)
+            stage = self.work/'accepted/final-clean.json'
+            self.m.write(stage, {'status': 'pass'})
+            result['final_clean'] = self.m.reference(stage)
+            (self.work/'full-result.json').write_text(json.dumps(result))
+            handoff = self.base/'handoff'
+            with patch.dict(os.environ, {'LONGHORN_GA_HANDOFF': str(handoff)}):
+                accepted=self.m.import_result(self.work,outer)
+            self.assertEqual(handoff.read_text().splitlines(),
+                             [str(outer), str(self.work/'stages/final-clean.log')])
         self.assertEqual(accepted['durable'],{'exit':0,'finalized':0})
         self.assertIs(accepted['outer_durable_required'],False)
         self.assertTrue((self.work/'accepted-full.json').exists())
