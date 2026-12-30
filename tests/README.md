@@ -1402,7 +1402,9 @@ A successful owning gate must publish its result before its diagnostic workspace
 `tests/helpers/ga_history.py --check-source --compare` reads the committed historical index and reports whether current matrices differ from the reviewed historical source. It preserves the original matrix identity and does not grant a new execution result. Historical GA remains reusable when its accepted scope and declared inputs remain applicable. A changed input or changed contract requires the owning gate's scoped review and the smallest necessary new evidence.
 固定入口按 owning gate 读取对应历史范围，均为只读操作，不启动现场回归。核心使用 `bash tests/run_enterprise_regression.sh --ga-history`，工具使用 `bash tests/run_tools_regression.sh --ga-history`，升级使用 `.venv/bin/python -B upgrade/validate.py upgrade/v1.36.6/test-matrix.yaml --ga-history`。它们只输出历史索引、矩阵差异和依赖变化，不能代替当前执行验收。
 
-工具历史审计使用 `bash tests/run_tools_regression.sh --production-audit --historical`。它按索引摘要优先读取相同内容，文件变化或缺失时从原提交取回并复核摘要。`TOOLS_HISTORICAL_UNINDEXED_REFS` 列出原树中未收录的引用，保留原矩阵结论及其证明边界。`--production-audit` 和 `--parameter-final` 继续核验当前执行所需的输入和原始材料。历史查询成功只表示原验收可回读。矩阵行一致时仍须核对所属场景的代码、配置和制品。
+工具历史审计使用 `bash tests/run_tools_regression.sh --production-audit --historical`。它按索引摘要优先读取相同内容，文件变化或缺失时从原提交取回并复核摘要。`TOOLS_HISTORICAL_UNINDEXED_REFS` 列出原树中未收录的引用，保留原矩阵结论及其证明边界。`--production-audit`、`--status` 和 `--parameter-final` 对已接受的 tools 基线逐项核对矩阵、正式记录、产品及执行输入。`ga-tools-lifecycle-inputs.json` 只登记本轮审查通过的验收机制变更摘要；历史制品和诊断路径保留在原记录中。只有当前输入与已接受基线或该精确变更摘要一致，才输出 `TOOLS_HISTORICAL_APPLICABILITY_PASS`，历史审计标志带 `basis=legacy_matrix`。输入变化时拒绝基线复用，由所属场景核验变更和新证据。新的现场执行仍须核验实际制品、业务结果和清理终态。
+
+参数合同通过 `TOOLS_PARAMETER_TOOL=<工具名> bash tests/run_tools_regression.sh --parameter-contracts` 执行。仅在全部计划测试实际执行且无跳过、失败或错误、输入未变化、临时资源已回收、双终态为 0 时输出 `TOOLS_PARAMETER_RECORD path=...`。审批新结果时将返回的内容寻址记录路径写入该工具的参数清单及对应父项 evidence，随后运行 `--parameter-status` 核对实际参数语法和计划。仅替换该工具的父项及参数记录引用时，`--parameter-final` 校验新记录、冻结其输入并复用其余原验收。保留原记录和历史路径。
 
 新记录发布后，用 `.venv/bin/python -B tests/helpers/ga_gate_result.py verify <记录路径>` 回读，复用时加 `--current` 检查冻结输入。将已核验的记录随所属验收提交并核对远端，再按范围清理诊断。保留历史索引、原提交和正式记录。缺少终态、清理失败或摘要冲突时保留现场，按原运行身份定位首个失败。
 

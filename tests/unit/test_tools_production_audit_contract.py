@@ -507,6 +507,54 @@ class ProductionAuditContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'AUDIT_STALE'):
                 GATE.compatible_file(name, expected, 'mysql80-binary-primary-replica')
 
+    def test_verify_final_requires_fresh_business_cleanup_and_terminal_facts(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE, 'ROOT', Path(directory)):
+            root = Path(directory)
+            logs = root / 'logs'
+            logs.mkdir()
+            raw = logs / 'mysql-backups-full-contract.log'
+            markers = [
+                'MYSQL_BACKUP_RELEASE_PASS stage=full',
+                'MYBACKUP_NATIVE_BACKUP_PASS',
+                'MYBACKUP_NATIVE_PREPARE_PASS',
+                'MYBACKUP_RESTORE_READBACK_PASS',
+            ]
+            for version in ('8.0.46', '8.4.4', '9.2.0'):
+                markers.extend('MYLOGI_{}_PASS version={}'.format(kind, version)
+                               for kind in ('NATIVE_ARCHIVE_DIAGNOSTICS', 'REAL_TIMER_EXECUTION',
+                                            'RESTORE_READBACK'))
+            markers.extend('MYSQL_BACKUP_PORTABILITY_PASS runtime={} tools=2'.format(runtime)
+                           for runtime in ('rocky8', 'debian12', 'ubuntu24'))
+            raw.write_text('\n'.join(markers + [
+                'MYSQL_BACKUP_RELEASE_EXIT rc=0',
+                'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release',
+            ]) + '\n')
+            raw.with_suffix('.exit').write_text('0\n')
+            raw.with_suffix('.finalized').write_text('0\n')
+            raw.with_suffix('.remote-status').write_text('0 0\n')
+            raw.with_suffix('.evidence.tar.gz').write_bytes(b'archive')
+            with mock.patch.object(GATE, 'audit', side_effect=AssertionError('admission already ran')):
+                self.assertEqual(GATE.verify_final(raw), markers)
+                complete = raw.read_text()
+                for missing in (markers[-1], 'TOOLS_CLEAN_VERIFY_PASS', 'MYSQL_BACKUP_RELEASE_EXIT'):
+                    with self.subTest(missing=missing):
+                        raw.write_text('\n'.join(line for line in complete.splitlines() if missing not in line))
+                        with self.assertRaisesRegex(ValueError, 'TOOLS_FINAL_MARKERS_REFUSED'):
+                            GATE.verify_final(raw)
+                raw.write_text(complete)
+                for suffix, reason in (('.exit', 'DURABLE'), ('.finalized', 'DURABLE'),
+                                       ('.remote-status', 'REMOTE')):
+                    with self.subTest(suffix=suffix):
+                        fence = raw.with_suffix(suffix)
+                        original = fence.read_bytes()
+                        fence.write_text('1\n')
+                        with self.assertRaisesRegex(ValueError, 'TOOLS_FINAL_' + reason + '_REFUSED'):
+                            GATE.verify_final(raw)
+                        fence.write_bytes(original)
+                raw.with_suffix('.evidence.tar.gz').unlink()
+                with self.assertRaisesRegex(ValueError, 'TOOLS_FINAL_ARCHIVE_MISSING'):
+                    GATE.verify_final(raw)
+
     def test_status_rejects_stale_accepted_mybackup_contract_before_summary(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(GATE,'ROOT',Path(directory)):
             path=Path(directory)/'tests/tools-test-matrix.yaml';path.parent.mkdir()

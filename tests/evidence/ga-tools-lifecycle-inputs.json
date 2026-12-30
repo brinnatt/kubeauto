@@ -1,0 +1,20 @@
+{
+  "baseline": "e634f2128249ba09ebf9a7abb64f8facf70b3910",
+  "inputs": {
+    "tests/README.md": "efacac7037a8e48f618bc571979d017db7f852ef2bb20831ce91adb65457530f",
+    "tests/helpers/run-durable-gate.sh": "f2f395e4317c4fc8009569f9245c15d8075511f2be8e8d788089cc7262c6f28c",
+    "tests/helpers/tools-parameter-audit.py": "3cb22ee9a5a50142ee2a00f0a20de6735d79eef809ca5f79b6e3a9f4ba7df8e9",
+    "tests/helpers/tools-production-audit.py": "220aeb0e37c2380267759baaaeb2cff53ae9379fddf2a226b58f6d3d1fabe4ea",
+    "tests/helpers/tools_history.py": "b3f26343e8d963322afc314a85ad94cbcb412f89f110226245e771025d3dbbbc",
+    "tests/helpers/tools_parameter_receipt.py": "222acd20ba1de9d5d894bf248118a74bdb18d99c42fec8f223d34dd4318d099c",
+    "tests/run_tools_regression.sh": "997f92348a761d251ea2ca0bb0915bbc93b4325d5ce8dc42801aa364b71c6731",
+    "tests/unit/test_mysql_backup_gate_contract.py": "b85dcc62822fc665d118324e15cab792ef3f1a29f5f2251783c2fa8bee4eddb5",
+    "tests/unit/test_starcli_log_gate.py": "cd9ca22cf55a313371aa37fa0c8198708610f2bd30f28b61e7d794f6763b0f07",
+    "tests/unit/test_starcli_maintenance.py": "e9f86f14eeec79ae3aafb40bf87ca72ef99585ddac46e19eab8e14eed9823e2d",
+    "tests/unit/test_starmigrt_gate_contract.py": "404fe23598d034e33287a61e3bfa9dd46c3e7107d7137eff2e0c2ed80d55b98d",
+    "tests/unit/test_tools_history_contract.py": "9a8a61e4c60b2ef6bc282d18490edbdcb38736c97e9c8f6736f187e8adca06a5",
+    "tests/unit/test_tools_matrix_contract.py": "50c5700da7d79037fd2ac029a8466f143b0234a673d3cc41b3c6be02a3b1182c",
+    "tests/unit/test_tools_parameter_audit_contract.py": "7690217b326d9e276a7128d654369c47734f7d5b7c208dc6b0929f3f0e3dbf4e",
+    "tests/unit/test_tools_production_audit_contract.py": "a6534c01a1b620d0570166ee2546343778e6688df5f3c8901c437dd6b6e990ad"
+  }
+}

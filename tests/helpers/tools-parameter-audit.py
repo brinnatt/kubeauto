@@ -118,9 +118,22 @@ _REUSE_AUDIT = None
 
 def verify_evidence(name, tool, row):
     global _REUSE_AUDIT
-    proof = json.loads((ROOT/name).read_text())
-    if proof['tool'] != tool or proof['rc'] != 0:
-        raise ValueError('PARAMETER_EVIDENCE_REFUSED ' + name)
+    try:
+        from tests.helpers import tools_parameter_receipt as lifecycle
+    except ModuleNotFoundError:
+        import tools_parameter_receipt as lifecycle
+    if Path(name).parent.as_posix() == lifecycle.RECORDS:
+        proof = lifecycle.verify(ROOT, name, tool)
+        plan = proof['parameter_contract']['plan']
+    else:
+        proof = json.loads((ROOT/name).read_text())
+        if proof['tool'] != tool or proof['rc'] != 0:
+            raise ValueError('PARAMETER_EVIDENCE_REFUSED ' + name)
+        plan = lifecycle.historical_plan(ROOT, name, proof, tool)
+    if plan is not None:
+        if dict(grammar=row['grammar'], checks=row['checks']) not in plan:
+            raise ValueError('PARAMETER_PLAN_CHANGED ' + key(row['grammar']))
+        return proof
     for path, expected in {**proof['inputs'], **proof['files']}.items():
         if sha(ROOT/path) != expected:
             # A changed sibling tool is not this tool's behavioral dependency.
@@ -180,6 +193,10 @@ def contract_input_paths(tool, record, tests):
 
 
 def run_contracts(tool):
+    try:
+        from tests.helpers import tools_parameter_receipt as lifecycle
+    except ModuleNotFoundError:
+        import tools_parameter_receipt as lifecycle
     data = json.loads(INVENTORY.read_text())
     record = data['tools'][tool]
     checks = [c for row in record['parameters'] for c in row['checks']]
@@ -192,12 +209,16 @@ def run_contracts(tool):
     # Parameter evidence is scoped to the executable and its contract inputs.
     # A changed sibling tool has no behavioral dependency on this run.
     inputs = {path: sha(ROOT/path) for path in contract_input_paths(tool, record, tests)}
+    for path in ('tests/helpers/tools_parameter_receipt.py', 'tests/helpers/ga_receipt.py',
+                 'tests/helpers/ga_history.py', 'tests/helpers/ga_gate_result.py',
+                 'tests/run_tools_regression.sh'):
+        inputs[path] = sha(ROOT/path)
+    source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     # Capture the immutable grammar and check plan independently of mutable
     # acceptance labels to avoid a self-referential evidence checksum.
     plan = directory/'plan.json'
-    plan.write_text(json.dumps([dict(grammar=r['grammar'], checks=r['checks'])
-                               for r in record['parameters']], ensure_ascii=False, indent=2)+'\n')
-    inputs[str(plan.relative_to(ROOT))] = sha(plan)
+    planned = lifecycle.plan_for(record['parameters'])
+    plan.write_bytes(lifecycle.plan_bytes(planned))
     raw = directory/'contracts.log'
     with tempfile.TemporaryDirectory(prefix='tools-parameter-contracts-') as work, raw.open('w') as stream:
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -226,15 +247,20 @@ sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
         except subprocess.TimeoutExpired:
             stream.write('\nPARAMETER_CONTRACTS_TIMEOUT seconds=600\n')
             rc = 124
-    (directory/'state.exit').write_text(str(rc)+'\n')
+    lifecycle.ga_receipt.write_once(directory/'state.exit', f'{rc}\n'.encode())
     print(raw.read_text(), end='', flush=True)
     if rc:
         raise ValueError('PARAMETER_CONTRACTS_REFUSED ' + str(raw))
-    (directory/'cleanup.log').write_text('TOOLS_CLEAN_VERIFY_PASS scope=parameter-contracts\n')
-    proof = dict(tool=tool, run_id=token, rc=0, tests=tests, inputs=inputs,
-                 files={str(p.relative_to(ROOT)): sha(p) for p in directory.iterdir() if p.is_file()})
-    target = ROOT/'tests/evidence'/('tools-parameters-'+tool+'.json')
-    target.write_text(json.dumps(proof, ensure_ascii=False, indent=2)+'\n')
+    if Path(work).exists():
+        raise ValueError('PARAMETER_CLEANUP_REFUSED ' + tool)
+    outcome = json.loads((directory/'result.json').read_bytes())
+    lifecycle.check_execution(planned, tests, outcome)
+    lifecycle.ga_receipt.write_once(directory/'cleanup.log', (lifecycle.CLEANUP + '\n').encode())
+    with raw.open('a') as stream:
+        stream.write(f'{lifecycle.MARKER}\n{lifecycle.TERMINAL} rc=0\n')
+    lifecycle.ga_receipt.write_once(directory/'state.finalized', b'0\n')
+    proof = lifecycle.publish(ROOT, tool, token, source, inputs, planned, tests, directory)
+    print('TOOLS_PARAMETER_RECORD path=' + str(proof.relative_to(ROOT)), flush=True)
     print('TOOLS_PARAMETER_CONTRACTS_PASS tool='+tool+' run_id='+token, flush=True)
 
 

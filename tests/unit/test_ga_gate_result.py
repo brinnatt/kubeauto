@@ -126,9 +126,27 @@ ga_gate_record runner fixture/full FIXTURE_EXIT fixture.log "$GA_GATE_WORK/fence
             (root/'fixture.log').unlink()
             verify = ('python3', '-B', 'tests/helpers/ga_gate_result.py', 'verify', record)
             self.assertIn('GA_GATE_VERIFY_PASS', run(*verify, '--current').stdout)
-            (root/'matrix.yaml').write_text('changed\n')
-            self.assertIn('GA_GATE_VERIFY_PASS', run(*verify).stdout)
-            self.assertNotEqual(run(*verify, '--current', check=False).returncode, 0)
+            # Commit only the durable record and frozen inputs. A separate
+            # checkout must have no diagnostic dependencies.
+            run('git', 'add', 'tests/helpers', 'matrix.yaml', record)
+            run('git', '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid',
+                'commit', '-qm', 'accepted fixture')
+            with TemporaryDirectory() as checkout_directory:
+                checkout = Path(checkout_directory)/'checkout'
+                run('git', 'clone', '-q', '--no-local', str(root), str(checkout))
+                def verify_checkout(*args, check=True):
+                    return subprocess.run([*verify, *args], check=check, cwd=checkout,
+                                          capture_output=True, text=True, timeout=10)
+                self.assertFalse((checkout/'fixture.log').exists())
+                self.assertIn('GA_GATE_VERIFY_PASS', verify_checkout('--current').stdout)
+                record_path = checkout/record
+                original = record_path.read_bytes()
+                record_path.write_bytes(original.replace(b'BUSINESS_PASS', b'BUSINESS_FAKE'))
+                self.assertIn('digest mismatch', verify_checkout(check=False).stderr)
+                record_path.write_bytes(original)
+                (checkout/'matrix.yaml').write_text('changed\n')
+                self.assertIn('GA_GATE_VERIFY_PASS', verify_checkout().stdout)
+                self.assertNotEqual(verify_checkout('--current', check=False).returncode, 0)
 
 
 if __name__ == '__main__':

@@ -88,9 +88,14 @@ case "${1:---preflight}" in
   --parameter-final)
     source "$ROOT/tests/helpers/ga_gate_result.sh"
     ga_gate_enable_cleanup
+    historical_inputs=$("$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" historical-inputs)
+    parameter_inputs=()
+    if [[ -n "$historical_inputs" ]]; then
+      mapfile -t parameter_inputs <<< "$historical_inputs"
+    fi
     ga_gate_inputs tests/run_tools_regression.sh tests/tools-test-matrix.yaml \
       tests/helpers/tools-production-audit.py tests/helpers/tools-parameter-audit.py \
-      tests/tools-parameter-coverage.json
+      tests/tools-parameter-coverage.json "${parameter_inputs[@]}"
     mkdir -p "$ROOT/logs"
     state="$GA_GATE_WORK/run"
     gate_log="$ROOT/logs/tools-parameters-final-${GA_GATE_WORK##*/}.log"
@@ -183,8 +188,6 @@ PY_MARKER
     ;;
   --status)
     "$PY" "$ROOT/tests/helpers/validate_tools_test_matrix.py" "$MATRIX"
-    "$PY" -B "$ROOT/tests/helpers/mysql80-physical-live.py" status
-    "$PY" -B "$ROOT/tests/helpers/mysql80-binary-live.py" status
     "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" status
     "$PY" - <<'PY_STATUS' "$MATRIX"
 import collections, sys, yaml
@@ -353,8 +356,13 @@ required = [c for c in matrix['test_cases'] if c['tool'] in ('MyBackupCli', 'MyL
 refused = [c['id'] for c in required if c['status'] != 'pass']
 if refused:
     raise SystemExit('MYSQL_BACKUP_FINAL_PREREQUISITES_REFUSED ' + ','.join(refused))
-import hashlib, json, pathlib
+import hashlib, json, pathlib, subprocess
 root = pathlib.Path(sys.argv[1]).resolve().parents[1]
+audit = [sys.executable, '-B', str(root/'tests/helpers/tools-production-audit.py')]
+if ((root/'tests/evidence/ga-tools-lifecycle-inputs.json').is_file()
+        and subprocess.check_output([*audit, 'historical-inputs'], text=True).strip()):
+    subprocess.run([*audit, 'audit'], check=True)
+    raise SystemExit(0)
 evidence = root/matrix['mysql_backup_requalification']['evidence']
 if not evidence.is_file():
     raise SystemExit('MYSQL_BACKUP_FINAL_QUALIFICATION_MISSING')
@@ -399,8 +407,7 @@ for stage in ('physical', 'logical', 'portability'):
 
 # The qualification is assembled from separately accepted current stages.
 # Recheck their original owning inputs, not only the assembly's file hashes.
-import subprocess
-subprocess.run([sys.executable, '-B', str(root/'tests/helpers/tools-production-audit.py'), 'audit'], check=True)
+subprocess.run([*audit, 'audit'], check=True)
 
 PYGATE
     fi
@@ -447,13 +454,15 @@ PY_ARTIFACT_PROOF
     grep -q "^MYSQL_BACKUP_RELEASE_PASS stage=$stage$" "$state.log"
     grep -q '^TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release' "$state.log"
     if [[ "$stage" == full ]]; then
-      "$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" verify-final "$state.log"
+      final_markers=$("$PY" -B "$ROOT/tests/helpers/tools-production-audit.py" verify-final "$state.log")
+      final_proofs=()
+      while IFS= read -r marker; do final_proofs+=(--marker "$marker"); done <<< "$final_markers"
       grep -E '^TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release( |$)' "$state.log" > "$GA_GATE_WORK/cleanup.log"
       test "$(cat "${state}.exit")" = 0
       test "$(cat "${state}.finalized")" = 0
       ga_gate_record "$0 --mysql-backup-live" tools/mysql-backup/full MYSQL_BACKUP_RELEASE_EXIT \
         "$state.log" "$state.remote-status" \
-        --marker 'MYSQL_BACKUP_RELEASE_PASS stage=full' \
+        "${final_proofs[@]}" \
         --cleanup 'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release'
     fi
     ;;

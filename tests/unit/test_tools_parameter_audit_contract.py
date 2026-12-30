@@ -98,17 +98,95 @@ class ParameterAuditContracts(unittest.TestCase):
             (root/'tool.py').write_text('')
             (root/'tests/helpers').mkdir(parents=True)
             (root/'tests/helpers/tools-parameter-audit.py').write_text('')
+            for name in ('tools_parameter_receipt.py', 'ga_receipt.py', 'ga_history.py', 'ga_gate_result.py'):
+                (root/'tests/helpers'/name).write_text('')
+            (root/'tests/run_tools_regression.sh').touch()
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            subprocess.run(['git', '-C', str(root), '-c', 'user.name=fixture',
+                            '-c', 'user.email=fixture@example.invalid', 'commit',
+                            '--allow-empty', '-qm', 'isolated fixture'], check=True)
             inventory=root/'inventory.json'
             inventory.write_text(json.dumps(dict(tools=dict(Fake=dict(path='tool.py',parameters=[dict(
                 grammar={},checks=[dict(test='tests.unit.fake.Example.test_x')])])))))
             with mock.patch.object(AUDIT,'ROOT',root), mock.patch.object(AUDIT,'INVENTORY',inventory), \
+                    mock.patch.object(AUDIT.subprocess,'check_output',return_value='a'*40), \
                     mock.patch.object(AUDIT.subprocess,'run',side_effect=subprocess.TimeoutExpired('fixture',600)):
                 with self.assertRaisesRegex(ValueError,'CONTRACTS_REFUSED'): AUDIT.run_contracts('Fake')
             run=next((root/'logs').iterdir())
             self.assertEqual((run/'state.exit').read_text(),'124\n')
             self.assertIn('TIMEOUT', (run/'contracts.log').read_text())
             self.assertFalse((run/'cleanup.log').exists())
-            self.assertFalse((root/'tests/evidence/tools-parameters-Fake.json').exists())
+            self.assertFalse((root/'tests/evidence/gate-runs').exists())
+
+    def test_parameter_runner_publishes_only_complete_results(self):
+        from tests.helpers import tools_parameter_receipt as lifecycle
+        from shutil import copy2, rmtree
+        import sys
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            helper = root/'tests/helpers'
+            helper.mkdir(parents=True)
+            for name in ('tools-parameter-audit.py', 'tools_parameter_receipt.py',
+                         'ga_receipt.py', 'ga_history.py', 'ga_gate_result.py'):
+                copy2(ROOT/'tests/helpers'/name, helper/name)
+            copy2(ROOT/'tests/run_tools_regression.sh', root/'tests/run_tools_regression.sh')
+            (root/'tests/unit').mkdir()
+            for name in ('tests/__init__.py', 'tests/unit/__init__.py'):
+                (root/name).touch()
+            (root/'tool.py').write_text('ANSWER = 42\n')
+            test = 'tests.unit.fixture.Contract.test_behavior'
+            row = dict(grammar={'dest': 'answer'}, checks=[dict(test=test)])
+            (root/lifecycle.INVENTORY).write_text(json.dumps(dict(tools={
+                'Fake': dict(path='tool.py', parameters=[row]),
+            })))
+            fixture = root/'tests/unit/fixture.py'
+            fixture.write_text('import unittest, tool\nclass Contract(unittest.TestCase):\n'
+                               '    def test_behavior(self): self.assertEqual(tool.ANSWER, 42)\n')
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            subprocess.run(['git', '-C', str(root), '-c', 'user.name=fixture',
+                            '-c', 'user.email=fixture@example.invalid', 'commit',
+                            '--allow-empty', '-qm', 'isolated fixture'], check=True)
+
+            def execute():
+                return subprocess.run(['bash', 'tests/run_tools_regression.sh', '--parameter-contracts'],
+                                      cwd=root, env=dict(os.environ, PYTHON=sys.executable,
+                                                         TOOLS_PARAMETER_TOOL='Fake'),
+                                      capture_output=True, text=True, timeout=20)
+
+            result = execute()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            name = next(line.split('=', 1)[1] for line in result.stdout.splitlines()
+                        if line.startswith('TOOLS_PARAMETER_RECORD path='))
+            records = list((root/lifecycle.RECORDS).iterdir())
+            diagnostics = next((root/'logs').iterdir())
+            with mock.patch.object(AUDIT, 'ROOT', root):
+                self.assertEqual(AUDIT.verify_evidence(name, 'Fake', row)['parameter_contract']['tests'], [test])
+                for field in ('state.exit', 'state.finalized', 'cleanup.log'):
+                    file = diagnostics/field
+                    original = file.read_bytes()
+                    file.write_text('1\n')
+                    proof = lifecycle.verify(root, name, 'Fake')
+                    contract = proof['parameter_contract']
+                    with self.assertRaisesRegex(ValueError, 'terminal fence|cleanup marker'):
+                        lifecycle.publish(root, 'Fake', proof['run_id'], proof['source'],
+                                          proof['inputs'], contract['plan'], contract['tests'], diagnostics)
+                    file.write_bytes(original)
+                rmtree(root/'logs')
+                AUDIT.verify_evidence(name, 'Fake', row)
+                record = root/name
+                original = record.read_bytes()
+                record.write_bytes(original.replace(b'"exit":0', b'"exit":1'))
+                with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                    AUDIT.verify_evidence(name, 'Fake', row)
+                record.write_bytes(original)
+                (root/'tool.py').write_text('ANSWER = 0\n')
+                with self.assertRaisesRegex(ValueError, 'EVIDENCE_STALE'):
+                    AUDIT.verify_evidence(name, 'Fake', row)
+            failure = execute()
+            self.assertNotEqual(failure.returncode, 0)
+            self.assertIn('PARAMETER_CONTRACTS_REFUSED', failure.stderr)
+            self.assertEqual(list((root/lifecycle.RECORDS).iterdir()), records)
 
     def test_selected_build_uses_exact_changed_tools_and_rejects_other_sets(self):
         selected='NetCheckCli,CalicoPolicyCli,OvpnUserCli,KubePublishCli,KafkaCli,MigrationCli,StarCli'

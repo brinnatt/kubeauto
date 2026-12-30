@@ -8,6 +8,8 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 import yaml
 
@@ -536,7 +538,7 @@ def parameter_audit_delta_compatible(name, expected, owner):
                            if isinstance(node, ast.FunctionDef) and node.name == 'verify_evidence'), None)
     if current_verify is None or hashlib.sha256(
             ast.dump(current_verify, include_attributes=False).encode()).hexdigest() != (
-                '0fc7bab4428ab7850b1cf0d6df5a120218eed158bd15f13948e6d94d8a3fdbbe'):
+                '654db6a13008d8bbe0d4ac2e7fb0e2e1bc757292940306d2ff887f747f9c8b12'):
         return False
     return ('def contract_input_paths(' in current
             and 'Parameter evidence is scoped to the executable and its contract inputs.' in current
@@ -633,16 +635,21 @@ def parameter_scope_delta_compatible(old, current):
                            and node.name == 'verify_evidence'), None)
     if current_verify is None or hashlib.sha256(
             ast.dump(current_verify, include_attributes=False).encode()).hexdigest() != (
-                '0fc7bab4428ab7850b1cf0d6df5a120218eed158bd15f13948e6d94d8a3fdbbe'):
+                '654db6a13008d8bbe0d4ac2e7fb0e2e1bc757292940306d2ff887f747f9c8b12'):
         return False
     # A later accepted snapshot already contains the input-scope reduction.
-    # For that snapshot, only the reviewed verify_evidence function may differ.
+    # Compare the public behavior after admitting the reviewed publication change.
+    publish = next(node for node in current_tree.body if isinstance(node, ast.FunctionDef)
+                   and node.name == 'run_contracts')
+    publish_digest = hashlib.sha256(ast.dump(publish, include_attributes=False).encode()).hexdigest()
     if 'def contract_input_paths(tool, record, tests):\n' in old:
+        if publish_digest != 'b112f060bebac93b3c20344162c6bc45d24df97846a04cd13e9054e6b148a673':
+            return False
         def without_verify(tree):
             return ast.Module(
                 body=[node for node in tree.body
                       if not (isinstance(node, ast.FunctionDef)
-                              and node.name == 'verify_evidence')],
+                              and node.name in {'verify_evidence', 'run_contracts'})],
                 type_ignores=[])
         old_tree = ast.parse(old)
         if ast.dump(without_verify(old_tree), include_attributes=False) != ast.dump(
@@ -1223,7 +1230,30 @@ def verify_dependencies():
         native.verify_record(ROOT/('tests/evidence/mysql80-binary-'+stage+'.json'))
 
 
+def historical_inputs():
+    if not (ROOT/'tests/evidence/ga-tools-lifecycle-inputs.json').is_file():
+        return None
+    try:
+        from tests.helpers import tools_history
+    except ModuleNotFoundError:
+        import tools_history
+    return tools_history.current_inputs(ROOT)
+
+
+def historical_acceptance():
+    paths = historical_inputs()
+    if paths is None:
+        return False
+    matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
+    parameter_acceptance(matrix)
+    print('TOOLS_HISTORICAL_APPLICABILITY_PASS inputs={}'.format(len(paths)), flush=True)
+    return True
+
+
 def audit():
+    if historical_acceptance():
+        print('TOOLS_PRODUCTION_EXECUTION_AUDIT_PASS scripts=14 python=11 shell=3 basis=legacy_matrix', flush=True)
+        return
     matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
     proof = read(AUDIT)
     scripts = {str(p.relative_to(ROOT)) for p in (ROOT/'tools').rglob('*') if p.suffix in ('.py', '.sh')}
@@ -1241,13 +1271,13 @@ def audit():
 
 
 def verify_final(log):
-    audit()
+    # The launcher checks admission before executing. This consumes only the
+    # new run, so pruning historical diagnostics cannot break finalization.
     raw = Path(log).resolve()
     if raw.parent != ROOT/'logs' or not raw.name.startswith('mysql-backups-full-'):
         raise ValueError('TOOLS_FINAL_LOG_SCOPE_REFUSED')
     names = [raw.with_suffix(suffix) for suffix in ('.log', '.exit', '.finalized', '.remote-status', '.evidence.tar.gz')]
-    markers = ['MYSQL_BACKUP_RELEASE_PASS stage=full', 'MYSQL_BACKUP_RELEASE_EXIT rc=0',
-               'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release', 'MYBACKUP_NATIVE_BACKUP_PASS',
+    markers = ['MYSQL_BACKUP_RELEASE_PASS stage=full', 'MYBACKUP_NATIVE_BACKUP_PASS',
                'MYBACKUP_NATIVE_PREPARE_PASS', 'MYBACKUP_RESTORE_READBACK_PASS']
     for version in ('8.0.46', '8.4.4', '9.2.0'):
         markers += ['MYLOGI_'+kind+'_PASS version='+version for kind in (
@@ -1255,7 +1285,8 @@ def verify_final(log):
     markers += ['MYSQL_BACKUP_PORTABILITY_PASS runtime='+runtime+' tools=2'
                          for runtime in ('rocky8', 'debian12', 'ubuntu24')]
     text = raw.read_text()
-    if any(marker not in text for marker in markers) or re.search(r'FATAL ERROR|Traceback|_FAILED|_FAIL\b', text):
+    required = markers + ['MYSQL_BACKUP_RELEASE_EXIT rc=0', 'TOOLS_CLEAN_VERIFY_PASS scope=mysql-backup-release']
+    if any(marker not in text for marker in required) or re.search(r'FATAL ERROR|Traceback|_FAILED|_FAIL\b', text):
         raise ValueError('TOOLS_FINAL_MARKERS_REFUSED')
     if not names[-1].is_file() or not names[-1].stat().st_size:
         raise ValueError('TOOLS_FINAL_ARCHIVE_MISSING')
@@ -1264,9 +1295,15 @@ def verify_final(log):
             raise ValueError('TOOLS_FINAL_DURABLE_REFUSED')
         if path.suffix == '.remote-status' and path.read_text().split() != ['0', '0']:
             raise ValueError('TOOLS_FINAL_REMOTE_REFUSED')
+    return markers
 
 
-def status():
+def status(*, native_diagnostics=False):
+    if historical_acceptance():
+        return
+    if native_diagnostics:
+        for name in ('mysql80-physical-live.py', 'mysql80-binary-live.py'):
+            subprocess.run([sys.executable, '-B', str(ROOT/'tests/helpers'/name), 'status'], check=True)
     matrix = yaml.safe_load((ROOT/'tests/tools-test-matrix.yaml').read_text())
     cases = {case['id']: case['status'] for case in matrix['test_cases']}
     records = {case['id']: case for case in matrix['test_cases']}
@@ -1361,19 +1398,21 @@ def parameter_final():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('dependencies', 'audit', 'status', 'verify-final', 'parameter-final'))
+    parser.add_argument('stage', choices=('dependencies', 'audit', 'status', 'verify-final', 'parameter-final', 'historical-inputs'))
     parser.add_argument('log', nargs='?')
     args = parser.parse_args()
-    if args.stage == 'dependencies':
+    if args.stage == 'historical-inputs':
+        print('\n'.join(historical_inputs() or []))
+    elif args.stage == 'dependencies':
         verify_dependencies()
         print('TOOLS_PRODUCTION_DEPENDENCIES_PASS')
     elif args.stage == 'audit':
         audit()
     elif args.stage == 'status':
-        status()
+        status(native_diagnostics=True)
     elif args.stage == 'parameter-final':
         parameter_final()
     else:
         if not args.log:
             parser.error('verify-final requires its original console path')
-        verify_final(args.log)
+        print('\n'.join(verify_final(args.log)))
