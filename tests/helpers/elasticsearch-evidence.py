@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bind accepted ES cases to launch inputs, raw logs and durable exit files."""
+"""Publish and read durable Elasticsearch case evidence."""
 import argparse
 import hashlib
 import importlib.util
@@ -12,7 +12,13 @@ import tarfile
 
 import yaml
 
+try:
+    from ga_receipt import record_path, replace_bytes, write_record
+except ModuleNotFoundError:
+    from tests.helpers.ga_receipt import record_path, replace_bytes, write_record
+
 ROOT=Path(__file__).resolve().parents[2]
+EVIDENCE_HELPERS=('tests/helpers/ga_history.py','tests/helpers/ga_receipt.py')
 SCOPES={name:{f'ES-{i:02}' for i in numbers} for name,numbers in {
     'contract':range(1,5),'artifacts':range(5,7),'platform':range(7,10),'csi-probe':(7,9),
     'standard':(8,10,11,12),'compact':range(13,15),'business':range(15,21),
@@ -23,7 +29,9 @@ SCOPES={name:{f'ES-{i:02}' for i in numbers} for name,numbers in {
     'backup-refusal':(40,),'backup-restore':(41,),'backup-features':(42,),
     'dr':range(43,46),'observability':range(46,48),'performance':(48,49),
     'rally':(48,),'soak':(49,),'upgrade':range(50,53),'upgrade-platform':(50,),'coexistence':(53,54),'coexistence-isolation':(),'coexistence-restores':(),
-    'logging':(55,),'cleanup-probes':(56,),'cleanup':(57,),'documentation':(58,),'delivery':(58,),'only':range(1,60)}.items()}
+    'logging':(55,),'cleanup-probes':(56,),'cleanup':(57,),'documentation':(58,),'delivery':(58,),'only':range(1,60),
+    'admission':(),'registry-recover':(),'bootstrap':(),'bootstrap-resume':(),'storage':(),
+    'restore-faults':(),'dr-bootstrap':(),'logging-cleanup':()}.items()}
 
 
 def digest(path):
@@ -31,7 +39,8 @@ def digest(path):
 
 
 def validator(root):
-    spec=importlib.util.spec_from_file_location('es_evidence_validator',root/'tests/helpers/validate_elasticsearch_matrix.py')
+    path = root / 'tests/helpers/validate_elasticsearch_matrix.py'
+    spec=importlib.util.spec_from_file_location('es_evidence_validator',path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module
 
@@ -41,7 +50,7 @@ def dependencies(root, scope=None):
         names=['docs/middleware/elasticsearch/'+name for name in ('operations-manual.md','technical-whitepaper.md','development-manual.md')]
         names+=['tests/evidence/elasticsearch-documentation.json','tests/helpers/elasticsearch-full.py',
                 'tests/helpers/elasticsearch-evidence.py','tests/helpers/validate_elasticsearch_matrix.py','tests/helpers/run-durable-gate.sh']
-        return {name:digest(root/name) for name in names}
+        return {name:digest(root/name) for name in (*names, *EVIDENCE_HELPERS)}
     fixed=('common/constants.py','conf/config.yml','service/cluster/downloader.py',
            'service/cluster/registry.py','service/cluster/manager.py','tests/run_enterprise_regression.sh',
            'roles/cluster-addon/tasks/main.yml','roles/cluster-addon/tasks/elasticsearch.yml',
@@ -114,7 +123,7 @@ def dependencies(root, scope=None):
             name='tests/helpers/elasticsearch-coexistence.py'
             names.remove(name);names.add(name+'#logging_connection')
     check=validator(root)
-    return {name:check.dependency_digest(root,name) for name in sorted(names)}
+    return {name:check.dependency_digest(root,name) for name in sorted(names | set(EVIDENCE_HELPERS))}
 
 
 def binding(root,path):
@@ -124,9 +133,20 @@ def binding(root,path):
 def launch_dependencies(root,scope):
     result=dependencies(root,scope)
     if scope=='only':
+        result.update(dependencies(root, 'documentation'))
         filename='tests/evidence/elasticsearch-full-prerequisites.json'
         result[filename]=digest(root/filename)
     return result
+
+
+def launch_contracts(root, scope):
+    data = yaml.safe_load((root / 'tests/elasticsearch-test-matrix.yaml').read_text())
+    check = validator(root)
+    contracts = {case['id']: check.case_contract_digest(case) for case in data['cases']
+                 if case['id'] in SCOPES[scope]}
+    if contracts.keys() != SCOPES[scope]:
+        raise ValueError('case contract is missing from the owning matrix')
+    return contracts
 
 
 def freeze(root,directory,scope):
@@ -136,6 +156,9 @@ def freeze(root,directory,scope):
     inputs=launch_dependencies(root,scope)
     sources=sorted({name.split('#',1)[0] for name in inputs})
     path.write_text(json.dumps(inputs,sort_keys=True,indent=2)+'\n');path.chmod(0o600)
+    contracts = directory / 'launch-contracts.json'
+    contracts.write_text(json.dumps(launch_contracts(root, scope), sort_keys=True) + '\n')
+    contracts.chmod(0o600)
     # Keep byte provenance separately from semantic invalidation. Future impact
     # analysis can recover the exact old source instead of guessing from a hash.
     provenance=directory/'launch-provenance.json'
@@ -148,10 +171,12 @@ def freeze(root,directory,scope):
     archive.chmod(0o600)
 
 
-def refresh(root):
+def refresh(root, scope=None):
     matrix=root/'tests/elasticsearch-test-matrix.yaml';data=yaml.safe_load(matrix.read_text());changed=[]
     check=validator(root);restored=[]
     for case in data['cases']:
+        if scope is not None and case['id'] not in SCOPES[scope]:
+            continue
         if case['status']=='pending' and case.get('pending_reason','').startswith('changed dependencies: '):
             # A rejected change may have been reverted. Rebind only this case's
             # previously accepted receipt, after the normal current-evidence
@@ -164,6 +189,14 @@ def refresh(root):
         if case['status']!='pass':continue
         affected=set()
         for filename in case['evidence']:
+            try:
+                indexed = check.indexed_evidence(root, filename, case)
+                if indexed is not None or filename.startswith(check.SEALED_DIRECTORY):
+                    check.verify_evidence(root, filename, case)
+                    continue
+            except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+                affected.add(str(error).removeprefix('changed dependencies: '))
+                continue
             record=json.loads((root/filename).read_text())
             inputs=record.get('case_dependencies',{}).get(case['id'],record['dependencies'])
             for name,checksum in inputs.items():
@@ -172,10 +205,9 @@ def refresh(root):
                 except (OSError, SyntaxError, KeyError, ValueError, tarfile.TarError):
                     matches=False
                 if not matches:affected.add(name)
-            if case.get('subcases') or 'terminal' in record or filename.startswith('tests/evidence/elasticsearch-runs/'):
+            if case.get('subcases'):
                 try:
-                    lines=check.accepted_lines(root,filename,record,case)
-                    check.require_case_markers(case,lines)
+                    check.verify_evidence(root, filename, case)
                 except (OSError, KeyError, TypeError, ValueError):
                     affected.add('mandatory isolation subcases')
         if affected:
@@ -184,7 +216,8 @@ def refresh(root):
             changed.append(case['id'])
     if changed or restored:
         data['acceptance']['accepted']=sum(case['status']=='pass' for case in data['cases'])
-        data['meta']['result']='PENDING';matrix.write_text(yaml.safe_dump(data,allow_unicode=True,sort_keys=False))
+        data['meta']['result']='PASS' if data['acceptance']['accepted']==59 else 'PENDING'
+        replace_bytes(matrix, yaml.safe_dump(data,allow_unicode=True,sort_keys=False).encode())
     if restored:print('ELASTICSEARCH_EVIDENCE_RESTORED cases='+','.join(restored),flush=True)
     return changed
 
@@ -206,7 +239,7 @@ def retain_history(root):
     for case in data['cases']:
         if case['id'] in found:
             case['retained_evidence']=sorted(set(case.get('retained_evidence',[]))|{found[case['id']]})
-    matrix.write_text(yaml.safe_dump(data,allow_unicode=True,sort_keys=False))
+    replace_bytes(matrix, yaml.safe_dump(data,allow_unicode=True,sort_keys=False).encode())
     completed={case['id'] for case in data['cases'] if case.get('retained_evidence') or case['status']=='pass'}
     stages=sum(set(stage['cases'])<=completed for stage in data['stages'])
     print('ELASTICSEARCH_EVIDENCE_HISTORY completed_cases='+str(len(completed))+'/59 completed_stages='+str(stages)+'/18 current_accepted='+str(data['acceptance']['accepted'])+'/59',flush=True)
@@ -235,7 +268,7 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
             archive.add(path,arcname=path.name,recursive=False)
             if path.suffix=='.log':
                 checkpoint=Path('/usr/local/kubeauto/logs/elasticsearch-cases')/('full-child-'+sys.argv[1]+'-'+path.stem)
-                for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz'):
+                for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz','launch-contracts.json'):
                     source=checkpoint/name
                     if source.is_file() and not source.is_symlink():
                         archive.add(source,arcname='checkpoints/'+path.stem+'/'+name,recursive=False)
@@ -248,9 +281,9 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
         for member in archive.getmembers():
             name=Path(member.name)
             checkpoint=(len(name.parts)==3 and name.parts[0]=='checkpoints' and name.parts[1] in SCOPES
-                        and name.name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz'))
+                        and name.name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz','launch-contracts.json'))
             transcript=(name.name==member.name and name.suffix in ('.log','.exit','.finalized')
-                        and name.stem in SCOPES.keys()|{'bootstrap','storage','dr-bootstrap'})
+                        and name.stem in SCOPES)
             if not member.isfile() or not (checkpoint or transcript) or member.size>128*1024**2:
                 raise ValueError('child evidence archive exceeds its fixed boundary')
             path=children/name
@@ -291,7 +324,7 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
             for item in previous.get('provenance',[]):validator(root).bound_file(root,item)
         else:path.write_text(raw)
         checkpoint=children/'checkpoints'/module
-        if not all((checkpoint/name).is_file() for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz')):
+        if not all((checkpoint/name).is_file() for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz','launch-contracts.json')):
             continue
         # Accept only the child's own frozen inputs, never substitute today's
         # dependency hashes or the failed parent's exit for this module.
@@ -304,10 +337,11 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
                 source=archive.extractfile(filename).read()
                 actual=check.python_dependency_digest(source,fragment) if fragment else hashlib.sha256(source).hexdigest()
                 if actual!=checksum:raise ValueError('original child source differs from its frozen identity')
+        contracts = json.loads((checkpoint/'launch-contracts.json').read_text())
         current=dict(record)
         current.pop('historical_only')
         current['dependencies']=original
-        current['provenance']=[binding(root,checkpoint/name) for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz')]
+        current['provenance']=[binding(root,checkpoint/name) for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz','launch-contracts.json')]
         current_path=path.with_name(path.stem+'-scoped.json')
         current_raw=json.dumps(current,sort_keys=True,indent=2)+'\n'
         if current_path.exists() and current_path.read_text()!=current_raw:raise ValueError('scoped child receipt identity already exists')
@@ -315,34 +349,39 @@ with tarfile.open(fileobj=sys.stdout.buffer,mode='w|gz') as archive:
         for case in cases:
             try:check.verify_evidence(root,str(current_path.relative_to(root)),case)
             except (OSError,KeyError,TypeError,ValueError,tarfile.TarError):continue
-            accepted = seal(root, check, dict(current, case_ids=[case['id']]), [case], lines)
+            cid = case['id']
+            if contracts.get(cid) != check.case_contract_digest(case):
+                continue
+            accepted = seal(root, check, dict(current, case_ids=[cid], case_contracts={cid: contracts[cid]}), [case], lines)
             case.update(status='pass',evidence=[str(accepted.relative_to(root))])
             case.pop('pending_reason',None)
             print('ELASTICSEARCH_CHILD_EVIDENCE_ACCEPTED id='+case['id']+' module='+module,flush=True)
     matrix['acceptance']['accepted']=sum(case['status']=='pass' for case in matrix['cases'])
     matrix['meta']['result']='PASS' if matrix['acceptance']['accepted']==59 else 'PENDING'
-    (root/'tests/elasticsearch-test-matrix.yaml').write_text(yaml.safe_dump(matrix,allow_unicode=True,sort_keys=False))
+    replace_bytes(root/'tests/elasticsearch-test-matrix.yaml', yaml.safe_dump(matrix,allow_unicode=True,sort_keys=False).encode())
     retain_history(root)
 
 
 def seal(root, check, record, cases, lines):
-    try:
-        from ga_receipt import write_record
-    except ModuleNotFoundError:
-        from tests.helpers.ga_receipt import write_record
     selected = [case for case in cases if case['id'] in record['case_ids']]
     for item in record.get('provenance', []):
         check.bound_file(root, item)
+    record['product_entries'] = {case['id']: case['product_entry'] for case in selected}
+    record.pop('product_entry', None)
     record['terminal'] = check.terminal_facts(record, selected, lines)
-    target = write_record(root / 'tests/evidence/elasticsearch-runs', record)
+    directory = root / check.SEALED_DIRECTORY
+    target = record_path(directory, record)
     for case in selected:
-        check.verify_evidence(root, str(target.relative_to(root)), case)
-    return target
+        check.verify_record(root, str(target.relative_to(root)), case, record)
+    return write_record(directory, record)
 
 
 def publish(root,directory,marker,scope):
     launch=json.loads((directory/'launch-inputs.json').read_text())
     if launch!=launch_dependencies(root,scope):raise ValueError('source changed after launch; retained evidence cannot sign current inputs')
+    contracts = json.loads((directory / 'launch-contracts.json').read_text())
+    if contracts != launch_contracts(root, scope):
+        raise ValueError('case contract changed after launch')
     for name in ('exit','finalized'):
         if (directory/name).read_text().strip()!='0':raise ValueError('module durable exit is not successful')
     raw=directory/'raw.log';lines=raw.read_text().splitlines()
@@ -356,48 +395,39 @@ def publish(root,directory,marker,scope):
     if scope=='only' and ({case['id'] for case in cases}!=SCOPES['only'] or 'LAB_CLEAN_VERIFY_PASS' not in lines):
         raise ValueError('complete delivery requires every case and final native cleanup')
     if not cases:return []
-    destination=root/'tests/evidence'/('elasticsearch-'+directory.name+'.json')
     record={'case_ids':[case['id'] for case in cases],'durable_rc':0,'failure_markers':0,
-            'product_entry':cases[0]['product_entry'],'scoped_cleanup':True,'scoped_cleanup_marker':marker,
+            'scoped_cleanup':True,'scoped_cleanup_marker':marker,
             'dependencies':launch,'raw_logs':[binding(root,raw)],
             'durable':{name:binding(root,directory/name) for name in ('exit','finalized')}}
-    record['provenance']=[binding(root,directory/name) for name in ('launch-provenance.json','launch-sources.tar.gz')
+    record['provenance']=[binding(root,directory/name) for name in ('launch-inputs.json','launch-provenance.json','launch-sources.tar.gz','launch-contracts.json')
                           if (directory/name).is_file()]
-    scoped={}
-    for case in cases:
-        owner=check.CASE_MODULES[case['id']]
-        if owner not in scoped:scoped[owner]=dependencies(root,owner)
-    record['case_dependencies']={case['id']:dict(scoped[check.CASE_MODULES[case['id']]]) for case in cases}
-    if destination.exists():raise ValueError('evidence identity already exists')
-    documentation=destination.with_name(destination.stem+'-documentation.json')
-    doc_record=None
-    if any(case['id']=='ES-58' for case in cases):
-        doc_record=dict(record,case_ids=['ES-58'],dependencies=dict(launch),
-                        product_entry=next(case['product_entry'] for case in cases if case['id']=='ES-58'))
-        for filename in ('operations-manual.md','technical-whitepaper.md','development-manual.md'):
-            path=root/'docs/middleware/elasticsearch'/filename
-            doc_record['dependencies'][str(path.relative_to(root))]=digest(path)
-        path=root/'tests/evidence/elasticsearch-documentation.json'
-        doc_record['dependencies'][str(path.relative_to(root))]=digest(path)
-        doc_record['case_dependencies']={'ES-58':dict(doc_record['dependencies'])}
-        if documentation.exists():raise ValueError('documentation evidence identity already exists')
+    record['case_contracts'] = {case['id']: contracts[case['id']] for case in cases}
+    if scope == 'only':
+        # The full launch binds whole files. A case can reuse a narrower input
+        # boundary only when every file is part of that verified launch.
+        scoped = {module: dependencies(root, module) for module in
+                  {check.CASE_MODULES[case['id']] for case in cases} - {'only'}}
+        if any(name.partition('#')[0] not in launch for inputs in scoped.values() for name in inputs):
+            raise ValueError('case dependencies are outside the frozen full launch')
+        record['case_dependencies'] = {case['id']: scoped.get(check.CASE_MODULES[case['id']], launch)
+                                       for case in cases}
     destination = seal(root, check, record, cases, lines)
-    if doc_record:
-        documentation = seal(root, check, doc_record, cases, lines)
     for case in cases:
-        path=documentation if case['id']=='ES-58' else destination
-        case.update(status='pass',evidence=[str(path.relative_to(root))])
+        previous = set(case.get('retained_evidence', [])) | set(case['evidence'])
+        previous.discard(str(destination.relative_to(root)))
+        if previous:
+            case['retained_evidence'] = sorted(previous)
+        case.update(status='pass',evidence=[str(destination.relative_to(root))])
         case.pop('pending_reason',None)
     data['acceptance']['accepted']=sum(case['status']=='pass' for case in data['cases'])
     # Complete delivery is an explicit final gate, never inferred here.
     data['meta']['result']='PASS' if data['acceptance']['accepted']==59 else 'PENDING'
-    matrix.write_text(yaml.safe_dump(data,allow_unicode=True,sort_keys=False))
+    replace_bytes(matrix, yaml.safe_dump(data,allow_unicode=True,sort_keys=False).encode())
     return record['case_ids']
 
 
 def prepare_full(root):
-    spec=importlib.util.spec_from_file_location('es_full_validator',root/'tests/helpers/validate_elasticsearch_matrix.py')
-    validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
+    check=validator(root)
     data=yaml.safe_load((root/'tests/elasticsearch-test-matrix.yaml').read_text());records={}
     expected=SCOPES['only']-{'ES-59'}
     cases=[case for case in data['cases'] if case['id'] in expected]
@@ -407,7 +437,7 @@ def prepare_full(root):
     if missing:raise ValueError('final launch requires current PASS evidence: '+', '.join(missing))
     for case in cases:
         for filename in case['evidence']:
-            validator.verify_evidence(root,filename,case);records[filename]=digest(root/filename)
+            check.verify_evidence(root,filename,case);records[filename]=digest(root/filename)
     record={'case_ids':sorted(SCOPES['contract']|SCOPES['artifacts']),'evidence':records,'dependencies':dependencies(root)}
     path=root/'tests/evidence/elasticsearch-full-prerequisites.json'
     path.write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')
@@ -431,7 +461,7 @@ def main():
     parser.add_argument('action',choices=('freeze','publish','refresh','prepare-full','require-current','retain-history','recover-children'))
     parser.add_argument('directory',type=Path,nargs='?')
     parser.add_argument('--marker')
-    parser.add_argument('--scope')
+    parser.add_argument('--scope', choices=sorted(SCOPES))
     args=parser.parse_args()
     if args.action=='retain-history':retain_history(ROOT);return
     if args.action=='recover-children':
@@ -444,7 +474,7 @@ def main():
     if args.action=='prepare-full':
         prepare_full(ROOT);return
     if args.action=='refresh':
-        print('ELASTICSEARCH_EVIDENCE_INVALIDATED cases='+','.join(refresh(ROOT)))
+        print('ELASTICSEARCH_EVIDENCE_INVALIDATED cases='+','.join(refresh(ROOT, args.scope)))
         return
     if args.directory is None:raise ValueError('evidence directory required')
     if args.action=='freeze':

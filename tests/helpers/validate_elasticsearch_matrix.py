@@ -2,14 +2,26 @@
 """Validate the ES acceptance ledger without contacting a lab or registry."""
 import argparse
 import ast
+from functools import lru_cache
 import hashlib
 import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import tarfile
 
 import yaml
+
+try:
+    from ga_history import canonical, git, historical_bytes, load_index, rows
+    from ga_receipt import read_record, reject_symlink_components
+except ModuleNotFoundError:
+    from tests.helpers.ga_history import canonical, git, historical_bytes, load_index, rows
+    from tests.helpers.ga_receipt import read_record, reject_symlink_components
+
+MATRIX_PATH = 'tests/elasticsearch-test-matrix.yaml'
+SEALED_DIRECTORY = 'tests/evidence/elasticsearch-runs/'
 
 
 GROUPS = frozenset("contract artifacts platform standard compact business lifecycle security faults maintenance backup dr observability performance upgrade coexistence cleanup delivery".split())
@@ -309,6 +321,9 @@ def bound_file(root, binding):
     return raw
 
 
+FULL_DELIVERY_MARKERS = ('LAB_CLEAN_VERIFY_PASS', 'ELASTICSEARCH_FULL_GATE_PASS')
+
+
 def terminal_facts(record, cases, lines):
     """Extract only owning markers after the launch and both exits were verified."""
     cleanup = record['scoped_cleanup_marker']
@@ -318,49 +333,159 @@ def terminal_facts(record, cases, lines):
     for case in cases:
         require_case_markers(case, lines)
         observed[case['id']] = [case['success_marker']] + [row['success_marker'] for row in case.get('subcases', [])]
+    if 'ES-59' in observed:
+        if not set(FULL_DELIVERY_MARKERS).issubset(lines):
+            raise ValueError('missing full delivery or final native cleanup marker')
+        observed['ES-59'].extend(FULL_DELIVERY_MARKERS)
     return {'schema': 1, 'exit': 0, 'finalized': 0, 'failure_markers': 0,
             'cleanup': cleanup, 'observed': observed}
 
 
 def accepted_lines(root, filename, record, case):
-    if 'terminal' not in record and not filename.startswith('tests/evidence/elasticsearch-runs/'):
+    if not filename.startswith(SEALED_DIRECTORY):
         return b'\n'.join(bound_file(root, item) for item in record['raw_logs']).decode().splitlines()
-    raw = (root / filename).read_bytes()
-    if filename != 'tests/evidence/elasticsearch-runs/' + hashlib.sha256(raw).hexdigest() + '.json':
-        raise ValueError('scoped record digest mismatch')
     facts = record['terminal']
     lines = facts['observed'][case['id']] + [facts['cleanup']]
-    if (set(facts['observed']) != set(record['case_ids']) or facts['schema'] != 1 or
-            facts['exit'] != 0 or facts['finalized'] != 0 or facts['failure_markers'] != 0 or
+    if (set(facts['observed']) != set(record['case_ids']) or type(facts['schema']) is not int or
+            facts['schema'] != 1 or any(type(facts[key]) is not int or facts[key] != 0
+                                        for key in ('exit', 'finalized', 'failure_markers')) or
             not facts['cleanup'] or facts['cleanup'] != record['scoped_cleanup_marker'] or
             set(record['durable']) != {'exit', 'finalized'}):
         raise ValueError('incomplete Elasticsearch terminal facts')
     return lines
 
 
+@lru_cache(maxsize=4)
+def indexed_cases(root, commit, checksum):
+    raw, _ = historical_bytes(root, {'commit': commit}, MATRIX_PATH, checksum)
+    return rows(raw)
+
+
+def case_contract(case):
+    return {key: value for key, value in case.items()
+            if key not in {'evidence', 'retained_evidence', 'pending_reason', 'status'}}
+
+
+def case_contract_digest(case):
+    return hashlib.sha256(canonical(case_contract(case))).hexdigest()
+
+
+@lru_cache(maxsize=256)
+def accepted_input_digest(commit, source):
+    filename, _, fragment = source.partition('#')
+    raw = git('show', commit + ':' + filename)
+    return python_dependency_digest(raw, fragment) if fragment else hashlib.sha256(raw).hexdigest()
+
+
+@lru_cache(maxsize=4)
+def reviewed_input_digests(raw, commit):
+    review = json.loads(raw)
+    if review['baseline'] != commit:
+        raise ValueError('Elasticsearch lifecycle review belongs to another baseline')
+    return review['inputs']
+
+
+def legacy_input_matches(root, commit, case, source, current):
+    # The indexed matrix signs the accepted tree. Preserve the older execution
+    # inputs as recorded, while comparing reuse against that reviewed tree.
+    # The document files and author receipt must still match their actual check.
+    if case['id'] == 'ES-58' and (source.startswith('docs/') or source.endswith('/elasticsearch-documentation.json')):
+        return False
+    if accepted_input_digest(commit, source) == current:
+        return True
+    review = root / 'tests/evidence/ga-elasticsearch-lifecycle-inputs.json'
+    return review.is_file() and reviewed_input_digests(review.read_bytes(), commit).get(source) == current
+
+
+def indexed_evidence(root, filename, case, *, historical=False):
+    """Read an accepted legacy binding while preserving its original run identity."""
+    if filename.startswith(SEALED_DIRECTORY) or not (root / 'tests/evidence/ga-history.json').exists():
+        return None
+    index = load_index(root)
+    expected = index['records'].get(filename)
+    if expected is None:
+        return None
+    reference = indexed_cases(root, index['commit'], index['matrices'][MATRIX_PATH]['sha256']).get(case['id'])
+    if not reference or reference['status'] != 'pass':
+        raise ValueError('case is absent from the accepted Elasticsearch history')
+    active = reference['evidence']
+    if filename not in (active + reference.get('retained_evidence', []) if historical else active):
+        if historical:
+            raise ValueError('record was not accepted for this historical case')
+        return None  # A retained run may still qualify through live evidence below.
+    raw, differed = historical_bytes(root, index, filename, expected)
+    if differed and (root / filename).exists():
+        raise ValueError('legacy receipt differs from its accepted bytes')
+    if not historical and case_contract(case) != case_contract(reference):
+        raise ValueError('current case contract differs from accepted Elasticsearch history')
+    return index['commit'], json.loads(raw)
+
+
 def verify_evidence(root, filename, case, *, historical=False):
+    root = root.resolve()
     path = (root / filename).resolve()
     if Path(filename).is_absolute() or not path.is_relative_to(root):
         raise ValueError('evidence record escapes the repository')
-    record = json.loads(path.read_text())
+    reject_symlink_components(root / filename)
+    indexed = indexed_evidence(root, filename, case, historical=historical)
+    sealed = filename.startswith(SEALED_DIRECTORY)
+    if indexed is not None:
+        _, record = indexed
+    elif sealed:
+        record = read_record(root / filename, root / SEALED_DIRECTORY)
+    else:
+        record = json.loads(path.read_text())
+    return verify_record(root, filename, case, record, historical=historical,
+                         indexed_commit=indexed[0] if indexed is not None else None)
+
+
+def verify_record(root, filename, case, record, *, historical=False, indexed_commit=None):
+    sealed = filename.startswith(SEALED_DIRECTORY)
     if record.get('historical_only') and not historical:
         raise ValueError('historical completion does not sign current acceptance')
-    if (case['id'] not in record['case_ids'] or record['durable_rc'] != 0 or record['failure_markers'] != 0
-            or record['product_entry'] != case['product_entry'] or not record['scoped_cleanup']):
+    cid = case['id']
+    if sealed:
+        entries = record['product_entries']
+        if set(entries) != set(record['case_ids']):
+            raise ValueError('sealed Elasticsearch case entries differ')
+        product_entry = entries.get(cid)
+    else:
+        product_entry = record['product_entry']
+    if (cid not in record['case_ids'] or record['durable_rc'] != 0 or record['failure_markers'] != 0
+            or (not historical and product_entry != case['product_entry']) or not record['scoped_cleanup']):
         raise ValueError('evidence lacks the owning product case or scoped success')
     if not record['dependencies'] or not record['raw_logs']:
         raise ValueError('evidence lacks dependency or raw-log bindings')
     inputs = record.get('case_dependencies', {}).get(case['id'], record['dependencies'])
     if not inputs:
         raise ValueError('evidence lacks owning dependency bindings')
+    if sealed and (set(record['case_contracts']) != set(record['case_ids']) or
+                   (not historical and record['case_contracts'][case['id']] != case_contract_digest(case))):
+        raise ValueError('sealed Elasticsearch case contract differs')
+    changed = []
     for source, checksum in inputs.items():
-        if not re.fullmatch(r'[a-f0-9]{64}', checksum) or (not historical and not dependency_matches(root, record, case, source, checksum)):
-            raise ValueError('evidence dependency differs from its identity')
+        if not re.fullmatch(r'[a-f0-9]{64}', checksum):
+            raise ValueError('invalid evidence dependency digest: ' + source)
+        if historical:
+            continue
+        if indexed_commit is not None or sealed:
+            current = dependency_digest(root, source)
+            matches = current == checksum or (indexed_commit is not None and legacy_input_matches(root, indexed_commit, case, source, current))
+        else:
+            matches = dependency_matches(root, record, case, source, checksum)
+        if not matches:
+            changed.append(source)
+    if changed:
+        raise ValueError('changed dependencies: ' + ', '.join(changed))
+    if indexed_commit is not None:
+        return record
     lines = accepted_lines(root, filename, record, case)
     require_case_markers({'success_marker':case['success_marker']} if historical else case, lines)
+    if sealed and case['id'] == 'ES-59' and not set(FULL_DELIVERY_MARKERS).issubset(lines):
+        raise ValueError('missing full delivery or final native cleanup marker')
     if record['scoped_cleanup_marker'] not in lines:
         raise ValueError('raw log lacks scoped cleanup marker')
-    if 'terminal' in record:
+    if sealed:
         return record
     for state in ('exit', 'finalized'):
         if bound_file(root, record['durable'][state]).strip() != b'0':
@@ -370,7 +495,7 @@ def verify_evidence(root, filename, case, *, historical=False):
     return record
 
 
-def validate(path, require_pass=False):
+def validate(path, require_pass=False, *, renew_contract=False):
     data = yaml.safe_load(path.read_text())
     errors = []
     if not isinstance(data, dict) or data.get("meta", {}).get("component") != "elasticsearch":
@@ -420,9 +545,12 @@ def validate(path, require_pass=False):
         if status == "pass" and isinstance(evidence, list):
             for filename in evidence:
                 try:
-                    verify_evidence(root, filename, case)
-                except (OSError, KeyError, TypeError, ValueError) as exc:
-                    errors.append(cid + ": unreadable evidence " + type(exc).__name__)
+                    # The local contract gate is producing replacements for
+                    # these four records. Verify their identity as history here.
+                    verify_evidence(root, filename, case,
+                                    historical=renew_contract and cid in CASE_GROUPS and CASE_GROUPS[cid] == 'contract')
+                except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
+                    errors.append(cid + ": unreadable evidence: " + str(exc))
         retained = case.get('retained_evidence', [])
         if not isinstance(retained, list):
             errors.append(cid + ': retained evidence must be a list')
@@ -430,8 +558,8 @@ def validate(path, require_pass=False):
             for filename in retained:
                 try:
                     verify_evidence(root, filename, case, historical=True)
-                except (OSError, KeyError, TypeError, ValueError):
-                    errors.append(cid + ': unreadable retained evidence')
+                except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
+                    errors.append(cid + ": unreadable retained evidence: " + str(exc))
     if ids != set(CASE_GROUPS):
         errors.append("acceptance must retain all 59 declared capability items")
     stage_ids = [s.get("id") for s in stages]
@@ -500,8 +628,11 @@ def main():
     p.add_argument("--require-pass", action="store_true")
     p.add_argument("--status", action="store_true", help="print matrix item/stage counts and case IDs")
     p.add_argument("--json", action="store_true", help="emit the same status as JSON")
+    p.add_argument("--renew-contract", action="store_true", help="verify prior contract receipts as history before replacement")
     args = p.parse_args()
-    errors = validate(args.matrix, args.require_pass)
+    if args.renew_contract and (args.require_pass or args.status):
+        p.error("contract renewal cannot report current acceptance")
+    errors = validate(args.matrix, args.require_pass, renew_contract=args.renew_contract)
     for message in errors:
         print("ELASTICSEARCH_MATRIX_FAIL " + message)
     if errors:

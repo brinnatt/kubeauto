@@ -97,13 +97,20 @@ def reference(row):
 
 
 def gate_input_current(name, historical_sha):
-    """One finite reviewed empty-uninstall repair; product pins stay strict."""
+    """Check exact inputs and reviewed compatibility for historical reuse."""
     actual = digest(BASE/name)
     if actual == historical_sha: return True
     if name == 'tests/helpers/longhorn-install-input-compatibility.py' and historical_sha == '0a5e05accae60ddd5d6152ead17deb80f15bed1a0fb70b45ba94760eeadda2b5':
         return actual in {
             'cda9c2e1cd7ee5fabe49507cbb8e0b4d023bd725da45411aeb7a7afa06feafd5',
-            '25afd6b2069abf2eae801f57377adddd6d80da132dd5f65cf6d035b98cf862f8'}
+            '25afd6b2069abf2eae801f57377adddd6d80da132dd5f65cf6d035b98cf862f8',
+            '00e0960d47607da72d84c60d225990501f854a5cd42a571feda7acb42a689987'}
+    if (name == 'roles/longhorn/files/block-check.py' and
+            historical_sha == 'c4f314c0a9af6b6744f798b5b060facf3caa1923290afedefea4814ee1014259'):
+        # The current file contains one reviewed Python-compatibility change.
+        # Keep historical GA reuse exact to the resulting file and reject every
+        # other product or helper change.
+        return actual == 'b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee'
     if (name == 'tests/helpers/longhorn-v2-dr-target-install.py' and
             historical_sha in {
                 'af065aa3959afe9158f9ef3f766e383dc59a58753ff4b069c1dc082b635c10e3',
@@ -138,7 +145,8 @@ def gate_input_current(name, historical_sha):
                            '83e2248c9d1bc1aeb71e23607953c6f6ea305d53d9edb61ed24cf569b98c47b4',
                            '167ef86215d534dca5df8bf8c6ca8c37bf7bcccf0740fc0c90252a1ea849313f',
                            '7f28e41aaf0961df8b19e1cc8c8c1cba38ade88e0b7572a627766444452be5e5',
-                           '0626a4be8f2fa3e8332f1c32ae0043aca1a31ca55a29d51845ed5bfeeca47517'}):
+                           '0626a4be8f2fa3e8332f1c32ae0043aca1a31ca55a29d51845ed5bfeeca47517',
+                           '685792f5dd76afdf9ac6a8f7187aa79e2dd452e6c5af10db70a8705e99188b2c'}):
             return True
         # Historical adoption does not run the final full receipt reader. Only
         # reverse the exact retry-callback classification; freeze all other bytes.

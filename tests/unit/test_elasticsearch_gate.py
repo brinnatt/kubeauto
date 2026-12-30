@@ -8,6 +8,7 @@ from io import StringIO
 import sys
 import json
 import signal
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -41,6 +42,23 @@ COEXISTENCE = load('elasticsearch-coexistence.py')
 EVIDENCE = load('elasticsearch-evidence.py')
 FULL = load('elasticsearch-full.py')
 STOP = load('elasticsearch-stop.py')
+
+
+
+def copy_evidence_helpers(root):
+    directory = root / 'tests/helpers'
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in ('validate_elasticsearch_matrix.py', 'ga_receipt.py', 'ga_history.py'):
+        shutil.copyfile(ROOT / 'tests/helpers' / name, directory / name)
+    return directory
+
+
+def freeze_fixture(root, directory, scope, inputs):
+    copy_evidence_helpers(root)
+    name = 'tests/elasticsearch-test-matrix.yaml'
+    shutil.copyfile(ROOT / name, root / name)
+    with patch.object(EVIDENCE, 'launch_dependencies', return_value=inputs):
+        EVIDENCE.freeze(root, directory, scope)
 
 
 class BoundaryStopContracts(unittest.TestCase):
@@ -433,7 +451,7 @@ class ProgressAccountingContracts(unittest.TestCase):
             with self.subTest(failure=failure),tempfile.TemporaryDirectory() as temporary:
                 root=Path(temporary);helpers=root/'tests/helpers';helpers.mkdir(parents=True)
                 (root/'tests/evidence').mkdir()
-                shutil.copy(ROOT/'tests/helpers/validate_elasticsearch_matrix.py',helpers)
+                copy_evidence_helpers(root)
                 durable=helpers/'run-durable-gate.sh';shutil.copy(ROOT/'tests/helpers/run-durable-gate.sh',durable)
                 fixture=MatrixEvidenceContracts();fixture.setUp();self.addCleanup(fixture.doCleanups)
                 matrix=root/'tests/elasticsearch-test-matrix.yaml';matrix.write_text(yaml.safe_dump(fixture.data))
@@ -451,6 +469,7 @@ fi
                 driver=root/'driver.py'
                 driver.write_text(f'''import importlib.util,json,os,sys
 from pathlib import Path
+sys.path.insert(0, {str(helpers)!r})
 def load(name):
     spec=importlib.util.spec_from_file_location(name,{str(ROOT/'tests/helpers')!r}+'/'+name+'.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
@@ -495,6 +514,25 @@ full.run_module(lab,evidence,directory,'lifecycle',dict(os.environ))
 
 
 class EvidencePublicationContracts(unittest.TestCase):
+    def test_all_live_runner_modules_have_a_frozen_evidence_scope(self):
+        import re
+
+        entry = (ROOT/'tests/helpers/elasticsearch-runner.sh').read_text()
+        modules = re.search(r'case "\$module" in ([a-z0-9|\-]+)\) ;;', entry)
+        self.assertIsNotNone(modules)
+        self.assertLessEqual(set(modules.group(1).split('|')), EVIDENCE.SCOPES.keys())
+        self.assertEqual({}, EVIDENCE.launch_contracts(ROOT, 'admission'))
+
+    def test_full_delivery_seals_both_business_and_final_cleanup_markers(self):
+        case = {'id': 'ES-59', 'success_marker': 'ELASTICSEARCH_CASE_PASS id=ES-59'}
+        record = {'scoped_cleanup_marker': 'ELASTICSEARCH_MODULE_PASS module=only'}
+        lines = [case['success_marker'], record['scoped_cleanup_marker']]
+        for marker in MATRIX.FULL_DELIVERY_MARKERS:
+            with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, 'missing full delivery'):
+                MATRIX.terminal_facts(record, [case], lines + [marker])
+        facts = MATRIX.terminal_facts(record, [case], lines + list(MATRIX.FULL_DELIVERY_MARKERS))
+        self.assertEqual([case['success_marker'], *MATRIX.FULL_DELIVERY_MARKERS], facts['observed']['ES-59'])
+
     def test_consumed_shared_helpers_storage_and_monitoring_are_frozen_and_changes_invalidate(self):
         import yaml
         inputs=EVIDENCE.dependencies(ROOT)
@@ -543,6 +581,7 @@ class EvidencePublicationContracts(unittest.TestCase):
             directory=root/'logs/contract-run';directory.mkdir(parents=True)
             (directory/'launch-inputs.json').write_text(json.dumps(inputs))
             (directory/'raw.log').write_text('ELASTICSEARCH_CASE_PASS id=ES-01\nELASTICSEARCH_CASE_PASS id=ES-09\nCLEAN\n')
+            (directory/'launch-contracts.json').write_text(json.dumps(EVIDENCE.launch_contracts(root, 'contract'), sort_keys=True) + '\n')
             for name in ('exit','finalized'):(directory/name).write_text('0\n')
             with patch.object(EVIDENCE,'dependencies',return_value=inputs):
                 self.assertEqual(['ES-01'],EVIDENCE.publish(root,directory,'CLEAN','contract'))
@@ -4256,6 +4295,7 @@ class IsolationMatrixContracts(unittest.TestCase):
                 with self.subTest(case=case['id'],missing=missing):
                     directory=root/'logs'/(case['id']+'-missing-'+str(index));directory.mkdir()
                     (directory/'launch-inputs.json').write_text(json.dumps(inputs))
+                    (directory/'launch-contracts.json').write_text(json.dumps(EVIDENCE.launch_contracts(root, module)))
                     raw='\n'.join(line for line in complete if line!=missing)+'\n'
                     record['raw_logs']=[fixture.binding(str((directory/'raw.log').relative_to(root)),raw)]
                     for name in ('exit','finalized'):(directory/name).write_text('0\n')
@@ -4267,6 +4307,7 @@ class IsolationMatrixContracts(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'subcase'):FULL.module_cases(raw,module,EVIDENCE.SCOPES,fixture.data)
             directory=root/'logs'/(case['id']+'-complete');directory.mkdir()
             (directory/'launch-inputs.json').write_text(json.dumps(inputs))
+            (directory/'launch-contracts.json').write_text(json.dumps(EVIDENCE.launch_contracts(root, module)))
             (directory/'raw.log').write_text('\n'.join(complete)+'\n')
             for name in ('exit','finalized'):(directory/name).write_text('0\n')
             with patch.object(EVIDENCE,'dependencies',return_value=inputs):
@@ -4276,11 +4317,16 @@ class IsolationMatrixContracts(unittest.TestCase):
             ledger=yaml.safe_load(fixture.path.read_text())
             accepted=next(row for row in ledger['cases'] if row['id']==case['id'])
             receipt=root/accepted['evidence'][0];current=json.loads(receipt.read_text())
-            current['raw_logs']=[fixture.binding(str((directory/'raw.log').relative_to(root)),case['success_marker']+'\n'+terminal+'\n')]
+            for name in ('raw.log', 'exit', 'finalized', 'launch-inputs.json', 'launch-contracts.json'):
+                (directory / name).unlink()
+            self.assertEqual(current, MATRIX.verify_evidence(root, accepted['evidence'][0], accepted))
+            current['terminal']['observed'][case['id']].remove(case['subcases'][0]['success_marker'])
             receipt.write_text(json.dumps(current))
+            with self.assertRaisesRegex(ValueError, 'owning record digest mismatch'):
+                MATRIX.verify_evidence(root, accepted['evidence'][0], accepted)
             self.assertEqual([case['id']],EVIDENCE.refresh(root))
             refreshed=yaml.safe_load(fixture.path.read_text())
-            self.assertIn('mandatory isolation subcases',next(row for row in refreshed['cases'] if row['id']==case['id'])['pending_reason'])
+            self.assertIn('owning record digest mismatch',next(row for row in refreshed['cases'] if row['id']==case['id'])['pending_reason'])
 
 
 class EvidenceRetentionContracts(unittest.TestCase):
@@ -4300,8 +4346,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
             product.write_text(legacy)
             inputs = {name:EVIDENCE.digest(product)}
             directory = root/'logs/original'
-            with patch.object(EVIDENCE, 'launch_dependencies', return_value=inputs):
-                EVIDENCE.freeze(root, directory, 'standard')
+            freeze_fixture(root, directory, 'standard', inputs)
             receipt = {'provenance':[EVIDENCE.binding(root, directory/'launch-sources.tar.gz')]}
             product.write_text(current)
             for cid in ('ES-10', 'ES-24', 'ES-28', 'ES-39'):
@@ -4356,8 +4401,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
                 entry = name+'#'+aggregate
                 inputs = {entry:MATRIX.dependency_digest(root, entry)}
                 directory = root/'logs/original'
-                with patch.object(EVIDENCE, 'launch_dependencies', return_value=inputs):
-                    EVIDENCE.freeze(root, directory, aggregate)
+                freeze_fixture(root, directory, aggregate, inputs)
                 receipt = {'provenance':[EVIDENCE.binding(root, directory/'launch-sources.tar.gz')]}
                 source.write_text(original.replace('def configure_s3():', 'def configure_s3():\n    raise ValueError("changed S3 setup")'))
                 for cid in unchanged:
@@ -4386,8 +4430,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
             product.write_text(legacy)
             inputs = {name:EVIDENCE.digest(product)}
             directory = root/'logs/original'
-            with patch.object(EVIDENCE, 'launch_dependencies', return_value=inputs):
-                EVIDENCE.freeze(root, directory, 'standard')
+            freeze_fixture(root, directory, 'standard', inputs)
             receipt = {'provenance':[EVIDENCE.binding(root, directory/'launch-sources.tar.gz')]}
             product.write_text(current)
             self.assertTrue(MATRIX.dependency_matches(root, receipt, {'id':'ES-10'}, name, inputs[name]))
@@ -4407,7 +4450,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
         import shutil
         fixture=MatrixEvidenceContracts();fixture.setUp();self.addCleanup(fixture.doCleanups)
         (fixture.root/'tests/helpers').mkdir()
-        shutil.copy(ROOT/'tests/helpers/validate_elasticsearch_matrix.py',fixture.root/'tests/helpers')
+        copy_evidence_helpers(fixture.root)
         fixture.path=fixture.root/'tests/elasticsearch-test-matrix.yaml'
         return fixture
 
@@ -4479,7 +4522,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
 
     def test_closed_child_uses_its_own_frozen_inputs_for_current_acceptance(self):
         import hashlib,io,tarfile,yaml
-        for defect in ('none','running-parent','changed-input','child-exit','missing-subcase','archive-tamper'):
+        for defect in ('none','running-parent','changed-input','changed-contract','missing-contract','child-exit','missing-subcase','archive-tamper'):
             with self.subTest(defect=defect):
                 fixture=self.fixture();root=fixture.root;fixture.check();(root/'tests/evidence').mkdir()
                 run='b'*32;parent=root/'logs/elasticsearch-cases'/('only-20261105-114006-'+run);parent.mkdir(parents=True)
@@ -4502,6 +4545,11 @@ class EvidenceRetentionContracts(unittest.TestCase):
                     'checkpoints/upgrade/launch-inputs.json':json.dumps(inputs).encode(),
                     'checkpoints/upgrade/launch-provenance.json':json.dumps(inputs).encode(),
                     'checkpoints/upgrade/launch-sources.tar.gz':archive_source(b'# tampered\n' if defect=='archive-tamper' else source.read_bytes())}
+                contracts = EVIDENCE.launch_contracts(root, 'upgrade')
+                if defect == 'changed-contract':
+                    contracts[case['id']] = '0' * 64
+                if defect != 'missing-contract':
+                    files['checkpoints/upgrade/launch-contracts.json'] = json.dumps(contracts).encode()
                 buffer=io.BytesIO()
                 with tarfile.open(fileobj=buffer,mode='w:gz') as stream:
                     for name,value in files.items():
@@ -4576,7 +4624,7 @@ class EvidenceRetentionContracts(unittest.TestCase):
         self.assertEqual(58,len(json.loads(prepared.read_text())['evidence']))
         original=prepared.read_bytes()
         (root/'product.py').write_text('# actual product changed\n')
-        with self.assertRaisesRegex(ValueError,'dependency differs'):EVIDENCE.prepare_full(root)
+        with self.assertRaisesRegex(ValueError,r'changed dependencies: product\.py'):EVIDENCE.prepare_full(root)
         self.assertEqual(original,prepared.read_bytes())
 
 
@@ -5091,7 +5139,14 @@ class SecondaryLeaseContracts(unittest.TestCase):
                     while not state.exists() and time.monotonic()<deadline: time.sleep(.02)
                 self.assertEqual(str(source_rc), state.read_text().strip())
                 for suffix in ('ceph-priority', 'ceph-compute', 'redis-core-pool'):
-                    self.assertEqual(0, subprocess.run(['flock', '-n', str(root/('locks/kubeauto-'+suffix+'.lock')), 'true']).returncode)
+                    lock = root / ('locks/kubeauto-' + suffix + '.lock')
+                    released = False
+                    while time.monotonic() < deadline:
+                        if subprocess.run(['flock', '-n', str(lock), 'true']).returncode == 0:
+                            released = True
+                            break
+                        time.sleep(.02)
+                    self.assertTrue(released, 'guardian retained a shared lock after its durable terminal state')
 
 
 class ScopedDeliveryPathContracts(unittest.TestCase):
@@ -5133,7 +5188,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             fixed='find "$directory" -maxdepth 1 -type f -exec chmod 0600 {} +'
             original=current.replace(fixed,old);updated=current.replace(old,fixed)
             path.write_text(original);checksum=EVIDENCE.digest(path);directory=root/'logs/original'
-            with patch.object(EVIDENCE,'launch_dependencies',return_value={name:checksum}):EVIDENCE.freeze(root,directory,'compact')
+            freeze_fixture(root, directory, 'compact', {name:checksum})
             receipt={'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
             path.write_text(updated)
             self.assertTrue(MATRIX.dependency_matches(root,receipt,{'id':'ES-13'},name,checksum))
@@ -5151,7 +5206,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             arm='    --elasticsearch-documentation)\n      elasticsearch_local_gate documentation ELASTICSEARCH_DOCUMENTATION_SCOPED_CLEAN_PASS "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-full.py" --documentation "$ROOT" ;;\n'
             self.assertIn(arm,current);path.write_text(current.replace(arm,''));checksum=EVIDENCE.digest(path)
             directory=root/'logs/original'
-            with patch.object(EVIDENCE,'launch_dependencies',return_value={name:checksum}):EVIDENCE.freeze(root,directory,'compact')
+            freeze_fixture(root, directory, 'compact', {name:checksum})
             receipt={'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
             path.write_text(current)
             self.assertTrue(MATRIX.dependency_matches(root,receipt,{'id':'ES-13'},name,checksum))
@@ -5166,8 +5221,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             with self.subTest(name=name),tempfile.TemporaryDirectory() as temporary:
                 root=Path(temporary);path=root/name;path.parent.mkdir(parents=True);shutil.copy(ROOT/name,path)
                 checksum=EVIDENCE.digest(path);directory=root/'logs/original'
-                with patch.object(EVIDENCE,'launch_dependencies',return_value={name:checksum}):
-                    EVIDENCE.freeze(root,directory,'backup-source')
+                freeze_fixture(root, directory, 'backup-source', {name:checksum})
                 receipt={'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
                 path.write_text(path.read_text()+'\n# changed logging-only launch\n')
                 for cid in ('ES-39','ES-43','ES-50','ES-56'):
@@ -5183,8 +5237,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             root=Path(temporary);name='tests/helpers/elasticsearch-business.py';path=root/name
             path.parent.mkdir(parents=True);shutil.copy(ROOT/name,path)
             original=path.read_text();checksum=EVIDENCE.digest(path);directory=root/'logs/original'
-            with patch.object(EVIDENCE,'launch_dependencies',return_value={name:checksum}):
-                EVIDENCE.freeze(root,directory,'backup-source')
+            freeze_fixture(root, directory, 'backup-source', {name:checksum})
             receipt={'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
             changed=original.replace('def confirmed_create(client, index, identifier, document, counters):',
                 'def confirmed_create(client, index, identifier, document, counters):\n    raise ValueError("changed soak write")')
@@ -5211,7 +5264,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             original={name:(root/name).read_text() for name in names}
             inputs={name:EVIDENCE.digest(root/name) for name in names}
             directory=root/'logs/original'
-            with patch.object(EVIDENCE,'launch_dependencies',return_value=inputs):EVIDENCE.freeze(root,directory,'maintenance')
+            freeze_fixture(root, directory, 'maintenance', inputs)
             receipt={'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
             unchanged=json.dumps(receipt,sort_keys=True)
             product=root/names[0]
@@ -5266,8 +5319,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
                                         'raise ValueError("old restore completion")\n            restoring = set(indices) | feature_indices')
             path.write_text(previous); checksum = EVIDENCE.digest(path)
             directory = root/'logs/original'
-            with patch.object(EVIDENCE, 'launch_dependencies', return_value={name:checksum}):
-                EVIDENCE.freeze(root, directory, 'backup-source')
+            freeze_fixture(root, directory, 'backup-source', {name:checksum})
             receipt = {'provenance':[EVIDENCE.binding(root, directory/'launch-sources.tar.gz')]}
             path.write_text(current)
             for number in (7,8,9,10,13,15,21,24,26,28,29,30,35,39,40,46,47,48,49,50,53,55,56,57):
@@ -5441,8 +5493,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
             source.write_text(original)
             inputs={'source.py#owned':MATRIX.dependency_digest(root,'source.py#owned')}
             directory=root/'logs/run'
-            with patch.object(EVIDENCE,'launch_dependencies',return_value=inputs):
-                EVIDENCE.freeze(root,directory,'business')
+            freeze_fixture(root, directory, 'business', inputs)
             with tarfile.open(directory/'launch-sources.tar.gz') as stream:
                 self.assertEqual(original.encode(),stream.extractfile('source.py').read())
             self.assertEqual({'source.py':EVIDENCE.digest(source)},json.loads((directory/'launch-provenance.json').read_text()))
@@ -5499,7 +5550,7 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
                 checksum=EVIDENCE.digest(path);directory=root/'logs/original'
                 inputs={name:checksum}
                 if generation!='missing-dr':inputs[dr]=EVIDENCE.digest(root/dr)
-                with patch.object(EVIDENCE,'launch_dependencies',return_value=inputs):EVIDENCE.freeze(root,directory,'upgrade')
+                freeze_fixture(root, directory, 'upgrade', inputs)
                 record={'dependencies':inputs,'provenance':[EVIDENCE.binding(root,directory/'launch-sources.tar.gz')]}
                 original=path.read_text()
                 path.write_text(original.replace('def unload_efk(lab):','def unload_efk(lab):\n    raise ValueError("changed retirement assertion")'))
@@ -5526,6 +5577,9 @@ class ScopedDeliveryPathContracts(unittest.TestCase):
                 {'id':cid,'status':'pass','evidence':['tests/evidence/original.json']} for cid in ('ES-25','ES-26')]}))
             self.assertEqual([],EVIDENCE.refresh(root))
             path.write_text(path.read_text().replace('return 1','return 3'))
+            original = matrix.read_bytes()
+            self.assertEqual([], EVIDENCE.refresh(root, 'documentation'))
+            self.assertEqual(original, matrix.read_bytes())
             self.assertEqual(['ES-25'],EVIDENCE.refresh(root))
             cases=yaml.safe_load(matrix.read_text())['cases']
             self.assertEqual('pass',cases[1]['status']);self.assertEqual(['tests/evidence/original.json'],cases[1]['evidence'])

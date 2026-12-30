@@ -7,7 +7,7 @@
     "kubernetes": "1.33.6"
   },
   "files": {
-    "docs/middleware/elasticsearch/operations-manual.md": "99db1164c6e94534ff407c93e37cfb1a96d89eeb824a2a304075bebc05fd279c",
+    "docs/middleware/elasticsearch/operations-manual.md": "aa4b819259993cf19cf0b1b43aee006ec9100de2f58a84fd6eea74eee2e70a3f",
     "docs/middleware/elasticsearch/technical-whitepaper.md": "0f930f21ef6d6a288dfca0dff2e70dcc83f9df5c68623aef5372e79f8dafa3a6",
     "docs/middleware/elasticsearch/development-manual.md": "4b13de577d79c77e64035cbbf5b84e28cc20f0c1e32fdba4044e31fd5cce39b1"
   },
@@ -540,5 +540,19 @@
   "standard": {
     "path": "docs/documentation-quality-standard.md",
     "sha256": "f3439a762954830655b7a9479a5683abcb1be53b8beadfbece8822a44bea9aab"
+  },
+  "incremental_review": {
+    "reviewed_at": "2026-12-30T14:22:09+08:00",
+    "scope": "运维手册配置入口及 Elasticsearch 候选节点说明",
+    "previous_sha256": "99db1164c6e94534ff407c93e37cfb1a96d89eeb824a2a304075bebc05fd279c",
+    "delta_commit": "57ec2b85f024fc0997b8fbc3102758db1396f073",
+    "references": [
+      "service/cluster/manager.py",
+      "conf/hosts.multi-node",
+      "conf/config.yml",
+      "roles/cluster-addon/files/elasticsearch.py",
+      "https://docs.ansible.com/ansible/latest/cli/ansible-inventory.html"
+    ],
+    "findings": "已按创建集群到组件部署的顺序核对目标配置和 inventory，修正实际复制的模板、可执行示例及 inventory 变量输出边界。候选节点、拓扑切换和副本数量由现行产品校验限定。复用原产品任务验收，本轮为文档增量检查。"
   }
 }

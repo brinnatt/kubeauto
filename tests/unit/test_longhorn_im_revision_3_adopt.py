@@ -60,6 +60,21 @@ class Revision3Contracts(unittest.TestCase):
                 path.write_text(changed)
                 self.assertFalse(REVISION.gate_input_current(name,expected))
 
+    def test_historical_block_check_reuse_accepts_only_reviewed_compatibility_change(self):
+        name = 'roles/longhorn/files/block-check.py'
+        plan = json.loads((ROOT / REVISION.PLAN).read_text())
+        historical = plan['profiles']['v2']['inputs'][name]['sha256']
+        with patch.object(REVISION, 'BASE', ROOT):
+            self.assertTrue(REVISION.gate_input_current(name, historical))
+            self.assertFalse(REVISION.gate_input_current(name, '0' * 64))
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            path = base / name
+            path.parent.mkdir(parents=True)
+            path.write_text((ROOT / name).read_text() + '\n# unrelated change\n')
+            with patch.object(REVISION, 'BASE', base):
+                self.assertFalse(REVISION.gate_input_current(name, historical))
+
     def test_historical_reuse_accepts_only_reviewed_target_install_and_compatibility_edges(self):
         edges = (
             ('tests/helpers/longhorn-install-input-compatibility.py',

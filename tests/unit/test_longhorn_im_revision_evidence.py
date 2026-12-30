@@ -239,6 +239,7 @@ class RevisionEvidenceContracts(unittest.TestCase):
         # Reconstruct the frozen .2 input, never substitute today's global
         # configuration or weaken the live evidence reader's hash checks.
         frozen_product_inputs = {
+            'roles/longhorn/files/block-check.py': 'longhorn-im-revision-2-block-check-c4f314c0.py.txt',
             'conf/config.yml': 'longhorn-im-revision-2-config-be4e0410.yml.txt',
             'service/cluster/manager.py': 'longhorn-im-revision-2-cluster-manager-ee46940e.py.txt',
             'service/cluster/downloader.py': 'longhorn-im-revision-2-downloader-b66cf3de.py.txt',
@@ -408,6 +409,29 @@ class RevisionEvidenceContracts(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'roles/longhorn/files/longhorn.py'):
                         REVISION.qualification(profile)
                 self.assertEqual(before, {str(p.relative_to(base)): p.read_bytes() for p in base.rglob('*') if p.is_file()})
+
+    def test_completed_plan_reuses_only_the_reviewed_block_check_revision(self):
+        name = 'roles/longhorn/files/block-check.py'
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            self.actual_inputs(base, reviewed_install=False)
+            self.reviewed_install_inputs(base)
+            path = base / name
+            historical = REVISION.digest(path)
+            current_bytes = (ROOT / name).read_bytes()
+            path.write_bytes(current_bytes)
+            current = REVISION.digest(path)
+            plan_before = (base / REVISION.PLAN).read_bytes()
+            with patch.object(REVISION, 'BASE', base), patch.object(COMPATIBILITY, 'BASE', base):
+                for profile in ('v2', 'v2-dr-target'):
+                    _, selected, _, _ = COMPATIBILITY.read_completed_plan(REVISION, profile)
+                    self.assertEqual(selected['inputs'][name]['sha256'], historical)
+                self.assertTrue(COMPATIBILITY.input_current(name, historical, current))
+                self.assertFalse(COMPATIBILITY.input_current(name, '0' * 64, current))
+                self.assertEqual((base / REVISION.PLAN).read_bytes(), plan_before)
+                path.write_bytes(current_bytes + b'\n# unrelated change\n')
+                with self.assertRaisesRegex(ValueError, name):
+                    COMPATIBILITY.read_completed_plan(REVISION, 'v2')
 
     def test_actual_completed_compatibility_refuses_unknown_input_or_contract_drift(self):
         defects = ('lab', 'install', 'contract', 'unrelated', 'plan', 'symlink', 'missing', 'profile',

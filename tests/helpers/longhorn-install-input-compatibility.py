@@ -40,10 +40,16 @@ FILESYSTEM_INPUT = ('roles/longhorn/files/longhorn.py', ('685ce68c2240c931d06b9b
 FILESYSTEM_REVIEW = ('tests/evidence/longhorn-v2-cpu-isolation-v1-disk-impact-20261022.json', '30541f3eb959f1ce176e52050c557ccb33e0e5afadf0428a4e254fbc7e70aa29')
 
 
+# f4ae8e1 preserves the population count on hosts using Python before 3.10.
+BLOCK_CHECK_INPUT = ('roles/longhorn/files/block-check.py', (
+    'c4f314c0a9af6b6744f798b5b060facf3caa1923290afedefea4814ee1014259',
+    'b27545ddaa833ab7b1363d0c5378290b5321c7c7c43e900986ad0eb607fbd4ee'))
+
+
 def input_current(name, original, current):
     return (original == current or INPUTS.get(name) == (original, current) or
             CURRENT_INPUTS.get(name) == (original, current) or
-            (name == FILESYSTEM_INPUT[0] and FILESYSTEM_INPUT[1] == (original, current)))
+            (name, (original, current)) in (FILESYSTEM_INPUT, BLOCK_CHECK_INPUT))
 
 
 def read_completed_plan(revision, profile):
@@ -76,6 +82,9 @@ def read_completed_plan(revision, profile):
         reference, expected = FILESYSTEM_REVIEW
         if digest(BASE/reference) != expected:
             raise ValueError('completed installation filesystem impact review changed')
+        selected = dict(selected, **{name: pair})
+    name, pair = BLOCK_CHECK_INPUT
+    if digest(BASE/name) == pair[1]:
         selected = dict(selected, **{name: pair})
     for name, (_, current) in selected.items():
         if digest(BASE/name) != current:

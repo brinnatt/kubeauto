@@ -177,7 +177,7 @@ cases:
   fixture_boundary: 固定 runner 持有源/目标租约；客户端、S3、CSI、监控与故障注入按 run ID 所有权隔离；不得复用未核验外来集群
   cleanup_scope: 本场景所有临时对象与故障；保留已证明健康的 runner-owned 前置；最终全量回收租用现场并核验客户/EFK 保护
   evidence:
-  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
+  - tests/evidence/elasticsearch-runs/3e7dfce10ec0cf21483e9797f06cbf742be70fbc85eec25bcfb5c961eaa05307.json
   retained_evidence:
   - tests/evidence/elasticsearch-contract-20261105-162324-28428.json
   - tests/evidence/elasticsearch-contract-20261105-171856-28078.json
@@ -202,6 +202,7 @@ cases:
   - tests/evidence/elasticsearch-contract-20261107-052125-15623.json
   - tests/evidence/elasticsearch-contract-20261107-115104-29153.json
   - tests/evidence/elasticsearch-contract-20261108-003325-24433.json
+  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
 - id: ES-02
   group: contract
   scenario: disabled
@@ -215,7 +216,7 @@ cases:
   fixture_boundary: 固定 runner 持有源/目标租约；客户端、S3、CSI、监控与故障注入按 run ID 所有权隔离；不得复用未核验外来集群
   cleanup_scope: 本场景所有临时对象与故障；保留已证明健康的 runner-owned 前置；最终全量回收租用现场并核验客户/EFK 保护
   evidence:
-  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
+  - tests/evidence/elasticsearch-runs/3e7dfce10ec0cf21483e9797f06cbf742be70fbc85eec25bcfb5c961eaa05307.json
   retained_evidence:
   - tests/evidence/elasticsearch-contract-20261105-162324-28428.json
   - tests/evidence/elasticsearch-contract-20261105-171856-28078.json
@@ -240,6 +241,7 @@ cases:
   - tests/evidence/elasticsearch-contract-20261107-052125-15623.json
   - tests/evidence/elasticsearch-contract-20261107-115104-29153.json
   - tests/evidence/elasticsearch-contract-20261108-003325-24433.json
+  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
 - id: ES-03
   group: contract
   scenario: validation
@@ -253,7 +255,7 @@ cases:
   fixture_boundary: 固定 runner 持有源/目标租约；客户端、S3、CSI、监控与故障注入按 run ID 所有权隔离；不得复用未核验外来集群
   cleanup_scope: 本场景所有临时对象与故障；保留已证明健康的 runner-owned 前置；最终全量回收租用现场并核验客户/EFK 保护
   evidence:
-  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
+  - tests/evidence/elasticsearch-runs/3e7dfce10ec0cf21483e9797f06cbf742be70fbc85eec25bcfb5c961eaa05307.json
   retained_evidence:
   - tests/evidence/elasticsearch-contract-20261105-162324-28428.json
   - tests/evidence/elasticsearch-contract-20261105-171856-28078.json
@@ -278,6 +280,7 @@ cases:
   - tests/evidence/elasticsearch-contract-20261107-052125-15623.json
   - tests/evidence/elasticsearch-contract-20261107-115104-29153.json
   - tests/evidence/elasticsearch-contract-20261108-003325-24433.json
+  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
 - id: ES-04
   group: contract
   scenario: ownership
@@ -291,7 +294,7 @@ cases:
   fixture_boundary: 固定 runner 持有源/目标租约；客户端、S3、CSI、监控与故障注入按 run ID 所有权隔离；不得复用未核验外来集群
   cleanup_scope: 本场景所有临时对象与故障；保留已证明健康的 runner-owned 前置；最终全量回收租用现场并核验客户/EFK 保护
   evidence:
-  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
+  - tests/evidence/elasticsearch-runs/3e7dfce10ec0cf21483e9797f06cbf742be70fbc85eec25bcfb5c961eaa05307.json
   retained_evidence:
   - tests/evidence/elasticsearch-contract-20261105-162324-28428.json
   - tests/evidence/elasticsearch-contract-20261105-171856-28078.json
@@ -316,6 +319,7 @@ cases:
   - tests/evidence/elasticsearch-contract-20261107-052125-15623.json
   - tests/evidence/elasticsearch-contract-20261107-115104-29153.json
   - tests/evidence/elasticsearch-contract-20261108-003325-24433.json
+  - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5.json
 - id: ES-05
   group: artifacts
   scenario: manifests
@@ -1488,7 +1492,7 @@ cases:
   fixture_boundary: 开发机本地只读核验三份正式手册及已完成作者检查的固定版本、摘要和结论；不操作实验室
   cleanup_scope: 只读文档验收，无现场资源或凭据变更
   evidence:
-  - tests/evidence/elasticsearch-documentation-20261108-162202-19758-documentation.json
+  - tests/evidence/elasticsearch-runs/80780be6dcbfec28aa25f54af549fe529f17d2eb336f5f0e8f7e094821e78fcc.json
   retained_evidence:
   - tests/evidence/elasticsearch-documentation-20261105-232057-654-documentation.json
   - tests/evidence/elasticsearch-documentation-20261105-232057-654.json
@@ -1499,6 +1503,7 @@ cases:
   - tests/evidence/elasticsearch-documentation-20261107-002946-17826-documentation.json
   - tests/evidence/elasticsearch-documentation-20261107-002946-17826.json
   - tests/evidence/elasticsearch-documentation-20261107-114828-15407.json
+  - tests/evidence/elasticsearch-documentation-20261108-162202-19758-documentation.json
   - tests/evidence/elasticsearch-only-20261108-003544-4c218128b104420895c34370a975c0a5-documentation.json
 - id: ES-59
   group: delivery

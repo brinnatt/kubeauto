@@ -8,11 +8,12 @@
 客户创建集群后，日常面对的配置入口只有目标目录下的 `config.yml` 和 `hosts`。例如：
 
 ```bash
-kubecli new <cluster>
-# 生成 clusters/<cluster>/config.yml 与 clusters/<cluster>/hosts
+cluster=es-prod
+kubecli new "$cluster"
+# 生成 clusters/es-prod/config.yml 与 clusters/es-prod/hosts
 ```
 
-`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.*` 模板和当前产品版本占位符复制、渲染到目标目录；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
+`kubecli new` 只是在创建时把仓库的 `conf/config.yml`、`conf/hosts.multi-node` 复制到目标目录，再填入集群名和本发行版的版本值；之后编辑模板不会追改已经存在的集群。后续 `kubecli setup <cluster> 07`（或本手册指定的步骤）读取目标目录的这两份文件收敛资源。因此变更前先备份这两个文件，确认它们属于同一个集群，再执行配置校验和产品入口；不要只改仓库模板，也不要把手工改出的 Deployment、StatefulSet、CR 或 Helm values 当成长期配置。
 
 ### 两个文件分别控制什么
 
@@ -32,11 +33,10 @@ kubecli new <cluster>
 最小复核命令（只读）如下：
 
 ```bash
-ansible-inventory -i "clusters/<cluster>/hosts" --graph
-ansible-inventory -i "clusters/<cluster>/hosts" --list > /tmp/<cluster>-inventory.json
+ansible-inventory -i "clusters/$cluster/hosts" --graph
 ```
 
-对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
+需要查看某个别名的最终变量时，在受控终端使用 `ansible-inventory -i "clusters/$cluster/hosts" --host "$host_alias"`。将 `host_alias` 设为 inventory 第一列中的实际别名，避免把可能含敏感变量的结果写入共享目录。对照目标 `config.yml` 中的每个 `*_nodes`、`*_storage_nodes`、`*_es_nodes` 或设备声明，确认名称在 inventory 中存在且没有重复、拼写漂移或落入错误故障域。保存渲染前后的配置摘要和实际对象 UID；只看到 Pod `Running` 不能证明配置关系正确。
 
 ### 共同的变更顺序
 

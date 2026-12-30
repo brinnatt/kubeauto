@@ -118,7 +118,7 @@ SECONDARY_INVENTORY
 
 elasticsearch_launch() {
   local module="$1" marker="$2" ready launcher_pid out_fd in_fd rc=0 publication_sha run_id durable_sha
-  "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-evidence.py" refresh || return
+  "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-evidence.py" refresh --scope "$module" || return
   if [[ "$module" != only ]]; then
     if ! "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-evidence.py" require-current --scope contract; then
       elasticsearch_local_gate contract ELASTICSEARCH_CONTRACT_SCOPED_CLEAN_PASS bash "$ROOT/tests/helpers/elasticsearch-static.sh" || return
@@ -236,7 +236,7 @@ printf "ELASTICSEARCH_DURABLE_LAUNCHED\n"'
 elasticsearch_local_gate() {
   local module="$1" marker="$2" rc=0 directory
   shift 2
-  "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-evidence.py" refresh || return
+  # Keep the accepted ledger intact until this run has a verified replacement.
   directory="$ROOT/logs/elasticsearch-cases/$module-$(date +%Y%m%d-%H%M%S)-$RANDOM"
   "$ROOT/.venv/bin/python" "$ROOT/tests/helpers/elasticsearch-evidence.py" freeze "$directory" --scope "$module" || return
   bash "$ROOT/tests/helpers/run-durable-gate.sh" "$directory/run" ELASTICSEARCH_LOCAL_GATE_EXIT "$@" 2>&1 | tee "$directory/raw.log" || rc=$?

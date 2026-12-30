@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 PY="$ROOT/.venv/bin/python"
 [[ -x "$PY" ]] || PY=python3
-"$PY" tests/helpers/validate_elasticsearch_matrix.py tests/elasticsearch-test-matrix.yaml
+"$PY" tests/helpers/validate_elasticsearch_matrix.py tests/elasticsearch-test-matrix.yaml --renew-contract
 "$PY" -m py_compile roles/cluster-addon/files/elasticsearch.py roles/cluster-addon/files/eck.py tests/helpers/elasticsearch-*.py
 for script in tests/helpers/elasticsearch-*.sh tests/helpers/logging-{cleanup,artifact-gate}.sh tests/run_enterprise_regression.sh; do
   bash -n "$script"

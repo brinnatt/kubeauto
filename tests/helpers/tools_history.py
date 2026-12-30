@@ -16,10 +16,10 @@ MATRIX = 'tests/tools-test-matrix.yaml'
 INVENTORY = 'tests/tools-parameter-coverage.json'
 REVIEW = 'tests/evidence/ga-tools-lifecycle-inputs.json'
 AUDIT = 'tests/evidence/tools-production-execution-audit-20261128.json'
+SHARED_TEST_GUIDE = 'tests/README.md'
 # This explicit review set prevents a lifecycle overlay from admitting product
 # or arbitrary test changes. Update it only with a reviewed mechanism change.
 LIFECYCLE_REVIEW_PATHS = frozenset({
-    'tests/README.md',
     'tests/helpers/run-durable-gate.sh',
     'tests/helpers/tools-parameter-audit.py',
     'tests/helpers/tools-production-audit.py',
@@ -128,6 +128,9 @@ def current_inputs(root):
     if not (root / ga_history.INDEX).is_file() or not (root / REVIEW).is_file():
         return None
     index, paths = baseline_inputs(root)
+    # The shared guide is maintained by multiple owning gates. Its edits do not
+    # alter the tools acceptance plan or tools execution mechanism.
+    paths = paths - {SHARED_TEST_GUIDE}
     ga_receipt.reject_symlink_components(root / REVIEW)
     review = json.loads((root / REVIEW).read_bytes())
     inputs = review.get('inputs')

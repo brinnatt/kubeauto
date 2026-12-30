@@ -29,7 +29,7 @@ class ToolsHistoryContracts(unittest.TestCase):
         self.write(self.mechanism, b'runner\n')
         self.write(tools_history.ga_history.INDEX, b'{}\n')
         self.write(tools_history.REVIEW, json.dumps(self.review).encode())
-        paths = {*self.baseline, tools_history.ga_history.INDEX}
+        paths = {*self.baseline, tools_history.ga_history.INDEX, tools_history.SHARED_TEST_GUIDE}
         for owner, name, kwargs in (
             (tools_history, 'LIFECYCLE_REVIEW_PATHS', {'new': frozenset({self.mechanism})}),
             (tools_history, 'baseline_inputs', {'return_value': (self.index, paths)}),
@@ -56,6 +56,14 @@ class ToolsHistoryContracts(unittest.TestCase):
         (self.root / 'logs').rmdir()
         self.assertIn(tools_history.REVIEW, accepted)
         self.assertNotIn(log, accepted)
+        self.assertEqual(tools_history.current_inputs(self.root), accepted)
+
+    def test_shared_guide_edits_preserve_tools_applicability(self):
+        name = tools_history.SHARED_TEST_GUIDE
+        self.write(name, b'Original guide\n')
+        accepted = tools_history.current_inputs(self.root)
+        self.write(name, b'Revised Elasticsearch instructions\n')
+        self.assertNotIn(name, accepted)
         self.assertEqual(tools_history.current_inputs(self.root), accepted)
 
     def test_changed_product_matrix_or_plan_requires_scoped_review(self):
